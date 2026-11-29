@@ -45,6 +45,11 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onStartTracking);
         bus.addListener(ServerEvents::onIncomingDamage);
         bus.addListener(ServerEvents::onLogout);
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> TimeRot.tick(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
+            TimeRot.clear();
+            TimeAging.clear();
+        });
     }
 
     static int stasisTicks() {
@@ -101,6 +106,7 @@ public final class ServerEvents {
     /** O soco armado congela o alvo (o golpe em si continua normal). */
     private static void onAttack(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof LivingEntity target)) return;
+        TimeSteal.onHit(p, target);                                         // soco do Time Steal, se estiver armado
         Long until = PUNCH_ARMED.get(p.getUUID());
         if (until == null) return;
         PUNCH_ARMED.remove(p.getUUID());
@@ -112,6 +118,7 @@ public final class ServerEvents {
         }
         TimeMagic.spend(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get());
         target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, stasisTicks()), p);
+        if (target.hasEffect(ChronoBubble.STASIS)) TimeAging.mark(target, p);
     }
 
     // ---------- avisos aos clientes e IA ----------
@@ -151,12 +158,16 @@ public final class ServerEvents {
     }
 
     private static void onEffectExpired(MobEffectEvent.Expired event) {
-        if (!event.getEntity().level().isClientSide() && isStasis(event.getEffectInstance())) ended(event.getEntity(), true);
+        if (!event.getEntity().level().isClientSide() && isStasis(event.getEffectInstance())) {
+            ended(event.getEntity(), true);
+            TimeAging.expired(event.getEntity());                           // acabou sozinho: o tempo avan\u00e7a
+        }
     }
 
     private static void onEffectRemoved(MobEffectEvent.Remove event) {
         if (!event.getEntity().level().isClientSide() && event.getEffect().is(ChronoBubble.STASIS)) {
             ended(event.getEntity(), false);
+            TimeAging.forget(event.getEntity());                            // tirado antes (leite): sem tempo avan\u00e7ado
         }
     }
 
@@ -195,5 +206,6 @@ public final class ServerEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PUNCH_ARMED.remove(event.getEntity().getUUID());
         THROW_READY.remove(event.getEntity().getUUID());
+        TimeSteal.forget(event.getEntity().getUUID());
     }
 }
