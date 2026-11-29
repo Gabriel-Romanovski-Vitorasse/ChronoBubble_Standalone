@@ -26,7 +26,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -54,7 +57,12 @@ public class ChronoBubble {
     public static final DeferredHolder<SoundEvent, SoundEvent> STASIS_END = SOUNDS.register("stasis_end",
             () -> SoundEvent.createVariableRangeEvent(id("stasis_end")));
 
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
+    /** Altar dos Grim\u00f3rios (Torre dos Grim\u00f3rios): sorteia o grim\u00f3rio de cada jogador, uma vez s\u00f3. */
+    public static final DeferredBlock<GrimoireAltarBlock> GRIMOIRE_ALTAR = BLOCKS.registerBlock("grimoire_altar", GrimoireAltarBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).lightLevel(s -> 10).noLootTable());
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredItem<BlockItem> GRIMOIRE_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(GRIMOIRE_ALTAR);
     /** Grim\u00f3rio do Tempo: desperta a magia do tempo para sempre e depois abre o menu das magias. */
     public static final DeferredItem<TimeGrimoire> TIME_GRIMOIRE = ITEMS.registerItem("time_grimoire", TimeGrimoire::new,
             () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -89,12 +97,16 @@ public class ChronoBubble {
                     .copyOnDeath()
                     .sync((holder, to) -> holder == to, TimeData.STREAM_CODEC)
                     .build());
+    /** O jogador j\u00e1 recebeu o grim\u00f3rio do altar (um s\u00f3, para sempre; continua depois de morrer). */
+    public static final Supplier<AttachmentType<Boolean>> GRIMOIRE_RECEIVED = ATTACHMENTS.register("grimoire_received",
+            () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).copyOnDeath().build());
     /** Marca no mob: "fui eu que desliguei a IA dele" (só então ela é religada). */
     public static final Supplier<AttachmentType<Boolean>> FROZE_AI = ATTACHMENTS.register("froze_ai",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
 
     public ChronoBubble(IEventBus modBus, ModContainer container) {
         EFFECTS.register(modBus);
+        BLOCKS.register(modBus);
         ENTITIES.register(modBus);
         SOUNDS.register(modBus);
         ITEMS.register(modBus);
@@ -102,7 +114,6 @@ public class ChronoBubble {
         ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, Config.SERVER_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
-        container.registerConfig(ModConfig.Type.STARTUP, Config.STARTUP_SPEC);
         modBus.addListener(Payloads::register);
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
@@ -111,6 +122,7 @@ public class ChronoBubble {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
+                e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(WIZARD_KING_STAR.get());

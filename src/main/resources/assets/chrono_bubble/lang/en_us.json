@@ -37,7 +37,7 @@
   "item.chrono_bubble.time_grimoire": "Time Grimoire",
   "item.chrono_bubble.time_grimoire.desc": "Use it to awaken time magic. Afterwards, it opens the spells menu.",
   "key.chrono_bubble.menu": "Spells menu",
-  "msg.chrono_bubble.not_awakened": "You don't have time magic yet. Find and use a Time Grimoire.",
+  "msg.chrono_bubble.not_awakened": "You don't have time magic yet. Find the Grimoire Tower and receive your grimoire at the altar.",
   "msg.chrono_bubble.awakened": "The Time Grimoire opened: time magic has awakened in you!",
   "msg.chrono_bubble.awakened_hint": "Press M (or use the grimoire) to see the spells; R toggles the combat bar.",
   "msg.chrono_bubble.cmd_awaken": "%s awakened time magic.",
@@ -93,5 +93,8 @@
   "msg.chrono_bubble.swallow_tip_deposit": "Right click: store %s Time",
   "msg.chrono_bubble.swallow_tip_withdraw": "Shift + right click: take back %s Time",
   "msg.chrono_bubble.swallow_tip_resurrection": "With %s Time or more stored, you come back when you die (uses all stored Time).",
-  "msg.chrono_bubble.resurrected": "Time Resurrection: your body's time was turned back (-%s Time from your Swallowtails)."
+  "msg.chrono_bubble.resurrected": "Time Resurrection: your body's time was turned back (-%s Time from your Swallowtails).",
+  "block.chrono_bubble.grimoire_altar": "Grimoire Altar",
+  "msg.chrono_bubble.altar_already": "The altar has already chosen your grimoire. Each mage gets only one.",
+  "msg.chrono_bubble.altar_chosen": "The altar lights up and a grimoire chooses you: %s. Use it to awaken its magic."
 }

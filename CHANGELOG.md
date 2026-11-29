@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Torre dos Grimórios:** estrutura nova e rara com o **Altar dos Grimórios** no topo. O altar sorteia um grimório
+  da tag `chrono_bubble:grimoires` (pronta para grimórios futuros) e cada jogador recebe um só, para sempre. Os
+  grimórios não aparecem mais nos baús (a config `chest_chance` saiu).
 - **Swallowtail** (guarda até 5000 de Time; o modelo enche conforme guarda) e **Ressurreição do Tempo**: ao morrer
   com 1500 de Time ou mais guardado nas Swallowtails, o jogador volta com a vida cheia e 5 s de proteção, gastando
   todo o Time guardado.

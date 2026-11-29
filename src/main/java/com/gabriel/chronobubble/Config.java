@@ -9,8 +9,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
-    /** Lido ao iniciar o jogo (os ba\u00fas s\u00e3o montados antes da config do servidor carregar). */
-    public static final ModConfigSpec STARTUP_SPEC;
 
     // ---- mana e Time ----
     public static final ModConfigSpec.DoubleValue MAX_MANA;
@@ -72,7 +70,6 @@ public final class Config {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> COMBAT_SLOTS;
     public static final ModConfigSpec.ConfigValue<String> COMBAT_BAR_POSITION;
     public static final ModConfigSpec.BooleanValue REQUIRE_GRIMOIRE;
-    public static final ModConfigSpec.DoubleValue GRIMOIRE_CHANCE;
     public static final ModConfigSpec.DoubleValue ROBE_MANA_BONUS, ROBE_REGEN_BONUS, LEGS_TIME_DISCOUNT;
     public static final ModConfigSpec.IntValue STAR_TIME_REGEN;
     public static final ModConfigSpec.IntValue SWALLOW_CAPACITY, SWALLOW_TRANSFER, RESURRECTION_MIN_TIME, RESURRECTION_PROTECTION_SECONDS;
@@ -84,7 +81,7 @@ public final class Config {
 
     static {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
-        s.comment("Grim\u00f3rio do Tempo: a magia vem desligada e desperta para sempre ao usar o grim\u00f3rio (achado em ba\u00fas)").push("grimoire");
+        s.comment("Grim\u00f3rio do Tempo: a magia vem desligada e desperta para sempre ao usar o grim\u00f3rio (dado pelo altar da Torre dos Grim\u00f3rios)").push("grimoire");
         REQUIRE_GRIMOIRE = s.comment("Exigir o grim\u00f3rio para usar a magia do tempo (false = todos j\u00e1 come\u00e7am com ela)").define("require_grimoire", true);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
@@ -186,12 +183,6 @@ public final class Config {
         c.pop();
         CLIENT_SPEC = c.build();
 
-        ModConfigSpec.Builder st = new ModConfigSpec.Builder();
-        st.comment("Grim\u00f3rio do Tempo nos ba\u00fas (vale ao reiniciar o jogo/servidor)").push("grimoire");
-        GRIMOIRE_CHANCE = st.comment("Chance de o grim\u00f3rio aparecer em cada ba\u00fa de estrutura (0 a 1). Masmorras, templos, fortalezas, cidades antigas...")
-                .defineInRange("chest_chance", 0.15, 0.0, 1.0);
-        st.pop();
-        STARTUP_SPEC = st.build();
     }
 
     private Config() {

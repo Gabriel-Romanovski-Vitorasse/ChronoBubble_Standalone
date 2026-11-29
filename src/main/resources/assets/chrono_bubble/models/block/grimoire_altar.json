@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chrono_bubble:block/grimoire_altar_top",
+    "side": "chrono_bubble:block/grimoire_altar_side",
+    "bottom": "chrono_bubble:block/grimoire_altar_bottom"
+  }
+}
