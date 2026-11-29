@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:lapis_lazuli",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    " L ",
+    "LDL",
+    " L "
+  ],
+  "result": {
+    "id": "chrono_bubble:wizard_king_star"
+  }
+}

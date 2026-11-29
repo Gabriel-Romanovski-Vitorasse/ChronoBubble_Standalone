@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "chrono_bubble:wizard_king"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "chrono_bubble:wizard_king"
+      }
+    ]
+  }
+}

@@ -191,7 +191,7 @@ public final class ChronoBubbleClient {
             x = g.guiWidth() - w - 6;
             y = 6 + effectRows(mc);                                        // abaixo dos \u00edcones de efeito do jogo
         }
-        float maxMana = Config.f(Config.MAX_MANA);
+        float maxMana = TimeMagic.maxMana(mc.player);
         int maxTime = Config.MAX_TIME.get();
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);

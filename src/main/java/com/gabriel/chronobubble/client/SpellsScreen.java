@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
+import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -130,6 +131,14 @@ public final class SpellsScreen extends Screen {
         return String.valueOf(v.get());
     }
 
+    private static net.minecraft.world.entity.player.Player minecraftPlayer() {
+        return net.minecraft.client.Minecraft.getInstance().player;
+    }
+
+    private static String fmt(float v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.1f", v);
+    }
+
     private static String sec(ModConfigSpec.IntValue ticks) {
         return String.format(Locale.ROOT, "%.1f", ticks.get() / 20.0D);
     }
@@ -170,7 +179,7 @@ public final class SpellsScreen extends Screen {
             }
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_text",
-                n(Config.MAX_MANA), n(Config.MANA_REGEN), n(Config.MAX_TIME), sec(Config.TIME_REGEN_TICKS))));
+                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_TIME), sec(Config.TIME_REGEN_TICKS))));
         return list;
     }
 }

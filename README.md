@@ -21,6 +21,21 @@ desperta **para sempre**: continua depois de morrer. O grimório não some; usad
 - Chance em cada baú: `chest_chance` em `chrono_bubble-startup.toml` (padrão 0,15; vale ao reiniciar).
 - Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]`.
 
+## Conjunto do Rei Mago
+
+Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
+branca e barras douradas; a estrela na testa). Os bônus só valem para quem já despertou a magia do tempo.
+
+| Peça | Receita | Bônus |
+|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x mais rápido |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima, +50% de regeneração |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda |
+
+Defesa de armadura de ferro (2/6/5/2). Os bônus ficam em `wizard_king` na config sincronizada. As texturas são
+geradas por `tools/textures/make_robe.py` a partir da skin (que não fica no repositório).
+
 ## Menu das magias
 
 Aperte **M** (ou use o grimório) para abrir o menu: à esquerda, as 5 magias; à direita, o que cada uma faz, como usar

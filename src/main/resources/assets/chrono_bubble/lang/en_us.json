@@ -72,5 +72,14 @@
   "spell.chrono_bubble.grigora.name": "Chrono Stasis Grigora",
   "spell.chrono_bubble.grigora.desc": "Stops the time of everyone around you at once.",
   "spell.chrono_bubble.grigora.normal": "Freezes every creature within %s blocks for %s s. Cost: %s mana and %s Time. Cooldown: %s s.",
-  "spell.chrono_bubble.grigora.alt": "Sustained: the targets stay frozen until you turn off the combat bar, cast it again with Alt or run out of mana. Spends %s mana per second per target, and mana doesn't regenerate meanwhile."
+  "spell.chrono_bubble.grigora.alt": "Sustained: the targets stay frozen until you turn off the combat bar, cast it again with Alt or run out of mana. Spends %s mana per second per target, and mana doesn't regenerate meanwhile.",
+  "item.chrono_bubble.wizard_king_robe": "Wizard King's Mantle",
+  "item.chrono_bubble.wizard_king_leggings": "Wizard King's Robes",
+  "item.chrono_bubble.wizard_king_robe.desc": "+%s max mana and +%s%% mana regeneration",
+  "item.chrono_bubble.wizard_king_leggings.desc": "Spells cost %s%% less Time",
+  "item.chrono_bubble.wizard_king.needs_magic": "Bonuses only apply once time magic has awakened.",
+  "item.chrono_bubble.wizard_king_star": "Wizard King's Star",
+  "item.chrono_bubble.wizard_king_boots": "Wizard King's Boots",
+  "item.chrono_bubble.wizard_king_star.desc": "Time regenerates %sx faster",
+  "item.chrono_bubble.wizard_king_boots.desc": "No fall damage"
 }

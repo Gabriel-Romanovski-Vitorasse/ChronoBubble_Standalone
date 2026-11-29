@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Conjunto do Rei Mago:** estrela (capacete), manto, vestes e botas, com o visual tirado da skin do Rei Mago feita
+  pelo Gabriel. Bônus para quem despertou a magia: Time 2x mais rápido, +250 de mana máxima e +50% de regeneração,
+  25% menos Time gasto e sem dano de queda. Receitas com lã, ouro, diamante, lápis e couro.
 - **Sustentado sem segurar a tecla:** depois de lançado (Alt + esfera, Alt + Grigora), fica até desligar a combat bar,
   lançar de novo com Alt, acabar a mana ou o alvo morrer/se afastar. A mana não regenera enquanto houver sustentado,
   e o slot fica aceso na combat bar. Protocolo de rede 6.
