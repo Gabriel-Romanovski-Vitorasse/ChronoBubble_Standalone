@@ -4,13 +4,33 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 (Java 25). O ChronoBubble original (addon do Block Clover para 1.16.5) continua no repositório `ChronoBubble_addon`.
 
 > Pronto: mana e Time com HUD · **Chrono Stasis** (soco, esfera e sustentado) com a bolha animada · **Time Steal**
-> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** · **zona do tempo** · **Grigora**.
-> Próxima etapa: grimório, renascimento e Swallowtail.
+> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** · **zona do tempo** · **Grigora** ·
+> **Grimório do Tempo** · **menu das magias**. Próxima etapa: renascimento e Swallowtail.
+
+## Grimório do Tempo
+
+A magia do tempo vem **desligada**. Para ter ela, ache um **Grimório do Tempo** em baús de estruturas (masmorras,
+minas abandonadas, templos do deserto e da selva, biblioteca da fortaleza, mansão, cidade antiga, cidade do End,
+bastião, posto de saqueadores, iglu e o baú raro ominoso das trial chambers) e **use** (botão direito). A magia
+desperta **para sempre**: continua depois de morrer. O grimório não some; usado de novo, abre o menu das magias.
+
+- O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
+  (e de você, com o modo de combate ligado) e se monta página por página quando a magia desperta.
+- Antes de despertar, as magias, a combat bar, o menu e o HUD de mana e Time ficam escondidos/bloqueados.
+- `require_grimoire = false` (config sincronizada) faz todo mundo já começar com a magia.
+- Chance em cada baú: `chest_chance` em `chrono_bubble-startup.toml` (padrão 0,15; vale ao reiniciar).
+- Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]`.
+
+## Menu das magias
+
+Aperte **M** (ou use o grimório) para abrir o menu: à esquerda, as 5 magias; à direita, o que cada uma faz, como usar
+(tecla, Shift, Alt), custo e recarga. Os números vêm da config do servidor, então sempre batem com o jogo. A roda do
+mouse rola o texto se ele não couber.
 
 ## Combat bar
 
 Aperte **R** para ligar o **modo de combate**. Com ele ligado, as teclas **1 a 5** lançam as magias da barra (que
-aparece acima da hotbar) em vez de trocar o item da mão; a roda do mouse continua trocando o item. **R** de novo
+aparece em **coluna na borda direita da tela**) em vez de trocar o item da mão; a roda do mouse continua trocando o item. **R** de novo
 desliga.
 
 | Tecla | Magia |
@@ -23,6 +43,7 @@ desliga.
 
 - Segurar a tecla do slot mantém o sustentado (Alt + 1 na esfera, Alt + 5 no Grigora).
 - A recarga aparece escurecendo o ícone; a zona ligada e o sustentado acendem a borda do slot.
+- A barra fica em `combat_bar_position` (`right` = borda direita, `left` = borda esquerda), na config do cliente.
 - A ordem dos slots fica em `combat_slots`, na config do cliente (`stasis`, `steal`, `hop`, `zone`, `grigora`).
 - Cada magia também tem um atalho direto em Controles → ChronoBubble, **sem tecla por padrão**, para quem preferir.
 
@@ -58,7 +79,9 @@ desliga.
 ## Configuração
 
 - `chrono_bubble-synced.toml` (regras, iguais para todos): mana, Time, custos, duração, recarga.
-- `config/chrono_bubble-client.toml` (só visual): entrada, ondas, quebra, segundo anel, tamanho da bolha, HUD.
+- `config/chrono_bubble-client.toml` (só visual): entrada, ondas, quebra, segundo anel, tamanho da bolha, HUD,
+  combat bar e o grimório 3D (`grimoire_3d`, `grimoire_side`, `grimoire_height`, `grimoire_front`, `grimoire_scale`).
+- `config/chrono_bubble-startup.toml`: chance do grimório nos baús.
 
 ## Compilar
 

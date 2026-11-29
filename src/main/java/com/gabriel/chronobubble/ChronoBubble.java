@@ -13,7 +13,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -41,6 +46,11 @@ public class ChronoBubble {
     public static final DeferredHolder<SoundEvent, SoundEvent> STASIS_END = SOUNDS.register("stasis_end",
             () -> SoundEvent.createVariableRangeEvent(id("stasis_end")));
 
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    /** Grim\u00f3rio do Tempo: desperta a magia do tempo para sempre e depois abre o menu das magias. */
+    public static final DeferredItem<TimeGrimoire> TIME_GRIMOIRE = ITEMS.registerItem("time_grimoire", TimeGrimoire::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
     /** Mana e Time do jogador: salvos, copiados ao morrer e enviados só para o próprio jogador. */
     public static final Supplier<AttachmentType<TimeData>> TIME_DATA = ATTACHMENTS.register("time_data",
@@ -57,10 +67,16 @@ public class ChronoBubble {
         EFFECTS.register(modBus);
         ENTITIES.register(modBus);
         SOUNDS.register(modBus);
+        ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, Config.SERVER_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
+        container.registerConfig(ModConfig.Type.STARTUP, Config.STARTUP_SPEC);
         modBus.addListener(Payloads::register);
         ServerEvents.register(NeoForge.EVENT_BUS);
+        GrimoireEvents.register(NeoForge.EVENT_BUS);
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(TIME_GRIMOIRE.get());
+        });
     }
 }

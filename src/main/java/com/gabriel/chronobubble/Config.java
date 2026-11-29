@@ -9,6 +9,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
+    /** Lido ao iniciar o jogo (os ba\u00fas s\u00e3o montados antes da config do servidor carregar). */
+    public static final ModConfigSpec STARTUP_SPEC;
 
     // ---- mana e Time ----
     public static final ModConfigSpec.DoubleValue MAX_MANA;
@@ -68,9 +70,17 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue SPHERE_SCALE;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> COMBAT_SLOTS;
+    public static final ModConfigSpec.ConfigValue<String> COMBAT_BAR_POSITION;
+    public static final ModConfigSpec.BooleanValue REQUIRE_GRIMOIRE;
+    public static final ModConfigSpec.DoubleValue GRIMOIRE_CHANCE;
+    public static final ModConfigSpec.BooleanValue GRIMOIRE_3D;
+    public static final ModConfigSpec.DoubleValue GRIMOIRE_SIDE, GRIMOIRE_HEIGHT, GRIMOIRE_FRONT, GRIMOIRE_SCALE;
 
     static {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
+        s.comment("Grim\u00f3rio do Tempo: a magia vem desligada e desperta para sempre ao usar o grim\u00f3rio (achado em ba\u00fas)").push("grimoire");
+        REQUIRE_GRIMOIRE = s.comment("Exigir o grim\u00f3rio para usar a magia do tempo (false = todos j\u00e1 come\u00e7am com ela)").define("require_grimoire", true);
+        s.pop();
         s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
         MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 500.0, 1.0, 100000.0);
         MANA_REGEN = s.comment("Mana recuperada por segundo").defineInRange("mana_regen", 10.0, 0.0, 10000.0);
@@ -138,12 +148,26 @@ public final class Config {
         BUBBLE_SHATTER = c.comment("No fim, a bolha se parte em cacos (false = só encolhe)").define("bubble_shatter", true);
         SECOND_RING = c.comment("Segundo anel de numerais, inclinado para o outro lado").define("second_ring", false);
         SPHERE_SCALE = c.comment("Tamanho da bolha em relação ao corpo").defineInRange("sphere_scale", 1.0, 0.3, 3.0);
+        GRIMOIRE_3D = c.comment("Mostrar o grim\u00f3rio em 3D (cilindro de p\u00e1ginas) flutuando ao lado de quem o segura ou est\u00e1 em modo de combate").define("grimoire_3d", true);
+        GRIMOIRE_SIDE = c.comment("Grim\u00f3rio 3D: deslocamento lateral em blocos (negativo = lado direito do jogador)").defineInRange("grimoire_side", -0.85, -3.0, 3.0);
+        GRIMOIRE_HEIGHT = c.comment("Grim\u00f3rio 3D: altura em rela\u00e7\u00e3o aos p\u00e9s, em blocos").defineInRange("grimoire_height", 1.15, 0.0, 4.0);
+        GRIMOIRE_FRONT = c.comment("Grim\u00f3rio 3D: deslocamento para frente (negativo = atr\u00e1s), em blocos").defineInRange("grimoire_front", 0.15, -3.0, 3.0);
+        GRIMOIRE_SCALE = c.comment("Grim\u00f3rio 3D: tamanho (1 = normal)").defineInRange("grimoire_scale", 1.0, 0.2, 4.0);
         SHOW_HUD = c.comment("Mostrar as barras de mana e Time").define("show_hud", true);
         COMBAT_SLOTS = c.comment("Magias da combat bar, na ordem das teclas 1 a 5. Valores: stasis, steal, hop, zone, grigora")
                 .defineList("combat_slots", java.util.List.of("stasis", "steal", "hop", "zone", "grigora"),
                         () -> "stasis", o -> o instanceof String name && CombatSlots.spellOf(name) >= 0);
+        COMBAT_BAR_POSITION = c.comment("Onde fica a combat bar (coluna de 5 slots): right (borda direita da tela) ou left (borda esquerda)")
+                .define("combat_bar_position", "right", o -> "right".equals(o) || "left".equals(o));
         c.pop();
         CLIENT_SPEC = c.build();
+
+        ModConfigSpec.Builder st = new ModConfigSpec.Builder();
+        st.comment("Grim\u00f3rio do Tempo nos ba\u00fas (vale ao reiniciar o jogo/servidor)").push("grimoire");
+        GRIMOIRE_CHANCE = st.comment("Chance de o grim\u00f3rio aparecer em cada ba\u00fa de estrutura (0 a 1). Masmorras, templos, fortalezas, cidades antigas...")
+                .defineInRange("chest_chance", 0.15, 0.0, 1.0);
+        st.pop();
+        STARTUP_SPEC = st.build();
     }
 
     private Config() {

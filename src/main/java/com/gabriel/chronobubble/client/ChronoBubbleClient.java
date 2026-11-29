@@ -4,6 +4,8 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
 import com.gabriel.chronobubble.TimeData;
+import com.gabriel.chronobubble.TimeGrimoire;
+import com.gabriel.chronobubble.TimeMagic;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
@@ -35,6 +37,9 @@ public final class ChronoBubbleClient {
     /** Liga e desliga o modo de combate: com ele, as teclas 1 a 5 lan\u00e7am as magias da combat bar. */
     public static final KeyMapping COMBAT_KEY = new KeyMapping("key.chrono_bubble.combat", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_R, CATEGORY);
+    /** Abre o menu das magias (descri\u00e7\u00e3o e funcionamento de cada uma). */
+    public static final KeyMapping MENU_KEY = new KeyMapping("key.chrono_bubble.menu", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_M, CATEGORY);
     /** Atalhos diretos para cada magia (sem tecla por padr\u00e3o; a combat bar j\u00e1 cobre tudo). */
     /** Chrono Stasis: aperta para armar o soco; com Shift, arremessa a esfera. */
     public static final KeyMapping STASIS_KEY = new KeyMapping("key.chrono_bubble.stasis", InputConstants.Type.KEYBOARD,
@@ -55,9 +60,11 @@ public final class ChronoBubbleClient {
     private static boolean holdStasis, holdGrigora;
 
     public ChronoBubbleClient(IEventBus modBus) {
+        TimeGrimoire.openMenu = ChronoBubbleClient::openMenu;
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(CATEGORY);
             e.register(COMBAT_KEY);
+            e.register(MENU_KEY);
             e.register(STASIS_KEY);
             e.register(STEAL_KEY);
             e.register(HOP_KEY);
@@ -87,7 +94,9 @@ public final class ChronoBubbleClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             while (COMBAT_KEY.consumeClick()) CombatBar.toggle(mc);
+            while (MENU_KEY.consumeClick()) openMenu();
             CombatBar.beforeTick(mc, castMode(mc));
+            GrimoireRenderer.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -107,8 +116,20 @@ public final class ChronoBubbleClient {
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientStasis.clear();
             CombatBar.reset();
+            GrimoireRenderer.reset();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
+    }
+
+    /** Abre o menu das magias (s\u00f3 depois de despertar a magia com o grim\u00f3rio). */
+    static void openMenu() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (!TimeMagic.awakened(mc.player)) {
+            mc.player.sendOverlayMessage(Component.translatable("msg.chrono_bubble.not_awakened").withStyle(net.minecraft.ChatFormatting.GRAY));
+            return;
+        }
+        mc.gui.setScreen(new SpellsScreen());
     }
 
     private static int castMode(Minecraft mc) {
@@ -170,12 +191,13 @@ public final class ChronoBubbleClient {
             stack.popPose();
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto da tela. */
     private static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Config.SHOW_HUD.get() || mc.player == null) return;
+        if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.awakened(mc.player)) return;
         TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
         Font font = mc.font;
         int x = 6, y = 6, w = 90;

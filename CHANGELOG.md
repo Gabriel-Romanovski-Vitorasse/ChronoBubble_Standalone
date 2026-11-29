@@ -8,6 +8,13 @@
   mobs enquanto dura; sons de início e fim.
 - Time Steal (X): soco que rende Time, esfera que drena vida e vira Time (Shift) e apodrecimento do alvo na mira com
   dano e Time em pulsos (Alt).
+- **Grimório do Tempo:** a magia do tempo vem desligada e desperta para sempre ao usar o grimório, achado em baús de
+  estruturas (`chest_chance`, config de inicialização). Item com o ícone do cilindro de páginas; o modelo 3D do
+  ChronoBubble 1.16.5 flutua ao lado de quem o segura e se monta ao despertar. `require_grimoire` na config
+  sincronizada; comandos `/chronobubble awaken|forget`. Protocolo de rede 5.
+- **Menu das magias** (tecla M ou o grimório): descrição, como usar, custos e recargas de cada magia, lidos da config.
+- A combat bar virou uma coluna de 5 slots na borda direita da tela (antes ficava em cima dos avisos da barra de
+  ação); `combat_bar_position` agora é `right` ou `left`.
 - **Combat bar:** a tecla R liga o modo de combate, em que as teclas 1 a 5 lançam as magias dos slots (com Shift e
   Alt, e segurando para o sustentado) em vez de trocar o item; barra acima da hotbar com ícones, números e recarga.
   Ordem configurável (`combat_slots`). Os atalhos diretos Z, X, C, V e G continuam existindo, mas sem tecla por
