@@ -1,0 +1,73 @@
+package com.gabriel.chronobubble;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Configuração. Servidor ({@code chrono_bubble-synced.toml}, sincronizada): regras de jogo, copiadas para os clientes
+ * ao entrar. Cliente ({@code config/chrono_bubble-client.toml}): só visual deste computador.
+ */
+public final class Config {
+    public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
+
+    // ---- mana e Time ----
+    public static final ModConfigSpec.DoubleValue MAX_MANA;
+    public static final ModConfigSpec.DoubleValue MANA_REGEN;
+    public static final ModConfigSpec.IntValue MAX_TIME;
+    public static final ModConfigSpec.IntValue TIME_REGEN_TICKS;
+    // ---- Chrono Stasis ----
+    public static final ModConfigSpec.DoubleValue STASIS_SECONDS;
+    public static final ModConfigSpec.DoubleValue PUNCH_MANA;
+    public static final ModConfigSpec.IntValue PUNCH_TIME;
+    public static final ModConfigSpec.DoubleValue PUNCH_ARMED_SECONDS;
+    public static final ModConfigSpec.DoubleValue THROW_MANA;
+    public static final ModConfigSpec.IntValue THROW_TIME;
+    public static final ModConfigSpec.IntValue THROW_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue THROW_SPEED;
+    // ---- visual ----
+    public static final ModConfigSpec.BooleanValue BUBBLE_ENTRY;
+    public static final ModConfigSpec.BooleanValue BUBBLE_RIPPLES;
+    public static final ModConfigSpec.BooleanValue BUBBLE_SHATTER;
+    public static final ModConfigSpec.BooleanValue SECOND_RING;
+    public static final ModConfigSpec.DoubleValue SPHERE_SCALE;
+    public static final ModConfigSpec.BooleanValue SHOW_HUD;
+
+    static {
+        ModConfigSpec.Builder s = new ModConfigSpec.Builder();
+        s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
+        MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 100.0, 1.0, 100000.0);
+        MANA_REGEN = s.comment("Mana recuperada por segundo").defineInRange("mana_regen", 2.0, 0.0, 10000.0);
+        MAX_TIME = s.comment("Time máximo").defineInRange("max_time", 1000, 1, 1000000);
+        TIME_REGEN_TICKS = s.comment("Ticks para ganhar 1 de Time parado no tempo (0 = sem regeneração)").defineInRange("time_regen_ticks", 20, 0, 72000);
+        s.pop();
+        s.comment("Chrono Stasis: tecla de Chrono Stasis arma o soco; com Shift, arremessa a esfera").push("stasis");
+        STASIS_SECONDS = s.comment("Duração do congelamento (s)").defineInRange("seconds", 5.0, 0.5, 600.0);
+        PUNCH_MANA = s.comment("Mana gasta pelo soco").defineInRange("punch_mana", 15.0, 0.0, 100000.0);
+        PUNCH_TIME = s.comment("Time gasto pelo soco").defineInRange("punch_time", 20, 0, 1000000);
+        PUNCH_ARMED_SECONDS = s.comment("Quanto tempo o soco fica armado esperando o acerto (s)").defineInRange("punch_armed_seconds", 5.0, 0.5, 60.0);
+        THROW_MANA = s.comment("Mana gasta pelo arremesso").defineInRange("throw_mana", 15.0, 0.0, 100000.0);
+        THROW_TIME = s.comment("Time gasto pelo arremesso").defineInRange("throw_time", 20, 0, 1000000);
+        THROW_COOLDOWN_TICKS = s.comment("Recarga do arremesso (ticks)").defineInRange("throw_cooldown_ticks", 60, 0, 6000);
+        THROW_SPEED = s.comment("Velocidade da esfera").defineInRange("throw_speed", 1.6, 0.2, 5.0);
+        s.pop();
+        SERVER_SPEC = s.build();
+
+        ModConfigSpec.Builder c = new ModConfigSpec.Builder();
+        c.comment("Visual e HUD (só neste computador)").push("visual");
+        BUBBLE_ENTRY = c.comment("A bolha nasce com um clarão e os anéis entram girando").define("bubble_entry", true);
+        BUBBLE_RIPPLES = c.comment("Golpes num alvo congelado fazem uma onda na bolha").define("bubble_ripples", true);
+        BUBBLE_SHATTER = c.comment("No fim, a bolha se parte em cacos (false = só encolhe)").define("bubble_shatter", true);
+        SECOND_RING = c.comment("Segundo anel de numerais, inclinado para o outro lado").define("second_ring", false);
+        SPHERE_SCALE = c.comment("Tamanho da bolha em relação ao corpo").defineInRange("sphere_scale", 1.0, 0.3, 3.0);
+        SHOW_HUD = c.comment("Mostrar as barras de mana e Time").define("show_hud", true);
+        c.pop();
+        CLIENT_SPEC = c.build();
+    }
+
+    private Config() {
+    }
+
+    public static float f(ModConfigSpec.DoubleValue v) {
+        return v.get().floatValue();
+    }
+}

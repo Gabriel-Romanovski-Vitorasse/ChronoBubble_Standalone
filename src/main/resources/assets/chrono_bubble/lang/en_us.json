@@ -1,0 +1,14 @@
+{
+  "chrono_bubble.mod_name": "ChronoBubble",
+  "effect.chrono_bubble.chrono_stasis": "Chrono Stasis",
+  "entity.chrono_bubble.stasis_orb": "Chrono Stasis Orb",
+  "key.chrono_bubble.stasis": "Chrono Stasis (Shift: throw)",
+  "key.category.chrono_bubble.main": "ChronoBubble",
+  "hud.chrono_bubble.mana": "Mana %s/%s",
+  "hud.chrono_bubble.time": "Time %s/%s",
+  "msg.chrono_bubble.no_mana_or_time": "Not enough mana or Time.",
+  "msg.chrono_bubble.punch_armed": "Chrono Stasis ready: land a hit (%s s).",
+  "msg.chrono_bubble.cooldown": "Cooldown: %s s",
+  "chrono_bubble.subtitle.stasis_start": "Time stops",
+  "chrono_bubble.subtitle.stasis_end": "Time flows again"
+}

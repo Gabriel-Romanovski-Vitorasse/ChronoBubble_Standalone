@@ -1,0 +1,199 @@
+package com.gabriel.chronobubble;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Servidor: mana e Time (regeneração), Chrono Stasis (soco armado e esfera arremessada), avisos de congelamento para
+ * os clientes, IA dos mobs congelados e as ondas dos golpes na bolha.
+ */
+public final class ServerEvents {
+    /** Jogador -> tick até quando o soco do Chrono Stasis fica armado. */
+    private static final Map<UUID, Long> PUNCH_ARMED = new HashMap<>();
+    private static final Map<UUID, Long> THROW_READY = new HashMap<>();
+    private static final Map<Integer, Long> LAST_RIPPLE = new HashMap<>();
+
+    private ServerEvents() {
+    }
+
+    static void register(IEventBus bus) {
+        bus.addListener(ServerEvents::onPlayerTick);
+        bus.addListener(ServerEvents::onAttack);
+        bus.addListener(ServerEvents::onEffectAdded);
+        bus.addListener(ServerEvents::onEffectExpired);
+        bus.addListener(ServerEvents::onEffectRemoved);
+        bus.addListener(ServerEvents::onStartTracking);
+        bus.addListener(ServerEvents::onIncomingDamage);
+        bus.addListener(ServerEvents::onLogout);
+    }
+
+    static int stasisTicks() {
+        return (int) Math.round(Config.STASIS_SECONDS.get() * 20.0D);
+    }
+
+    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
+        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
+    }
+
+    // ---------- mana e Time ----------
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
+        if (p.tickCount % 10 != 0) return;                                     // meio segundo
+        TimeData d = TimeMagic.get(p);
+        float mana = d.mana() + Config.f(Config.MANA_REGEN) * 0.5F;
+        int every = Config.TIME_REGEN_TICKS.get();
+        int time = d.time() + (every > 0 && p.tickCount % every < 10 ? 1 : 0);
+        if (mana != d.mana() || time != d.time()) TimeMagic.set(p, new TimeData(mana, time));
+    }
+
+    // ---------- Chrono Stasis ----------
+
+    static void armPunch(ServerPlayer p) {
+        if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
+            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            return;
+        }
+        long until = p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D);
+        PUNCH_ARMED.put(p.getUUID(), until);
+        bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
+    }
+
+    static void throwOrb(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Long ready = THROW_READY.get(p.getUUID());
+        if (ready != null && now < ready) {
+            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
+            return;
+        }
+        if (!TimeMagic.canAfford(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get())) {
+            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            return;
+        }
+        TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
+        THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
+        StasisOrb orb = new StasisOrb(p.level(), p);
+        orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);
+        p.level().addFreshEntity(orb);
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_PEARL_THROW, SoundSource.PLAYERS, 0.8F, 1.3F);
+    }
+
+    /** O soco armado congela o alvo (o golpe em si continua normal). */
+    private static void onAttack(AttackEntityEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof LivingEntity target)) return;
+        Long until = PUNCH_ARMED.get(p.getUUID());
+        if (until == null) return;
+        PUNCH_ARMED.remove(p.getUUID());
+        if (p.level().getGameTime() > until) return;                          // passou do tempo
+        if (target.hasEffect(ChronoBubble.STASIS)) return;
+        if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
+            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            return;
+        }
+        TimeMagic.spend(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get());
+        target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, stasisTicks()), p);
+    }
+
+    // ---------- avisos aos clientes e IA ----------
+
+    private static void send(LivingEntity e, int ticks) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Payloads.Stasis(e.getId(), ticks));
+    }
+
+    private static boolean isStasis(MobEffectInstance inst) {
+        return inst != null && inst.getEffect().is(ChronoBubble.STASIS);
+    }
+
+    private static void onEffectAdded(MobEffectEvent.Added event) {
+        LivingEntity e = event.getEntity();
+        if (e.level().isClientSide() || !isStasis(event.getEffectInstance())) return;
+        send(e, event.getEffectInstance().getDuration());
+        if (e instanceof Mob mob && !mob.isNoAi()) {
+            mob.setNoAi(true);
+            mob.setData(ChronoBubble.FROZE_AI, Boolean.TRUE);
+        }
+        if (event.getOldEffectInstance() == null) {
+            e.level().playSound(null, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), ChronoBubble.STASIS_START.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
+    }
+
+    private static void ended(LivingEntity e, boolean sound) {
+        send(e, 0);
+        if (e instanceof Mob mob && Boolean.TRUE.equals(mob.getData(ChronoBubble.FROZE_AI))) {
+            mob.setNoAi(false);
+            mob.removeData(ChronoBubble.FROZE_AI);
+        }
+        if (sound) {
+            e.level().playSound(null, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), ChronoBubble.STASIS_END.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
+    }
+
+    private static void onEffectExpired(MobEffectEvent.Expired event) {
+        if (!event.getEntity().level().isClientSide() && isStasis(event.getEffectInstance())) ended(event.getEntity(), true);
+    }
+
+    private static void onEffectRemoved(MobEffectEvent.Remove event) {
+        if (!event.getEntity().level().isClientSide() && event.getEffect().is(ChronoBubble.STASIS)) {
+            ended(event.getEntity(), false);
+        }
+    }
+
+    /** Quem passa a ver uma entidade já congelada recebe o estado dela. */
+    private static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
+        MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);
+        if (inst != null) PacketDistributor.sendToPlayer(viewer, new Payloads.Stasis(target.getId(), inst.getDuration()));
+    }
+
+    /** Golpe num alvo congelado: avisa de que lado veio, para a bolha fazer uma onda. */
+    private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide() || !target.hasEffect(ChronoBubble.STASIS)) return;
+        Vec3 from = sourcePosition(event.getSource());
+        if (from == null) return;
+        long now = target.level().getGameTime();
+        Long last = LAST_RIPPLE.get(target.getId());
+        if (last != null && now - last < 2) return;
+        LAST_RIPPLE.put(target.getId(), now);
+        if (LAST_RIPPLE.size() > 512) LAST_RIPPLE.values().removeIf(t -> now - t > 200);
+        Vec3 dir = from.subtract(target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D));
+        if (dir.lengthSqr() < 1.0E-6D) return;
+        dir = dir.normalize();
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new Payloads.Ripple(target.getId(), (float) dir.x, (float) dir.y, (float) dir.z));
+    }
+
+    private static Vec3 sourcePosition(DamageSource source) {
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof LivingEntity) return direct.getEyePosition();
+        if (direct != null) return direct.position();
+        Entity cause = source.getEntity();
+        return cause == null ? null : cause.getEyePosition();
+    }
+
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        PUNCH_ARMED.remove(event.getEntity().getUUID());
+        THROW_READY.remove(event.getEntity().getUUID());
+    }
+}

@@ -1,0 +1,110 @@
+package com.gabriel.chronobubble.client;
+
+import com.gabriel.chronobubble.ChronoBubble;
+import com.gabriel.chronobubble.Config;
+import com.gabriel.chronobubble.Payloads;
+import com.gabriel.chronobubble.TimeData;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Entrada do cliente: tecla do Chrono Stasis, HUD de mana e Time, desenho das bolhas e pacotes do servidor. */
+@Mod(value = ChronoBubble.MODID, dist = Dist.CLIENT)
+public final class ChronoBubbleClient {
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ChronoBubble.id("main"));
+    /** Chrono Stasis: aperta para armar o soco; com Shift, arremessa a esfera. */
+    public static final KeyMapping STASIS_KEY = new KeyMapping("key.chrono_bubble.stasis", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Z, CATEGORY);
+
+    public ChronoBubbleClient(IEventBus modBus) {
+        modBus.addListener((RegisterKeyMappingsEvent e) -> {
+            e.registerCategory(CATEGORY);
+            e.register(STASIS_KEY);
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
+        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(ChronoBubble.id("time_hud"), ChronoBubbleClient::renderHud));
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
+            e.register(Payloads.Stasis.TYPE, (p, ctx) -> ClientStasis.set(p.entityId(), p.ticks()));
+            e.register(Payloads.Ripple.TYPE, (p, ctx) -> ClientStasis.addRipple(p.entityId(), p.dx(), p.dy(), p.dz()));
+        });
+
+        IEventBus game = NeoForge.EVENT_BUS;
+        game.addListener((ClientTickEvent.Post e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(mc.player.isShiftKeyDown()));
+        });
+        game.addListener(ChronoBubbleClient::onSubmitGeometry);
+        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientStasis.clear());
+        game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
+    }
+
+    /** Bolhas de todas as entidades congeladas e os cacos das que acabaram. */
+    private static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        LevelRenderState state = event.getLevelRenderState();
+        float partial = state.worldPartialTicks;
+        Vec3 cam = state.cameraRenderState.pos;
+        float camYaw = state.cameraRenderState.yRot;
+        PoseStack stack = event.getPoseStack();
+        float worldNow = mc.level.getGameTime() + partial;
+
+        for (int id : ClientStasis.frozenIds()) {
+            Entity e = mc.level.getEntity(id);
+            if (e == null || !ClientStasis.isFrozen(e)) continue;
+            float radius = BubbleRenderer.radius(e.getBbWidth(), e.getBbHeight()) * ClientStasis.scale(e, partial);
+            if (radius < 0.02F) continue;
+            Vec3 pos = e.getPosition(partial);
+            float time = e.tickCount + partial;
+            stack.pushPose();
+            stack.translate(pos.x - cam.x, pos.y + e.getBbHeight() * 0.5D - cam.y, pos.z - cam.z);
+            float pulse = 1.0F + 0.015F * (float) Math.sin(time * 0.15F);
+            BubbleRenderer.submit(stack, event.getSubmitNodeCollector(), radius * pulse, 1.0F, time, BubbleRenderer.MOB_BAND, id,
+                    camYaw, ClientStasis.entryProgress(e, partial), ClientStasis.ripples(e, worldNow), worldNow);
+            stack.popPose();
+        }
+        ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+    }
+
+    /** Barras de mana (azul) e Time (dourado) no canto da tela. */
+    private static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!Config.SHOW_HUD.get() || mc.player == null) return;
+        TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
+        Font font = mc.font;
+        int x = 6, y = 6, w = 90;
+        float maxMana = Config.f(Config.MAX_MANA);
+        int maxTime = Config.MAX_TIME.get();
+        g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
+        bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
+        g.text(font, Component.translatable("hud.chrono_bubble.time", d.time(), maxTime), x, y + 18, 0xFFFFD98A, true);
+        bar(g, x, y + 28, w, d.time() / (float) maxTime, 0xFFE8B23A);
+    }
+
+    private static void bar(GuiGraphicsExtractor g, int x, int y, int w, float fraction, int color) {
+        g.fill(x, y, x + w, y + 4, 0x90000000);
+        g.fill(x, y, x + Math.round(w * Math.max(0.0F, Math.min(1.0F, fraction))), y + 4, color);
+    }
+}

@@ -1,0 +1,66 @@
+package com.gabriel.chronobubble;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.function.Supplier;
+
+/** ChronoBubble (26.3): magia de Tempo independente, sem o Block Clover. */
+@Mod(ChronoBubble.MODID)
+public class ChronoBubble {
+    public static final String MODID = "chrono_bubble";
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+
+    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    public static final DeferredHolder<MobEffect, ChronoStasisEffect> STASIS = EFFECTS.register("chrono_stasis", ChronoStasisEffect::new);
+
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
+    public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
+            StasisOrb::new, MobCategory.MISC, b -> b.sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
+
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    public static final DeferredHolder<SoundEvent, SoundEvent> STASIS_START = SOUNDS.register("stasis_start",
+            () -> SoundEvent.createVariableRangeEvent(id("stasis_start")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> STASIS_END = SOUNDS.register("stasis_end",
+            () -> SoundEvent.createVariableRangeEvent(id("stasis_end")));
+
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+    /** Mana e Time do jogador: salvos, copiados ao morrer e enviados só para o próprio jogador. */
+    public static final Supplier<AttachmentType<TimeData>> TIME_DATA = ATTACHMENTS.register("time_data",
+            () -> AttachmentType.builder(() -> TimeData.EMPTY)
+                    .serialize(TimeData.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, to) -> holder == to, TimeData.STREAM_CODEC)
+                    .build());
+    /** Marca no mob: "fui eu que desliguei a IA dele" (só então ela é religada). */
+    public static final Supplier<AttachmentType<Boolean>> FROZE_AI = ATTACHMENTS.register("froze_ai",
+            () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
+
+    public ChronoBubble(IEventBus modBus, ModContainer container) {
+        EFFECTS.register(modBus);
+        ENTITIES.register(modBus);
+        SOUNDS.register(modBus);
+        ATTACHMENTS.register(modBus);
+        container.registerConfig(ModConfig.Type.SYNCED, Config.SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
+        modBus.addListener(Payloads::register);
+        ServerEvents.register(NeoForge.EVENT_BUS);
+    }
+}
