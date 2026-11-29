@@ -103,6 +103,7 @@ public final class ServerEvents {
         }
         TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
         THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STASIS, Config.THROW_COOLDOWN_TICKS.get());
         StasisOrb orb = new StasisOrb(p.level(), p);
         orb.sustained = sustained;
         orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);

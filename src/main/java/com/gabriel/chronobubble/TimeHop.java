@@ -42,6 +42,7 @@ public final class TimeHop {
         }
         TimeMagic.spend(p, Config.f(Config.HOP_MANA), Config.HOP_TIME.get());
         READY.put(p.getUUID(), now + Config.HOP_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.HOP, Config.HOP_COOLDOWN_TICKS.get());
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Ghost(from.x, from.y + p.getBbHeight() * 0.5D, from.z,

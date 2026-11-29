@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "3";
+    public static final String VERSION = "4";
 
     private Payloads() {
     }
@@ -97,6 +97,23 @@ public final class Payloads {
         }
     }
 
+    /** Servidor -> cliente: uma magia entrou em recarga por {@code ticks} (para a combat bar). */
+    public record Cooldown(int spell, int ticks) implements CustomPacketPayload {
+        public static final Type<Cooldown> TYPE = new Type<>(ChronoBubble.id("cooldown"));
+        public static final StreamCodec<ByteBuf, Cooldown> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Cooldown::spell, ByteBufCodecs.VAR_INT, Cooldown::ticks, Cooldown::new);
+
+        @Override
+        public Type<Cooldown> type() {
+            return TYPE;
+        }
+    }
+
+    /** Avisa o pr\u00f3prio jogador de que uma magia entrou em recarga. */
+    static void cooldown(ServerPlayer p, int spell, int ticks) {
+        if (ticks > 0) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Cooldown(spell, ticks));
+    }
+
     static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar(VERSION);
         r.playToClient(Stasis.TYPE, Stasis.CODEC);
@@ -107,6 +124,7 @@ public final class Payloads {
         }));
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
+        r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
     }
 
     private static void onCast(Cast cast, IPayloadContext ctx) {

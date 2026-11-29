@@ -30,5 +30,8 @@
   "msg.chrono_bubble.grigora_hit": "Grigora congelou %s alvo(s).",
   "msg.chrono_bubble.sustain_on": "Sustentado: segurando %s alvo(s). Solte a tecla para soltar.",
   "msg.chrono_bubble.sustain_off": "Sustentado terminou.",
-  "msg.chrono_bubble.sustain_no_mana": "Sustentado terminou: sem mana."
+  "msg.chrono_bubble.sustain_no_mana": "Sustentado terminou: sem mana.",
+  "key.chrono_bubble.combat": "Modo de combate (combat bar)",
+  "msg.chrono_bubble.combat_on": "Modo de combate: as teclas 1 a 5 lançam as magias.",
+  "msg.chrono_bubble.combat_off": "Modo de combate desligado."
 }

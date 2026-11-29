@@ -30,5 +30,8 @@
   "msg.chrono_bubble.grigora_hit": "Grigora froze %s target(s).",
   "msg.chrono_bubble.sustain_on": "Sustained: holding %s target(s). Release the key to let go.",
   "msg.chrono_bubble.sustain_off": "Sustained ended.",
-  "msg.chrono_bubble.sustain_no_mana": "Sustained ended: out of mana."
+  "msg.chrono_bubble.sustain_no_mana": "Sustained ended: out of mana.",
+  "key.chrono_bubble.combat": "Combat mode (combat bar)",
+  "msg.chrono_bubble.combat_on": "Combat mode: keys 1 to 5 cast your spells.",
+  "msg.chrono_bubble.combat_off": "Combat mode off."
 }
