@@ -15,6 +15,8 @@ public class StasisOrb extends ThrowableProjectile {
     private static final int MAX_LIFE_TICKS = 60;
     /** true = esfera do Time Steal (drena vida e d\u00e1 Time) em vez de congelar. */
     boolean steal;
+    /** true = sustentada (Alt): o alvo fica preso enquanto quem arremessou segura a tecla. */
+    boolean sustained;
 
     public StasisOrb(EntityType<? extends StasisOrb> type, Level level) {
         super(type, level);
@@ -48,6 +50,11 @@ public class StasisOrb extends ThrowableProjectile {
         if (!(e instanceof LivingEntity target) || e == getOwner()) return;
         if (steal) {
             if (getOwner() instanceof net.minecraft.server.level.ServerPlayer p) TimeSteal.orbHit(p, target);
+            return;
+        }
+        if (sustained && getOwner() instanceof net.minecraft.server.level.ServerPlayer p) {
+            target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, 30), p);
+            if (Sustain.holds(p, Payloads.STASIS)) Sustain.begin(p, Payloads.STASIS, java.util.List.of(target));
             return;
         }
         if (!target.hasEffect(ChronoBubble.STASIS)) {

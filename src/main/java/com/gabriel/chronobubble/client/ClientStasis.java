@@ -104,7 +104,24 @@ public final class ClientStasis {
         return list;
     }
 
+    // ---------- zona do tempo ----------
+
+    /** id do jogador -> tick em que a zona ligou. */
+    private static final Map<Integer, Long> ZONES = new HashMap<>();
+
+    static void setZone(int entityId, boolean on) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        if (on) ZONES.putIfAbsent(entityId, mc.level.getGameTime());
+        else ZONES.remove(entityId);
+    }
+
+    static Map<Integer, Long> zones() {
+        return ZONES;
+    }
+
     static void clear() {
+        ZONES.clear();
         TIMES.clear();
         RIPPLES.clear();
         ClientShatter.clear();

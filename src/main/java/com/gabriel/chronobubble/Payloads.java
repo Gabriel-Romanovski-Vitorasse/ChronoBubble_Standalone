@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "2";
+    public static final String VERSION = "3";
 
     private Payloads() {
     }
@@ -45,7 +45,7 @@ public final class Payloads {
     }
 
     /** Magias e modificadores do pacote {@link Cast}. */
-    public static final int STASIS = 0, STEAL = 1;
+    public static final int STASIS = 0, STEAL = 1, HOP = 2, ZONE = 3, GRIGORA = 4;
     public static final int NORMAL = 0, SHIFT = 1, ALT = 2;
 
     /** Cliente -> servidor: a tecla de uma magia foi apertada, sozinha, com Shift ou com Alt. */
@@ -60,18 +60,68 @@ public final class Payloads {
         }
     }
 
+    /** Cliente -> servidor: a tecla de uma magia foi apertada ou solta (para o sustentado). */
+    public record Hold(int spell, boolean down) implements CustomPacketPayload {
+        public static final Type<Hold> TYPE = new Type<>(ChronoBubble.id("hold"));
+        public static final StreamCodec<ByteBuf, Hold> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Hold::spell, ByteBufCodecs.BOOL, Hold::down, Hold::new);
+
+        @Override
+        public Type<Hold> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: a zona do tempo deste jogador ligou ou desligou. */
+    public record Zone(int entityId, boolean on) implements CustomPacketPayload {
+        public static final Type<Zone> TYPE = new Type<>(ChronoBubble.id("zone"));
+        public static final StreamCodec<ByteBuf, Zone> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Zone::entityId, ByteBufCodecs.BOOL, Zone::on, Zone::new);
+
+        @Override
+        public Type<Zone> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: bolha-fantasma do Time Hop, que se parte no lugar de onde o jogador saiu. */
+    public record Ghost(double x, double y, double z, float radius) implements CustomPacketPayload {
+        public static final Type<Ghost> TYPE = new Type<>(ChronoBubble.id("ghost"));
+        public static final StreamCodec<ByteBuf, Ghost> CODEC = StreamCodec.composite(
+                ByteBufCodecs.DOUBLE, Ghost::x, ByteBufCodecs.DOUBLE, Ghost::y, ByteBufCodecs.DOUBLE, Ghost::z,
+                ByteBufCodecs.FLOAT, Ghost::radius, Ghost::new);
+
+        @Override
+        public Type<Ghost> type() {
+            return TYPE;
+        }
+    }
+
     static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar(VERSION);
         r.playToClient(Stasis.TYPE, Stasis.CODEC);
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
+        r.playToServer(Hold.TYPE, Hold.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) Sustain.hold(p, h.spell(), h.down());
+        }));
+        r.playToClient(Zone.TYPE, Zone.CODEC);
+        r.playToClient(Ghost.TYPE, Ghost.CODEC);
     }
 
     private static void onCast(Cast cast, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
             if (cast.spell() == STASIS) {
-                if (cast.mode() == SHIFT) ServerEvents.throwOrb(p); else ServerEvents.armPunch(p);
+                if (cast.mode() == SHIFT) ServerEvents.throwOrb(p, false);
+                else if (cast.mode() == ALT) ServerEvents.throwOrb(p, true);
+                else ServerEvents.armPunch(p);
+            } else if (cast.spell() == HOP) {
+                TimeHop.cast(p);
+            } else if (cast.spell() == ZONE) {
+                ChronoZone.toggle(p);
+            } else if (cast.spell() == GRIGORA) {
+                Sustain.grigora(p, cast.mode() == ALT);
             } else if (cast.spell() == STEAL) {
                 if (cast.mode() == SHIFT) TimeSteal.throwOrb(p);
                 else if (cast.mode() == ALT) TimeRot.cast(p);
