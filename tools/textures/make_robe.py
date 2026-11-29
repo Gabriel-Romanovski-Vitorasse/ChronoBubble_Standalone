@@ -40,8 +40,8 @@ robe.paste(arm, (40, 16))
 # estrela na testa (frente da cabeça = x 8..16, y 8..16 do layout); centro no pixel azul da skin
 STAR_DARK, STAR_MID, STAR_LIGHT = (29, 35, 84, 255), (58, 70, 130, 255), (150, 170, 225, 255)
 cx, cy = 14, 10
-for (dx, dy), col in {(0, 0): STAR_LIGHT, (-1, 0): STAR_MID, (1, 0): STAR_MID, (0, -1): STAR_MID, (0, 1): STAR_MID,
-                      (0, -2): STAR_DARK, (-2, 0): STAR_DARK}.items():
+# estrela pequena: centro claro e 4 pontas de 1 pixel (3x3), metade da primeira vers\u00e3o
+for (dx, dy), col in {(0, 0): STAR_LIGHT, (-1, 0): STAR_DARK, (1, 0): STAR_DARK, (0, -1): STAR_DARK, (0, 1): STAR_DARK}.items():
     if 8 <= cx + dx < 16:
         robe.putpixel((cx + dx, cy + dy), col)
 
