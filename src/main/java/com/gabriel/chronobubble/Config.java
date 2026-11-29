@@ -130,7 +130,7 @@ public final class Config {
         GRIGORA_TIME = s.comment("Time gasto").defineInRange("time", 60, 0, 1000000);
         GRIGORA_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 200, 0, 72000);
         s.pop();
-        s.comment("Sustentado (Alt + Chrono Stasis arremessado, Alt + Grigora): segura os alvos congelados enquanto a tecla estiver apertada").push("sustain");
+        s.comment("Sustentado (Alt + Chrono Stasis arremessado, Alt + Grigora): os alvos ficam congelados at\u00e9 desligar a combat bar, lan\u00e7ar de novo com Alt ou acabar a mana (que n\u00e3o regenera enquanto durar)").push("sustain");
         SUSTAIN_MANA_PER_SECOND = s.comment("Mana gasta por segundo por alvo segurado").defineInRange("mana_per_second", 5.0, 0.0, 10000.0);
         SUSTAIN_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima at\u00e9 o alvo (blocos)").defineInRange("range", 24.0, 2.0, 128.0);
         s.pop();

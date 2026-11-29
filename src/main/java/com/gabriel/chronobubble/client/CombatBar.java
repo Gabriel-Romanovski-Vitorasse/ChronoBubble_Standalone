@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Combat bar: com o modo de combate ligado (tecla R), as teclas 1 a 5 lançam as magias dos slots em vez de trocar o
- * item da hotbar. Shift e Alt continuam valendo; segurar a tecla do slot mantém o sustentado. A barra é uma coluna
+ * item da hotbar. Shift e Alt continuam valendo; o sustentado (Alt) fica até desligar a combat bar. A barra é uma coluna
  * na borda direita da tela com o ícone de cada magia, o número da tecla e a recarga.
  */
 public final class CombatBar {
@@ -23,7 +23,8 @@ public final class CombatBar {
     /** Tick do mundo em que a recarga de cada magia termina, e quanto ela durava (para desenhar o "relógio"). */
     private static final long[] COOLDOWN_END = new long[5];
     private static final int[] COOLDOWN_LENGTH = new int[5];
-    private static final boolean[] HELD = new boolean[5];
+    /** Sustentados ativos (o servidor avisa): o slot fica aceso. */
+    private static final boolean[] SUSTAINING = new boolean[5];
 
     private CombatBar() {
     }
@@ -42,13 +43,13 @@ public final class CombatBar {
             mc.player.sendOverlayMessage(Component.translatable(active ? "msg.chrono_bubble.combat_on" : "msg.chrono_bubble.combat_off")
                     .withStyle(active ? ChatFormatting.AQUA : ChatFormatting.GRAY));
         }
-        if (!active) releaseAll();
+        if (!active) ClientPacketDistributor.sendToServer(new Payloads.Release(-1));   // desligar solta os sustentados
     }
 
     static void reset() {
         active = false;
         java.util.Arrays.fill(COOLDOWN_END, 0L);
-        java.util.Arrays.fill(HELD, false);
+        java.util.Arrays.fill(SUSTAINING, false);
     }
 
     static void cooldown(int spell, int ticks) {
@@ -65,8 +66,6 @@ public final class CombatBar {
     static void beforeTick(Minecraft mc, int mode) {
         if (active && !TimeMagic.awakened(mc.player)) toggle(mc);          // perdeu a magia (comando forget): desliga
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
-        boolean screen = mc.gui.screen() != null;
-        boolean[] held = new boolean[5];
         java.util.List<Integer> casts = new java.util.ArrayList<>();
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
             KeyMapping key = mc.options.keyHotbarSlots[i];
@@ -74,25 +73,12 @@ public final class CombatBar {
             while (key.consumeClick()) {
                 if (slots[i] >= 0) casts.add(slots[i]);
             }
-            if (slots[i] >= 0 && !screen && key.isDown()) held[slots[i]] = true;
         }
-        // primeiro "tecla segurada", depois a magia: o servidor precisa saber que est\u00e1 segurando quando o sustentado come\u00e7a
-        for (int spell : new int[] { Payloads.STASIS, Payloads.GRIGORA }) setHeld(spell, held[spell]);
         for (int spell : casts) ClientPacketDistributor.sendToServer(new Payloads.Cast(spell, mode));
     }
 
-    private static void setHeld(int spell, boolean down) {
-        if (HELD[spell] == down) return;
-        HELD[spell] = down;
-        ChronoBubbleClient.reportHold(spell, CombatBar.class);
-    }
-
-    static boolean held(int spell) {
-        return HELD[spell];
-    }
-
-    private static void releaseAll() {
-        for (int s = 0; s < HELD.length; s++) setHeld(s, false);
+    static void sustaining(int spell, boolean on) {
+        if (spell >= 0 && spell < SUSTAINING.length) SUSTAINING[spell] = on;
     }
 
     // ---------- desenho ----------
@@ -120,7 +106,7 @@ public final class CombatBar {
         boolean zoneOn = ClientStasis.zones().containsKey(mc.player.getId());
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
             int y = y0 + i * (SLOT + GAP), spell = slots[i];
-            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && HELD[spell];
+            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && SUSTAINING[spell];
             g.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, lit ? 0xFF7FD4FF : 0xFF2A3A55);
             g.fill(x, y, x + SLOT, y + SLOT, 0xC0101826);
             if (spell >= 0) {

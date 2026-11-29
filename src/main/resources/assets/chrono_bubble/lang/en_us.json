@@ -28,7 +28,7 @@
   "msg.chrono_bubble.zone_off": "Time zone off.",
   "msg.chrono_bubble.zone_no_mana": "The time zone turned off: out of mana.",
   "msg.chrono_bubble.grigora_hit": "Grigora froze %s target(s).",
-  "msg.chrono_bubble.sustain_on": "Sustained: holding %s target(s). Release the key to let go.",
+  "msg.chrono_bubble.sustain_on": "Sustained: %s target(s) frozen. Turn off the combat bar (or cast it again with Alt) to let go.",
   "msg.chrono_bubble.sustain_off": "Sustained ended.",
   "msg.chrono_bubble.sustain_no_mana": "Sustained ended: out of mana.",
   "key.chrono_bubble.combat": "Combat mode (combat bar)",
@@ -56,7 +56,7 @@
   "spell.chrono_bubble.stasis.desc": "Stops the target's time inside a bubble: it can't move, jump or fly until the bubble bursts.",
   "spell.chrono_bubble.stasis.normal": "Arms your punch for %s s. The next hit freezes the target for %s s. Cost: %s mana and %s Time.",
   "spell.chrono_bubble.stasis.shift": "Throws the time orb; whoever it hits is frozen. Cost: %s mana and %s Time. Cooldown: %s s.",
-  "spell.chrono_bubble.stasis.alt": "Sustained orb: the target stays frozen while you hold the key. Spends %s mana per second per target, up to %s blocks away.",
+  "spell.chrono_bubble.stasis.alt": "Sustained orb: the target stays frozen until you turn off the combat bar, cast it again with Alt or run out of mana. Spends %s mana per second per target (mana doesn't regenerate meanwhile), up to %s blocks away.",
   "spell.chrono_bubble.stasis.aging": "If the bubble ends on its own, you pay %s Time per health point of the target and its time moves forward. If your Time covers all its health, it turns to dust. Bosses only take damage.",
   "spell.chrono_bubble.steal.name": "Time Steal",
   "spell.chrono_bubble.steal.desc": "Steals the target's lifetime and turns it into Time for you.",
@@ -72,5 +72,5 @@
   "spell.chrono_bubble.grigora.name": "Chrono Stasis Grigora",
   "spell.chrono_bubble.grigora.desc": "Stops the time of everyone around you at once.",
   "spell.chrono_bubble.grigora.normal": "Freezes every creature within %s blocks for %s s. Cost: %s mana and %s Time. Cooldown: %s s.",
-  "spell.chrono_bubble.grigora.alt": "Sustained: the targets stay frozen while you hold the key, spending %s mana per second per target."
+  "spell.chrono_bubble.grigora.alt": "Sustained: the targets stay frozen until you turn off the combat bar, cast it again with Alt or run out of mana. Spends %s mana per second per target, and mana doesn't regenerate meanwhile."
 }

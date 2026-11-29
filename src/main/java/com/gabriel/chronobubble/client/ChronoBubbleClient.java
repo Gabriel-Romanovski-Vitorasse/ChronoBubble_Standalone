@@ -59,7 +59,6 @@ public final class ChronoBubbleClient {
     private static final float ZONE_FADE = 0.6F, ZONE_BAND = 0.06F;
     /** Graus por tick que a faixa da zona gira sozinha em volta do jogador. */
     private static final float ZONE_TURN = 0.4F;
-    private static boolean holdStasis, holdGrigora;
 
     public ChronoBubbleClient(IEventBus modBus) {
         TimeGrimoire.openMenu = ChronoBubbleClient::openMenu;
@@ -83,6 +82,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Stasis.TYPE, (p, ctx) -> ClientStasis.set(p.entityId(), p.ticks()));
             e.register(Payloads.Ripple.TYPE, (p, ctx) -> ClientStasis.addRipple(p.entityId(), p.dx(), p.dy(), p.dz()));
             e.register(Payloads.Cooldown.TYPE, (p, ctx) -> CombatBar.cooldown(p.spell(), p.ticks()));
+            e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Ghost.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
@@ -104,11 +104,6 @@ public final class ChronoBubbleClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             int mode = castMode(mc);
-            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta).
-            // Vai antes da magia, para o sustentado j\u00e1 come\u00e7ar "segurado".
-            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
-            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
-            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
             while (HOP_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.HOP, mode));
@@ -137,20 +132,6 @@ public final class ChronoBubbleClient {
 
     private static int castMode(Minecraft mc) {
         return mc.hasAltDown() ? Payloads.ALT : (mc.player.isShiftKeyDown() ? Payloads.SHIFT : Payloads.NORMAL);
-    }
-
-    private static final boolean[] LAST_HOLD = new boolean[5];
-
-    /**
-     * A magia est\u00e1 "segurada" se a tecla direta OU a tecla do slot na combat bar estiver apertada; avisa o servidor
-     * s\u00f3 quando o resultado muda.
-     */
-    static void reportHold(int spell, Object from) {
-        boolean direct = spell == Payloads.STASIS ? holdStasis : spell == Payloads.GRIGORA && holdGrigora;
-        boolean now = direct || CombatBar.held(spell);
-        if (LAST_HOLD[spell] == now) return;
-        LAST_HOLD[spell] = now;
-        ClientPacketDistributor.sendToServer(new Payloads.Hold(spell, now));
     }
 
     /** Bolhas de todas as entidades congeladas e os cacos das que acabaram. */

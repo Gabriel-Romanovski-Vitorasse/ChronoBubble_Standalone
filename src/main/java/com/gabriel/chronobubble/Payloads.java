@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "5";
+    public static final String VERSION = "6";
 
     private Payloads() {
     }
@@ -60,14 +60,25 @@ public final class Payloads {
         }
     }
 
-    /** Cliente -> servidor: a tecla de uma magia foi apertada ou solta (para o sustentado). */
-    public record Hold(int spell, boolean down) implements CustomPacketPayload {
-        public static final Type<Hold> TYPE = new Type<>(ChronoBubble.id("hold"));
-        public static final StreamCodec<ByteBuf, Hold> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Hold::spell, ByteBufCodecs.BOOL, Hold::down, Hold::new);
+    /** Cliente -> servidor: soltar o sustentado de uma magia ({@code -1} = todos; ao desligar a combat bar). */
+    public record Release(int spell) implements CustomPacketPayload {
+        public static final Type<Release> TYPE = new Type<>(ChronoBubble.id("release"));
+        public static final StreamCodec<ByteBuf, Release> CODEC = ByteBufCodecs.VAR_INT.map(Release::new, Release::spell);
 
         @Override
-        public Type<Hold> type() {
+        public Type<Release> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: um sustentado do jogador come\u00e7ou ou acabou (acende o slot na combat bar). */
+    public record Sustaining(int spell, boolean on) implements CustomPacketPayload {
+        public static final Type<Sustaining> TYPE = new Type<>(ChronoBubble.id("sustaining"));
+        public static final StreamCodec<ByteBuf, Sustaining> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Sustaining::spell, ByteBufCodecs.BOOL, Sustaining::on, Sustaining::new);
+
+        @Override
+        public Type<Sustaining> type() {
             return TYPE;
         }
     }
@@ -119,9 +130,10 @@ public final class Payloads {
         r.playToClient(Stasis.TYPE, Stasis.CODEC);
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
-        r.playToServer(Hold.TYPE, Hold.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer p && (!h.down() || TimeMagic.awakened(p))) Sustain.hold(p, h.spell(), h.down());
+        r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());
         }));
+        r.playToClient(Sustaining.TYPE, Sustaining.CODEC);
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
@@ -133,6 +145,11 @@ public final class Payloads {
             if (!TimeMagic.awakened(p)) {
                 p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
+                return;
+            }
+            // lan\u00e7ar de novo com Alt um sustentado que j\u00e1 est\u00e1 ativo solta ele
+            if (cast.mode() == ALT && (cast.spell() == STASIS || cast.spell() == GRIGORA) && Sustain.active(p, cast.spell())) {
+                Sustain.stop(p, cast.spell());
                 return;
             }
             if (cast.spell() == STASIS) {

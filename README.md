@@ -41,7 +41,8 @@ desliga.
 | 4 | Zona do tempo (liga/desliga) |
 | 5 | Chrono Stasis Grigora · Alt: sustentado |
 
-- Segurar a tecla do slot mantém o sustentado (Alt + 1 na esfera, Alt + 5 no Grigora).
+- O sustentado (Alt + 1 na esfera, Alt + 5 no Grigora) fica sozinho até você desligar a combat bar (R), lançar o
+  mesmo sustentado de novo com Alt ou acabar a mana; o slot fica aceso enquanto ele durar.
 - A recarga aparece escurecendo o ícone; a zona ligada e o sustentado acendem a borda do slot.
 - A barra fica em `combat_bar_position` (`right` = borda direita, `left` = borda esquerda), na config do cliente.
 - A ordem dos slots fica em `combat_slots`, na config do cliente (`stasis`, `steal`, `hop`, `zone`, `grigora`).
@@ -66,9 +67,9 @@ desliga.
   tridentes...). Eles ficam presos numa bolhinha e se desfazem em 2 s. Gasta 3 de mana por segundo e desliga sozinha
   sem mana; desligar solta os projéteis presos.
 - **Grigora** (slot 5): congela todos num raio de 6 blocos (40 de mana, 60 de Time, recarga de 10 s).
-- **Sustentado** (Alt + 1 na esfera, Alt + 5 no Grigora): os alvos ficam congelados enquanto você segura a tecla,
-  gastando 5 de mana por segundo por alvo. Soltar a tecla, ficar sem mana ou o alvo se afastar mais de 24 blocos
-  solta. O sustentado e o Grigora não avançam o tempo no fim.
+- **Sustentado** (Alt + 1 na esfera, Alt + 5 no Grigora): depois de lançado, os alvos ficam congelados sem precisar
+  segurar nada, gastando 5 de mana por segundo por alvo (a mana não volta enquanto durar). Desligar a combat bar,
+  lançar o mesmo sustentado de novo com Alt, ficar sem mana ou o alvo morrer/se afastar mais de 24 blocos solta. O sustentado e o Grigora não avançam o tempo no fim.
 - **Tempo avançado:** quando o Chrono Stasis acaba sozinho, quem congelou paga 3 de Time por ponto de vida do alvo.
   Se o Time cobre a vida toda, o alvo vira pó; se não, leva o dano que o Time pagou. Chefes (Wither, Ender Dragon) só
   levam até 20% da vida máxima e nunca morrem por isso. Tirar o efeito antes (leite) não avança o tempo.
