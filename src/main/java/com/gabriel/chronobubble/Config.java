@@ -43,6 +43,23 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue AGING_PLAYERS;
     public static final ModConfigSpec.DoubleValue AGING_TIME_PER_HP;
     public static final ModConfigSpec.DoubleValue AGING_BOSS_FRACTION;
+    // ---- Time Hop ----
+    public static final ModConfigSpec.DoubleValue HOP_DISTANCE;
+    public static final ModConfigSpec.DoubleValue HOP_MANA;
+    public static final ModConfigSpec.IntValue HOP_TIME;
+    public static final ModConfigSpec.IntValue HOP_COOLDOWN_TICKS;
+    // ---- zona ----
+    public static final ModConfigSpec.DoubleValue ZONE_RADIUS;
+    public static final ModConfigSpec.DoubleValue ZONE_MANA_PER_SECOND;
+    public static final ModConfigSpec.IntValue ZONE_DISSOLVE_TICKS;
+    // ---- Grigora ----
+    public static final ModConfigSpec.DoubleValue GRIGORA_RADIUS;
+    public static final ModConfigSpec.DoubleValue GRIGORA_MANA;
+    public static final ModConfigSpec.IntValue GRIGORA_TIME;
+    public static final ModConfigSpec.IntValue GRIGORA_COOLDOWN_TICKS;
+    // ---- sustentado ----
+    public static final ModConfigSpec.DoubleValue SUSTAIN_MANA_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue SUSTAIN_RANGE;
     // ---- visual ----
     public static final ModConfigSpec.BooleanValue BUBBLE_ENTRY;
     public static final ModConfigSpec.BooleanValue BUBBLE_RIPPLES;
@@ -83,6 +100,27 @@ public final class Config {
         ROT_SECONDS = s.comment("Dura\u00e7\u00e3o do apodrecimento (s)").defineInRange("rot_seconds", 3.0, 0.5, 60.0);
         ROT_REACH = s.comment("Alcance do apodrecimento (blocos)").defineInRange("rot_reach", 6.0, 1.0, 64.0);
         ROT_COOLDOWN_TICKS = s.comment("Recarga do apodrecimento (ticks)").defineInRange("rot_cooldown_ticks", 100, 0, 6000);
+        s.pop();
+        s.comment("Time Hop (tecla de Time Hop): salto curto no tempo para frente").push("hop");
+        HOP_DISTANCE = s.comment("Dist\u00e2ncia m\u00e1xima do salto (blocos)").defineInRange("distance", 8.0, 1.0, 64.0);
+        HOP_MANA = s.comment("Mana gasta").defineInRange("mana", 10.0, 0.0, 100000.0);
+        HOP_TIME = s.comment("Time gasto").defineInRange("time", 15, 0, 1000000);
+        HOP_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 40, 0, 6000);
+        s.pop();
+        s.comment("Zona do tempo (tecla de zona liga/desliga): esfera em volta do jogador que para os proj\u00e9teis e os desfaz").push("zone");
+        ZONE_RADIUS = s.comment("Raio da zona (blocos)").defineInRange("radius", 4.0, 1.0, 32.0);
+        ZONE_MANA_PER_SECOND = s.comment("Mana gasta por segundo com a zona ligada").defineInRange("mana_per_second", 3.0, 0.0, 10000.0);
+        ZONE_DISSOLVE_TICKS = s.comment("Quanto tempo um proj\u00e9til fica parado antes de se desfazer (ticks)").defineInRange("dissolve_ticks", 40, 1, 6000);
+        s.pop();
+        s.comment("Chrono Stasis Grigora (tecla de Grigora): congela todos em volta; com Alt, sustentado").push("grigora");
+        GRIGORA_RADIUS = s.comment("Raio (blocos)").defineInRange("radius", 6.0, 1.0, 32.0);
+        GRIGORA_MANA = s.comment("Mana gasta").defineInRange("mana", 40.0, 0.0, 100000.0);
+        GRIGORA_TIME = s.comment("Time gasto").defineInRange("time", 60, 0, 1000000);
+        GRIGORA_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 200, 0, 72000);
+        s.pop();
+        s.comment("Sustentado (Alt + Chrono Stasis arremessado, Alt + Grigora): segura os alvos congelados enquanto a tecla estiver apertada").push("sustain");
+        SUSTAIN_MANA_PER_SECOND = s.comment("Mana gasta por segundo por alvo segurado").defineInRange("mana_per_second", 5.0, 0.0, 10000.0);
+        SUSTAIN_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima at\u00e9 o alvo (blocos)").defineInRange("range", 24.0, 2.0, 128.0);
         s.pop();
         s.comment("Tempo avan\u00e7ado: quando o Chrono Stasis acaba sozinho, quem congelou paga Time pela vida do alvo; se o Time cobre a vida toda, o alvo vira p\u00f3. Chefes s\u00f3 levam dano").push("aging");
         AGING_ENABLED = s.define("enabled", true);

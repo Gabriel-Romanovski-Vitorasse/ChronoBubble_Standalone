@@ -45,10 +45,16 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onStartTracking);
         bus.addListener(ServerEvents::onIncomingDamage);
         bus.addListener(ServerEvents::onLogout);
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> TimeRot.tick(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            TimeRot.tick(e.getServer());
+            ChronoZone.tick(e.getServer());
+            Sustain.tick(e.getServer());
+        });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
             TimeAging.clear();
+            ChronoZone.clear();
+            Sustain.clear();
         });
     }
 
@@ -84,7 +90,7 @@ public final class ServerEvents {
         bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
     }
 
-    static void throwOrb(ServerPlayer p) {
+    static void throwOrb(ServerPlayer p, boolean sustained) {
         long now = p.level().getGameTime();
         Long ready = THROW_READY.get(p.getUUID());
         if (ready != null && now < ready) {
@@ -98,6 +104,7 @@ public final class ServerEvents {
         TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
         THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
         StasisOrb orb = new StasisOrb(p.level(), p);
+        orb.sustained = sustained;
         orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);
         p.level().addFreshEntity(orb);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_PEARL_THROW, SoundSource.PLAYERS, 0.8F, 1.3F);
@@ -173,6 +180,7 @@ public final class ServerEvents {
 
     /** Quem passa a ver uma entidade já congelada recebe o estado dela. */
     private static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer v) ChronoZone.sendState(v, event.getTarget());
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
         MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);
         if (inst != null) PacketDistributor.sendToPlayer(viewer, new Payloads.Stasis(target.getId(), inst.getDuration()));
@@ -207,5 +215,8 @@ public final class ServerEvents {
         PUNCH_ARMED.remove(event.getEntity().getUUID());
         THROW_READY.remove(event.getEntity().getUUID());
         TimeSteal.forget(event.getEntity().getUUID());
+        TimeHop.forget(event.getEntity().getUUID());
+        Sustain.forget(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

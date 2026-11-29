@@ -3,9 +3,19 @@
 Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26.3** com **NeoForge 26.3.0.118**
 (Java 25). O ChronoBubble original (addon do Block Clover para 1.16.5) continua no repositório `ChronoBubble_addon`.
 
-> Pronto: mana e Time com HUD · **Chrono Stasis** (soco e esfera) com a bolha animada · **Time Steal** (soco,
-> esfera e apodrecimento) · **tempo avançado** no fim do congelamento.
-> Próximas etapas: Time Hop, zona, Grigora e sustentado · grimório, renascimento e Swallowtail.
+> Pronto: mana e Time com HUD · **Chrono Stasis** (soco, esfera e sustentado) com a bolha animada · **Time Steal**
+> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** · **zona do tempo** · **Grigora**.
+> Próxima etapa: grimório, renascimento e Swallowtail.
+
+| Tecla | Magia |
+|---|---|
+| Z | Chrono Stasis: soco · Shift: arremessa a esfera · Alt: esfera sustentada |
+| X | Time Steal: soco · Shift: esfera que drena vida · Alt: apodrece o alvo na mira |
+| C | Time Hop |
+| V | Zona do tempo (liga/desliga) |
+| G | Chrono Stasis Grigora · Alt: sustentado |
+
+Todas podem ser trocadas em Controles → ChronoBubble.
 
 ## Como funciona
 
@@ -20,6 +30,15 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
     2 de Time (15 de mana, recarga de 3 s).
   - **Alt + X:** o alvo na mira (até 6 blocos) apodrece por 3 s: cinzas, fumaça e lentidão; leva 8 de dano e você
     ganha 20 de Time aos poucos (20 de mana, recarga de 5 s).
+- **Time Hop** (C): salto de até 8 blocos para onde você olha, sem atravessar paredes; no lugar de onde você saiu,
+  uma bolha-fantasma se parte (10 de mana, 15 de Time, recarga de 2 s).
+- **Zona do tempo** (V): esfera de 4 blocos em volta de você que para os projéteis de outros (flechas, bolas de fogo,
+  tridentes...). Eles ficam presos numa bolhinha e se desfazem em 2 s. Gasta 3 de mana por segundo e desliga sozinha
+  sem mana; desligar solta os projéteis presos.
+- **Grigora** (G): congela todos num raio de 6 blocos (40 de mana, 60 de Time, recarga de 10 s).
+- **Sustentado** (Alt + Z na esfera, Alt + G no Grigora): os alvos ficam congelados enquanto você segura a tecla,
+  gastando 5 de mana por segundo por alvo. Soltar a tecla, ficar sem mana ou o alvo se afastar mais de 24 blocos
+  solta. O sustentado e o Grigora não avançam o tempo no fim.
 - **Tempo avançado:** quando o Chrono Stasis acaba sozinho, quem congelou paga 3 de Time por ponto de vida do alvo.
   Se o Time cobre a vida toda, o alvo vira pó; se não, leva o dano que o Time pagou. Chefes (Wither, Ender Dragon) só
   levam até 20% da vida máxima e nunca morrem por isso. Tirar o efeito antes (leite) não avança o tempo.

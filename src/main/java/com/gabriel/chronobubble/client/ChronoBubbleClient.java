@@ -40,11 +40,24 @@ public final class ChronoBubbleClient {
     public static final KeyMapping STEAL_KEY = new KeyMapping("key.chrono_bubble.steal", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_X, CATEGORY);
 
+    public static final KeyMapping HOP_KEY = new KeyMapping("key.chrono_bubble.hop", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_C, CATEGORY);
+    public static final KeyMapping ZONE_KEY = new KeyMapping("key.chrono_bubble.zone", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_V, CATEGORY);
+    public static final KeyMapping GRIGORA_KEY = new KeyMapping("key.chrono_bubble.grigora", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_G, CATEGORY);
+    /** Zona: raio desenhado (o mesmo da regra do servidor, que vem sincronizado). Fade e faixa da bolha grande. */
+    private static final float ZONE_FADE = 0.6F, ZONE_BAND = 0.06F;
+    private static boolean holdStasis, holdGrigora;
+
     public ChronoBubbleClient(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(CATEGORY);
             e.register(STASIS_KEY);
             e.register(STEAL_KEY);
+            e.register(HOP_KEY);
+            e.register(ZONE_KEY);
+            e.register(GRIGORA_KEY);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
@@ -52,6 +65,11 @@ public final class ChronoBubbleClient {
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
             e.register(Payloads.Stasis.TYPE, (p, ctx) -> ClientStasis.set(p.entityId(), p.ticks()));
             e.register(Payloads.Ripple.TYPE, (p, ctx) -> ClientStasis.addRipple(p.entityId(), p.dx(), p.dy(), p.dz()));
+            e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
+            e.register(Payloads.Ghost.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientShatter.burstAt(p.x(), p.y(), p.z(), p.radius(), mc.level.getGameTime());
+            });
         });
 
         IEventBus game = NeoForge.EVENT_BUS;
@@ -61,6 +79,13 @@ public final class ChronoBubbleClient {
             int mode = mc.hasAltDown() ? Payloads.ALT : (mc.player.isShiftKeyDown() ? Payloads.SHIFT : Payloads.NORMAL);
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
+            while (HOP_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.HOP, mode));
+            while (ZONE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.ZONE, mode));
+            while (GRIGORA_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.GRIGORA, mode));
+            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta)
+            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
+            if (s != holdStasis) { holdStasis = s; ClientPacketDistributor.sendToServer(new Payloads.Hold(Payloads.STASIS, s)); }
+            if (g != holdGrigora) { holdGrigora = g; ClientPacketDistributor.sendToServer(new Payloads.Hold(Payloads.GRIGORA, g)); }
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientStasis.clear());
@@ -90,6 +115,21 @@ public final class ChronoBubbleClient {
             float pulse = 1.0F + 0.015F * (float) Math.sin(time * 0.15F);
             BubbleRenderer.submit(stack, event.getSubmitNodeCollector(), radius * pulse, 1.0F, time, BubbleRenderer.MOB_BAND, id,
                     camYaw, ClientStasis.entryProgress(e, partial), ClientStasis.ripples(e, worldNow), worldNow);
+            stack.popPose();
+        }
+        // zona do tempo: bolha grande e mais apagada em volta de quem a ligou
+        for (java.util.Map.Entry<Integer, Long> z : ClientStasis.zones().entrySet()) {
+            Entity e = mc.level.getEntity(z.getKey());
+            if (e == null) continue;
+            float age = mc.level.getGameTime() + partial - z.getValue();
+            float entry = com.gabriel.chronobubble.BubbleFx.clamp01(age / com.gabriel.chronobubble.BubbleFx.ENTRY_TICKS);
+            float radius = Config.f(Config.ZONE_RADIUS) * (Config.BUBBLE_ENTRY.get() ? com.gabriel.chronobubble.BubbleFx.easeOutBack(entry) : entry);
+            if (radius < 0.05F) continue;
+            Vec3 pos = e.getPosition(partial);
+            stack.pushPose();
+            stack.translate(pos.x - cam.x, pos.y + e.getBbHeight() * 0.5D - cam.y, pos.z - cam.z);
+            BubbleRenderer.submit(stack, event.getSubmitNodeCollector(), radius, ZONE_FADE, age, ZONE_BAND, e.getId(),
+                    camYaw, Config.BUBBLE_ENTRY.get() ? entry : 1.0F, null, worldNow);
             stack.popPose();
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);

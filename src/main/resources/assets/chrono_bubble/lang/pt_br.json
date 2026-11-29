@@ -2,7 +2,7 @@
   "chrono_bubble.mod_name": "ChronoBubble",
   "effect.chrono_bubble.chrono_stasis": "Chrono Stasis",
   "entity.chrono_bubble.stasis_orb": "Esfera de Chrono Stasis",
-  "key.chrono_bubble.stasis": "Chrono Stasis (Shift: arremessar)",
+  "key.chrono_bubble.stasis": "Chrono Stasis (Shift: arremessar · Alt: sustentado)",
   "key.category.chrono_bubble.main": "ChronoBubble",
   "hud.chrono_bubble.mana": "Mana %s/%s",
   "hud.chrono_bubble.time": "Time %s/%s",
@@ -19,5 +19,16 @@
   "msg.chrono_bubble.rot_start": "%s está apodrecendo no tempo.",
   "msg.chrono_bubble.aging_no_time": "Sem Time para avançar o tempo de %s.",
   "msg.chrono_bubble.aging_kill": "O tempo de %s avançou até virar pó (−%s de Time).",
-  "msg.chrono_bubble.aging_damage": "O tempo de %s avançou: %s de dano (−%s de Time)."
+  "msg.chrono_bubble.aging_damage": "O tempo de %s avançou: %s de dano (−%s de Time).",
+  "key.chrono_bubble.hop": "Time Hop",
+  "key.chrono_bubble.zone": "Zona do tempo (liga/desliga)",
+  "key.chrono_bubble.grigora": "Chrono Stasis Grigora (Alt: sustentado)",
+  "msg.chrono_bubble.hop_blocked": "Sem espaço para o Time Hop nessa direção.",
+  "msg.chrono_bubble.zone_on": "Zona do tempo ligada.",
+  "msg.chrono_bubble.zone_off": "Zona do tempo desligada.",
+  "msg.chrono_bubble.zone_no_mana": "A zona do tempo desligou: sem mana.",
+  "msg.chrono_bubble.grigora_hit": "Grigora congelou %s alvo(s).",
+  "msg.chrono_bubble.sustain_on": "Sustentado: segurando %s alvo(s). Solte a tecla para soltar.",
+  "msg.chrono_bubble.sustain_off": "Sustentado terminou.",
+  "msg.chrono_bubble.sustain_no_mana": "Sustentado terminou: sem mana."
 }

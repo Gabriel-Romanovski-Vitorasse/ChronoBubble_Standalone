@@ -45,6 +45,11 @@ public final class ClientShatter {
         }
     }
 
+    /** Bolha que se parte num ponto qualquer (a bolha-fantasma do Time Hop). */
+    static void burstAt(double x, double y, double z, float radius, long now) {
+        BURSTS.add(new Burst(x, y, z, radius, now, (int) (x * 31 + z * 17 + now)));
+    }
+
     static boolean recentlyShattered(Entity e) {
         Long t = RECENT.get(e.getId());
         return t != null && e.level().getGameTime() - t < 20;

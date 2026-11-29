@@ -2,7 +2,7 @@
   "chrono_bubble.mod_name": "ChronoBubble",
   "effect.chrono_bubble.chrono_stasis": "Chrono Stasis",
   "entity.chrono_bubble.stasis_orb": "Chrono Stasis Orb",
-  "key.chrono_bubble.stasis": "Chrono Stasis (Shift: throw)",
+  "key.chrono_bubble.stasis": "Chrono Stasis (Shift: throw · Alt: sustained)",
   "key.category.chrono_bubble.main": "ChronoBubble",
   "hud.chrono_bubble.mana": "Mana %s/%s",
   "hud.chrono_bubble.time": "Time %s/%s",
@@ -19,5 +19,16 @@
   "msg.chrono_bubble.rot_start": "%s is rotting in time.",
   "msg.chrono_bubble.aging_no_time": "No Time to advance %s's time.",
   "msg.chrono_bubble.aging_kill": "%s's time jumped ahead to dust (−%s Time).",
-  "msg.chrono_bubble.aging_damage": "%s's time jumped ahead: %s damage (−%s Time)."
+  "msg.chrono_bubble.aging_damage": "%s's time jumped ahead: %s damage (−%s Time).",
+  "key.chrono_bubble.hop": "Time Hop",
+  "key.chrono_bubble.zone": "Time zone (toggle)",
+  "key.chrono_bubble.grigora": "Chrono Stasis Grigora (Alt: sustained)",
+  "msg.chrono_bubble.hop_blocked": "No room for a Time Hop that way.",
+  "msg.chrono_bubble.zone_on": "Time zone on.",
+  "msg.chrono_bubble.zone_off": "Time zone off.",
+  "msg.chrono_bubble.zone_no_mana": "The time zone turned off: out of mana.",
+  "msg.chrono_bubble.grigora_hit": "Grigora froze %s target(s).",
+  "msg.chrono_bubble.sustain_on": "Sustained: holding %s target(s). Release the key to let go.",
+  "msg.chrono_bubble.sustain_off": "Sustained ended.",
+  "msg.chrono_bubble.sustain_no_mana": "Sustained ended: out of mana."
 }
