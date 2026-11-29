@@ -72,8 +72,8 @@ public final class Config {
     static {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
         s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
-        MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 100.0, 1.0, 100000.0);
-        MANA_REGEN = s.comment("Mana recuperada por segundo").defineInRange("mana_regen", 2.0, 0.0, 10000.0);
+        MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 500.0, 1.0, 100000.0);
+        MANA_REGEN = s.comment("Mana recuperada por segundo").defineInRange("mana_regen", 10.0, 0.0, 10000.0);
         MAX_TIME = s.comment("Time máximo").defineInRange("max_time", 1000, 1, 1000000);
         TIME_REGEN_TICKS = s.comment("Ticks para ganhar 1 de Time parado no tempo (0 = sem regeneração)").defineInRange("time_regen_ticks", 20, 0, 72000);
         s.pop();
