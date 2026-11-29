@@ -73,6 +73,9 @@ public final class Config {
     public static final ModConfigSpec.ConfigValue<String> COMBAT_BAR_POSITION;
     public static final ModConfigSpec.BooleanValue REQUIRE_GRIMOIRE;
     public static final ModConfigSpec.DoubleValue GRIMOIRE_CHANCE;
+    public static final ModConfigSpec.DoubleValue ROBE_MANA_BONUS, ROBE_REGEN_BONUS, LEGS_TIME_DISCOUNT;
+    public static final ModConfigSpec.IntValue STAR_TIME_REGEN;
+    public static final ModConfigSpec.BooleanValue BOOTS_NO_FALL;
     public static final ModConfigSpec.BooleanValue GRIMOIRE_3D;
     public static final ModConfigSpec.ConfigValue<String> HUD_POSITION;
     public static final ModConfigSpec.DoubleValue GRIMOIRE_SIDE, GRIMOIRE_HEIGHT, GRIMOIRE_FRONT, GRIMOIRE_SCALE;
@@ -81,6 +84,13 @@ public final class Config {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
         s.comment("Grim\u00f3rio do Tempo: a magia vem desligada e desperta para sempre ao usar o grim\u00f3rio (achado em ba\u00fas)").push("grimoire");
         REQUIRE_GRIMOIRE = s.comment("Exigir o grim\u00f3rio para usar a magia do tempo (false = todos j\u00e1 come\u00e7am com ela)").define("require_grimoire", true);
+        s.pop();
+        s.comment("Conjunto do Rei Mago: b\u00f4nus s\u00f3 para quem j\u00e1 despertou a magia do tempo").push("wizard_king");
+        STAR_TIME_REGEN = s.comment("Estrela: Time ganho a cada vez que o Time regenera (1 = normal, 2 = o dobro)").defineInRange("star_time_regen", 2, 1, 100);
+        ROBE_MANA_BONUS = s.comment("Manto: mana m\u00e1xima a mais").defineInRange("robe_mana_bonus", 250.0, 0.0, 100000.0);
+        ROBE_REGEN_BONUS = s.comment("Manto: regenera\u00e7\u00e3o de mana a mais (0.5 = +50%)").defineInRange("robe_regen_bonus", 0.5, 0.0, 10.0);
+        LEGS_TIME_DISCOUNT = s.comment("Vestes: desconto no Time gasto pelas magias (0.25 = 25% a menos)").defineInRange("legs_time_discount", 0.25, 0.0, 1.0);
+        BOOTS_NO_FALL = s.comment("Botas: sem dano de queda").define("boots_no_fall", true);
         s.pop();
         s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
         MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 500.0, 1.0, 100000.0);

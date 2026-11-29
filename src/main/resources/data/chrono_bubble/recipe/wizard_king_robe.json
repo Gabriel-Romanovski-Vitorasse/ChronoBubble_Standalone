@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool",
+    "G": "minecraft:gold_ingot",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "WDW",
+    "RGR",
+    "RRR"
+  ],
+  "result": {
+    "id": "chrono_bubble:wizard_king_robe"
+  }
+}

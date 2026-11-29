@@ -13,7 +13,13 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -51,6 +57,20 @@ public class ChronoBubble {
     public static final DeferredItem<TimeGrimoire> TIME_GRIMOIRE = ITEMS.registerItem("time_grimoire", TimeGrimoire::new,
             () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    /** Conjunto do Rei Mago: estrela, manto, vestes e botas (visual tirado da skin do Rei Mago feita pelo Gabriel). */
+    public static final ArmorMaterial WIZARD_KING = new ArmorMaterial(20,
+            java.util.Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 5, ArmorType.CHESTPLATE, 6, ArmorType.HELMET, 2, ArmorType.BODY, 5),
+            25, SoundEvents.ARMOR_EQUIP_LEATHER, 1.0F, 0.0F, ItemTags.WOOL,
+            ResourceKey.create(EquipmentAssets.ROOT_ID, id("wizard_king")));
+    public static final DeferredItem<WizardKingArmor> WIZARD_KING_STAR = ITEMS.registerItem("wizard_king_star",
+            WizardKingArmor::new, () -> new Item.Properties().humanoidArmor(WIZARD_KING, ArmorType.HELMET).rarity(Rarity.EPIC));
+    public static final DeferredItem<WizardKingArmor> WIZARD_KING_BOOTS = ITEMS.registerItem("wizard_king_boots",
+            WizardKingArmor::new, () -> new Item.Properties().humanoidArmor(WIZARD_KING, ArmorType.BOOTS).rarity(Rarity.EPIC));
+    public static final DeferredItem<WizardKingArmor> WIZARD_KING_ROBE = ITEMS.registerItem("wizard_king_robe",
+            WizardKingArmor::new, () -> new Item.Properties().humanoidArmor(WIZARD_KING, ArmorType.CHESTPLATE).rarity(Rarity.EPIC));
+    public static final DeferredItem<WizardKingArmor> WIZARD_KING_LEGGINGS = ITEMS.registerItem("wizard_king_leggings",
+            WizardKingArmor::new, () -> new Item.Properties().humanoidArmor(WIZARD_KING, ArmorType.LEGGINGS).rarity(Rarity.EPIC));
+
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
     /** Mana e Time do jogador: salvos, copiados ao morrer e enviados só para o próprio jogador. */
     public static final Supplier<AttachmentType<TimeData>> TIME_DATA = ATTACHMENTS.register("time_data",
@@ -77,6 +97,12 @@ public class ChronoBubble {
         GrimoireEvents.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(TIME_GRIMOIRE.get());
+            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+                e.accept(WIZARD_KING_STAR.get());
+                e.accept(WIZARD_KING_ROBE.get());
+                e.accept(WIZARD_KING_LEGGINGS.get());
+                e.accept(WIZARD_KING_BOOTS.get());
+            }
         });
     }
 }

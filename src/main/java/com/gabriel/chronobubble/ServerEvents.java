@@ -74,10 +74,11 @@ public final class ServerEvents {
         if (!TimeMagic.awakened(p)) return;                                    // sem o grimório, nada de mana de tempo
         TimeData d = TimeMagic.get(p);
         // com um sustentado ativo, a mana n\u00e3o volta (sen\u00e3o ele nunca acabaria por falta de mana)
-        float mana = d.mana() + (Sustain.active(p) ? 0.0F : Config.f(Config.MANA_REGEN) * 0.5F);
+        float mana = d.mana() + (Sustain.active(p) ? 0.0F : TimeMagic.manaRegen(p) * 0.5F);
         int every = Config.TIME_REGEN_TICKS.get();
-        int time = d.time() + (every > 0 && p.tickCount % every < 10 ? 1 : 0);
-        if (mana != d.mana() || time != d.time()) TimeMagic.set(p, new TimeData(mana, time, d.awakened()));
+        int time = d.time() + (every > 0 && p.tickCount % every < 10 ? (TimeMagic.star(p) ? Config.STAR_TIME_REGEN.get() : 1) : 0);
+        // tirar o manto corta a mana extra (o set() limita ao m\u00e1ximo)
+        if (mana != d.mana() || time != d.time() || d.mana() > TimeMagic.maxMana(p)) TimeMagic.set(p, new TimeData(mana, time, d.awakened()));
     }
 
     // ---------- Chrono Stasis ----------
@@ -192,6 +193,12 @@ public final class ServerEvents {
     /** Golpe num alvo congelado: avisa de que lado veio, para a bolha fazer uma onda. */
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
+        // Botas do Rei Mago: sem dano de queda
+        if (target instanceof ServerPlayer sp && Config.BOOTS_NO_FALL.get() && TimeMagic.boots(sp)
+                && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+            event.setCanceled(true);
+            return;
+        }
         if (target.level().isClientSide() || !target.hasEffect(ChronoBubble.STASIS)) return;
         Vec3 from = sourcePosition(event.getSource());
         if (from == null) return;
