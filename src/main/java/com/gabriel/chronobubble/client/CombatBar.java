@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
+import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -14,8 +15,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Combat bar: com o modo de combate ligado (tecla R), as teclas 1 a 5 lançam as magias dos slots em vez de trocar o
- * item da hotbar. Shift e Alt continuam valendo; segurar a tecla do slot mantém o sustentado. A barra aparece acima
- * da hotbar com o ícone de cada magia, o número da tecla e a recarga.
+ * item da hotbar. Shift e Alt continuam valendo; segurar a tecla do slot mantém o sustentado. A barra é uma coluna
+ * na borda direita da tela com o ícone de cada magia, o número da tecla e a recarga.
  */
 public final class CombatBar {
     private static boolean active;
@@ -32,6 +33,10 @@ public final class CombatBar {
     }
 
     static void toggle(Minecraft mc) {
+        if (!active && mc.player != null && !TimeMagic.awakened(mc.player)) {
+            mc.player.sendOverlayMessage(Component.translatable("msg.chrono_bubble.not_awakened").withStyle(ChatFormatting.GRAY));
+            return;
+        }
         active = !active;
         if (mc.player != null) {
             mc.player.sendOverlayMessage(Component.translatable(active ? "msg.chrono_bubble.combat_on" : "msg.chrono_bubble.combat_off")
@@ -58,6 +63,7 @@ public final class CombatBar {
      * é "consumido" aqui, então o item da mão não troca).
      */
     static void beforeTick(Minecraft mc, int mode) {
+        if (active && !TimeMagic.awakened(mc.player)) toggle(mc);          // perdeu a magia (comando forget): desliga
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
         boolean screen = mc.gui.screen() != null;
         boolean[] held = new boolean[5];
@@ -95,24 +101,22 @@ public final class CombatBar {
         for (int i = 0; i < ICONS.length; i++) ICONS[i] = ChronoBubble.id("textures/gui/spell_" + CombatSlots.nameOf(i) + ".png");
     }
 
+    static Identifier icon(int spell) {
+        return ICONS[spell];
+    }
+
+    /** Coluna de 5 slots na borda da tela (direita, por padr\u00e3o), centralizada na altura. */
     static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (!active || mc.player == null || mc.level == null) return;
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
         int total = CombatSlots.SLOTS * SLOT + (CombatSlots.SLOTS - 1) * GAP;
-        int x0, y;
-        switch (Config.COMBAT_BAR_POSITION.get()) {
-            // acima dos avisos da barra de a\u00e7\u00e3o (que ficam logo acima da vida e da fome)
-            case "above" -> { x0 = g.guiWidth() / 2 - total / 2; y = g.guiHeight() - 22 - 64 - SLOT; }
-            // \u00e0 esquerda da hotbar (depois do espa\u00e7o da m\u00e3o secund\u00e1ria)
-            case "left" -> { x0 = g.guiWidth() / 2 - 91 - 32 - total; y = g.guiHeight() - SLOT; }
-            // \u00e0 direita da hotbar, na mesma altura dela (deixando o lugar do indicador de ataque, se ligado)
-            default -> { x0 = g.guiWidth() / 2 + 91 + 28; y = g.guiHeight() - SLOT; }
-        }
+        int x = "left".equals(Config.COMBAT_BAR_POSITION.get()) ? 4 : g.guiWidth() - SLOT - 4;
+        int y0 = g.guiHeight() / 2 - total / 2;
         long now = mc.level.getGameTime();
         boolean zoneOn = ClientStasis.zones().containsKey(mc.player.getId());
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
-            int x = x0 + i * (SLOT + GAP), spell = slots[i];
+            int y = y0 + i * (SLOT + GAP), spell = slots[i];
             boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && HELD[spell];
             g.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, lit ? 0xFF7FD4FF : 0xFF2A3A55);
             g.fill(x, y, x + SLOT, y + SLOT, 0xC0101826);

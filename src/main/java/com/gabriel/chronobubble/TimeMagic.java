@@ -15,8 +15,21 @@ public final class TimeMagic {
     public static void set(ServerPlayer p, TimeData data) {
         float mana = Math.max(0.0F, Math.min(Config.f(Config.MAX_MANA), data.mana()));
         int time = Math.max(0, Math.min(Config.MAX_TIME.get(), data.time()));
-        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time));
+        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.awakened()));
         p.syncData(ChronoBubble.TIME_DATA.get());
+    }
+
+    /**
+     * O jogador pode usar a magia do tempo? Só depois de usar o Grimório do Tempo (ou sempre, se a config
+     * {@code require_grimoire} estiver desligada). Funciona dos dois lados: o dado e a config são sincronizados.
+     */
+    public static boolean awakened(Player p) {
+        return !Config.REQUIRE_GRIMOIRE.get() || get(p).awakened();
+    }
+
+    /** Desperta (ou tira) a magia do tempo do jogador, para sempre. */
+    public static void setAwakened(ServerPlayer p, boolean on) {
+        set(p, get(p).withAwakened(on));
     }
 
     /** Tem mana e Time suficientes? */
@@ -29,6 +42,6 @@ public final class TimeMagic {
     public static void spend(ServerPlayer p, float mana, int time) {
         if (p.isCreative()) return;
         TimeData d = get(p);
-        set(p, new TimeData(d.mana() - mana, d.time() - time));
+        set(p, new TimeData(d.mana() - mana, d.time() - time, d.awakened()));
     }
 }

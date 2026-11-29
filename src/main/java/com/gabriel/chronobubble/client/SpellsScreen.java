@@ -1,0 +1,176 @@
+package com.gabriel.chronobubble.client;
+
+import com.gabriel.chronobubble.ChronoBubble;
+import com.gabriel.chronobubble.CombatSlots;
+import com.gabriel.chronobubble.Config;
+import com.gabriel.chronobubble.Payloads;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Menu das magias (tecla M ou o Grimório do Tempo na mão): à esquerda, as 5 magias; à direita, o que a escolhida
+ * faz, como usar (tecla, Shift, Alt) e quanto custa. Os números vêm da config do servidor, então batem com o jogo.
+ */
+public final class SpellsScreen extends Screen {
+    private static final int LIST_W = 112, PAD = 8, LINE = 10;
+    private static int selected;
+    private int px, py, pw, ph, scroll, contentHeight;
+    private final List<Button> tabs = new ArrayList<>();
+
+    public SpellsScreen() {
+        super(Component.translatable("menu.chrono_bubble.title"));
+    }
+
+    @Override
+    protected void init() {
+        pw = Math.min(380, width - 16);
+        ph = Math.min(230, height - 16);
+        px = (width - pw) / 2;
+        py = (height - ph) / 2;
+        tabs.clear();
+        for (int i = 0; i < 5; i++) {
+            int spell = i;
+            Button b = Button.builder(Component.translatable("spell.chrono_bubble." + CombatSlots.nameOf(i) + ".name"), btn -> select(spell))
+                    .bounds(px + PAD, py + 26 + i * 24, LIST_W - PAD, 20).build();
+            tabs.add(addRenderableWidget(b));
+        }
+        select(selected);
+    }
+
+    private void select(int spell) {
+        selected = spell;
+        scroll = 0;
+        for (int i = 0; i < tabs.size(); i++) tabs.get(i).active = i != spell;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        int visible = ph - 26 - PAD;
+        scroll = (int) Math.max(0, Math.min(Math.max(0, contentHeight - visible), scroll - scrollY * LINE * 2));
+        return true;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, 0xFF7FD4FF);
+        g.fill(px, py, px + pw, py + ph, 0xE60C1422);
+        g.fill(px + LIST_W + 3, py + 24, px + LIST_W + 4, py + ph - PAD, 0xFF2A3A55);
+        g.text(font, title, px + PAD, py + 8, 0xFF9FE6FF, true);
+        int hy = py + 26 + 5 * 24 + 4;
+        for (FormattedCharSequence line : font.split(Component.translatable("menu.chrono_bubble.combat_hint",
+                ChronoBubbleClient.COMBAT_KEY.getTranslatedKeyMessage()), LIST_W - PAD)) {
+            if (hy + LINE > py + ph) break;
+            g.text(font, line, px + PAD, hy, 0xFF8090A8, false);
+            hy += LINE;
+        }
+        super.extractRenderState(g, mouseX, mouseY, a);
+        details(g);
+    }
+
+    /** Lado direito: ícone, nome, tecla na combat bar e as linhas de "como usar". */
+    private void details(GuiGraphicsExtractor g) {
+        int x = px + LIST_W + 12, top = py + 24, w = px + pw - PAD - x, bottom = py + ph - PAD;
+        String name = CombatSlots.nameOf(selected);
+        g.enableScissor(x, top, x + w, bottom);
+        int y = top - scroll;
+        g.fill(x, y, x + 26, y + 26, 0xFF2A3A55);
+        g.blit(CombatBar.icon(selected), x + 1, y + 1, x + 25, y + 25, 0.0F, 1.0F, 0.0F, 1.0F);
+        g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
+        g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
+        y += 32;
+        for (Entry e : entries(selected)) {
+            if (e.header != null) {
+                y += 3;
+                g.text(font, e.header, x, y, 0xFFFFD98A, true);
+                y += LINE + 1;
+            }
+            for (FormattedCharSequence line : font.split(e.text, w)) {
+                g.text(font, line, x, y, 0xFFE8EEF8, false);
+                y += LINE;
+            }
+        }
+        contentHeight = y + scroll - top;
+        g.disableScissor();
+        if (contentHeight > bottom - top) g.text(font, scroll > 0 ? "▲" : "▼", px + pw - 12, bottom - 9, 0xFF7FD4FF, false);
+    }
+
+    private Component slotLine() {
+        int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == selected) return Component.translatable("menu.chrono_bubble.slot", i + 1);
+        }
+        return Component.translatable("menu.chrono_bubble.no_slot");
+    }
+
+    private record Entry(Component header, Component text) {
+    }
+
+    private static String n(ModConfigSpec.DoubleValue v) {
+        double d = v.get();
+        return d == Math.rint(d) ? String.valueOf((long) d) : String.format(Locale.ROOT, "%.1f", d);
+    }
+
+    private static String n(ModConfigSpec.IntValue v) {
+        return String.valueOf(v.get());
+    }
+
+    private static String sec(ModConfigSpec.IntValue ticks) {
+        return String.format(Locale.ROOT, "%.1f", ticks.get() / 20.0D);
+    }
+
+    private static String pct(ModConfigSpec.DoubleValue v) {
+        return Math.round(v.get() * 100.0D) + "%";
+    }
+
+    private static MutableComponent t(String key, Object... args) {
+        return Component.translatable(key, args);
+    }
+
+    /** O texto de cada magia, com os valores da config. */
+    private static List<Entry> entries(int spell) {
+        String k = "spell.chrono_bubble." + CombatSlots.nameOf(spell) + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        switch (spell) {
+            case Payloads.STASIS -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.PUNCH_ARMED_SECONDS), n(Config.STASIS_SECONDS), n(Config.PUNCH_MANA), n(Config.PUNCH_TIME))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.THROW_MANA), n(Config.THROW_TIME), sec(Config.THROW_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.SUSTAIN_MANA_PER_SECOND), n(Config.SUSTAIN_RANGE))));
+                if (Config.AGING_ENABLED.get()) list.add(new Entry(t("menu.chrono_bubble.aging"), t(k + "aging", n(Config.AGING_TIME_PER_HP))));
+            }
+            case Payloads.STEAL -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.STEAL_PUNCH_DAMAGE), n(Config.STEAL_PUNCH_TIME), n(Config.STEAL_PUNCH_MANA))));
+                list.add(new Entry(shift, t(k + "shift", pct(Config.STEAL_THROW_FRACTION), n(Config.STEAL_THROW_CAP), n(Config.STEAL_TIME_PER_HP), n(Config.STEAL_THROW_MANA), sec(Config.THROW_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.ROT_REACH), n(Config.ROT_DAMAGE), n(Config.ROT_SECONDS), n(Config.ROT_TIME), n(Config.ROT_MANA), sec(Config.ROT_COOLDOWN_TICKS))));
+            }
+            case Payloads.HOP -> list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
+            case Payloads.ZONE -> list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
+            case Payloads.GRIGORA -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.GRIGORA_RADIUS), n(Config.STASIS_SECONDS), n(Config.GRIGORA_MANA), n(Config.GRIGORA_TIME), sec(Config.GRIGORA_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.SUSTAIN_MANA_PER_SECOND))));
+            }
+            default -> {
+            }
+        }
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_text",
+                n(Config.MAX_MANA), n(Config.MANA_REGEN), n(Config.MAX_TIME), sec(Config.TIME_REGEN_TICKS))));
+        return list;
+    }
+}

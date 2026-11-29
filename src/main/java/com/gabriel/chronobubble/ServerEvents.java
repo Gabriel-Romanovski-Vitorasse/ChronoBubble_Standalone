@@ -71,11 +71,12 @@ public final class ServerEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
         if (p.tickCount % 10 != 0) return;                                     // meio segundo
+        if (!TimeMagic.awakened(p)) return;                                    // sem o grimório, nada de mana de tempo
         TimeData d = TimeMagic.get(p);
         float mana = d.mana() + Config.f(Config.MANA_REGEN) * 0.5F;
         int every = Config.TIME_REGEN_TICKS.get();
         int time = d.time() + (every > 0 && p.tickCount % every < 10 ? 1 : 0);
-        if (mana != d.mana() || time != d.time()) TimeMagic.set(p, new TimeData(mana, time));
+        if (mana != d.mana() || time != d.time()) TimeMagic.set(p, new TimeData(mana, time, d.awakened()));
     }
 
     // ---------- Chrono Stasis ----------

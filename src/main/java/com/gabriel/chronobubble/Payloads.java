@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "4";
+    public static final String VERSION = "5";
 
     private Payloads() {
     }
@@ -120,7 +120,7 @@ public final class Payloads {
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
         r.playToServer(Hold.TYPE, Hold.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer p) Sustain.hold(p, h.spell(), h.down());
+            if (ctx.player() instanceof ServerPlayer p && (!h.down() || TimeMagic.awakened(p))) Sustain.hold(p, h.spell(), h.down());
         }));
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
@@ -130,6 +130,11 @@ public final class Payloads {
     private static void onCast(Cast cast, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
+            if (!TimeMagic.awakened(p)) {
+                p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+                return;
+            }
             if (cast.spell() == STASIS) {
                 if (cast.mode() == SHIFT) ServerEvents.throwOrb(p, false);
                 else if (cast.mode() == ALT) ServerEvents.throwOrb(p, true);
