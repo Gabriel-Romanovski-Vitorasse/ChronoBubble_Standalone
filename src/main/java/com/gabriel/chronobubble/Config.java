@@ -24,6 +24,25 @@ public final class Config {
     public static final ModConfigSpec.IntValue THROW_TIME;
     public static final ModConfigSpec.IntValue THROW_COOLDOWN_TICKS;
     public static final ModConfigSpec.DoubleValue THROW_SPEED;
+    // ---- Time Steal ----
+    public static final ModConfigSpec.DoubleValue STEAL_PUNCH_MANA;
+    public static final ModConfigSpec.DoubleValue STEAL_PUNCH_DAMAGE;
+    public static final ModConfigSpec.IntValue STEAL_PUNCH_TIME;
+    public static final ModConfigSpec.DoubleValue STEAL_THROW_MANA;
+    public static final ModConfigSpec.DoubleValue STEAL_THROW_FRACTION;
+    public static final ModConfigSpec.DoubleValue STEAL_THROW_CAP;
+    public static final ModConfigSpec.DoubleValue STEAL_TIME_PER_HP;
+    public static final ModConfigSpec.DoubleValue ROT_MANA;
+    public static final ModConfigSpec.DoubleValue ROT_DAMAGE;
+    public static final ModConfigSpec.IntValue ROT_TIME;
+    public static final ModConfigSpec.DoubleValue ROT_SECONDS;
+    public static final ModConfigSpec.DoubleValue ROT_REACH;
+    public static final ModConfigSpec.IntValue ROT_COOLDOWN_TICKS;
+    // ---- tempo avan\u00e7ado ----
+    public static final ModConfigSpec.BooleanValue AGING_ENABLED;
+    public static final ModConfigSpec.BooleanValue AGING_PLAYERS;
+    public static final ModConfigSpec.DoubleValue AGING_TIME_PER_HP;
+    public static final ModConfigSpec.DoubleValue AGING_BOSS_FRACTION;
     // ---- visual ----
     public static final ModConfigSpec.BooleanValue BUBBLE_ENTRY;
     public static final ModConfigSpec.BooleanValue BUBBLE_RIPPLES;
@@ -49,6 +68,27 @@ public final class Config {
         THROW_TIME = s.comment("Time gasto pelo arremesso").defineInRange("throw_time", 20, 0, 1000000);
         THROW_COOLDOWN_TICKS = s.comment("Recarga do arremesso (ticks)").defineInRange("throw_cooldown_ticks", 60, 0, 6000);
         THROW_SPEED = s.comment("Velocidade da esfera").defineInRange("throw_speed", 1.6, 0.2, 5.0);
+        s.pop();
+        s.comment("Time Steal: tecla de Time Steal arma o soco; Shift arremessa a esfera; Alt apodrece o alvo na mira").push("steal");
+        STEAL_PUNCH_MANA = s.comment("Mana gasta pelo soco").defineInRange("punch_mana", 10.0, 0.0, 100000.0);
+        STEAL_PUNCH_DAMAGE = s.comment("Dano extra do soco").defineInRange("punch_damage", 4.0, 0.0, 1000.0);
+        STEAL_PUNCH_TIME = s.comment("Time ganho pelo soco").defineInRange("punch_time", 15, 0, 1000000);
+        STEAL_THROW_MANA = s.comment("Mana gasta pela esfera").defineInRange("throw_mana", 15.0, 0.0, 100000.0);
+        STEAL_THROW_FRACTION = s.comment("Fra\u00e7\u00e3o da vida atual que a esfera drena").defineInRange("throw_fraction", 0.5, 0.0, 1.0);
+        STEAL_THROW_CAP = s.comment("Vida m\u00e1xima drenada pela esfera").defineInRange("throw_cap", 10.0, 0.0, 1000.0);
+        STEAL_TIME_PER_HP = s.comment("Time ganho por ponto de vida drenado pela esfera").defineInRange("time_per_hp", 2.0, 0.0, 1000.0);
+        ROT_MANA = s.comment("Mana gasta pelo apodrecimento").defineInRange("rot_mana", 20.0, 0.0, 100000.0);
+        ROT_DAMAGE = s.comment("Dano total do apodrecimento").defineInRange("rot_damage", 8.0, 0.0, 1000.0);
+        ROT_TIME = s.comment("Time total ganho com o apodrecimento").defineInRange("rot_time", 20, 0, 1000000);
+        ROT_SECONDS = s.comment("Dura\u00e7\u00e3o do apodrecimento (s)").defineInRange("rot_seconds", 3.0, 0.5, 60.0);
+        ROT_REACH = s.comment("Alcance do apodrecimento (blocos)").defineInRange("rot_reach", 6.0, 1.0, 64.0);
+        ROT_COOLDOWN_TICKS = s.comment("Recarga do apodrecimento (ticks)").defineInRange("rot_cooldown_ticks", 100, 0, 6000);
+        s.pop();
+        s.comment("Tempo avan\u00e7ado: quando o Chrono Stasis acaba sozinho, quem congelou paga Time pela vida do alvo; se o Time cobre a vida toda, o alvo vira p\u00f3. Chefes s\u00f3 levam dano").push("aging");
+        AGING_ENABLED = s.define("enabled", true);
+        AGING_PLAYERS = s.comment("Jogadores tamb\u00e9m envelhecem").define("players", true);
+        AGING_TIME_PER_HP = s.comment("Time por ponto de vida do alvo").defineInRange("time_per_hp", 3.0, 0.1, 1000.0);
+        AGING_BOSS_FRACTION = s.comment("Dano m\u00e1ximo em chefes, em fra\u00e7\u00e3o da vida m\u00e1xima").defineInRange("boss_fraction", 0.2, 0.0, 1.0);
         s.pop();
         SERVER_SPEC = s.build();
 

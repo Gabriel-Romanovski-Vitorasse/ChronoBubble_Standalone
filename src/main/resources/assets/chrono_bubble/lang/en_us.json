@@ -10,5 +10,14 @@
   "msg.chrono_bubble.punch_armed": "Chrono Stasis ready: land a hit (%s s).",
   "msg.chrono_bubble.cooldown": "Cooldown: %s s",
   "chrono_bubble.subtitle.stasis_start": "Time stops",
-  "chrono_bubble.subtitle.stasis_end": "Time flows again"
+  "chrono_bubble.subtitle.stasis_end": "Time flows again",
+  "key.chrono_bubble.steal": "Time Steal (Shift: throw · Alt: rot)",
+  "msg.chrono_bubble.no_mana": "Not enough mana.",
+  "msg.chrono_bubble.no_target": "No target in sight.",
+  "msg.chrono_bubble.steal_armed": "Time Steal ready: land a hit (%s s).",
+  "msg.chrono_bubble.steal_gain": "+%s Time stolen.",
+  "msg.chrono_bubble.rot_start": "%s is rotting in time.",
+  "msg.chrono_bubble.aging_no_time": "No Time to advance %s's time.",
+  "msg.chrono_bubble.aging_kill": "%s's time jumped ahead to dust (−%s Time).",
+  "msg.chrono_bubble.aging_damage": "%s's time jumped ahead: %s damage (−%s Time)."
 }

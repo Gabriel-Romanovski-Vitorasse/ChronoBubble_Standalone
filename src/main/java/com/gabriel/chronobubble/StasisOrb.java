@@ -13,6 +13,8 @@ import net.minecraft.world.phys.HitResult;
 /** Esfera de Chrono Stasis arremessada (Shift + tecla de Chrono Stasis): voa reto e congela quem acertar. */
 public class StasisOrb extends ThrowableProjectile {
     private static final int MAX_LIFE_TICKS = 60;
+    /** true = esfera do Time Steal (drena vida e d\u00e1 Time) em vez de congelar. */
+    boolean steal;
 
     public StasisOrb(EntityType<? extends StasisOrb> type, Level level) {
         super(type, level);
@@ -44,8 +46,15 @@ public class StasisOrb extends ThrowableProjectile {
         if (level().isClientSide()) return;
         Entity e = hit.getEntity();
         if (!(e instanceof LivingEntity target) || e == getOwner()) return;
+        if (steal) {
+            if (getOwner() instanceof net.minecraft.server.level.ServerPlayer p) TimeSteal.orbHit(p, target);
+            return;
+        }
         if (!target.hasEffect(ChronoBubble.STASIS)) {
             target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, ServerEvents.stasisTicks()), getOwner());
+            if (target.hasEffect(ChronoBubble.STASIS) && getOwner() instanceof net.minecraft.server.level.ServerPlayer p) {
+                TimeAging.mark(target, p);                                  // no fim, o tempo do alvo avan\u00e7a
+            }
         }
     }
 

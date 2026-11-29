@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "1";
+    public static final String VERSION = "2";
 
     private Payloads() {
     }
@@ -44,10 +44,15 @@ public final class Payloads {
         }
     }
 
-    /** Cliente -> servidor: a tecla de Chrono Stasis foi apertada ({@code thrown} = com Shift: arremessar). */
-    public record Cast(boolean thrown) implements CustomPacketPayload {
+    /** Magias e modificadores do pacote {@link Cast}. */
+    public static final int STASIS = 0, STEAL = 1;
+    public static final int NORMAL = 0, SHIFT = 1, ALT = 2;
+
+    /** Cliente -> servidor: a tecla de uma magia foi apertada, sozinha, com Shift ou com Alt. */
+    public record Cast(int spell, int mode) implements CustomPacketPayload {
         public static final Type<Cast> TYPE = new Type<>(ChronoBubble.id("cast"));
-        public static final StreamCodec<ByteBuf, Cast> CODEC = ByteBufCodecs.BOOL.map(Cast::new, Cast::thrown);
+        public static final StreamCodec<ByteBuf, Cast> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Cast::spell, ByteBufCodecs.VAR_INT, Cast::mode, Cast::new);
 
         @Override
         public Type<Cast> type() {
@@ -64,8 +69,13 @@ public final class Payloads {
 
     private static void onCast(Cast cast, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer p) {
-                if (cast.thrown()) ServerEvents.throwOrb(p); else ServerEvents.armPunch(p);
+            if (!(ctx.player() instanceof ServerPlayer p)) return;
+            if (cast.spell() == STASIS) {
+                if (cast.mode() == SHIFT) ServerEvents.throwOrb(p); else ServerEvents.armPunch(p);
+            } else if (cast.spell() == STEAL) {
+                if (cast.mode() == SHIFT) TimeSteal.throwOrb(p);
+                else if (cast.mode() == ALT) TimeRot.cast(p);
+                else TimeSteal.arm(p);
             }
         });
     }

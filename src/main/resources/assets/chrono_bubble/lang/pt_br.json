@@ -10,5 +10,14 @@
   "msg.chrono_bubble.punch_armed": "Chrono Stasis pronto: acerte um golpe (%s s).",
   "msg.chrono_bubble.cooldown": "Recarga: %s s",
   "chrono_bubble.subtitle.stasis_start": "O tempo para",
-  "chrono_bubble.subtitle.stasis_end": "O tempo volta a correr"
+  "chrono_bubble.subtitle.stasis_end": "O tempo volta a correr",
+  "key.chrono_bubble.steal": "Time Steal (Shift: arremessar · Alt: apodrecer)",
+  "msg.chrono_bubble.no_mana": "Mana insuficiente.",
+  "msg.chrono_bubble.no_target": "Nenhum alvo na mira.",
+  "msg.chrono_bubble.steal_armed": "Time Steal pronto: acerte um golpe (%s s).",
+  "msg.chrono_bubble.steal_gain": "+%s de Time roubado.",
+  "msg.chrono_bubble.rot_start": "%s está apodrecendo no tempo.",
+  "msg.chrono_bubble.aging_no_time": "Sem Time para avançar o tempo de %s.",
+  "msg.chrono_bubble.aging_kill": "O tempo de %s avançou até virar pó (−%s de Time).",
+  "msg.chrono_bubble.aging_damage": "O tempo de %s avançou: %s de dano (−%s de Time)."
 }

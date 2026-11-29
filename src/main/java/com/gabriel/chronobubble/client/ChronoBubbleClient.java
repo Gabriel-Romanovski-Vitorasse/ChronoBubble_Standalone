@@ -36,10 +36,15 @@ public final class ChronoBubbleClient {
     public static final KeyMapping STASIS_KEY = new KeyMapping("key.chrono_bubble.stasis", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_Z, CATEGORY);
 
+    /** Time Steal: aperta para armar o soco; Shift arremessa a esfera; Alt apodrece o alvo na mira. */
+    public static final KeyMapping STEAL_KEY = new KeyMapping("key.chrono_bubble.steal", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_X, CATEGORY);
+
     public ChronoBubbleClient(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(CATEGORY);
             e.register(STASIS_KEY);
+            e.register(STEAL_KEY);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
@@ -53,7 +58,9 @@ public final class ChronoBubbleClient {
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
-            while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(mc.player.isShiftKeyDown()));
+            int mode = mc.hasAltDown() ? Payloads.ALT : (mc.player.isShiftKeyDown() ? Payloads.SHIFT : Payloads.NORMAL);
+            while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
+            while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientStasis.clear());
