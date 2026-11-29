@@ -28,7 +28,7 @@ desliga.
 
 ## Como funciona
 
-- **Mana e Time:** cada jogador tem mana (máx. 100, recupera 2/s) e Time (máx. 1000, +1 por segundo). As barras
+- **Mana e Time:** cada jogador tem mana (máx. 500, recupera 10/s) e Time (máx. 1000, +1 por segundo). As barras
   aparecem no canto da tela. Ficam salvos e passam para o próximo corpo ao morrer.
 - **Chrono Stasis** (slot **1**):
   - **1:** arma o soco por 5 s; o próximo golpe congela o alvo (15 de mana, 20 de Time).
