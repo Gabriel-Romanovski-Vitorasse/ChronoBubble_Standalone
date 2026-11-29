@@ -54,7 +54,7 @@ public class StasisOrb extends ThrowableProjectile {
         }
         if (sustained && getOwner() instanceof net.minecraft.server.level.ServerPlayer p) {
             target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, 30), p);
-            if (Sustain.holds(p, Payloads.STASIS)) Sustain.begin(p, Payloads.STASIS, java.util.List.of(target));
+            Sustain.begin(p, Payloads.STASIS, java.util.List.of(target));
             return;
         }
         if (!target.hasEffect(ChronoBubble.STASIS)) {

@@ -9,63 +9,77 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
  * Grigora e o Chrono Stasis sustentado.
  * <ul>
  *   <li>Grigora: congela todos em volta do jogador de uma vez.</li>
- *   <li>Sustentado (Alt + esfera, Alt + Grigora): os alvos ficam congelados enquanto o jogador segura a tecla, gastando
- *   mana por segundo por alvo. Soltar a tecla, ficar sem mana ou o alvo se afastar demais solta.</li>
+ *   <li>Sustentado (Alt + esfera, Alt + Grigora): depois de lan\u00e7ado, os alvos ficam congelados at\u00e9 o jogador
+ *   desligar a combat bar, lan\u00e7ar o mesmo sustentado de novo (com Alt), ficar sem mana ou o alvo morrer/se afastar.
+ *   Gasta mana por segundo por alvo, e a mana n\u00e3o regenera enquanto houver um sustentado ativo.</li>
  * </ul>
  * O sustentado e o Grigora não avançam o tempo no fim (só o Chrono Stasis normal faz isso).
  */
 public final class Sustain {
-    /** Jogador -> teclas de magia seguradas agora (para o sustentado). */
-    private static final Map<UUID, Set<Integer>> HOLDING = new HashMap<>();
     private static final Map<UUID, Long> GRIGORA_READY = new HashMap<>();
 
     private static final class Session {
         final int spell;
         final List<LivingEntity> targets = new ArrayList<>();
-        /** At\u00e9 este tick, n\u00e3o solta mesmo sem o aviso de "tecla segurada" (ele pode chegar logo depois). */
-        final long grace;
 
-        Session(int spell, long grace) {
+        Session(int spell) {
             this.spell = spell;
-            this.grace = grace;
         }
     }
 
-    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final int GRACE_TICKS = 6;
+    /** Jogador -> sustentados ativos dele (no m\u00e1ximo um por magia). */
+    private static final Map<UUID, Map<Integer, Session>> SESSIONS = new HashMap<>();
 
     private Sustain() {
     }
 
-    static void hold(ServerPlayer p, int spell, boolean down) {
-        Set<Integer> keys = HOLDING.computeIfAbsent(p.getUUID(), k -> new HashSet<>());
-        if (down) keys.add(spell); else keys.remove(spell);
+    /** O jogador tem algum sustentado ativo? */
+    static boolean active(ServerPlayer p) {
+        Map<Integer, Session> m = SESSIONS.get(p.getUUID());
+        return m != null && !m.isEmpty();
     }
 
-    static boolean holds(ServerPlayer p, int spell) {
-        Set<Integer> keys = HOLDING.get(p.getUUID());
-        return keys != null && keys.contains(spell);
+    static boolean active(ServerPlayer p, int spell) {
+        Map<Integer, Session> m = SESSIONS.get(p.getUUID());
+        return m != null && m.containsKey(spell);
     }
 
-    /** Começa (ou soma alvos a) um sustentado do jogador. */
+    /** Come\u00e7a (ou soma alvos a) um sustentado do jogador. */
     static void begin(ServerPlayer p, int spell, List<LivingEntity> targets) {
-        Session s = SESSIONS.computeIfAbsent(p.getUUID(), k -> new Session(spell, p.level().getGameTime() + GRACE_TICKS));
+        Map<Integer, Session> m = SESSIONS.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+        boolean fresh = !m.containsKey(spell);
+        Session s = m.computeIfAbsent(spell, Session::new);
         for (LivingEntity t : targets) if (!s.targets.contains(t)) s.targets.add(t);
+        if (fresh) PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(spell, true));
         TimeSteal.bar(p, ChatFormatting.AQUA, "sustain_on", s.targets.size());
+    }
+
+    /** Solta um sustentado ({@code spell}) ou todos ({@code -1}). Os alvos ainda ficam parados por mais um instante. */
+    static void stop(ServerPlayer p, int spell) {
+        Map<Integer, Session> m = SESSIONS.get(p.getUUID());
+        if (m == null || m.isEmpty()) return;
+        boolean any = false;
+        for (Iterator<Integer> it = m.keySet().iterator(); it.hasNext(); ) {
+            int sp = it.next();
+            if (spell >= 0 && sp != spell) continue;
+            it.remove();
+            PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(sp, false));
+            any = true;
+        }
+        if (any) TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
     }
 
     static void grigora(ServerPlayer p, boolean sustained) {
@@ -103,42 +117,51 @@ public final class Sustain {
 
     static void tick(MinecraftServer server) {
         if (SESSIONS.isEmpty()) return;
-        for (Iterator<Map.Entry<UUID, Session>> it = SESSIONS.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, Session> en = it.next();
+        for (Iterator<Map.Entry<UUID, Map<Integer, Session>>> it = SESSIONS.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Map<Integer, Session>> en = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(en.getKey());
-            Session s = en.getValue();
-            if (p == null || !p.isAlive() || !holds(p, s.spell) && p.level().getGameTime() > s.grace) {
-                if (p != null) TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
+            Map<Integer, Session> m = en.getValue();
+            if (p == null || !p.isAlive()) {
                 it.remove();
                 continue;
             }
             double range = Config.SUSTAIN_RANGE.get();
-            s.targets.removeIf(t -> !t.isAlive() || t.level() != p.level() || t.distanceToSqr(p) > range * range);
-            if (s.targets.isEmpty()) {
-                TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
+            for (Iterator<Session> si = m.values().iterator(); si.hasNext(); ) {
+                Session s = si.next();
+                s.targets.removeIf(t -> !t.isAlive() || t.level() != p.level() || t.distanceToSqr(p) > range * range);
+                if (s.targets.isEmpty()) {
+                    si.remove();
+                    PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(s.spell, false));
+                    TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
+                }
+            }
+            if (m.isEmpty()) {
                 it.remove();
                 continue;
             }
             if (p.level().getGameTime() % 10 != 0) continue;
-            float cost = Config.f(Config.SUSTAIN_MANA_PER_SECOND) * 0.5F * s.targets.size();
+            int targets = 0;
+            for (Session s : m.values()) targets += s.targets.size();
+            float cost = Config.f(Config.SUSTAIN_MANA_PER_SECOND) * 0.5F * targets;
             if (!TimeMagic.canAfford(p, cost, 0)) {
                 TimeSteal.bar(p, ChatFormatting.RED, "sustain_no_mana");
+                for (Session s : m.values()) PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(s.spell, false));
                 it.remove();
                 continue;
             }
             TimeMagic.spend(p, cost, 0);
-            for (LivingEntity t : s.targets) t.addEffect(new MobEffectInstance(ChronoBubble.STASIS, 30), p);   // renova
+            for (Session s : m.values()) {
+                for (LivingEntity t : s.targets) t.addEffect(new MobEffectInstance(ChronoBubble.STASIS, 30), p);   // renova
+            }
         }
     }
 
     static void forget(UUID player) {
-        HOLDING.remove(player);
         SESSIONS.remove(player);
         GRIGORA_READY.remove(player);
     }
 
     static void clear() {
-        HOLDING.clear();
         SESSIONS.clear();
         GRIGORA_READY.clear();
     }
