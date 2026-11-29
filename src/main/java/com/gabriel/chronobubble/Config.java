@@ -68,6 +68,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue SPHERE_SCALE;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> COMBAT_SLOTS;
+    public static final ModConfigSpec.ConfigValue<String> COMBAT_BAR_POSITION;
 
     static {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
@@ -142,6 +143,8 @@ public final class Config {
         COMBAT_SLOTS = c.comment("Magias da combat bar, na ordem das teclas 1 a 5. Valores: stasis, steal, hop, zone, grigora")
                 .defineList("combat_slots", java.util.List.of("stasis", "steal", "hop", "zone", "grigora"),
                         () -> "stasis", o -> o instanceof String name && CombatSlots.spellOf(name) >= 0);
+        COMBAT_BAR_POSITION = c.comment("Onde fica a combat bar: right (\u00e0 direita da hotbar), left (\u00e0 esquerda), above (acima dos avisos)")
+                .define("combat_bar_position", "right", o -> "right".equals(o) || "left".equals(o) || "above".equals(o));
         c.pop();
         CLIENT_SPEC = c.build();
     }

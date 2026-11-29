@@ -10,7 +10,7 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 ## Combat bar
 
 Aperte **R** para ligar o **modo de combate**. Com ele ligado, as teclas **1 a 5** lançam as magias da barra (que
-aparece acima da hotbar) em vez de trocar o item da mão; a roda do mouse continua trocando o item. **R** de novo
+aparece à direita da hotbar) em vez de trocar o item da mão; a roda do mouse continua trocando o item. **R** de novo
 desliga.
 
 | Tecla | Magia |
@@ -23,6 +23,7 @@ desliga.
 
 - Segurar a tecla do slot mantém o sustentado (Alt + 1 na esfera, Alt + 5 no Grigora).
 - A recarga aparece escurecendo o ícone; a zona ligada e o sustentado acendem a borda do slot.
+- A posição da barra fica em `combat_bar_position` (`right`, `left` ou `above`), na config do cliente.
 - A ordem dos slots fica em `combat_slots`, na config do cliente (`stasis`, `steal`, `hop`, `zone`, `grigora`).
 - Cada magia também tem um atalho direto em Controles → ChronoBubble, **sem tecla por padrão**, para quem preferir.
 

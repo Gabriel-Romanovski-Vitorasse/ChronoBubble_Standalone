@@ -8,6 +8,8 @@
   mobs enquanto dura; sons de início e fim.
 - Time Steal (X): soco que rende Time, esfera que drena vida e vira Time (Shift) e apodrecimento do alvo na mira com
   dano e Time em pulsos (Alt).
+- A combat bar fica à direita da hotbar (antes ficava em cima dos avisos da barra de ação); opção
+  `combat_bar_position` (`right`, `left`, `above`).
 - **Combat bar:** a tecla R liga o modo de combate, em que as teclas 1 a 5 lançam as magias dos slots (com Shift e
   Alt, e segurando para o sustentado) em vez de trocar o item; barra acima da hotbar com ícones, números e recarga.
   Ordem configurável (`combat_slots`). Os atalhos diretos Z, X, C, V e G continuam existindo, mas sem tecla por

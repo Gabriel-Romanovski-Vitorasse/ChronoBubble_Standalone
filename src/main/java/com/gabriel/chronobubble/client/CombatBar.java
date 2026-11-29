@@ -100,7 +100,15 @@ public final class CombatBar {
         if (!active || mc.player == null || mc.level == null) return;
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
         int total = CombatSlots.SLOTS * SLOT + (CombatSlots.SLOTS - 1) * GAP;
-        int x0 = g.guiWidth() / 2 - total / 2, y = g.guiHeight() - 22 - 40 - SLOT;
+        int x0, y;
+        switch (Config.COMBAT_BAR_POSITION.get()) {
+            // acima dos avisos da barra de a\u00e7\u00e3o (que ficam logo acima da vida e da fome)
+            case "above" -> { x0 = g.guiWidth() / 2 - total / 2; y = g.guiHeight() - 22 - 64 - SLOT; }
+            // \u00e0 esquerda da hotbar (depois do espa\u00e7o da m\u00e3o secund\u00e1ria)
+            case "left" -> { x0 = g.guiWidth() / 2 - 91 - 32 - total; y = g.guiHeight() - SLOT; }
+            // \u00e0 direita da hotbar, na mesma altura dela (deixando o lugar do indicador de ataque, se ligado)
+            default -> { x0 = g.guiWidth() / 2 + 91 + 28; y = g.guiHeight() - SLOT; }
+        }
         long now = mc.level.getGameTime();
         boolean zoneOn = ClientStasis.zones().containsKey(mc.player.getId());
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
