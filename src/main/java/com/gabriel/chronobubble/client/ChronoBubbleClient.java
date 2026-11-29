@@ -74,6 +74,16 @@ public final class ChronoBubbleClient {
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
+        // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
+            for (String piece : WizardKingModel.PIECES) e.registerLayerDefinition(WizardKingModel.layer(piece), () -> WizardKingModel.createLayer(piece));
+        });
+        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+            e.registerItem(wizardKing("star"), ChronoBubble.WIZARD_KING_STAR.get());
+            e.registerItem(wizardKing("robe"), ChronoBubble.WIZARD_KING_ROBE.get());
+            e.registerItem(wizardKing("legs"), ChronoBubble.WIZARD_KING_LEGGINGS.get());
+            e.registerItem(wizardKing("boots"), ChronoBubble.WIZARD_KING_BOOTS.get());
+        });
         modBus.addListener((RegisterGuiLayersEvent e) -> {
             e.registerAboveAll(ChronoBubble.id("time_hud"), ChronoBubbleClient::renderHud);
             e.registerAboveAll(ChronoBubble.id("combat_bar"), (g, delta) -> CombatBar.render(g));
@@ -117,6 +127,27 @@ public final class ChronoBubbleClient {
             GrimoireRenderer.reset();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
+    }
+
+    private static final net.minecraft.resources.Identifier WIZARD_KING_TEX = ChronoBubble.id("textures/entity/equipment/wizard_king_3d.png");
+
+    /** Troca o modelo e a textura da armadura de uma pe\u00e7a do Rei Mago pelos 3D. */
+    private static net.neoforged.neoforge.client.extensions.common.IClientItemExtensions wizardKing(String piece) {
+        return new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.Model getHumanoidArmorModel(net.minecraft.world.item.ItemStack stack,
+                    net.minecraft.client.resources.model.EquipmentClientInfo.LayerType type, net.minecraft.client.model.Model original) {
+                if (type == net.minecraft.client.resources.model.EquipmentClientInfo.LayerType.HUMANOID_BABY) return original;
+                return WizardKingModel.get(piece);
+            }
+
+            @Override
+            public net.minecraft.resources.Identifier getArmorTexture(net.minecraft.world.item.ItemStack stack,
+                    net.minecraft.client.resources.model.EquipmentClientInfo.LayerType type,
+                    net.minecraft.client.resources.model.EquipmentClientInfo.Layer layer, net.minecraft.resources.Identifier fallback) {
+                return type == net.minecraft.client.resources.model.EquipmentClientInfo.LayerType.HUMANOID_BABY ? fallback : WIZARD_KING_TEX;
+            }
+        };
     }
 
     /** Abre o menu das magias (s\u00f3 depois de despertar a magia com o grim\u00f3rio). */
@@ -178,7 +209,6 @@ public final class ChronoBubbleClient {
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
-        StarRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
