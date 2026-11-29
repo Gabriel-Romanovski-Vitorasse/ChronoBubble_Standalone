@@ -35,39 +35,57 @@ def group(parent, boxes, pivot=(0, 0, 0), rotation=(0, 0, 0), name=None):
     return {"parent": parent, "pivot": list(pivot), "rotation": list(rotation), "boxes": boxes, "name": name}
 
 
+FUR_C, FUR_CD = (238, 230, 210), (214, 204, 182)
+
+
+def chain(points, z):
+    """Corrente: um elo de 1 pixel (encolhido) em cada ponto."""
+    return [box((x - 0.5, y - 0.5, z), (1, 1, 1), "gold", -0.2) for x, y in points]
+
+
+# Justo no corpo (como a skin): manto e mangas 0.35 acima da pele, vestes 0.25/0.45, botas 0.35.
+FRONT = -2.95                                       # frente dos detalhes do peito (o manto fica em -2.35)
 PIECES = {
     # estrela na testa: uma cruz em relevo no lugar do pixel azul da skin
     "star": [
         group("head", [box((2, -7, -4.6), (1, 3, 1), "star_v"), box((1, -6, -4.5), (3, 1, 1), "star_h")]),
     ],
     "robe": [
-        group("body", [box((-4, 0, -2), (8, 12, 4), "copy", 1.0, uv=(16, 16))]),
-        group("right_arm", [box((-3, -2, -2), (4, 12, 4), "copy", 1.0, uv=(40, 16)),
-                            box((-4, -3, -3), (5, 2, 6), "fur", 0.1),               # ombreira de pele
-                            box((-3, 7, -2), (4, 2, 4), "cuff", 1.4)]),            # punho
-        group("left_arm", [box((-1, -2, -2), (4, 12, 4), "copy", 1.0, uv=(40, 16), mirror=True),
-                           box((-1, -3, -3), (5, 2, 6), "fur", 0.1),
-                           box((-1, 7, -2), (4, 2, 4), "cuff", 1.4)]),
-        # gola de pele em volta do pescoço e o broche dourado
-        group("body", [box((-5, -1, -4), (10, 3, 1), "fur", 0.25), box((-5, -1, 3), (10, 3, 1), "fur", 0.25),
-                       box((-6, -1, -4), (1, 3, 8), "fur", 0.25), box((5, -1, -4), (1, 3, 8), "fur", 0.25),
-                       box((-1, 1.2, -5.1), (2, 2, 1), "brooch", -0.15)]),
-        # capa nas costas (gira um pouco quando anda; veja WizardKingModel)
-        group("body", [box((-5, 0, 0), (10, 19, 1), "cape")], pivot=(0, 0, 3.2), rotation=(5, 0, 0), name="cape"),
+        group("body", [box((-4, 0, -2), (8, 12, 4), "copy", 0.35, uv=(16, 16))]),
+        group("right_arm", [box((-3, -2, -2), (4, 12, 4), "copy", 0.35, uv=(40, 16)),
+                            box((-3, -2.4, -2), (4, 2, 4), "fur", 0.55),           # pele por cima do ombro
+                            box((-3, 8, -2), (4, 2, 4), "fur_c", 0.6),             # punho de pele
+                            box((-4.15, -1, -0.5), (1, 9, 1), "gold", -0.3),        # cordão dourado
+                            box((-4.15, 8, -0.5), (1, 2, 1), "tassel", 0.0)]),     # borla
+        group("left_arm", [box((-1, -2, -2), (4, 12, 4), "copy", 0.35, uv=(40, 16), mirror=True),
+                           box((-1, -2.4, -2), (4, 2, 4), "fur", 0.55),
+                           box((-1, 8, -2), (4, 2, 4), "fur_c", 0.6)]),
+        # gola de pele alta em volta do pescoço
+        group("body", [box((-4, -1.5, -3), (8, 3, 1), "fur", 0.15), box((-4, -1.5, 2), (8, 3, 1), "fur", 0.15),
+                       box((-5, -1.5, -3), (1, 3, 6), "fur", 0.15), box((4, -1.5, -3), (1, 3, 6), "fur", 0.15)]),
+        # broches (vermelho à direita dele, verde à esquerda), a corrente e a cruz
+        group("body", [box((-3.6, 1.2, FRONT), (2, 2, 1), "brooch_red", -0.1),
+                       box((1.6, 1.2, FRONT), (2, 2, 1), "brooch", -0.1)]
+              + chain([(-2.3, 3.4), (-1.8, 4.3), (-1.0, 4.9), (0.0, 5.1), (1.0, 4.9), (1.8, 4.3), (2.3, 3.4)], FRONT + 0.1)
+              + [box((-0.5, 5.5, FRONT + 0.05), (1, 2, 1), "gold", -0.2), box((-1, 5.9, FRONT + 0.1), (2, 1, 1), "gold", -0.3)]),
+        # faixa de pele creme na abertura do manto
+        group("body", [box((1, 3.5, FRONT + 0.2), (1, 9, 1), "fur_c", 0.0)]),
+        # capa curta e rente às costas (levanta quando anda; veja WizardKingModel)
+        group("body", [box((-4, 0, 0), (8, 18, 1), "cape", -0.1)], pivot=(0, 0, 2.45), rotation=(3, 0, 0), name="cape"),
     ],
     "legs": [
-        group("right_leg", [box((-2, 0, -2), (4, 12, 4), "copy_legs", 0.5, uv=(0, 16)),
-                            box((-2, 4, -2), (4, 6, 4), "skirt", 0.9)]),           # barra do manto alargando
-        group("left_leg", [box((-2, 0, -2), (4, 12, 4), "copy_legs", 0.5, uv=(0, 16), mirror=True),
-                           box((-2, 4, -2), (4, 6, 4), "skirt", 0.9)]),
-        group("body", [box((-4, 10, -2), (8, 2, 4), "sash", 1.15)]),                 # faixa azul na cintura
+        group("right_leg", [box((-2, 0, -2), (4, 12, 4), "copy_legs", 0.25, uv=(0, 16)),
+                            box((-2, 2, -2), (4, 9, 4), "skirt", 0.45),            # o manto até perto dos pés
+                            box((-2, 10, -2), (4, 1, 4), "fur_c", 0.6)]),          # barra de pele
+        group("left_leg", [box((-2, 0, -2), (4, 12, 4), "copy_legs", 0.25, uv=(0, 16), mirror=True),
+                           box((-2, 2, -2), (4, 9, 4), "skirt", 0.45),
+                           box((-2, 10, -2), (4, 1, 4), "fur_c", 0.6),
+                           box((-1.1, 0, -3.0), (1, 11, 1), "fur_c", 0.0)]),     # faixa creme continua na barra
+        group("body", [box((-4, 10, -2), (8, 2, 4), "sash", 0.45)]),                 # faixa azul na cintura
     ],
     "boots": [
-        # cano curto por baixo da barra do manto, aro dourado e o bico do sapato
-        group("right_leg", [box((-2, 9, -2), (4, 3, 4), "boot", 0.6), box((-2, 9, -2), (4, 1, 4), "gold", 0.8),
-                            box((-2, 10.5, -3.6), (4, 1, 2), "toe", 0.45)]),
-        group("left_leg", [box((-2, 9, -2), (4, 3, 4), "boot", 0.6), box((-2, 9, -2), (4, 1, 4), "gold", 0.8),
-                           box((-2, 10.5, -3.6), (4, 1, 2), "toe", 0.45)]),
+        group("right_leg", [box((-2, 9, -2), (4, 3, 4), "boot", 0.35), box((-2, 10.6, -3.1), (4, 1, 1), "toe", 0.2)]),
+        group("left_leg", [box((-2, 9, -2), (4, 3, 4), "boot", 0.35), box((-2, 10.6, -3.1), (4, 1, 1), "toe", 0.2)]),
     ],
 }
 
@@ -153,13 +171,18 @@ def paint(b):
     for name, rect in faces(b).items():
         if m == "fur":
             fill(rect, lambda x, y, w, h: jitter(FUR if rnd.random() > 0.3 else FUR_D, 0.03))
+        elif m == "fur_c":
+            fill(rect, lambda x, y, w, h: jitter(FUR_C if rnd.random() > 0.3 else FUR_CD, 0.03))
+        elif m == "tassel":
+            fill(rect, lambda x, y, w, h: jitter(GOLD_D if y % 2 else GOLD, 0.04))
+        elif m == "brooch_red":
+            fill(rect, lambda x, y, w, h: (168, 20, 20, 255) if name == "front" and (x, y) in ((0, 0), (1, 1)) else jitter(GOLD, 0.03))
         elif m == "gold":
             fill(rect, lambda x, y, w, h: jitter(GOLD if (x + y) % 3 else GOLD_D, 0.02))
         elif m == "cuff":
             fill(rect, lambda x, y, w, h: jitter(NAVY if y == h - 1 and name not in ("top", "bottom") else CREAM, 0.03))
         elif m == "brooch":
-            fill(rect, lambda x, y, w, h: GEM + (255,) if name == "front" and (x, y) == (1, 0) else
-                 (168, 20, 20, 255) if name == "front" and (x, y) == (0, 1) else jitter(GOLD, 0.03))
+            fill(rect, lambda x, y, w, h: GEM + (255,) if name == "front" and (x + y) % 2 == 0 else jitter(GOLD, 0.03))
         elif m == "cape":
             # bordô com barra dourada embaixo e uma borda dourada nas laterais
             def cape(x, y, w, h):
@@ -170,8 +193,7 @@ def paint(b):
                 return jitter(MAROON if (y // 3 + x) % 5 else MAROON_D, 0.04)
             fill(rect, cape)
         elif m == "skirt":
-            fill(rect, lambda x, y, w, h: jitter(GOLD if y >= h - 1 and name not in ("top", "bottom") else
-                                                 CREAM if y == h - 2 and name not in ("top", "bottom") else MAROON, 0.04))
+            fill(rect, lambda x, y, w, h: jitter(MAROON if (y // 3 + x) % 5 else MAROON_D, 0.04))
         elif m == "sash":
             fill(rect, lambda x, y, w, h: jitter(GOLD if name not in ("top", "bottom") and y == 0 else NAVY, 0.03))
         elif m == "boot":

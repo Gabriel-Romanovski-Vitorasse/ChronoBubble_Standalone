@@ -19,7 +19,8 @@
 - **Conjunto do Rei Mago:** estrela (capacete), manto, vestes e botas, com o visual tirado da skin do Rei Mago feita
   pelo Gabriel. Bônus para quem despertou a magia: Time 2x mais rápido, +250 de mana máxima e +50% de regeneração,
   25% menos Time gasto e sem dano de queda. Receitas com lã, ouro, diamante, lápis e couro. Modelo 3D próprio
-  (gola de pele, ombreiras, capa que balança, barra do manto, botas com bico, estrela em relevo).
+  justo no corpo, com detalhes em relevo: gola de pele, broches com corrente e cruz, faixa de pele na abertura do
+  manto, punhos e barra de pele, cordão com borla, capa que balança, botas com bico e estrela na testa.
 - **Sustentado sem segurar a tecla:** depois de lançado (Alt + esfera, Alt + Grigora), fica até desligar a combat bar,
   lançar de novo com Alt, acabar a mana ou o alvo morrer/se afastar. A mana não regenera enquanto houver sustentado,
   e o slot fica aceso na combat bar. Protocolo de rede 6.

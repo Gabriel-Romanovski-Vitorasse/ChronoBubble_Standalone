@@ -33,9 +33,10 @@ branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça
 | Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time |
 | Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda |
 
-O conjunto é **3D**: gola e ombreiras de pele, broche, punhos e uma capa nas costas que levanta quando você anda
-(manto); barra do manto alargando até os pés e faixa azul na cintura (vestes); cano com aro dourado e bico (botas);
-estrela em relevo na testa. O modelo fica em `assets/chrono_bubble/armor/wizard_king.json` e a textura em
+O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
+verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no
+ombro e uma capa rente às costas que levanta quando você anda (manto); manto até perto dos pés com barra de pele e
+faixa azul na cintura (vestes); botas com bico; estrela em relevo na testa. O modelo fica em `assets/chrono_bubble/armor/wizard_king.json` e a textura em
 `textures/entity/equipment/wizard_king_3d.png`, os dois gerados por `tools/models/make_wizard_king.py`;
 `tools/models/preview_wizard_king.py` desenha uma prévia sem abrir o jogo.
 
