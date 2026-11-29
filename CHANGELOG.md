@@ -14,6 +14,8 @@
   sincronizada; comandos `/chronobubble awaken|forget`. Protocolo de rede 5.
 - As barras de mana e Time ficam no canto superior direito, abaixo dos ícones de efeito (não cobrem mais minimapas);
   opção `hud_position` (`top_right` ou `top_left`).
+- A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
+  no mundo e gira sozinha, devagar.
 - Corrigido: com a zona do tempo ligada (ou perto de uma bolha), dava para ver através da água. As bolhas agora são
   desenhadas sem gravar profundidade.
 - **Menu das magias** (tecla M ou o grimório): descrição, como usar, custos e recargas de cada magia, lidos da config.

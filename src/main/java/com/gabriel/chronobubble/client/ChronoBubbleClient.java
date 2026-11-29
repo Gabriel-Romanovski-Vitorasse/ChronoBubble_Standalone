@@ -57,6 +57,8 @@ public final class ChronoBubbleClient {
             InputConstants.UNKNOWN.getValue(), CATEGORY);
     /** Zona: raio desenhado (o mesmo da regra do servidor, que vem sincronizado). Fade e faixa da bolha grande. */
     private static final float ZONE_FADE = 0.6F, ZONE_BAND = 0.06F;
+    /** Graus por tick que a faixa da zona gira sozinha em volta do jogador. */
+    private static final float ZONE_TURN = 0.4F;
     private static boolean holdStasis, holdGrigora;
 
     public ChronoBubbleClient(IEventBus modBus) {
@@ -186,8 +188,10 @@ public final class ChronoBubbleClient {
             Vec3 pos = e.getPosition(partial);
             stack.pushPose();
             stack.translate(pos.x - cam.x, pos.y + e.getBbHeight() * 0.5D - cam.y, pos.z - cam.z);
+            // a faixa da zona n\u00e3o segue a c\u00e2mera (de dentro, ela ficava sempre cortando a tela): fica presa no mundo
+            // e gira sozinha, bem devagar, em volta do jogador
             BubbleRenderer.submit(stack, event.getSubmitNodeCollector(), radius, ZONE_FADE, age, ZONE_BAND, e.getId(),
-                    camYaw, Config.BUBBLE_ENTRY.get() ? entry : 1.0F, null, worldNow);
+                    age * ZONE_TURN, Config.BUBBLE_ENTRY.get() ? entry : 1.0F, null, worldNow);
             stack.popPose();
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
