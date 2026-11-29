@@ -80,7 +80,7 @@ desliga.
 
 - `chrono_bubble-synced.toml` (regras, iguais para todos): mana, Time, custos, duração, recarga.
 - `config/chrono_bubble-client.toml` (só visual): entrada, ondas, quebra, segundo anel, tamanho da bolha, HUD,
-  combat bar e o grimório 3D (`grimoire_3d`, `grimoire_side`, `grimoire_height`, `grimoire_front`, `grimoire_scale`).
+  posição das barras de mana e Time (`hud_position`: `top_right`, padrão, ou `top_left`), combat bar e o grimório 3D (`grimoire_3d`, `grimoire_side`, `grimoire_height`, `grimoire_front`, `grimoire_scale`).
 - `config/chrono_bubble-startup.toml`: chance do grimório nos baús.
 
 ## Compilar

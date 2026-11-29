@@ -57,6 +57,8 @@ public final class ChronoBubbleClient {
             InputConstants.UNKNOWN.getValue(), CATEGORY);
     /** Zona: raio desenhado (o mesmo da regra do servidor, que vem sincronizado). Fade e faixa da bolha grande. */
     private static final float ZONE_FADE = 0.6F, ZONE_BAND = 0.06F;
+    /** Graus por tick que a faixa da zona gira sozinha em volta do jogador. */
+    private static final float ZONE_TURN = 0.4F;
     private static boolean holdStasis, holdGrigora;
 
     public ChronoBubbleClient(IEventBus modBus) {
@@ -102,15 +104,16 @@ public final class ChronoBubbleClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             int mode = castMode(mc);
+            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta).
+            // Vai antes da magia, para o sustentado j\u00e1 come\u00e7ar "segurado".
+            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
+            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
+            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
             while (HOP_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.HOP, mode));
             while (ZONE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.ZONE, mode));
             while (GRIGORA_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.GRIGORA, mode));
-            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta)
-            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
-            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
-            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
@@ -186,27 +189,44 @@ public final class ChronoBubbleClient {
             Vec3 pos = e.getPosition(partial);
             stack.pushPose();
             stack.translate(pos.x - cam.x, pos.y + e.getBbHeight() * 0.5D - cam.y, pos.z - cam.z);
+            // a faixa da zona n\u00e3o segue a c\u00e2mera (de dentro, ela ficava sempre cortando a tela): fica presa no mundo
+            // e gira sozinha, bem devagar, em volta do jogador
             BubbleRenderer.submit(stack, event.getSubmitNodeCollector(), radius, ZONE_FADE, age, ZONE_BAND, e.getId(),
-                    camYaw, Config.BUBBLE_ENTRY.get() ? entry : 1.0F, null, worldNow);
+                    age * ZONE_TURN, Config.BUBBLE_ENTRY.get() ? entry : 1.0F, null, worldNow);
             stack.popPose();
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
     }
 
-    /** Barras de mana (azul) e Time (dourado) no canto da tela. */
+    /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
     private static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.awakened(mc.player)) return;
         TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
         Font font = mc.font;
-        int x = 6, y = 6, w = 90;
+        int w = 90, x = 6, y = 6;
+        if (!"top_left".equals(Config.HUD_POSITION.get())) {
+            x = g.guiWidth() - w - 6;
+            y = 6 + effectRows(mc);                                        // abaixo dos \u00edcones de efeito do jogo
+        }
         float maxMana = Config.f(Config.MAX_MANA);
         int maxTime = Config.MAX_TIME.get();
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
         g.text(font, Component.translatable("hud.chrono_bubble.time", d.time(), maxTime), x, y + 18, 0xFFFFD98A, true);
         bar(g, x, y + 28, w, d.time() / (float) maxTime, 0xFFE8B23A);
+    }
+
+    /** Altura ocupada pelos \u00edcones de efeito no canto superior direito (uma linha de bons, outra de ruins). */
+    private static int effectRows(Minecraft mc) {
+        boolean good = false, bad = false;
+        for (net.minecraft.world.effect.MobEffectInstance e : mc.player.getActiveEffects()) {
+            if (!e.showIcon()) continue;
+            if (e.getEffect().value().isBeneficial()) good = true;
+            else bad = true;
+        }
+        return bad ? 52 : good ? 26 : 0;
     }
 
     private static void bar(GuiGraphicsExtractor g, int x, int y, int w, float fraction, int color) {
