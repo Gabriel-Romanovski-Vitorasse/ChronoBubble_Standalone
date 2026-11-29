@@ -47,7 +47,14 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
     public void setupAnim(HumanoidRenderState state) {
         super.setupAnim(state);
         if (cape != null) {
-            cape.xRot += Math.min(1.0F, state.walkAnimationSpeed) * 0.7F + (state.isCrouching ? 0.25F : 0.0F);
+            // levanta pouco ao andar (no m\u00e1ximo ~20\u00b0), balan\u00e7a de leve com os passos e com o tempo, e afasta das
+            // pernas ao agachar
+            float walk = Math.min(1.0F, state.walkAnimationSpeed);
+            cape.xRot += walk * 0.35F
+                    + Mth.sin(state.walkAnimationPos * 0.6662F) * 0.06F * walk
+                    + Mth.sin(state.ageInTicks * 0.08F) * 0.02F
+                    + (state.isCrouching ? 0.25F : 0.0F);
+            cape.zRot = Mth.sin(state.walkAnimationPos * 0.3331F) * 0.04F * walk;
         }
     }
 
