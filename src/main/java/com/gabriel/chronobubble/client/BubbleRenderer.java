@@ -44,8 +44,10 @@ public final class BubbleRenderer {
 
     static final Identifier SPHERE_TEX = ChronoBubble.id("textures/effect/sphere.png");
     static final Identifier RING_TEX = ChronoBubble.id("textures/effect/ring.png");
-    static final RenderType SPHERE_TYPE = RenderTypes.entityTranslucent(SPHERE_TEX);
-    static final RenderType RING_TYPE = RenderTypes.entityTranslucent(RING_TEX);
+    // Transl\u00facido SEM gravar profundidade: com o entityTranslucent, a bolha "apagava" a \u00e1gua (e outros
+    // transl\u00facidos desenhados depois) que ficasse atr\u00e1s dela, e dava para ver atrav\u00e9s da \u00e1gua.
+    static final RenderType SPHERE_TYPE = RenderTypes.entityTranslucentEmissive(SPHERE_TEX);
+    static final RenderType RING_TYPE = RenderTypes.entityTranslucentEmissive(RING_TEX);
 
     private BubbleRenderer() {
     }

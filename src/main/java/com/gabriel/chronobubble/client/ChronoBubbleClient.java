@@ -194,19 +194,34 @@ public final class ChronoBubbleClient {
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
     }
 
-    /** Barras de mana (azul) e Time (dourado) no canto da tela. */
+    /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
     private static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.awakened(mc.player)) return;
         TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
         Font font = mc.font;
-        int x = 6, y = 6, w = 90;
+        int w = 90, x = 6, y = 6;
+        if (!"top_left".equals(Config.HUD_POSITION.get())) {
+            x = g.guiWidth() - w - 6;
+            y = 6 + effectRows(mc);                                        // abaixo dos \u00edcones de efeito do jogo
+        }
         float maxMana = Config.f(Config.MAX_MANA);
         int maxTime = Config.MAX_TIME.get();
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
         g.text(font, Component.translatable("hud.chrono_bubble.time", d.time(), maxTime), x, y + 18, 0xFFFFD98A, true);
         bar(g, x, y + 28, w, d.time() / (float) maxTime, 0xFFE8B23A);
+    }
+
+    /** Altura ocupada pelos \u00edcones de efeito no canto superior direito (uma linha de bons, outra de ruins). */
+    private static int effectRows(Minecraft mc) {
+        boolean good = false, bad = false;
+        for (net.minecraft.world.effect.MobEffectInstance e : mc.player.getActiveEffects()) {
+            if (!e.showIcon()) continue;
+            if (e.getEffect().value().isBeneficial()) good = true;
+            else bad = true;
+        }
+        return bad ? 52 : good ? 26 : 0;
     }
 
     private static void bar(GuiGraphicsExtractor g, int x, int y, int w, float fraction, int color) {

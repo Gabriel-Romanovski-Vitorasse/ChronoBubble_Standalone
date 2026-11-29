@@ -12,6 +12,10 @@
   estruturas (`chest_chance`, config de inicialização). Item com o ícone do cilindro de páginas; o modelo 3D do
   ChronoBubble 1.16.5 flutua ao lado de quem o segura e se monta ao despertar. `require_grimoire` na config
   sincronizada; comandos `/chronobubble awaken|forget`. Protocolo de rede 5.
+- As barras de mana e Time ficam no canto superior direito, abaixo dos ícones de efeito (não cobrem mais minimapas);
+  opção `hud_position` (`top_right` ou `top_left`).
+- Corrigido: com a zona do tempo ligada (ou perto de uma bolha), dava para ver através da água. As bolhas agora são
+  desenhadas sem gravar profundidade.
 - **Menu das magias** (tecla M ou o grimório): descrição, como usar, custos e recargas de cada magia, lidos da config.
 - A combat bar virou uma coluna de 5 slots na borda direita da tela (antes ficava em cima dos avisos da barra de
   ação); `combat_bar_position` agora é `right` ou `left`.

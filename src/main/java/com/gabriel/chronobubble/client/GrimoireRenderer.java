@@ -35,8 +35,8 @@ final class GrimoireRenderer {
     private static final Identifier PAGES_TEX = ChronoBubble.id("textures/effect/grimoire_pages.png");
     private static final Identifier EMBLEM_TEX = ChronoBubble.id("textures/effect/grimoire_emblem.png");
     private static final RenderType PAGES_TYPE = RenderTypes.entityCutout(PAGES_TEX);
-    private static final RenderType HALO_TYPE = RenderTypes.entityTranslucent(PAGES_TEX);
-    private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucent(EMBLEM_TEX);
+    private static final RenderType HALO_TYPE = RenderTypes.entityTranslucentEmissive(PAGES_TEX);
+    private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucentEmissive(EMBLEM_TEX);
 
     /** Tick do mundo em que o jogador local despertou a magia (para a montagem), ou -1. */
     private static long awakenedAt = -1L;
