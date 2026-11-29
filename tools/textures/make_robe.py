@@ -4,7 +4,7 @@ Uso (na raiz do repositório): python3 tools/textures/make_robe.py caminho/da/sk
 A skin (64x64) não fica no repositório; só a roupa sai dela:
 - armadura (64x32, mesmo layout da metade de cima da skin): corpo + braços no manto, pernas nas vestes, com a
   camada de fora (jaqueta, mangas, calça) por cima da de dentro; pele e barba viram transparente;
-- estrela (capacete): a marca de estrela na testa, de 4 pontas, em volta do pixel azul que já está na skin;
+- estrela (capacete): só o ícone; no jogo, a estrela da testa é desenhada em 3D (StarRenderer);
 - botas: as 4 linhas de baixo das pernas (faixa azul, barra dourada e sapato) e a sola;
 - ícones 16x16: a estrela, a frente do corpo com os braços (manto), a frente das pernas (vestes) e as botas.
 """
@@ -37,13 +37,8 @@ leg = layer((0, 16, 16, 32), (0, 32))
 robe = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
 robe.paste(body, (16, 16))
 robe.paste(arm, (40, 16))
-# estrela na testa (frente da cabeça = x 8..16, y 8..16 do layout); centro no pixel azul da skin
+# estrela na testa: \u00e9 desenhada em 3D pelo jogo (StarRenderer); a textura do capacete fica vazia
 STAR_DARK, STAR_MID, STAR_LIGHT = (29, 35, 84, 255), (58, 70, 130, 255), (150, 170, 225, 255)
-cx, cy = 14, 10
-# estrela pequena: centro claro e 4 pontas de 1 pixel (3x3), metade da primeira vers\u00e3o
-for (dx, dy), col in {(0, 0): STAR_LIGHT, (-1, 0): STAR_DARK, (1, 0): STAR_DARK, (0, -1): STAR_DARK, (0, 1): STAR_DARK}.items():
-    if 8 <= cx + dx < 16:
-        robe.putpixel((cx + dx, cy + dy), col)
 
 # botas: na camada "humanoid", a região das pernas (0..16, 16..32) fica livre (as vestes usam outra camada)
 base_leg = sk.crop((0, 16, 16, 32))

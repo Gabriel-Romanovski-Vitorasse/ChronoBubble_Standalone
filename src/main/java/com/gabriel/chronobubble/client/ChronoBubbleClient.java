@@ -178,6 +178,7 @@ public final class ChronoBubbleClient {
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
+        StarRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */

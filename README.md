@@ -24,7 +24,7 @@ desperta **para sempre**: continua depois de morrer. O grimório não some; usad
 ## Conjunto do Rei Mago
 
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
-branca e barras douradas; a estrela na testa). Os bônus só valem para quem já despertou a magia do tempo.
+branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Os bônus só valem para quem já despertou a magia do tempo.
 
 | Peça | Receita | Bônus |
 |---|---|---|
