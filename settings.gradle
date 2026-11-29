@@ -4,4 +4,9 @@ pluginManagement {
     }
 }
 
+// Baixa o Java 25 automaticamente se ele não estiver instalado (como no MDK oficial do NeoForge).
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'chronobubble_standalone'

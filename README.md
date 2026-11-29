@@ -34,7 +34,8 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 
 ## Compilar
 
-Precisa do **Java 25**.
+Precisa do **Java 25**. Se ele não estiver instalado, o Gradle baixa sozinho na primeira compilação (plugin
+`foojay-resolver-convention`).
 
 ```bash
 ./gradlew build
