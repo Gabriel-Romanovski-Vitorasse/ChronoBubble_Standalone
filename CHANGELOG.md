@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Swallowtail** (guarda até 5000 de Time; o modelo enche conforme guarda) e **Ressurreição do Tempo**: ao morrer
+  com 1500 de Time ou mais guardado nas Swallowtails, o jogador volta com a vida cheia e 5 s de proteção, gastando
+  todo o Time guardado.
 - **Conjunto do Rei Mago:** estrela (capacete), manto, vestes e botas, com o visual tirado da skin do Rei Mago feita
   pelo Gabriel. Bônus para quem despertou a magia: Time 2x mais rápido, +250 de mana máxima e +50% de regeneração,
   25% menos Time gasto e sem dano de queda. Receitas com lã, ouro, diamante, lápis e couro. Modelo 3D próprio

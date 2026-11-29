@@ -1,7 +1,9 @@
 package com.gabriel.chronobubble;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
@@ -71,6 +73,14 @@ public class ChronoBubble {
     public static final DeferredItem<WizardKingArmor> WIZARD_KING_LEGGINGS = ITEMS.registerItem("wizard_king_leggings",
             WizardKingArmor::new, () -> new Item.Properties().humanoidArmor(WIZARD_KING, ArmorType.LEGGINGS).rarity(Rarity.EPIC));
 
+    public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
+    /** Time guardado numa Swallowtail. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_TIME = COMPONENTS.registerComponentType("stored_time",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** Swallowtail: guarda Time; com 1500 ou mais guardado, paga a Ressurrei\u00e7\u00e3o do Tempo. */
+    public static final DeferredItem<SwallowtailItem> SWALLOWTAIL = ITEMS.registerItem("swallowtail", SwallowtailItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
     /** Mana e Time do jogador: salvos, copiados ao morrer e enviados só para o próprio jogador. */
     public static final Supplier<AttachmentType<TimeData>> TIME_DATA = ATTACHMENTS.register("time_data",
@@ -88,6 +98,7 @@ public class ChronoBubble {
         ENTITIES.register(modBus);
         SOUNDS.register(modBus);
         ITEMS.register(modBus);
+        COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, Config.SERVER_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
@@ -95,8 +106,12 @@ public class ChronoBubble {
         modBus.addListener(Payloads::register);
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
+        TimeResurrection.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(TIME_GRIMOIRE.get());
+            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                e.accept(TIME_GRIMOIRE.get());
+                e.accept(SWALLOWTAIL.get());
+            }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(WIZARD_KING_STAR.get());
                 e.accept(WIZARD_KING_ROBE.get());

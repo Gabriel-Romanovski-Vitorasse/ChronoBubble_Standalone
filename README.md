@@ -5,7 +5,7 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 
 > Pronto: mana e Time com HUD · **Chrono Stasis** (soco, esfera e sustentado) com a bolha animada · **Time Steal**
 > (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** · **zona do tempo** · **Grigora** ·
-> **Grimório do Tempo** · **menu das magias**. Próxima etapa: renascimento e Swallowtail.
+> **Grimório do Tempo** · **menu das magias** · **Swallowtail** e **Ressurreição do Tempo**.
 
 ## Grimório do Tempo
 
@@ -20,6 +20,27 @@ desperta **para sempre**: continua depois de morrer. O grimório não some; usad
 - `require_grimoire = false` (config sincronizada) faz todo mundo já começar com a magia.
 - Chance em cada baú: `chest_chance` em `chrono_bubble-startup.toml` (padrão 0,15; vale ao reiniciar).
 - Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]`.
+
+## Swallowtail e Ressurreição do Tempo
+
+A **Swallowtail** guarda Time (até 5000): clique direito guarda 100, Shift + clique direito devolve 100. A barra do item
+mostra quanto tem; ela fica dourada e brilhando quando já dá para ressuscitar.
+
+**Ressurreição do Tempo:** se você morrer carregando Swallowtails com **1500 de Time ou mais** guardado (somadas), o
+tempo do seu corpo volta para antes do golpe: você fica no lugar com a vida cheia, sem efeitos ruins nem fogo, e com 5 s
+de proteção. Isso gasta **todo** o Time guardado nas Swallowtails. O `/kill` e o vazio continuam matando, e o totem
+da imortalidade age antes.
+
+Receita da Swallowtail:
+
+```
+M V M      M = Pedregulho com musgo
+D C D      V = Trepadeira
+M V M      D = Diamante, C = Relógio
+```
+
+Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `resurrection.enabled`,
+`resurrection.min_time` (1500) e `resurrection.protection_seconds`.
 
 ## Conjunto do Rei Mago
 
