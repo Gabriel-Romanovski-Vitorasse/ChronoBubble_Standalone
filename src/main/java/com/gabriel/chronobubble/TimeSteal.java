@@ -74,6 +74,7 @@ public final class TimeSteal {
         }
         TimeMagic.spend(p, Config.f(Config.STEAL_THROW_MANA), 0);
         THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STEAL, Config.THROW_COOLDOWN_TICKS.get());
         StasisOrb orb = new StasisOrb(p.level(), p);
         orb.steal = true;
         orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);

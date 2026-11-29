@@ -32,20 +32,24 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = ChronoBubble.MODID, dist = Dist.CLIENT)
 public final class ChronoBubbleClient {
     public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ChronoBubble.id("main"));
+    /** Liga e desliga o modo de combate: com ele, as teclas 1 a 5 lan\u00e7am as magias da combat bar. */
+    public static final KeyMapping COMBAT_KEY = new KeyMapping("key.chrono_bubble.combat", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R, CATEGORY);
+    /** Atalhos diretos para cada magia (sem tecla por padr\u00e3o; a combat bar j\u00e1 cobre tudo). */
     /** Chrono Stasis: aperta para armar o soco; com Shift, arremessa a esfera. */
     public static final KeyMapping STASIS_KEY = new KeyMapping("key.chrono_bubble.stasis", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_Z, CATEGORY);
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     /** Time Steal: aperta para armar o soco; Shift arremessa a esfera; Alt apodrece o alvo na mira. */
     public static final KeyMapping STEAL_KEY = new KeyMapping("key.chrono_bubble.steal", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_X, CATEGORY);
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping HOP_KEY = new KeyMapping("key.chrono_bubble.hop", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_C, CATEGORY);
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping ZONE_KEY = new KeyMapping("key.chrono_bubble.zone", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_V, CATEGORY);
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping GRIGORA_KEY = new KeyMapping("key.chrono_bubble.grigora", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_G, CATEGORY);
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
     /** Zona: raio desenhado (o mesmo da regra do servidor, que vem sincronizado). Fade e faixa da bolha grande. */
     private static final float ZONE_FADE = 0.6F, ZONE_BAND = 0.06F;
     private static boolean holdStasis, holdGrigora;
@@ -53,6 +57,7 @@ public final class ChronoBubbleClient {
     public ChronoBubbleClient(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(CATEGORY);
+            e.register(COMBAT_KEY);
             e.register(STASIS_KEY);
             e.register(STEAL_KEY);
             e.register(HOP_KEY);
@@ -61,10 +66,14 @@ public final class ChronoBubbleClient {
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(ChronoBubble.id("time_hud"), ChronoBubbleClient::renderHud));
+        modBus.addListener((RegisterGuiLayersEvent e) -> {
+            e.registerAboveAll(ChronoBubble.id("time_hud"), ChronoBubbleClient::renderHud);
+            e.registerAboveAll(ChronoBubble.id("combat_bar"), (g, delta) -> CombatBar.render(g));
+        });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
             e.register(Payloads.Stasis.TYPE, (p, ctx) -> ClientStasis.set(p.entityId(), p.ticks()));
             e.register(Payloads.Ripple.TYPE, (p, ctx) -> ClientStasis.addRipple(p.entityId(), p.dx(), p.dy(), p.dz()));
+            e.register(Payloads.Cooldown.TYPE, (p, ctx) -> CombatBar.cooldown(p.spell(), p.ticks()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Ghost.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
@@ -73,10 +82,17 @@ public final class ChronoBubbleClient {
         });
 
         IEventBus game = NeoForge.EVENT_BUS;
+        // antes do jogo: o modo de combate "pega" as teclas 1 a 5 para as magias
+        game.addListener((ClientTickEvent.Pre e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            while (COMBAT_KEY.consumeClick()) CombatBar.toggle(mc);
+            CombatBar.beforeTick(mc, castMode(mc));
+        });
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
-            int mode = mc.hasAltDown() ? Payloads.ALT : (mc.player.isShiftKeyDown() ? Payloads.SHIFT : Payloads.NORMAL);
+            int mode = castMode(mc);
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
             while (HOP_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.HOP, mode));
@@ -84,12 +100,33 @@ public final class ChronoBubbleClient {
             while (GRIGORA_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.GRIGORA, mode));
             // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta)
             boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
-            if (s != holdStasis) { holdStasis = s; ClientPacketDistributor.sendToServer(new Payloads.Hold(Payloads.STASIS, s)); }
-            if (g != holdGrigora) { holdGrigora = g; ClientPacketDistributor.sendToServer(new Payloads.Hold(Payloads.GRIGORA, g)); }
+            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
+            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
-        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientStasis.clear());
+        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientStasis.clear();
+            CombatBar.reset();
+        });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
+    }
+
+    private static int castMode(Minecraft mc) {
+        return mc.hasAltDown() ? Payloads.ALT : (mc.player.isShiftKeyDown() ? Payloads.SHIFT : Payloads.NORMAL);
+    }
+
+    private static final boolean[] LAST_HOLD = new boolean[5];
+
+    /**
+     * A magia est\u00e1 "segurada" se a tecla direta OU a tecla do slot na combat bar estiver apertada; avisa o servidor
+     * s\u00f3 quando o resultado muda.
+     */
+    static void reportHold(int spell, Object from) {
+        boolean direct = spell == Payloads.STASIS ? holdStasis : spell == Payloads.GRIGORA && holdGrigora;
+        boolean now = direct || CombatBar.held(spell);
+        if (LAST_HOLD[spell] == now) return;
+        LAST_HOLD[spell] = now;
+        ClientPacketDistributor.sendToServer(new Payloads.Hold(spell, now));
     }
 
     /** Bolhas de todas as entidades congeladas e os cacos das que acabaram. */

@@ -67,6 +67,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue SECOND_RING;
     public static final ModConfigSpec.DoubleValue SPHERE_SCALE;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> COMBAT_SLOTS;
 
     static {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
@@ -138,6 +139,9 @@ public final class Config {
         SECOND_RING = c.comment("Segundo anel de numerais, inclinado para o outro lado").define("second_ring", false);
         SPHERE_SCALE = c.comment("Tamanho da bolha em relação ao corpo").defineInRange("sphere_scale", 1.0, 0.3, 3.0);
         SHOW_HUD = c.comment("Mostrar as barras de mana e Time").define("show_hud", true);
+        COMBAT_SLOTS = c.comment("Magias da combat bar, na ordem das teclas 1 a 5. Valores: stasis, steal, hop, zone, grigora")
+                .defineList("combat_slots", java.util.List.of("stasis", "steal", "hop", "zone", "grigora"),
+                        () -> "stasis", o -> o instanceof String name && CombatSlots.spellOf(name) >= 0);
         c.pop();
         CLIENT_SPEC = c.build();
     }

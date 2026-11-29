@@ -84,6 +84,7 @@ public final class Sustain {
         }
         TimeMagic.spend(p, Config.f(Config.GRIGORA_MANA), Config.GRIGORA_TIME.get());
         GRIGORA_READY.put(p.getUUID(), now + Config.GRIGORA_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.GRIGORA, Config.GRIGORA_COOLDOWN_TICKS.get());
         for (LivingEntity e : hit) e.addEffect(new MobEffectInstance(ChronoBubble.STASIS, ServerEvents.stasisTicks()), p);
         ServerLevel level = (ServerLevel) p.level();
         for (int i = 0; i < 48; i++) {

@@ -70,6 +70,7 @@ public final class TimeRot {
         }
         TimeMagic.spend(p, Config.f(Config.ROT_MANA), 0);
         READY.put(p.getUUID(), now + Config.ROT_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STEAL, Config.ROT_COOLDOWN_TICKS.get());
         int pulses = StealRules.pulsesFor((int) Math.round(Config.ROT_SECONDS.get() * 20.0D));
         ROTS.add(new Rot(target, p.getUUID(), Config.f(Config.ROT_DAMAGE), Config.ROT_TIME.get(), pulses, now + StealRules.PULSE_TICKS));
         particles((ServerLevel) p.level(), target, 18);
