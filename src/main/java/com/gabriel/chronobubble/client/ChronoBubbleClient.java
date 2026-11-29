@@ -104,15 +104,16 @@ public final class ChronoBubbleClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             int mode = castMode(mc);
+            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta).
+            // Vai antes da magia, para o sustentado j\u00e1 come\u00e7ar "segurado".
+            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
+            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
+            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
             while (HOP_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.HOP, mode));
             while (ZONE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.ZONE, mode));
             while (GRIGORA_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.GRIGORA, mode));
-            // sustentado: o servidor precisa saber enquanto a tecla est\u00e1 segurada (com uma tela aberta, conta como solta)
-            boolean s = mc.gui.screen() == null && STASIS_KEY.isDown(), g = mc.gui.screen() == null && GRIGORA_KEY.isDown();
-            if (s != holdStasis) { holdStasis = s; reportHold(Payloads.STASIS, ChronoBubbleClient.class); }
-            if (g != holdGrigora) { holdGrigora = g; reportHold(Payloads.GRIGORA, ChronoBubbleClient.class); }
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {

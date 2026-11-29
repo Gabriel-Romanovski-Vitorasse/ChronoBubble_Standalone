@@ -67,15 +67,18 @@ public final class CombatBar {
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
         boolean screen = mc.gui.screen() != null;
         boolean[] held = new boolean[5];
+        java.util.List<Integer> casts = new java.util.ArrayList<>();
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
             KeyMapping key = mc.options.keyHotbarSlots[i];
             if (!active) continue;
             while (key.consumeClick()) {
-                if (slots[i] >= 0) ClientPacketDistributor.sendToServer(new Payloads.Cast(slots[i], mode));
+                if (slots[i] >= 0) casts.add(slots[i]);
             }
             if (slots[i] >= 0 && !screen && key.isDown()) held[slots[i]] = true;
         }
+        // primeiro "tecla segurada", depois a magia: o servidor precisa saber que est\u00e1 segurando quando o sustentado come\u00e7a
         for (int spell : new int[] { Payloads.STASIS, Payloads.GRIGORA }) setHeld(spell, held[spell]);
+        for (int spell : casts) ClientPacketDistributor.sendToServer(new Payloads.Cast(spell, mode));
     }
 
     private static void setHeld(int spell, boolean down) {

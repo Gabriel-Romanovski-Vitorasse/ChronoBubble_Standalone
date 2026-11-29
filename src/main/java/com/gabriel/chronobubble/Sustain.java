@@ -36,13 +36,17 @@ public final class Sustain {
     private static final class Session {
         final int spell;
         final List<LivingEntity> targets = new ArrayList<>();
+        /** At\u00e9 este tick, n\u00e3o solta mesmo sem o aviso de "tecla segurada" (ele pode chegar logo depois). */
+        final long grace;
 
-        Session(int spell) {
+        Session(int spell, long grace) {
             this.spell = spell;
+            this.grace = grace;
         }
     }
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final int GRACE_TICKS = 6;
 
     private Sustain() {
     }
@@ -59,7 +63,7 @@ public final class Sustain {
 
     /** Começa (ou soma alvos a) um sustentado do jogador. */
     static void begin(ServerPlayer p, int spell, List<LivingEntity> targets) {
-        Session s = SESSIONS.computeIfAbsent(p.getUUID(), k -> new Session(spell));
+        Session s = SESSIONS.computeIfAbsent(p.getUUID(), k -> new Session(spell, p.level().getGameTime() + GRACE_TICKS));
         for (LivingEntity t : targets) if (!s.targets.contains(t)) s.targets.add(t);
         TimeSteal.bar(p, ChatFormatting.AQUA, "sustain_on", s.targets.size());
     }
@@ -93,7 +97,7 @@ public final class Sustain {
                     1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.2F, 0.7F);
-        if (sustained && holds(p, Payloads.GRIGORA)) begin(p, Payloads.GRIGORA, hit);
+        if (sustained) begin(p, Payloads.GRIGORA, hit);
         else TimeSteal.bar(p, ChatFormatting.AQUA, "grigora_hit", hit.size());
     }
 
@@ -103,7 +107,7 @@ public final class Sustain {
             Map.Entry<UUID, Session> en = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(en.getKey());
             Session s = en.getValue();
-            if (p == null || !p.isAlive() || !holds(p, s.spell)) {
+            if (p == null || !p.isAlive() || !holds(p, s.spell) && p.level().getGameTime() > s.grace) {
                 if (p != null) TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
                 it.remove();
                 continue;

@@ -16,6 +16,8 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- Corrigido: o Grigora sustentado (Alt) não ficava; o aviso de "tecla segurada" chegava ao servidor depois da magia.
+  Agora ele vai antes, e o servidor dá uma pequena folga (6 ticks) no começo do sustentado.
 - Corrigido: com a zona do tempo ligada (ou perto de uma bolha), dava para ver através da água. As bolhas agora são
   desenhadas sem gravar profundidade.
 - **Menu das magias** (tecla M ou o grimório): descrição, como usar, custos e recargas de cada magia, lidos da config.
