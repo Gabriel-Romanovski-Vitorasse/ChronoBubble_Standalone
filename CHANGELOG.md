@@ -16,6 +16,12 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Grimório da Transmutação** (terceira magia, no altar): **Feitiço do Sapo** — mobs viram um sapo de verdade e
+  voltam iguais depois (o sapo guarda o mob inteiro); jogadores ganham a Forma de Sapo (encolhem, desenhados como sapo,
+  sem atacar nem usar itens; leite desfaz; respeita o PvP). Livro verde e rosa. `/chronobubble frog`. Protocolo 10.
+- **Relâmpago mais barato:** a Carga volta 5 por segundo (antes 1), acertos devolvem 4 e as magias custam menos
+  (Descarga 10/30/50, Passo 8/18, Manto e Campo 2 por segundo, Tempestade 100 e 8 por raio sustentado).
+- O livro do Relâmpago ficou do tamanho do grimório do Tempo e um pouco mais longe do braço.
 - **Grimório do Relâmpago (etapa 3):** **Manto de Raios** (garras, grevas e chifres de luz na cabeça, em 3D numa camada do jogador,
   velocidade, ataque rápido e choque a cada golpe), **Campo Estático** (lentidão e choques em volta; Shift desvia
   projéteis) e **Tempestade** (raios em volta; Alt sustentada). Protocolo 9.
