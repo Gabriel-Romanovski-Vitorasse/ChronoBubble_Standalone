@@ -2,6 +2,12 @@
 
 ## 2.0.0 (não lançado)
 
+- **Torre dos Grimórios nova:** octogonal e bem maior (15×15, ~68 de altura), com fundação no chão (sem flutuar nem
+  ficar enterrada), quatro níveis (entrada, biblioteca com baú, estudo e salão do altar com tablado, runas e cristais),
+  varanda, telhado em cone e agulha luminosa. Corrigidos: vidraças apareciam como postes soltos (agora já vêm ligadas)
+  e blocos inteiros no meio da escada obrigavam a pular (agora a espiral é só de degraus). Visualizador de estruturas
+  em `tools/structures/preview_structure.py`.
+
 - Primeira versão para Minecraft 26.3 (NeoForge 26.3.0.118), independente do Block Clover.
 - Mana e Time próprios (salvos no jogador, copiados ao morrer, sincronizados só com ele) e HUD com as duas barras.
 - Chrono Stasis: soco armado (Z) e esfera arremessada (Shift + Z); efeito que para o alvo no lugar e desliga a IA dos
