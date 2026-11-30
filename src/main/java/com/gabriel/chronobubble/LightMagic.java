@@ -552,6 +552,7 @@ public final class LightMagic {
             double ox = (p.getRandom().nextDouble() - 0.5D) * 6.0D, oz = (p.getRandom().nextDouble() - 0.5D) * 6.0D;
             double oy = 10.0D + p.getRandom().nextDouble() * 6.0D;
             LightSword s = new LightSword(level, p, at.x + ox, at.y + oy, at.z + oz, Config.SWORDS_DAMAGE.get().floatValue());
+            s.setScale(i % 2 == 0 ? 2.5F : 2.0F);                             // espadas grandes caindo do c\u00e9u
             s.shoot(-ox * 0.05D, -1.0D, -oz * 0.05D, 1.4F, 0.0F);
             level.addFreshEntity(s);
         }

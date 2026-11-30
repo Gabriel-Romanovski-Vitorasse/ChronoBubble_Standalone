@@ -5,7 +5,7 @@ Uso (na raiz do repositório): python3 tools/models/make_light_wings.py
 Saídas:
 - assets/chrono_bubble/armor/light_wings.json (mesmo formato do conjunto do Rei Mago; peça "light"). As peças
   "wing_right", "wing_left" e "halo" são vazias e seguram o resto, para o jogo bater as asas e girar a auréola;
-- assets/chrono_bubble/textures/entity/light_wings.png (64x64, translúcida: o jogo desenha brilhando).
+- assets/chrono_bubble/textures/entity/light_wings.png (64x64, opaca: o jogo desenha acesa, sem sombra).
 
 Cada asa tem um "osso" que sobe das costas para fora e uma fileira de penas largas e chatas penduradas nele (as de
 dentro curtas e para baixo, as de fora longas e abertas). A auréola é um anel de 16 pedaços sobre a cabeça.
@@ -24,7 +24,9 @@ WING_SPAN = 12.0          # até onde a ponta do osso vai para o lado (pixels do
 FEATHERS = 7
 FEATHER_W = 3
 HALO_RADIUS, HALO_HEIGHT = 4.5, -11.0
-GOLD, GOLD_L, WHITE, WHITE_T = (255, 206, 84, 235), (255, 232, 150, 235), (255, 252, 238, 245), (255, 248, 226, 150)
+# tudo opaco: o jogo desenha as asas sólidas e acesas (peças translúcidas de um mesmo modelo escondiam as de trás e
+# deixavam "buracos" azuis mostrando o céu)
+GOLD, GOLD_L, WHITE, WHITE_T = (255, 206, 84, 255), (255, 232, 150, 255), (255, 252, 238, 255), (246, 236, 206, 255)
 
 
 def box(frm, size, mat, inflate=0.0):

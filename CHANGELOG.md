@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Espada de Luz em 3D:** as Espadas do Julgamento agora são lâminas brancas com guarda dourada e brilho, apontando
+  para onde voam e girando devagar; as da chuva caem 2 a 2,5 vezes maiores. As asas e a auréola de luz ficaram sólidas e
+  acesas (as partes translúcidas deixavam "buracos" mostrando o céu).
 - **Grimório da Luz (etapa 3):** **Forma de Luz** (asas e auréola de luz em 3D depois de cada magia; as asas batem
   no ar e seguram a queda) e as interações com o tempo: a Zona do Tempo segura feixes, espadas e o Passo de Luz (e a
   Descarga), o dano de luz fica represado em alvos congelados e cai de uma vez no fim, e a purificação tira o
