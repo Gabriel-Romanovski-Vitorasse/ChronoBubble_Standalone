@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
+import com.gabriel.chronobubble.LightningSpells;
 import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,8 +30,21 @@ public final class SpellsScreen extends Screen {
     private int px, py, pw, ph, scroll, contentHeight;
     private final List<Button> tabs = new ArrayList<>();
 
+    /** A magia do jogador quando o menu abriu (tempo ou rel\u00e2mpago): muda a lista, os \u00edcones e os textos. */
+    private final boolean bolt;
+
     public SpellsScreen() {
-        super(Component.translatable("menu.chrono_bubble.title"));
+        super(Component.translatable(lightningPlayer() ? "menu.chrono_bubble.title_lightning" : "menu.chrono_bubble.title"));
+        this.bolt = lightningPlayer();
+    }
+
+    private static boolean lightningPlayer() {
+        return TimeMagic.lightning(net.minecraft.client.Minecraft.getInstance().player);
+    }
+
+    /** Nome (chave) da magia no slot l\u00f3gico {@code spell}, da magia do jogador. */
+    private String spellName(int spell) {
+        return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
     }
 
     @Override
@@ -42,7 +56,7 @@ public final class SpellsScreen extends Screen {
         tabs.clear();
         for (int i = 0; i < 5; i++) {
             int spell = i;
-            Button b = Button.builder(Component.translatable("spell.chrono_bubble." + CombatSlots.nameOf(i) + ".name"), btn -> select(spell))
+            Button b = Button.builder(Component.translatable("spell.chrono_bubble." + spellName(i) + ".name"), btn -> select(spell))
                     .bounds(px + PAD, py + 26 + i * 24, LIST_W - PAD, 20).build();
             tabs.add(addRenderableWidget(b));
         }
@@ -87,7 +101,7 @@ public final class SpellsScreen extends Screen {
     /** Lado direito: ícone, nome, tecla na combat bar e as linhas de "como usar". */
     private void details(GuiGraphicsExtractor g) {
         int x = px + LIST_W + 12, top = py + 24, w = px + pw - PAD - x, bottom = py + ph - PAD;
-        String name = CombatSlots.nameOf(selected);
+        String name = spellName(selected);
         g.enableScissor(x, top, x + w, bottom);
         int y = top - scroll;
         g.fill(x, y, x + 26, y + 26, 0xFF2A3A55);
@@ -95,7 +109,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : entries(selected)) {
+        for (Entry e : bolt ? lightningEntries(selected) : entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -112,7 +126,7 @@ public final class SpellsScreen extends Screen {
     }
 
     private Component slotLine() {
-        int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
+        int[] slots = CombatBar.slots(net.minecraft.client.Minecraft.getInstance());
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == selected) return Component.translatable("menu.chrono_bubble.slot", i + 1);
         }
@@ -149,6 +163,24 @@ public final class SpellsScreen extends Screen {
 
     private static MutableComponent t(String key, Object... args) {
         return Component.translatable(key, args);
+    }
+
+    /**
+     * Magias do rel\u00e2mpago: descri\u00e7\u00e3o e como usar. Os n\u00fameros (custo, dano, recarga) entram quando cada magia
+     * ficar pronta; por enquanto o menu avisa que ela chega na pr\u00f3xima etapa.
+     */
+    private static List<Entry> lightningEntries(int spell) {
+        String k = "spell.chrono_bubble." + LightningSpells.nameOf(spell) + ".";
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        list.add(new Entry(t("menu.chrono_bubble.key"), t(k + "normal")));
+        if (spell != LightningSpells.MANTLE && spell != LightningSpells.STORM) list.add(new Entry(t("menu.chrono_bubble.shift"), t(k + "shift")));
+        if (spell != LightningSpells.STATIC_FIELD) list.add(new Entry(t("menu.chrono_bubble.alt"), t(k + "alt")));
+        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.soon_text")));
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_lightning",
+                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_CHARGE),
+                sec(Config.CHARGE_REGEN_TICKS), n(Config.CHARGE_RAIN_MULTIPLIER))));
+        return list;
     }
 
     /** O texto de cada magia, com os valores da config. */

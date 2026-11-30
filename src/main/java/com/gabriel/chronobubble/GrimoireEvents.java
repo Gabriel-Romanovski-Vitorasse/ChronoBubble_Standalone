@@ -27,13 +27,30 @@ final class GrimoireEvents {
         d.register(Commands.literal("chronobubble")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("awaken")
-                        .executes(c -> setAwakened(c, c.getSource().getPlayerOrException(), true))
+                        .executes(c -> awaken(c, c.getSource().getPlayerOrException(), Magic.TIME))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(c -> setAwakened(c, EntityArgument.getPlayer(c, "player"), true))))
+                                .executes(c -> awaken(c, EntityArgument.getPlayer(c, "player"), Magic.TIME)))
+                        .then(magicLiteral(Magic.TIME))
+                        .then(magicLiteral(Magic.LIGHTNING)))
                 .then(Commands.literal("forget")
                         .executes(c -> setAwakened(c, c.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> setAwakened(c, EntityArgument.getPlayer(c, "player"), false)))));
+    }
+
+    /** {@code /chronobubble awaken time|lightning [jogador]} */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> magicLiteral(String magic) {
+        return Commands.literal(magic)
+                .executes(c -> awaken(c, c.getSource().getPlayerOrException(), magic))
+                .then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> awaken(c, EntityArgument.getPlayer(c, "player"), magic)));
+    }
+
+    private static int awaken(CommandContext<CommandSourceStack> c, ServerPlayer p, String magic) {
+        TimeMagic.setMagic(p, Magic.NONE);
+        TimeGrimoire.awaken(p, magic);
+        c.getSource().sendSuccess(() -> Component.translatable("msg.chrono_bubble.cmd_awaken_" + magic, p.getDisplayName()), true);
+        return 1;
     }
 
     private static int setAwakened(CommandContext<CommandSourceStack> c, ServerPlayer p, boolean on) throws CommandSyntaxException {

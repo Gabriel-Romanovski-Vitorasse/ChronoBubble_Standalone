@@ -154,7 +154,7 @@ public final class ChronoBubbleClient {
     static void openMenu() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        if (!TimeMagic.awakened(mc.player)) {
+        if (!TimeMagic.hasMagic(mc.player)) {
             mc.player.sendOverlayMessage(Component.translatable("msg.chrono_bubble.not_awakened").withStyle(net.minecraft.ChatFormatting.GRAY));
             return;
         }
@@ -214,7 +214,7 @@ public final class ChronoBubbleClient {
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
     private static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.awakened(mc.player)) return;
+        if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.hasMagic(mc.player)) return;
         TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
         Font font = mc.font;
         int w = 90, x = 6, y = 6;
@@ -226,6 +226,12 @@ public final class ChronoBubbleClient {
         int maxTime = Config.MAX_TIME.get();
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
+        if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano
+            int maxCharge = Config.MAX_CHARGE.get();
+            g.text(font, Component.translatable("hud.chrono_bubble.charge", d.charge(), maxCharge), x, y + 18, 0xFF9FF6FF, true);
+            bar(g, x, y + 28, w, d.charge() / (float) maxCharge, 0xFF4FE6FF);
+            return;
+        }
         g.text(font, Component.translatable("hud.chrono_bubble.time", d.time(), maxTime), x, y + 18, 0xFFFFD98A, true);
         bar(g, x, y + 28, w, d.time() / (float) maxTime, 0xFFE8B23A);
     }
