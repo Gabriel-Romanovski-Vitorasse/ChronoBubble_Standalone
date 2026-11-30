@@ -16,6 +16,7 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- Corrigido: o jogo travava ao desenhar um jogador em Forma de Sapo (o sapo de mentira não tinha id).
 - **Grimório da Transmutação** (terceira magia, no altar): **Feitiço do Sapo** — mobs viram um sapo de verdade e
   voltam iguais depois (o sapo guarda o mob inteiro); jogadores ganham a Forma de Sapo (encolhem, desenhados como sapo,
   sem atacar nem usar itens; leite desfaz; respeita o PvP). Livro verde e rosa. `/chronobubble frog`. Protocolo 10.
