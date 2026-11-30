@@ -7,7 +7,7 @@ Saídas:
 - assets/chrono_bubble/textures/entity/lightning_mantle.png (64x64, translúcida: o jogo desenha brilhando).
 
 Placas angulares de energia ciano nos antebraços e nas canelas, ombreiras, três garras curvas em cada mão, espinho no
-cotovelo e no joelho, garras no bico dos pés e dois "chifres" de raio em zigue-zague subindo das costas, com galhos.
+cotovelo e no joelho, garras no bico dos pés e dois chifres de luz no alto da cabeça.
 Desenho nosso, só inspirado na ideia de "garras, grevas e chifres de raio".
 """
 import json
@@ -53,7 +53,7 @@ def leg(parent):
     ]
 
 
-def segment(a, b, mat="spike", inflate=-0.15):
+def segment(a, b, mat="spike", inflate=-0.15, parent="body"):
     """Um pedaço reto de raio de a até b: uma caixa fina girada (o jogo gira em Z, depois Y, depois X)."""
     dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
@@ -62,23 +62,15 @@ def segment(a, b, mat="spike", inflate=-0.15):
     bx = math.degrees(math.asin(max(-1.0, min(1.0, -uz))))
     az = math.degrees(math.atan2(ux, -uy))
     n = max(1, round(length))
-    return group("body", [box((-0.5, -n, -0.5), (1, n, 1), mat, inflate)], pivot=a, rotation=(bx, 0, az))
-
-
-def bolt_path(points, mat="spike", inflate=-0.15):
-    return [segment(points[i], points[i + 1], mat, inflate) for i in range(len(points) - 1)]
+    return group(parent, [box((-0.5, -n, -0.5), (1, n, 1), mat, inflate)], pivot=a, rotation=(bx, 0, az))
 
 
 def horn(sign):
-    """Chifre de raio nas costas: ponta principal em zigue-zague subindo e galhos saindo para fora. sign: -1 = direita."""
-    def p(x, y, z):
-        return (sign * x, y, z)
-    main = [p(3, 1, 2.6), p(5, -6, 3.4), p(4, -12, 3.9), p(6.5, -19, 4.4), p(5.5, -25, 4.9)]
-    groups = bolt_path(main, "spike", 0.05)                        # a ponta principal, mais grossa
-    groups += bolt_path([main[1], p(8, -9, 3.6), p(9.5, -14, 3.9)])   # galho de fora, embaixo
-    groups += bolt_path([main[2], p(2, -16, 4.1), p(2.5, -19, 4.2)])  # galhinho de dentro
-    groups += bolt_path([main[3], p(9, -22, 4.6), p(9.5, -26, 4.8)])  # galho de fora, em cima
-    return groups
+    """Chifre de luz no alto da cabeça (preso na cabeça): grosso na base, afinando e curvando um pouco para fora.
+    sign: -1 = lado direito. Coordenadas da cabeça: topo em y = -8, frente em z = -4."""
+    pts = [(sign * 1.8, -7.6, -1.8), (sign * 2.6, -10.5, -2.1), (sign * 3.3, -13.0, -1.9), (sign * 3.5, -15.5, -1.3)]
+    widths = [0.45, 0.2, -0.1]                     # base mais grossa, ponta fina
+    return [segment(pts[i], pts[i + 1], "spike", widths[i], "head") for i in range(3)]
 
 
 PIECES = {"mantle": arm("right_arm", -3) + arm("left_arm", -1) + leg("right_leg") + leg("left_leg") + horn(-1) + horn(1)}

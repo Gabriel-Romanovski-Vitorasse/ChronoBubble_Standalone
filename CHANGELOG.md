@@ -16,7 +16,7 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
-- **Grimório do Relâmpago (etapa 3):** **Manto de Raios** (garras, grevas e chifres de raio em 3D numa camada do jogador,
+- **Grimório do Relâmpago (etapa 3):** **Manto de Raios** (garras, grevas e chifres de luz na cabeça, em 3D numa camada do jogador,
   velocidade, ataque rápido e choque a cada golpe), **Campo Estático** (lentidão e choques em volta; Shift desvia
   projéteis) e **Tempestade** (raios em volta; Alt sustentada). Protocolo 9.
 - **Grimório do Relâmpago (etapa 2):** **Descarga** (raio reto; Shift: em cadeia por até 4 alvos; Alt: raio do céu na

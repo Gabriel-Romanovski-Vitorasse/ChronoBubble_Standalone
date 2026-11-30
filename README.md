@@ -48,8 +48,8 @@ brilho ciano e faíscas.
   6 blocos, 9 na chuva). Alt: o raio do céu cai no bloco da mira (10 de dano em volta, sem pôr fogo).
 - **Passo Relâmpago:** dash de até 10 blocos na direção da mira (dá para subir), com rastro de raio. Shift: abre 2 s
   para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
-- **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e subindo
-  das costas (todo mundo vê),
+- **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
+  da cabeça (todo mundo vê),
   +30% de velocidade, +40% de velocidade de ataque e cada golpe dá 3 de dano elétrico a mais. Gasta 4 de Carga por
   segundo.
 - **Campo Estático** (liga/desliga): esfera de 5 blocos com arcos elétricos; quem entra fica lento e leva choque.
