@@ -94,8 +94,8 @@ A terceira magia (só usa mana), com cinco magias:
   o original (sem farmar); baús e blocos muito duros não mudam.
 - **Golem de Matéria (slot 5):** o bloco na mira vira um aliado por 60 s (50 de mana, recarga de 30 s). Ferro vira
   golem de ferro, neve vira golem de neve, abóbora vira **espantalho** (os monstros em volta largam os jogadores e vão
-  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, com o bloco na cabeça e vida e
-  força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
+  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, pintado com a textura do bloco (o
+  desenho do golem de ferro com a cor de pedra, terra, obsidiana...), com vida e força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
   no fim (ou se morrerem) voltam a ser o bloco, sem drops. **Shift:** chama os aliados. **Alt:** desfaz os aliados.
 - O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
 - Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,

@@ -137,6 +137,10 @@ public class ChronoBubble {
     /** Disfarce: o tipo do mob copiado (ex.: "minecraft:spider"); vazio = sem disfarce. */
     public static final Supplier<AttachmentType<String>> DISGUISE_TYPE = ATTACHMENTS.register("disguise_type",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("v")).build());
+    /** Golem de Mat\u00e9ria pequeno: de que bloco ele \u00e9 feito (vai para os jogadores, que pintam o golem com a textura dele). */
+    public static final Supplier<AttachmentType<String>> MATTER_BLOCK = ATTACHMENTS.register("matter_block",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("v"))
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
     public static final Supplier<AttachmentType<Boolean>> FROZE_AI = ATTACHMENTS.register("froze_ai",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
 
