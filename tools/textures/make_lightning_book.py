@@ -2,8 +2,9 @@
 
 Uso (na raiz do repositório): python3 tools/textures/make_lightning_book.py
 
-- textures/effect/lightning_book.png (64x64): capa da frente, capa de trás, lombada, as bordas das páginas e a página
-  aberta, usadas pelo GrimoireRenderer (o livro aberto flutuando ao lado do mago, virando as páginas);
+- textures/entity/lightning_grimoire_book.png (64x32): textura nossa no formato do modelo de livro do Minecraft (o da
+  mesa de encantamento: capas, lombada, blocos de páginas e as duas páginas que viram). O GrimoireRenderer usa esse
+  modelo do jogo com esta textura para o livro aberto flutuando ao lado do mago;
 - textures/item/lightning_grimoire.png (32x32): o ícone, o mesmo livro visto de frente com a lombada.
 Capa azul-gelo com moldura prateada, um selo de losangos com um raio no meio e raios em zigue-zague na lombada.
 """
@@ -80,14 +81,64 @@ def page_face(w, h):
     return im
 
 
-tex = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-tex.paste(cover(24, 32, True), (0, 0))          # frente
-tex.paste(cover(24, 32, False), (24, 0))        # trás
-tex.paste(spine(8, 32), (48, 0))                # lombada
-tex.paste(pages(8, 32, True), (56, 0))          # páginas (lado aberto)
-tex.paste(pages(24, 8, False), (0, 32))         # páginas (em cima e embaixo)
-tex.paste(page_face(24, 32), (24, 32))         # página aberta (escrita e um selo de raio)
-tex.save(A + "effect/lightning_book.png")
+def model_texture():
+    """Textura 64x32 no formato do BookModel do jogo (regiões das caixas: capas 6x10, lombada 2x10, páginas 5x8x1)."""
+    t = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+
+    def lid(x0):
+        for y in range(10):
+            for x in range(6):
+                c = ICE if (x + y) % 3 else ICE_L
+                if x in (0, 5) or y in (0, 9):
+                    c = SILVER_D if (x + y) % 2 else SILVER
+                t.putpixel((x0 + x, y), c + (255,))
+        for cx, cy in ((0, 0), (5, 0), (0, 9), (5, 9)):                  # cantos de metal
+            t.putpixel((x0 + cx, cy), (255, 255, 255, 255))
+        for (x, y) in ((3, 2), (2, 3), (3, 3), (2, 4), (3, 5), (2, 6), (3, 6), (2, 7)):   # selo: raio no meio
+            t.putpixel((x0 + x, y), CYAN + (255,))
+        t.putpixel((x0 + 2, 1), SILVER + (255,)); t.putpixel((x0 + 3, 8), SILVER + (255,))
+
+    for x0 in (0, 6, 16, 22):                                             # as duas faces das duas capas
+        lid(x0)
+    for y in range(10):                                                   # lombada (as duas faces)
+        for x in range(4):
+            c = DEEP if y not in (1, 8) else SILVER
+            if y in (3, 6) and x % 2 == 0:
+                c = CYAN
+            t.putpixel((12 + x, y), c + (255,))
+
+    def pages(u0):
+        # bloco de páginas 5x8x1: topo/baixo (linha 10), lados e frente/trás (linhas 11..18)
+        for x in range(u0, u0 + 12):
+            t.putpixel((x, 10), PAGE_D + (255,))
+        for y in range(11, 19):
+            for x in range(u0, u0 + 12):
+                rel = x - u0
+                if rel in (0, 6):                                          # bordas das folhas
+                    c = PAGE_D if y % 2 else PAGE
+                else:
+                    c = PAGE
+                    if y in (12, 14, 17) and rel not in (1, 5, 7, 11):
+                        c = (160, 205, 225)                                 # linhas de escrita
+                    if y == 15 and rel in (3, 9):
+                        c = CYAN                                            # runa de raio
+                t.putpixel((x, y), c + (255,))
+
+    pages(0)
+    pages(12)
+    for y in range(10, 18):                                               # a página que vira (as duas faces)
+        for x in range(24, 34):
+            c = PAGE
+            if y in (11, 13, 16) and x not in (24, 28, 29, 33):
+                c = (160, 205, 225)
+            if y == 14 and x in (26, 31):
+                c = CYAN
+            t.putpixel((x, y), c + (255,))
+    return t
+
+
+model_texture().save(A + "entity/lightning_grimoire_book.png")
 
 # ícone: a frente da capa um pouco de lado, com a lombada à esquerda e as páginas aparecendo à direita
 K = 8
