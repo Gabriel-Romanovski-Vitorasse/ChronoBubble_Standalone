@@ -62,7 +62,13 @@ final class ClientFrogs {
         Minecraft mc = Minecraft.getInstance();
         Entity player = mc.level == null ? null : mc.level.getEntity(id);
         if (player == null || camera == null) return;
-        Frog frog = DUMMIES.computeIfAbsent(id, k -> new Frog(EntityTypes.FROG, mc.level));
+        Frog frog = DUMMIES.computeIfAbsent(id, k -> {
+            Frog f = new Frog(EntityTypes.FROG, mc.level);
+            // o sapo de mentira n\u00e3o entra no mundo, ent\u00e3o n\u00e3o ganha id sozinho; sem id o jogo trava ao desenhar
+            // (o desenho dos itens na m\u00e3o pede o id). Usa um id negativo, que nenhuma entidade de verdade tem.
+            f.setId(-1_000_000 - k);
+            return f;
+        });
         // copia posição, direção e o "andar" do jogador para o sapo
         frog.setOldPosAndRot();
         frog.setPos(player.getX(), player.getY(), player.getZ());
