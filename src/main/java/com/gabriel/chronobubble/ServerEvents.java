@@ -56,6 +56,7 @@ public final class ServerEvents {
             TimeAging.clear();
             ChronoZone.clear();
             Sustain.clear();
+            LightningMagic.clear();
         });
     }
 
@@ -259,6 +260,7 @@ public final class ServerEvents {
         TimeSteal.forget(event.getEntity().getUUID());
         TimeHop.forget(event.getEntity().getUUID());
         Sustain.forget(event.getEntity().getUUID());
+        LightningMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

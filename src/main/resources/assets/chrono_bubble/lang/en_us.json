@@ -132,5 +132,17 @@
   "spell.chrono_bubble.storm.name": "Storm",
   "spell.chrono_bubble.storm.desc": "Lightning's strongest spell: calls a storm around you.",
   "spell.chrono_bubble.storm.normal": "Many bolts strike around you. Long cooldown.",
-  "spell.chrono_bubble.storm.alt": "Sustained: bolts keep striking while you have Charge."
+  "spell.chrono_bubble.storm.alt": "Sustained: bolts keep striking while you have Charge.",
+  "msg.chrono_bubble.no_mana_or_charge": "Not enough mana or Charge.",
+  "msg.chrono_bubble.chain_hit": "The bolt jumped through %s target(s).",
+  "msg.chrono_bubble.no_target_block": "Aim at a block to call the bolt.",
+  "msg.chrono_bubble.dash_blocked": "No room for Flash Step in that direction.",
+  "spell.chrono_bubble.discharge.normal_n": "Straight bolt up to %s blocks: %s damage to the first target in sight. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "spell.chrono_bubble.discharge.shift_n": "Chain lightning: hits the target in sight and jumps to up to %s targets in total, up to %s blocks apart (1.5x in rain), %s damage each. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "spell.chrono_bubble.discharge.alt_n": "Sky bolt on the block you aim at (up to %s blocks): %s damage to anyone within %s blocks. No fire. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "spell.chrono_bubble.flash_step.normal_n": "Dash up to %s blocks where you aim (upwards too), leaving a lightning trail. No fall damage on arrival. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "spell.chrono_bubble.flash_step.shift_n": "Double dash: after the first one, you have %s s for a free second dash, in another direction.",
+  "spell.chrono_bubble.flash_step.alt_n": "Pass through enemies: %s damage to anyone in the way. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "menu.chrono_bubble.wet": "Water and rain",
+  "menu.chrono_bubble.wet_text": "Wet targets (in water or rain) take %sx damage. Each target hit gives back %s Charge."
 }

@@ -94,6 +94,10 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Cooldown.TYPE, (p, ctx) -> CombatBar.cooldown(p.spell(), p.ticks()));
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
+            e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
+            });
             e.register(Payloads.Ghost.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientShatter.burstAt(p.x(), p.y(), p.z(), p.radius(), mc.level.getGameTime());
@@ -125,6 +129,7 @@ public final class ChronoBubbleClient {
             ClientStasis.clear();
             CombatBar.reset();
             GrimoireRenderer.reset();
+            ClientBolts.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
     }
@@ -209,6 +214,7 @@ public final class ChronoBubbleClient {
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
+        ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */

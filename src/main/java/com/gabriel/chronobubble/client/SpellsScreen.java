@@ -171,12 +171,30 @@ public final class SpellsScreen extends Screen {
      */
     private static List<Entry> lightningEntries(int spell) {
         String k = "spell.chrono_bubble." + LightningSpells.nameOf(spell) + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
-        list.add(new Entry(t("menu.chrono_bubble.key"), t(k + "normal")));
-        if (spell != LightningSpells.MANTLE && spell != LightningSpells.STORM) list.add(new Entry(t("menu.chrono_bubble.shift"), t(k + "shift")));
-        if (spell != LightningSpells.STATIC_FIELD) list.add(new Entry(t("menu.chrono_bubble.alt"), t(k + "alt")));
-        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.soon_text")));
+        switch (spell) {
+            case LightningSpells.DISCHARGE -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.BOLT_RANGE), n(Config.BOLT_DAMAGE), n(Config.BOLT_MANA), n(Config.BOLT_CHARGE), sec(Config.BOLT_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(Config.CHAIN_TARGETS), n(Config.CHAIN_RADIUS), n(Config.CHAIN_DAMAGE), n(Config.CHAIN_MANA), n(Config.CHAIN_CHARGE), sec(Config.CHAIN_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.SKY_RANGE), n(Config.SKY_DAMAGE), n(Config.SKY_RADIUS), n(Config.SKY_MANA), n(Config.SKY_CHARGE), sec(Config.SKY_COOLDOWN))));
+            }
+            case LightningSpells.FLASH_STEP -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.DASH_DISTANCE), n(Config.DASH_MANA), n(Config.DASH_CHARGE), sec(Config.DASH_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", sec(Config.DOUBLE_DASH_WINDOW))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.PIERCE_DAMAGE), n(Config.PIERCE_MANA), n(Config.PIERCE_CHARGE), sec(Config.PIERCE_COOLDOWN))));
+            }
+            default -> {
+                list.add(new Entry(key, t(k + "normal")));
+                if (spell != LightningSpells.MANTLE && spell != LightningSpells.STORM) list.add(new Entry(shift, t(k + "shift")));
+                if (spell != LightningSpells.STATIC_FIELD) list.add(new Entry(alt, t(k + "alt")));
+                list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.soon_text")));
+            }
+        }
+        if (spell == LightningSpells.DISCHARGE || spell == LightningSpells.FLASH_STEP) {
+            list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(Config.WET_MULTIPLIER), n(Config.CHARGE_PER_HIT))));
+        }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_lightning",
                 fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_CHARGE),
                 sec(Config.CHARGE_REGEN_TICKS), n(Config.CHARGE_RAIN_MULTIPLIER))));
