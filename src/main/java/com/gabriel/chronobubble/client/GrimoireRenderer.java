@@ -42,7 +42,8 @@ final class GrimoireRenderer {
     /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
     private static net.minecraft.client.model.object.book.BookModel bookModel;
     /** Tamanho do livro do rel\u00e2mpago e qu\u00e3o r\u00e1pido as p\u00e1ginas viram. */
-    private static final float BOOK_SCALE = 1.5F, FLIP_SPEED = 0.03F;
+    // o livro do jogo tem 10 pixels (0,625 bloco) de altura: 0,83 deixa ele com os mesmos ~0,52 bloco do grim\u00f3rio do tempo
+    private static final float BOOK_SCALE = 0.83F, FLIP_SPEED = 0.03F;
     private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucentEmissive(EMBLEM_TEX);
 
     /** Tick do mundo em que o jogador local despertou a magia (para a montagem), ou -1. */
