@@ -16,6 +16,12 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Espadas do Julgamento e lança carregada:** as espadas que giram em volta (tecla e escudo) agora são as espadas 3D
+  de verdade, num carrossel com rastro de luz, e disparam do lugar onde estão; a lança segurada cresce e fica mais forte
+  quanto mais tempo a tecla é segurada (`held_spear_min_damage` até `held_spear_damage`).
+- **Lança segurada:** a tecla da Flecha de Luz agora é de segurar e soltar — uma lança fica no ar ao lado do ombro
+  seguindo a mira e dispara quando a tecla é solta; a rajada de 5 lanças foi para o Shift (no lugar das agulhas). Novo
+  pacote `KeyUp` (a combat bar avisa quando a tecla de um slot é solta). Protocolo 13.
 - **Sino de Luz e Pilar de Luz novos:** a tecla do Clarão agora conjura o **Sino de Luz** (sino dourado 3D que
   protege quem está dentro e se parte num clarão no fim); o **Pilar de Luz** ganhou aviso com círculo de runas e uma
   coluna de luz 3D com anéis de runas e onda no chão. Efeitos desenhados no cliente (`ClientLightFx`). Protocolo 12.
