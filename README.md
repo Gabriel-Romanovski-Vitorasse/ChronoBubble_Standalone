@@ -29,7 +29,7 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 ## Grimório do Relâmpago
 
-A segunda magia. Em vez de Time, ela usa **Carga**: volta devagar sozinha (1 por segundo), **3 vezes mais rápido na
+A segunda magia. Em vez de Time, ela usa **Carga**: volta sozinha (5 por segundo), **3 vezes mais rápido na
 chuva**, e ser **atingido por um raio** enche a Carga toda (e não machuca nem põe fogo). O grimório é um **livro de
 capa dura azul-gelo** (o modelo de livro do jogo, o da mesa de encantamento, com textura nossa: moldura prateada, selo
 de raio, lombada com faixas e páginas com runas) que flutua **aberto ao lado do mago, com as páginas viradas para
@@ -51,13 +51,13 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
   para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
 - **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
   da cabeça (todo mundo vê),
-  +30% de velocidade, +40% de velocidade de ataque e cada golpe dá 3 de dano elétrico a mais. Gasta 4 de Carga por
+  +30% de velocidade, +40% de velocidade de ataque e cada golpe dá 3 de dano elétrico a mais. Gasta 2 de Carga por
   segundo.
 - **Campo Estático** (liga/desliga): esfera de 5 blocos com arcos elétricos; quem entra fica lento e leva choque.
-  Shift: também desvia projéteis. Gasta 4 de Carga por segundo.
+  Shift: também desvia projéteis. Gasta 2 de Carga por segundo.
 - **Tempestade:** 6 raios caem em volta (8 blocos), mirando os inimigos, 6 de dano cada (recarga 20 s). Alt:
-  sustentada enquanto houver Carga (12 por raio); Alt de novo para parar.
-- Alvos molhados (na água ou na chuva) levam 1,5x o dano, e cada alvo atingido devolve 2 de Carga.
+  sustentada enquanto houver Carga (8 por raio); Alt de novo para parar.
+- Alvos molhados (na água ou na chuva) levam 1,5x o dano, e cada alvo atingido devolve 4 de Carga.
 - Números em `lightning.discharge`, `flash_step`, `mantle`, `static_field` e `storm` na config sincronizada.
 
 Config sincronizada: `lightning.max_charge`, `charge_regen_ticks`, `rain_multiplier` e `struck_refill`.
