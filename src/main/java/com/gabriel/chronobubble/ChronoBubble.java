@@ -64,8 +64,11 @@ public class ChronoBubble {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredItem<BlockItem> GRIMOIRE_ALTAR_ITEM = ITEMS.registerSimpleBlockItem(GRIMOIRE_ALTAR);
     /** Grim\u00f3rio do Tempo: desperta a magia do tempo para sempre e depois abre o menu das magias. */
-    public static final DeferredItem<TimeGrimoire> TIME_GRIMOIRE = ITEMS.registerItem("time_grimoire", TimeGrimoire::new,
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<TimeGrimoire> TIME_GRIMOIRE = ITEMS.registerItem("time_grimoire",
+            props -> new TimeGrimoire(props, Magic.TIME), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** Grim\u00f3rio do Rel\u00e2mpago: desperta a magia do rel\u00e2mpago (recurso: Carga). */
+    public static final DeferredItem<TimeGrimoire> LIGHTNING_GRIMOIRE = ITEMS.registerItem("lightning_grimoire",
+            props -> new TimeGrimoire(props, Magic.LIGHTNING), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     /** Conjunto do Rei Mago: estrela, manto, vestes e botas (visual tirado da skin do Rei Mago feita pelo Gabriel). */
     public static final ArmorMaterial WIZARD_KING = new ArmorMaterial(20,
@@ -121,6 +124,7 @@ public class ChronoBubble {
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
+                e.accept(LIGHTNING_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }

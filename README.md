@@ -16,8 +16,9 @@ seu grimório ("o grimório escolhe o mago"). **Cada jogador recebe um só, para
 Use o grimório (botão direito) para despertar a magia. Ele não some; usado de novo, abre o menu das magias.
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
-- O altar sorteia da tag `chrono_bubble:grimoires`. Hoje só tem o Grimório do Tempo; grimórios futuros só precisam
-  entrar nessa tag, sem mudar a torre.
+- O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo** e o
+  **Grimório do Relâmpago**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
+- Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`).
 - O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
   (e de você, com o modo de combate ligado) e se monta página por página quando a magia desperta.
@@ -25,6 +26,26 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 - `require_grimoire = false` (config sincronizada) faz todo mundo já começar com a magia.
 - Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]` (o `forget` também deixa
   o jogador pegar outro grimório no altar).
+
+## Grimório do Relâmpago (em construção)
+
+A segunda magia. Em vez de Time, ela usa **Carga**: volta devagar sozinha (1 por segundo), **3 vezes mais rápido na
+chuva**, e ser **atingido por um raio** enche a Carga toda (e não machuca nem põe fogo). O grimório é um **livro de
+capa azul-gelo** com raios na lombada, que flutua ao lado do mago com brilho ciano e faíscas.
+
+| Slot | Magia | Tecla | Shift | Alt |
+|---|---|---|---|---|
+| 1 | Descarga | raio em linha reta | raio em cadeia (até 4 alvos) | raio do céu na mira |
+| 2 | Passo Relâmpago | dash de ~10 blocos | dash duplo | atravessa e fere inimigos |
+| 3 | Manto de Raios (liga/desliga) | garras e grevas de energia: velocidade e ataque rápido | — | gasta Carga por segundo |
+| 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | — |
+| 5 | Tempestade | vários raios em volta | — | sustentada enquanto houver Carga |
+
+**Etapa 1 (pronta):** a magia do jogador (tempo ou relâmpago), o grimório no altar, a Carga com a barra no HUD, a
+combat bar e o menu (M) com as magias. **Próximas etapas:** as magias em si (Descarga e Passo Relâmpago primeiro).
+
+Config sincronizada: `lightning.max_charge`, `charge_regen_ticks`, `rain_multiplier` e `struck_refill`.
+Teste (operador): `/chronobubble awaken lightning [jogador]` ou `/chronobubble awaken time [jogador]`.
 
 ## Swallowtail e Ressurreição do Tempo
 

@@ -38,6 +38,7 @@ public final class ServerEvents {
 
     static void register(IEventBus bus) {
         bus.addListener(ServerEvents::onPlayerTick);
+        bus.addListener(ServerEvents::onStruckByLightning);
         bus.addListener(ServerEvents::onAttack);
         bus.addListener(ServerEvents::onEffectAdded);
         bus.addListener(ServerEvents::onEffectExpired);
@@ -71,15 +72,46 @@ public final class ServerEvents {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
         if (p.tickCount % 10 != 0) return;                                     // meio segundo
-        if (!TimeMagic.awakened(p)) return;                                    // sem o grimório, nada de mana de tempo
+        if (!TimeMagic.hasMagic(p)) return;                                    // sem grim\u00f3rio, nada de mana
         TimeData d = TimeMagic.get(p);
         // com um sustentado ativo, a mana n\u00e3o volta (sen\u00e3o ele nunca acabaria por falta de mana)
         float mana = d.mana() + (Sustain.active(p) ? 0.0F : TimeMagic.manaRegen(p) * 0.5F);
-        int every = Config.TIME_REGEN_TICKS.get();
-        int time = d.time() + (every > 0 && p.tickCount % every < 10 ? (TimeMagic.star(p) ? Config.STAR_TIME_REGEN.get() : 1) : 0);
+        int time = d.time(), charge = d.charge();
+        if (TimeMagic.awakened(p)) {
+            int every = Config.TIME_REGEN_TICKS.get();
+            time += every > 0 && p.tickCount % every < 10 ? (TimeMagic.star(p) ? Config.STAR_TIME_REGEN.get() : 1) : 0;
+        } else if (TimeMagic.lightning(p)) {
+            charge += chargeGain(p);
+        }
         // tirar o manto corta a mana extra (o set() limita ao m\u00e1ximo)
-        if (mana != d.mana() || time != d.time() || d.mana() > TimeMagic.maxMana(p)) TimeMagic.set(p, new TimeData(mana, time, d.awakened()));
+        if (mana != d.mana() || time != d.time() || charge != d.charge() || d.mana() > TimeMagic.maxMana(p)) {
+            TimeMagic.set(p, new TimeData(mana, time, d.magic(), charge));
+        }
     }
+
+    /** Carga ganha neste meio segundo: volta devagar sozinha e bem mais r\u00e1pido na chuva. */
+    private static int chargeGain(ServerPlayer p) {
+        int every = Config.CHARGE_REGEN_TICKS.get();
+        if (every <= 0) return 0;
+        boolean rain = p.level().isRainingAt(p.blockPosition()) || p.level().isRainingAt(p.blockPosition().above());
+        float perHalfSecond = 10.0F / every * (rain ? Config.CHARGE_RAIN_MULTIPLIER.get() : 1);
+        int whole = (int) perHalfSecond;
+        return whole + (p.getRandom().nextFloat() < perHalfSecond - whole ? 1 : 0);
+    }
+
+    /** Raio de verdade em quem tem a magia do rel\u00e2mpago: n\u00e3o machuca nem p\u00f5e fogo, e enche a Carga. */
+    private static void onStruckByLightning(net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !Config.CHARGE_FROM_LIGHTNING.get() || !TimeMagic.lightning(p)) return;
+        event.setCanceled(true);
+        TimeData d = TimeMagic.get(p);
+        if (d.charge() < Config.MAX_CHARGE.get()) {
+            TimeMagic.set(p, d.withCharge(Config.MAX_CHARGE.get()));
+            bar(p, ChatFormatting.YELLOW, "charge_struck");
+            ((net.minecraft.server.level.ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.3D);
+        }
+    }
+
 
     // ---------- Chrono Stasis ----------
 

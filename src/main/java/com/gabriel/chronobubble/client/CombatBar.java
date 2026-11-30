@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
+import com.gabriel.chronobubble.LightningSpells;
 import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -34,7 +35,7 @@ public final class CombatBar {
     }
 
     static void toggle(Minecraft mc) {
-        if (!active && mc.player != null && !TimeMagic.awakened(mc.player)) {
+        if (!active && mc.player != null && !TimeMagic.hasMagic(mc.player)) {
             mc.player.sendOverlayMessage(Component.translatable("msg.chrono_bubble.not_awakened").withStyle(ChatFormatting.GRAY));
             return;
         }
@@ -64,7 +65,7 @@ public final class CombatBar {
      * é "consumido" aqui, então o item da mão não troca).
      */
     static void beforeTick(Minecraft mc, int mode) {
-        if (active && !TimeMagic.awakened(mc.player)) toggle(mc);          // perdeu a magia (comando forget): desliga
+        if (active && !TimeMagic.hasMagic(mc.player)) toggle(mc);          // perdeu a magia (comando forget): desliga
         int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
         java.util.List<Integer> casts = new java.util.ArrayList<>();
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
@@ -85,32 +86,45 @@ public final class CombatBar {
 
     private static final int SLOT = 22, GAP = 2;
     private static final Identifier[] ICONS = new Identifier[5];
+    private static final Identifier[] LIGHTNING_ICONS = new Identifier[5];
+    private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
 
     static {
-        for (int i = 0; i < ICONS.length; i++) ICONS[i] = ChronoBubble.id("textures/gui/spell_" + CombatSlots.nameOf(i) + ".png");
+        for (int i = 0; i < ICONS.length; i++) {
+            ICONS[i] = ChronoBubble.id("textures/gui/spell_" + CombatSlots.nameOf(i) + ".png");
+            LIGHTNING_ICONS[i] = ChronoBubble.id("textures/gui/spell_" + LightningSpells.nameOf(i) + ".png");
+        }
     }
 
+    /** \u00cdcone de uma magia da magia do jogador (tempo ou rel\u00e2mpago). */
     static Identifier icon(int spell) {
-        return ICONS[spell];
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && TimeMagic.lightning(mc.player) ? LIGHTNING_ICONS[spell] : ICONS[spell];
+    }
+
+    /** Magia de cada slot: a ordem da config (tempo) ou a ordem fixa (rel\u00e2mpago). */
+    static int[] slots(Minecraft mc) {
+        return mc.player != null && TimeMagic.lightning(mc.player) ? IN_ORDER : CombatSlots.resolve(Config.COMBAT_SLOTS.get());
     }
 
     /** Coluna de 5 slots na borda da tela (direita, por padr\u00e3o), centralizada na altura. */
     static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (!active || mc.player == null || mc.level == null) return;
-        int[] slots = CombatSlots.resolve(Config.COMBAT_SLOTS.get());
+        int[] slots = slots(mc);
+        boolean bolt = TimeMagic.lightning(mc.player);
         int total = CombatSlots.SLOTS * SLOT + (CombatSlots.SLOTS - 1) * GAP;
         int x = "left".equals(Config.COMBAT_BAR_POSITION.get()) ? 4 : g.guiWidth() - SLOT - 4;
         int y0 = g.guiHeight() / 2 - total / 2;
         long now = mc.level.getGameTime();
-        boolean zoneOn = ClientStasis.zones().containsKey(mc.player.getId());
+        boolean zoneOn = !bolt && ClientStasis.zones().containsKey(mc.player.getId());
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
             int y = y0 + i * (SLOT + GAP), spell = slots[i];
-            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && SUSTAINING[spell];
-            g.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, lit ? 0xFF7FD4FF : 0xFF2A3A55);
+            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && !bolt && SUSTAINING[spell];
+            g.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, lit ? 0xFF7FD4FF : bolt ? 0xFF2F5F6A : 0xFF2A3A55);
             g.fill(x, y, x + SLOT, y + SLOT, 0xC0101826);
             if (spell >= 0) {
-                g.blit(ICONS[spell], x + 3, y + 3, x + 19, y + 19, 0.0F, 1.0F, 0.0F, 1.0F);
+                g.blit(icon(spell), x + 3, y + 3, x + 19, y + 19, 0.0F, 1.0F, 0.0F, 1.0F);
                 long left = COOLDOWN_END[spell] - now;
                 if (left > 0 && COOLDOWN_LENGTH[spell] > 0) {
                     int h = Math.round(SLOT * left / (float) COOLDOWN_LENGTH[spell]);

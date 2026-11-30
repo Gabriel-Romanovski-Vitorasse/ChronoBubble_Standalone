@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "6";
+    public static final String VERSION = "7";
 
     private Payloads() {
     }
@@ -142,6 +142,10 @@ public final class Payloads {
     private static void onCast(Cast cast, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
+            if (TimeMagic.lightning(p)) {
+                LightningMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
             if (!TimeMagic.awakened(p)) {
                 p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));

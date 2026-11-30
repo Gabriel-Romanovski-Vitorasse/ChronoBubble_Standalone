@@ -72,6 +72,8 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue REQUIRE_GRIMOIRE;
     public static final ModConfigSpec.DoubleValue ROBE_MANA_BONUS, ROBE_REGEN_BONUS, LEGS_TIME_DISCOUNT;
     public static final ModConfigSpec.IntValue STAR_TIME_REGEN;
+    public static final ModConfigSpec.IntValue MAX_CHARGE, CHARGE_REGEN_TICKS, CHARGE_RAIN_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue CHARGE_FROM_LIGHTNING;
     public static final ModConfigSpec.IntValue SWALLOW_CAPACITY, SWALLOW_TRANSFER, RESURRECTION_MIN_TIME, RESURRECTION_PROTECTION_SECONDS;
     public static final ModConfigSpec.BooleanValue RESURRECTION_ENABLED;
     public static final ModConfigSpec.BooleanValue BOOTS_NO_FALL;
@@ -83,6 +85,12 @@ public final class Config {
         ModConfigSpec.Builder s = new ModConfigSpec.Builder();
         s.comment("Grim\u00f3rio do Tempo: a magia vem desligada e desperta para sempre ao usar o grim\u00f3rio (dado pelo altar da Torre dos Grim\u00f3rios)").push("grimoire");
         REQUIRE_GRIMOIRE = s.comment("Exigir o grim\u00f3rio para usar a magia do tempo (false = todos j\u00e1 come\u00e7am com ela)").define("require_grimoire", true);
+        s.pop();
+        s.comment("Magia do rel\u00e2mpago: Carga (o recurso dela, no lugar do Time)").push("lightning");
+        MAX_CHARGE = s.comment("Carga m\u00e1xima").defineInRange("max_charge", 1000, 1, 1000000);
+        CHARGE_REGEN_TICKS = s.comment("Ticks para ganhar 1 de Carga (0 = sem regenera\u00e7\u00e3o)").defineInRange("charge_regen_ticks", 20, 0, 72000);
+        CHARGE_RAIN_MULTIPLIER = s.comment("Na chuva, a Carga volta este tanto de vezes mais r\u00e1pido").defineInRange("rain_multiplier", 3, 1, 100);
+        CHARGE_FROM_LIGHTNING = s.comment("Ser atingido por um raio enche a Carga e n\u00e3o machuca quem tem a magia do rel\u00e2mpago").define("struck_refill", true);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);

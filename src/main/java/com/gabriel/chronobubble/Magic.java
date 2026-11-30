@@ -1,0 +1,11 @@
+package com.gabriel.chronobubble;
+
+/** As magias que um grimório pode despertar. Cada jogador tem no máximo uma (veja {@link TimeData#magic()}). */
+public final class Magic {
+    public static final String NONE = "";
+    public static final String TIME = "time";
+    public static final String LIGHTNING = "lightning";
+
+    private Magic() {
+    }
+}

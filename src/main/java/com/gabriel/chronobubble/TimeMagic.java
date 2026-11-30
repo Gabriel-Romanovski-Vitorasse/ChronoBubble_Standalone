@@ -16,21 +16,56 @@ public final class TimeMagic {
     public static void set(ServerPlayer p, TimeData data) {
         float mana = Math.max(0.0F, Math.min(maxMana(p), data.mana()));
         int time = Math.max(0, Math.min(Config.MAX_TIME.get(), data.time()));
-        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.awakened()));
+        int charge = Math.max(0, Math.min(Config.MAX_CHARGE.get(), data.charge()));
+        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.magic(), charge));
         p.syncData(ChronoBubble.TIME_DATA.get());
     }
 
     /**
-     * O jogador pode usar a magia do tempo? Só depois de usar o Grimório do Tempo (ou sempre, se a config
-     * {@code require_grimoire} estiver desligada). Funciona dos dois lados: o dado e a config são sincronizados.
+     * A magia do jogador ({@link Magic}). Com a config {@code require_grimoire} desligada, quem ainda n\u00e3o tem
+     * nenhuma conta como magia do tempo. Funciona dos dois lados: o dado e a config s\u00e3o sincronizados.
      */
-    public static boolean awakened(Player p) {
-        return !Config.REQUIRE_GRIMOIRE.get() || get(p).awakened();
+    public static String magic(Player p) {
+        String m = get(p).magic();
+        return m.isEmpty() && !Config.REQUIRE_GRIMOIRE.get() ? Magic.TIME : m;
     }
 
-    /** Desperta (ou tira) a magia do tempo do jogador, para sempre. */
+    /** J\u00e1 despertou alguma magia (tempo, rel\u00e2mpago...)? */
+    public static boolean hasMagic(Player p) {
+        return !magic(p).isEmpty();
+    }
+
+    /** O jogador pode usar a magia do TEMPO? (todas as magias de tempo, a Swallowtail e os b\u00f4nus do Rei Mago) */
+    public static boolean awakened(Player p) {
+        return Magic.TIME.equals(magic(p));
+    }
+
+    /** O jogador tem a magia do REL\u00c2MPAGO? */
+    public static boolean lightning(Player p) {
+        return Magic.LIGHTNING.equals(magic(p));
+    }
+
+    /** D\u00e1 (ou tira, com {@link Magic#NONE}) a magia do jogador, para sempre. */
+    public static void setMagic(ServerPlayer p, String magic) {
+        set(p, get(p).withMagic(magic));
+    }
+
+    /** Desperta (ou tira) a magia do tempo do jogador. */
     public static void setAwakened(ServerPlayer p, boolean on) {
-        set(p, get(p).withAwakened(on));
+        setMagic(p, on ? Magic.TIME : Magic.NONE);
+    }
+
+    /** Tem Carga suficiente (no criativo, sempre)? */
+    public static boolean canAffordCharge(Player p, float mana, int charge) {
+        TimeData d = get(p);
+        return p.isCreative() || (d.mana() >= mana && d.charge() >= charge);
+    }
+
+    /** Gasta mana e Carga (no criativo, n\u00e3o gasta). */
+    public static void spendCharge(ServerPlayer p, float mana, int charge) {
+        if (p.isCreative()) return;
+        TimeData d = get(p);
+        set(p, new TimeData(d.mana() - mana, d.time(), d.magic(), d.charge() - charge));
     }
 
     /** Est\u00e1 vestindo o Manto do Rei Mago (e j\u00e1 despertou a magia)? */
@@ -79,6 +114,6 @@ public final class TimeMagic {
     public static void spend(ServerPlayer p, float mana, int time) {
         if (p.isCreative()) return;
         TimeData d = get(p);
-        set(p, new TimeData(d.mana() - mana, d.time() - timeCost(p, time), d.awakened()));
+        set(p, new TimeData(d.mana() - mana, d.time() - timeCost(p, time), d.magic(), d.charge()));
     }
 }
