@@ -208,6 +208,10 @@ public final class Payloads {
                 LightningMagic.onCast(p, cast.spell(), cast.mode());
                 return;
             }
+            if (TimeMagic.light(p)) {
+                LightMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
             if (!TimeMagic.awakened(p)) {
                 p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));

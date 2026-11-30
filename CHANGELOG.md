@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Grimório da Luz (etapa 1):** quarta magia, com a **Radiância** (a mana volta mais rápido em lugares claros),
+  **Flecha de Luz** (feixe que atravessa; Shift: leque de agulhas; Alt: feixe grosso carregado) e **Passo de Luz**
+  (teleporte; Shift: nas costas do alvo; Alt: Reflexo de Luz, desvia os próximos golpes). Livro branco e dourado.
 - **Transmutação (etapa 3):** **Alquimia** (blocos na mira viram vidro, gelo ou obsidiana; Shift: ponte de folhas;
   Alt: muralha de pedra; tudo volta sozinho) e **Golem de Matéria** (o bloco na mira vira aliado: golem de ferro, de
   neve, espantalho que atrai monstros ou golem pequeno do material; Shift chama, Alt desfaz; sem drops).

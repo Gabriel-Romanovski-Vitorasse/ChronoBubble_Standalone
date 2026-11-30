@@ -45,6 +45,11 @@ public final class TimeMagic {
         return Magic.LIGHTNING.equals(magic(p));
     }
 
+    /** Magia da luz (recurso: Radi\u00e2ncia, a mana volta conforme a luz do lugar). */
+    public static boolean light(Player p) {
+        return Magic.LIGHT.equals(magic(p));
+    }
+
     /** D\u00e1 (ou tira, com {@link Magic#NONE}) a magia do jogador, para sempre. */
     public static void setMagic(ServerPlayer p, String magic) {
         set(p, get(p).withMagic(magic));
@@ -95,7 +100,8 @@ public final class TimeMagic {
 
     /** Mana recuperada por segundo: a da config, mais o b\u00f4nus do manto. */
     public static float manaRegen(Player p) {
-        return Config.f(Config.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(Config.ROBE_REGEN_BONUS) : 0.0F));
+        float regen = Config.f(Config.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(Config.ROBE_REGEN_BONUS) : 0.0F));
+        return light(p) ? regen * LightMagic.radiance(p) : regen;
     }
 
     /** Time que uma magia custa de verdade (as vestes d\u00e3o desconto). */

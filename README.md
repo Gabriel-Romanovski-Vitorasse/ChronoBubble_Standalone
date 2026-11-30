@@ -17,7 +17,7 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
 - O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
-  **Grimório do Relâmpago** e o **Grimório da Transmutação**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
+  **Grimório do Relâmpago**, o **Grimório da Transmutação** e o **Grimório da Luz**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`).
 - O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
@@ -97,6 +97,22 @@ A terceira magia (só usa mana), com cinco magias:
 - Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,
   `wall_mana` e `golem_*`. Teste (operador): `/chronobubble awaken transmutation`, `/chronobubble frog <alvos>` e
   `/chronobubble golem <posição>`.
+
+## Grimório da Luz
+
+A quarta magia (só usa mana), ainda em construção: os slots 1 e 2 estão prontos; Espadas do Julgamento, Luz Curativa
+e Clarão (3 a 5), as asas e a auréola e as interações com a magia do tempo vêm nas próximas etapas.
+
+- **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
+  mostra o multiplicador atual numa barra dourada.
+- **Flecha de Luz (slot 1):** feixe instantâneo de 32 blocos, 6 de dano em cada alvo, atravessando até 4 (12 de mana).
+  **Shift:** leque de 5 agulhas, 3,5 de dano cada (20 de mana). **Alt:** concentra 1 s e solta um feixe grosso e
+  longo, 14 de dano em todos no caminho (40 de mana, recarga de 5 s). Respeita o PvP e não acerta os seus pets.
+- **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
+  do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
+  desviados e você pisca para o lado (25 de mana, recarga de 10 s).
+- O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
+- Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 
 ## Swallowtail e Ressurreição do Tempo
 

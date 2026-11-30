@@ -1,7 +1,8 @@
-"""Grimórios em forma de livro (Relâmpago e Transmutação): textura do modelo 3D e ícone do item.
+"""Grimórios em forma de livro (Relâmpago, Transmutação e Luz): textura do modelo 3D e ícone do item.
 
 Uso (na raiz do repositório): python3 tools/textures/make_book_grimoires.py
 Relâmpago: azul-gelo com selo de raio. Transmutação: verde-musgo com detalhes rosa e um selo de olhinhos de sapo.
+Luz: branco-marfim com moldura dourada e um selo de sol.
 
 - textures/entity/lightning_grimoire_book.png (64x32): textura nossa no formato do modelo de livro do Minecraft (o da
   mesa de encantamento: capas, lombada, blocos de páginas e as duas páginas que viram). O GrimoireRenderer usa esse
@@ -18,6 +19,7 @@ PALETTES = {
     # capa (normal, escura, clara), moldura (clara, escura), destaque e fundo do selo
     "lightning": ((196, 228, 246), (150, 196, 228), (226, 244, 255), (236, 244, 250), (150, 170, 190), (90, 230, 255), (40, 120, 175)),
     "transmutation": ((118, 168, 86), (84, 128, 62), (156, 200, 118), (255, 196, 224), (196, 118, 160), (255, 128, 196), (44, 84, 42)),
+    "light": ((246, 240, 222), (226, 214, 184), (255, 252, 240), (255, 214, 92), (196, 146, 44), (255, 236, 140), (150, 104, 30)),
 }
 EMBLEM = "lightning"
 ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP = PALETTES["lightning"]
@@ -41,7 +43,11 @@ def cover(w, h, front=True):
         r = min(w, h) // 3
         d.polygon([(cx, cy - r), (cx + r * 0.7, cy), (cx, cy + r), (cx - r * 0.7, cy)], outline=SILVER + (255,))
         d.polygon([(cx, cy - r + 3), (cx + r * 0.7 - 3, cy), (cx, cy + r - 3), (cx - r * 0.7 + 3, cy)], fill=DEEP + (255,))
-        if EMBLEM == "transmutation":                                       # olhinhos de sapo
+        if EMBLEM == "light":                                               # sol: miolo e raios
+            d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=CYAN + (255,))
+            for dx, dy in ((0, -5), (0, 5), (-4, 0), (4, 0), (-3, -3), (3, -3), (-3, 3), (3, 3)):
+                d.point((cx + dx, cy + dy), fill=CYAN + (255,))
+        elif EMBLEM == "transmutation":                                     # olhinhos de sapo
             for ex in (cx - 3, cx + 1):
                 d.ellipse([ex, cy - 2, ex + 2, cy + 0], fill=(250, 250, 240, 255))
                 d.point((ex + 1, cy - 1), fill=(20, 20, 20, 255))
@@ -106,7 +112,10 @@ def model_texture():
                 t.putpixel((x0 + x, y), c + (255,))
         for cx, cy in ((0, 0), (5, 0), (0, 9), (5, 9)):                  # cantos de metal
             t.putpixel((x0 + cx, cy), (255, 255, 255, 255))
-        if EMBLEM == "transmutation":                                       # selo: dois olhinhos e a boca
+        if EMBLEM == "light":                                               # selo: um solzinho
+            for (x, y) in ((2, 4), (3, 4), (2, 5), (3, 5), (2, 2), (3, 7), (1, 3), (4, 6), (4, 3), (1, 6)):
+                t.putpixel((x0 + x, y), CYAN + (255,))
+        elif EMBLEM == "transmutation":                                     # selo: dois olhinhos e a boca
             for (x, y, c) in ((1, 3, (250, 250, 240)), (4, 3, (250, 250, 240)), (1, 4, (20, 20, 20)), (4, 4, (20, 20, 20)),
                               (2, 6, CYAN), (3, 6, CYAN)):
                 t.putpixel((x0 + x, y), c + (255,))
@@ -176,7 +185,10 @@ def make(name):
     out = Image.alpha_composite(g, big)
     d = ImageDraw.Draw(out)
     for sx, sy in ((2 * K, 6 * K), (29 * K, 27 * K)):                          # faíscas (raio) ou bolhas (sapo)
-        if name == "transmutation":
+        if name == "light":                                                     # estrelinhas de 4 pontas
+            d.line([(sx + K * 1.2, sy), (sx + K * 1.2, sy + K * 2.4)], fill=CYAN + (255,), width=K // 2)
+            d.line([(sx, sy + K * 1.2), (sx + K * 2.4, sy + K * 1.2)], fill=CYAN + (255,), width=K // 2)
+        elif name == "transmutation":
             d.ellipse([sx, sy, sx + K * 2.5, sy + K * 2.5], outline=CYAN + (255,), width=K // 2)
         else:
             d.line([(sx, sy), (sx + K * 2, sy + K * 1.5), (sx + K * 0.5, sy + K * 2.5), (sx + K * 2.5, sy + K * 4)], fill=CYAN + (255,), width=K)

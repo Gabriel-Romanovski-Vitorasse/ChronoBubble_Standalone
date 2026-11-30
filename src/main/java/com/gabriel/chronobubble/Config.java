@@ -84,6 +84,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue HEX_PLAYERS;
     public static final ModConfigSpec.DoubleValue DISGUISE_MANA, SIZE_MANA, SHRINK_MANA;
     public static final ModConfigSpec.IntValue DISGUISE_SECONDS, DISGUISE_COOLDOWN, SIZE_SECONDS, SIZE_COOLDOWN, SHRINK_SECONDS;
+    public static final ModConfigSpec.DoubleValue RADIANCE_DARK, RADIANCE_BRIGHT, LIGHT_ARROW_MANA, LIGHT_ARROW_DAMAGE, LIGHT_ARROW_RANGE,
+            NEEDLE_MANA, NEEDLE_DAMAGE, RAY_MANA, RAY_DAMAGE, LIGHT_STEP_MANA, LIGHT_STEP_RANGE, BEHIND_MANA, REFLEX_MANA;
+    public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, LIGHT_ARROW_PIERCE, RAY_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
+            REFLEX_SECONDS, REFLEX_DODGES;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
     public static final ModConfigSpec.IntValue ALCHEMY_RADIUS, ALCHEMY_SECONDS, ALCHEMY_COOLDOWN, BRIDGE_LENGTH, GOLEM_SECONDS, GOLEM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue MANTLE_SPEED, MANTLE_ATTACK_SPEED, MANTLE_PUNCH_DAMAGE, MANTLE_MANA, FIELD_RADIUS,
@@ -190,6 +194,28 @@ public final class Config {
         GOLEM_MANA = s.comment("Golem de Mat\u00e9ria (slot 5): mana gasta").defineInRange("golem_mana", 50.0, 0.0, 100000.0);
         GOLEM_SECONDS = s.comment("Golem de Mat\u00e9ria: quanto tempo o aliado dura (s)").defineInRange("golem_seconds", 60, 1, 3600);
         GOLEM_COOLDOWN = s.comment("Golem de Mat\u00e9ria: recarga (ticks)").defineInRange("golem_cooldown_ticks", 600, 0, 72000);
+        s.pop();
+        s.comment("Magia da luz. Radi\u00e2ncia: a mana volta mais r\u00e1pido em lugares claros e mais devagar no escuro").push("light");
+        RADIANCE_DARK = s.comment("Radi\u00e2ncia no escuro total (multiplica a recupera\u00e7\u00e3o de mana)").defineInRange("radiance_dark", 0.5, 0.0, 10.0);
+        RADIANCE_BRIGHT = s.comment("Radi\u00e2ncia na luz m\u00e1xima (sol, tochas)").defineInRange("radiance_bright", 1.5, 0.0, 10.0);
+        LIGHT_ARROW_MANA = s.comment("Flecha de Luz (slot 1): mana gasta").defineInRange("arrow_mana", 12.0, 0.0, 100000.0);
+        LIGHT_ARROW_DAMAGE = s.comment("Flecha de Luz: dano em cada alvo").defineInRange("arrow_damage", 6.0, 0.0, 1000.0);
+        LIGHT_ARROW_RANGE = s.comment("Flecha de Luz: alcance (blocos)").defineInRange("arrow_range", 32.0, 4.0, 128.0);
+        LIGHT_ARROW_PIERCE = s.comment("Flecha de Luz: quantos alvos o feixe atravessa").defineInRange("arrow_pierce", 4, 1, 64);
+        LIGHT_ARROW_COOLDOWN = s.comment("Flecha de Luz e agulhas: recarga (ticks)").defineInRange("arrow_cooldown_ticks", 15, 0, 72000);
+        NEEDLE_MANA = s.comment("Flecha de Luz (Shift): mana do leque de 5 agulhas").defineInRange("needle_mana", 20.0, 0.0, 100000.0);
+        NEEDLE_DAMAGE = s.comment("Flecha de Luz (Shift): dano de cada agulha").defineInRange("needle_damage", 3.5, 0.0, 1000.0);
+        RAY_MANA = s.comment("Flecha de Luz (Alt): mana do feixe grosso").defineInRange("ray_mana", 40.0, 0.0, 100000.0);
+        RAY_DAMAGE = s.comment("Flecha de Luz (Alt): dano do feixe grosso").defineInRange("ray_damage", 14.0, 0.0, 1000.0);
+        RAY_COOLDOWN = s.comment("Flecha de Luz (Alt): recarga (ticks)").defineInRange("ray_cooldown_ticks", 100, 0, 72000);
+        LIGHT_STEP_MANA = s.comment("Passo de Luz (slot 2): mana gasta").defineInRange("step_mana", 10.0, 0.0, 100000.0);
+        LIGHT_STEP_RANGE = s.comment("Passo de Luz: alcance (blocos)").defineInRange("step_range", 24.0, 2.0, 128.0);
+        LIGHT_STEP_COOLDOWN = s.comment("Passo de Luz: recarga (ticks)").defineInRange("step_cooldown_ticks", 20, 0, 72000);
+        BEHIND_MANA = s.comment("Passo de Luz (Shift): mana para aparecer nas costas do alvo").defineInRange("behind_mana", 15.0, 0.0, 100000.0);
+        REFLEX_MANA = s.comment("Passo de Luz (Alt): mana do Reflexo de Luz").defineInRange("reflex_mana", 25.0, 0.0, 100000.0);
+        REFLEX_SECONDS = s.comment("Reflexo de Luz: dura\u00e7\u00e3o (s)").defineInRange("reflex_seconds", 5, 1, 600);
+        REFLEX_DODGES = s.comment("Reflexo de Luz: quantos golpes desvia").defineInRange("reflex_dodges", 3, 1, 100);
+        REFLEX_COOLDOWN = s.comment("Reflexo de Luz: recarga (ticks)").defineInRange("reflex_cooldown_ticks", 200, 0, 72000);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);

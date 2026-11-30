@@ -90,6 +90,9 @@ public final class CombatBar {
     private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
     /** Transmuta\u00e7\u00e3o: Feiti\u00e7o do Sapo, Disfarce, Tamanho, Alquimia e Golem de Mat\u00e9ria. */
     static final String[] TRANSMUTATION_NAMES = { "frog_hex", "disguise", "size", "alchemy", "matter_golem" };
+    /** Luz: quantas magias j\u00e1 est\u00e3o prontas (Flecha e Passo; as outras chegam nas pr\u00f3ximas etapas). */
+    static final int LIGHT_READY = 2;
+    private static final int[] LIGHT_SLOTS = { 0, 1, -1, -1, -1 };
 
     static {
         for (int i = 0; i < ICONS.length; i++) {
@@ -104,12 +107,16 @@ public final class CombatBar {
         if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) {
             return ChronoBubble.id("textures/gui/spell_" + TRANSMUTATION_NAMES[Math.min(spell, TRANSMUTATION_NAMES.length - 1)] + ".png");
         }
+        if (mc.player != null && TimeMagic.light(mc.player)) {
+            return ChronoBubble.id("textures/gui/spell_" + com.gabriel.chronobubble.LightMagic.NAMES[Math.min(spell, LIGHT_READY - 1)] + ".png");
+        }
         return mc.player != null && TimeMagic.lightning(mc.player) ? LIGHTNING_ICONS[spell] : ICONS[spell];
     }
 
     /** Magia de cada slot: a ordem da config (tempo) ou a ordem fixa (rel\u00e2mpago). */
     static int[] slots(Minecraft mc) {
         if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return IN_ORDER;
+        if (mc.player != null && TimeMagic.light(mc.player)) return LIGHT_SLOTS;
         return mc.player != null && TimeMagic.lightning(mc.player) ? IN_ORDER : CombatSlots.resolve(Config.COMBAT_SLOTS.get());
     }
 

@@ -259,6 +259,13 @@ public final class ChronoBubbleClient {
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
         if (com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return;   // s\u00f3 mana
+        if (TimeMagic.light(mc.player)) {                                    // Radi\u00e2ncia (luz), em dourado
+            float r = com.gabriel.chronobubble.LightMagic.radiance(mc.player);
+            float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
+            g.text(font, Component.translatable("hud.chrono_bubble.radiance", String.format(java.util.Locale.ROOT, "%.1f", r)), x, y + 18, 0xFFFFE9A8, true);
+            bar(g, x, y + 28, w, hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A);
+            return;
+        }
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano
             int maxCharge = Config.MAX_CHARGE.get();
             g.text(font, Component.translatable("hud.chrono_bubble.charge", d.charge(), maxCharge), x, y + 18, 0xFF9FF6FF, true);

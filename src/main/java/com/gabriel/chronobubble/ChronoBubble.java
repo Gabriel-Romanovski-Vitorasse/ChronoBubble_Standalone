@@ -55,6 +55,8 @@ public class ChronoBubble {
     public static final DeferredHolder<MobEffect, SizeEffect> SHRUNK = EFFECTS.register("shrunk", SizeEffect::shrunk);
     /** Disfarce (transmuta\u00e7\u00e3o): o jogador vira o mob que copiou. */
     public static final DeferredHolder<MobEffect, DisguiseEffect> DISGUISE = EFFECTS.register("disguise", DisguiseEffect::new);
+    /** Reflexo de Luz (magia da luz): os pr\u00f3ximos golpes s\u00e3o desviados sozinhos. */
+    public static final DeferredHolder<MobEffect, LightReflexEffect> LIGHT_REFLEX = EFFECTS.register("light_reflex", LightReflexEffect::new);
 
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
@@ -81,6 +83,9 @@ public class ChronoBubble {
     /** Grim\u00f3rio da Transmuta\u00e7\u00e3o: transforma\u00e7\u00f5es (a primeira \u00e9 o Feiti\u00e7o do Sapo). */
     public static final DeferredItem<TimeGrimoire> TRANSMUTATION_GRIMOIRE = ITEMS.registerItem("transmutation_grimoire",
             props -> new TimeGrimoire(props, Magic.TRANSMUTATION), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
+    public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
+            props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     /** Conjunto do Rei Mago: estrela, manto, vestes e botas (visual tirado da skin do Rei Mago feita pelo Gabriel). */
     public static final ArmorMaterial WIZARD_KING = new ArmorMaterial(20,
@@ -140,11 +145,13 @@ public class ChronoBubble {
         GrimoireEvents.register(NeoForge.EVENT_BUS);
         TimeResurrection.register(NeoForge.EVENT_BUS);
         TransmutationMagic.register(NeoForge.EVENT_BUS);
+        LightMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
                 e.accept(LIGHTNING_GRIMOIRE.get());
                 e.accept(TRANSMUTATION_GRIMOIRE.get());
+                e.accept(LIGHT_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }

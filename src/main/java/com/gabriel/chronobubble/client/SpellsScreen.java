@@ -37,10 +37,18 @@ public final class SpellsScreen extends Screen {
         super(Component.translatable("menu.chrono_bubble.title_" + TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player)));
         this.bolt = lightningPlayer();
         this.frog = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player));
+        this.light = TimeMagic.light(net.minecraft.client.Minecraft.getInstance().player);
     }
 
     /** Magia da transmuta\u00e7\u00e3o (por enquanto, s\u00f3 o Feiti\u00e7o do Sapo). */
     private final boolean frog;
+    /** Magia da luz. */
+    private final boolean light;
+
+    /** Quantas abas (magias) mostrar. */
+    private int tabCount() {
+        return frog ? CombatBar.TRANSMUTATION_NAMES.length : light ? CombatBar.LIGHT_READY : 5;
+    }
 
     private static boolean lightningPlayer() {
         return TimeMagic.lightning(net.minecraft.client.Minecraft.getInstance().player);
@@ -49,6 +57,7 @@ public final class SpellsScreen extends Screen {
     /** Nome (chave) da magia no slot l\u00f3gico {@code spell}, da magia do jogador. */
     private String spellName(int spell) {
         if (frog) return CombatBar.TRANSMUTATION_NAMES[Math.min(spell, CombatBar.TRANSMUTATION_NAMES.length - 1)];
+        if (light) return com.gabriel.chronobubble.LightMagic.NAMES[spell];
         return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
     }
 
@@ -59,13 +68,13 @@ public final class SpellsScreen extends Screen {
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         tabs.clear();
-        for (int i = 0; i < (frog ? CombatBar.TRANSMUTATION_NAMES.length : 5); i++) {
+        for (int i = 0; i < tabCount(); i++) {
             int spell = i;
             Button b = Button.builder(Component.translatable("spell.chrono_bubble." + spellName(i) + ".name"), btn -> select(spell))
                     .bounds(px + PAD, py + 26 + i * 24, LIST_W - PAD, 20).build();
             tabs.add(addRenderableWidget(b));
         }
-        select(frog ? Math.min(selected, CombatBar.TRANSMUTATION_NAMES.length - 1) : selected);
+        select(Math.min(selected, tabCount() - 1));
     }
 
     private void select(int spell) {
@@ -114,7 +123,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : frog ? frogEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
+        for (Entry e : frog ? frogEntries(selected) : light ? lightEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -217,6 +226,29 @@ public final class SpellsScreen extends Screen {
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_transmutation",
                 fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())))));
+        return list;
+    }
+
+    /** Magias da luz: descri\u00e7\u00e3o, como usar e a Radi\u00e2ncia. */
+    private static List<Entry> lightEntries(int spell) {
+        String k = "spell.chrono_bubble." + com.gabriel.chronobubble.LightMagic.NAMES[spell] + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        if (spell == com.gabriel.chronobubble.LightMagic.ARROW) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_ARROW_RANGE), n(Config.LIGHT_ARROW_DAMAGE), n(Config.LIGHT_ARROW_PIERCE),
+                    n(Config.LIGHT_ARROW_MANA), sec(Config.LIGHT_ARROW_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.NEEDLE_DAMAGE), n(Config.NEEDLE_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.RAY_DAMAGE), n(Config.RAY_MANA), sec(Config.RAY_COOLDOWN))));
+        } else {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_STEP_RANGE), n(Config.LIGHT_STEP_MANA), sec(Config.LIGHT_STEP_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.BEHIND_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.REFLEX_SECONDS), n(Config.REFLEX_DODGES), n(Config.REFLEX_MANA), sec(Config.REFLEX_COOLDOWN))));
+        }
+        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.light_soon")));
+        var p = minecraftPlayer();
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_light",
+                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.RADIANCE_DARK), n(Config.RADIANCE_BRIGHT))));
         return list;
     }
 
