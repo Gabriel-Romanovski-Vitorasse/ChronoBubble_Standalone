@@ -39,6 +39,7 @@ import java.util.function.Supplier;
 @Mod(ChronoBubble.MODID)
 public class ChronoBubble {
     public static final String MODID = "chrono_bubble";
+    public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(MODID);
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MODID, path);
@@ -48,6 +49,12 @@ public class ChronoBubble {
     public static final DeferredHolder<MobEffect, ChronoStasisEffect> STASIS = EFFECTS.register("chrono_stasis", ChronoStasisEffect::new);
     /** Forma de Sapo: o Feiti\u00e7o do Sapo em jogadores. */
     public static final DeferredHolder<MobEffect, FrogFormEffect> FROG_FORM = EFFECTS.register("frog_form", FrogFormEffect::new);
+    /** Tamanho (transmuta\u00e7\u00e3o): gigante, min\u00fasculo e encolhido. */
+    public static final DeferredHolder<MobEffect, SizeEffect> GIANT = EFFECTS.register("giant", SizeEffect::giant);
+    public static final DeferredHolder<MobEffect, SizeEffect> TINY = EFFECTS.register("tiny", SizeEffect::tiny);
+    public static final DeferredHolder<MobEffect, SizeEffect> SHRUNK = EFFECTS.register("shrunk", SizeEffect::shrunk);
+    /** Disfarce (transmuta\u00e7\u00e3o): o jogador vira o mob que copiou. */
+    public static final DeferredHolder<MobEffect, DisguiseEffect> DISGUISE = EFFECTS.register("disguise", DisguiseEffect::new);
 
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
@@ -112,6 +119,9 @@ public class ChronoBubble {
     /** No sapo do Feiti\u00e7o do Sapo: quem ele era e quando volta. Salvo com o sapo (sobrevive a descarregar o chunk). */
     public static final Supplier<AttachmentType<FrogHex>> FROG_HEX = ATTACHMENTS.register("frog_hex",
             () -> AttachmentType.builder(() -> new FrogHex(new net.minecraft.nbt.CompoundTag(), 0L)).serialize(FrogHex.CODEC).build());
+    /** Disfarce: o tipo do mob copiado (ex.: "minecraft:spider"); vazio = sem disfarce. */
+    public static final Supplier<AttachmentType<String>> DISGUISE_TYPE = ATTACHMENTS.register("disguise_type",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("v")).build());
     public static final Supplier<AttachmentType<Boolean>> FROZE_AI = ATTACHMENTS.register("froze_ai",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
 

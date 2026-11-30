@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Transmutação (etapa 2):** **Disfarce** (copia o mob na mira: visual, tamanho e poderes dele; Shift usa a habilidade
+  do enderman ou do creeper; Alt desfaz; monstros ignoram quem está disfarçado de monstro) e **Tamanho** (gigante;
+  Shift: minúsculo; Alt: encolhe o alvo). Efeitos Gigante, Minúsculo, Encolhido e Disfarce. Protocolo 11.
 - Corrigido: o jogo travava ao desenhar um jogador em Forma de Sapo (o sapo de mentira não tinha id).
 - **Grimório da Transmutação** (terceira magia, no altar): **Feitiço do Sapo** — mobs viram um sapo de verdade e
   voltam iguais depois (o sapo guarda o mob inteiro); jogadores ganham a Forma de Sapo (encolhem, desenhados como sapo,

@@ -65,7 +65,7 @@ Teste (operador): `/chronobubble awaken lightning [jogador]` ou `/chronobubble a
 
 ## Grimório da Transmutação
 
-A terceira magia (só usa mana). Por enquanto tem uma magia, no slot 1:
+A terceira magia (só usa mana). Slots 1 a 3 prontos; Alquimia e Golem de Matéria (4 e 5) vêm a seguir.
 
 - **Feitiço do Sapo:** um feixe de bolhas e brilho de bruxa no alvo da mira (até 20 blocos, 30 de mana, recarga de
   10 s) que o transforma em **sapo**:
@@ -74,8 +74,17 @@ A terceira magia (só usa mana). Por enquanto tem uma magia, no slot 1:
   - **jogadores** ficam 10 s em **Forma de Sapo**: encolhem, ficam lentos, pulam alto e todo mundo os vê como sapo;
     não atacam, não quebram blocos, não usam itens nem lançam magias. Leite desfaz. Respeita o PvP do servidor;
   - chefes (Wither, Dragão, Warden) são imunes.
+- **Disfarce (slot 2):** copia o mob na mira (35 de mana, 30 s, recarga de 20 s). Todos te veem como ele, você fica do
+  tamanho dele e ganha os poderes dele: aranha escala paredes, voadores sobem segurando o pulo e caem devagar, bichos
+  da água respiram e nadam rápido, cavalos e lobos correm, coelhos e slimes pulam alto. Disfarçado de monstro, os
+  monstros não te atacam. **Shift:** habilidade especial (enderman teleporta até 16 blocos; creeper explode sem quebrar
+  blocos e o disfarce acaba). **Alt:** desfaz. Leite também desfaz.
+- **Tamanho (slot 3):** **gigante** por 30 s (dobra de tamanho, mais alcance e dano, sobe blocos sem pular, aguenta
+  quedas, um pouco mais lento; 25 de mana). **Shift:** **minúsculo** (passa por buracos de 1 bloco, mais rápido).
+  **Alt:** **encolhe o alvo** na mira por 15 s (fica pequeno e bate 70% mais fraco; 30 de mana; chefes imunes,
+  respeita o PvP).
 - O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
-- Config sincronizada: `transmutation.frog_*`. Teste (operador): `/chronobubble awaken transmutation` e
+- Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*` e `shrink_*`. Teste (operador): `/chronobubble awaken transmutation` e
   `/chronobubble frog <alvos>`.
 
 ## Swallowtail e Ressurreição do Tempo

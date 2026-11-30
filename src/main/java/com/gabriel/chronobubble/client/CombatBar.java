@@ -89,8 +89,9 @@ public final class CombatBar {
     private static final Identifier[] LIGHTNING_ICONS = new Identifier[5];
     private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
     /** Transmuta\u00e7\u00e3o: s\u00f3 o Feiti\u00e7o do Sapo por enquanto (slot 1). */
-    private static final int[] FROG_ONLY = { 0, -1, -1, -1, -1 };
-    private static final Identifier FROG_ICON = ChronoBubble.id("textures/gui/spell_frog_hex.png");
+    private static final int[] FROG_ONLY = { 0, 1, 2, -1, -1 };
+    /** Transmuta\u00e7\u00e3o: Feiti\u00e7o do Sapo, Disfarce e Tamanho (os slots 4 e 5 v\u00eam depois). */
+    static final String[] TRANSMUTATION_NAMES = { "frog_hex", "disguise", "size" };
 
     static {
         for (int i = 0; i < ICONS.length; i++) {
@@ -102,7 +103,9 @@ public final class CombatBar {
     /** \u00cdcone de uma magia da magia do jogador (tempo ou rel\u00e2mpago). */
     static Identifier icon(int spell) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return FROG_ICON;
+        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) {
+            return ChronoBubble.id("textures/gui/spell_" + TRANSMUTATION_NAMES[Math.min(spell, TRANSMUTATION_NAMES.length - 1)] + ".png");
+        }
         return mc.player != null && TimeMagic.lightning(mc.player) ? LIGHTNING_ICONS[spell] : ICONS[spell];
     }
 
