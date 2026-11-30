@@ -9,9 +9,11 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 
 ## Grimório do Tempo
 
-A magia do tempo vem **desligada**. Para ter ela, encontre a **Torre dos Grimórios**: uma torre de pedra antiga e
-rara (mais ou menos uma a cada 1000 blocos, em planícies, florestas, savanas, prados, taigas e bosques de cerejeira).
-Suba a escada em espiral até a sala do topo e clique com o botão direito no **Altar dos Grimórios**: o altar sorteia o
+A magia do tempo vem **desligada**. Para ter ela, encontre a **Torre dos Grimórios**: uma torre octogonal de pedra,
+alta, com telhado em cone e uma agulha luminosa na ponta (dá para ver de longe à noite), rara (mais ou menos uma a cada
+1000 blocos, em planícies, florestas, savanas, prados, taigas e bosques de cerejeira). Ela tem quatro níveis ligados
+por uma escada em espiral: salão de entrada, biblioteca (com um baú de livros), sala de estudo e o salão do altar, com
+janelas altas, cristais e uma varanda. No salão do altar, clique com o botão direito no **Altar dos Grimórios**: o altar sorteia o
 seu grimório ("o grimório escolhe o mago"). **Cada jogador recebe um só, para sempre** (continua depois de morrer).
 Use o grimório (botão direito) para despertar a magia. Ele não some; usado de novo, abre o menu das magias.
 
@@ -19,7 +21,9 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 - O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
   **Grimório do Relâmpago**, o **Grimório da Transmutação** e o **Grimório da Luz**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
-- A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`).
+- A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`);
+  `tools/structures/preview_structure.py` desenha qualquer estrutura em 3D sem abrir o jogo. A fundação entra 8 blocos no
+  chão e o terreno em volta é preenchido, então o térreo fica no nível do chão.
 - O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
   (e de você, com o modo de combate ligado) e se monta página por página quando a magia desperta.
 - Antes de despertar, as magias, a combat bar, o menu e o HUD de mana e Time ficam escondidos/bloqueados.

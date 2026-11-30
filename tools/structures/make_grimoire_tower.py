@@ -290,9 +290,9 @@ blist = []
 for (x, y, z), (name, props) in sorted(blocks.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
     key = (name, tuple(sorted(props.items())))
     if key not in index:
-        entry = {"Name": name if ":" in name else "minecraft:" + name}
+        entry = {"id": name if ":" in name else "minecraft:" + name}       # formato da 26.3: "id" e "properties"
         if props:
-            entry["Properties"] = dict(props)
+            entry["properties"] = dict(props)
         index[key] = len(palette)
         palette.append(entry)
     b = {"pos": [x, y, z], "state": index[key]}
