@@ -30,7 +30,9 @@ import java.util.UUID;
  * <ul>
  *   <li>Descarga: raio em linha reta; Shift: raio em cadeia; Alt: raio do céu na mira;</li>
  *   <li>Passo Relâmpago: dash; Shift: dash duplo; Alt: atravessa e fere quem estiver no caminho;</li>
- *   <li>Manto de Raios, Campo Estático e Tempestade: próxima etapa.</li>
+ *   <li>Manto de Raios (liga/desliga): garras e grevas de energia; velocidade, ataque rápido e choque a cada golpe;</li>
+ *   <li>Campo Estático (liga/desliga): quem entra fica lento e leva choques; com Shift, também desvia projéteis;</li>
+ *   <li>Tempestade: vários raios em volta; Alt: sustentada enquanto houver Carga.</li>
  * </ul>
  * Alvos molhados (na água ou na chuva) levam mais dano, e cada alvo atingido devolve um pouco de Carga.
  */
@@ -39,6 +41,16 @@ public final class LightningMagic {
     private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
     /** Jogador -> até quando ainda dá para fazer o segundo dash (Shift) sem recarga. */
     private static final Map<UUID, Long> SECOND_DASH = new HashMap<>();
+    /** Quem está com o Manto de Raios ligado. */
+    private static final java.util.Set<UUID> MANTLE = new java.util.HashSet<>();
+    /** Quem está com o Campo Estático ligado -> desvia projéteis (ligou com Shift)? */
+    private static final Map<UUID, Boolean> FIELD = new HashMap<>();
+    /** Tempestade em andamento: raios que faltam (-1 = sustentada) e o próximo tick. */
+    private static final Map<UUID, int[]> STORM = new HashMap<>();
+    private static final java.util.Set<Integer> DEFLECTED = new java.util.HashSet<>();
+    public static final int AURA_MANTLE = 0, AURA_FIELD = 1;
+    private static final net.minecraft.resources.Identifier SPEED_ID = ChronoBubble.id("lightning_mantle_speed");
+    private static final net.minecraft.resources.Identifier ATTACK_ID = ChronoBubble.id("lightning_mantle_attack");
 
     private LightningMagic() {
     }
@@ -54,8 +66,11 @@ public final class LightningMagic {
                 if (mode == Payloads.ALT) dash(p, true, false);
                 else dash(p, false, mode == Payloads.SHIFT);
             }
-            default -> bar(p, ChatFormatting.YELLOW, "lightning_soon",
-                    Component.translatable("spell.chrono_bubble." + LightningSpells.nameOf(spell) + ".name"));
+            case LightningSpells.MANTLE -> toggleMantle(p);
+            case LightningSpells.STATIC_FIELD -> toggleField(p, mode == Payloads.SHIFT);
+            case LightningSpells.STORM -> storm(p, mode == Payloads.ALT);
+            default -> {
+            }
         }
     }
 
@@ -89,12 +104,17 @@ public final class LightningMagic {
 
     /** Dano elétrico: mais forte em alvos molhados; cada acerto devolve um pouco de Carga. */
     private static void shock(ServerPlayer p, LivingEntity target, double damage) {
+        shock(p, target, damage, true);
+    }
+
+    /** {@code refund}: devolve Carga (os choques que se repetem sozinhos, como o do Campo, n\u00e3o devolvem). */
+    private static void shock(ServerPlayer p, LivingEntity target, double damage, boolean refund) {
         float dmg = (float) (damage * (target.isInWaterOrRain() ? Config.WET_MULTIPLIER.get() : 1.0D));
         target.hurtServer((ServerLevel) p.level(), p.damageSources().indirectMagic(p, p), dmg);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
                 target.getZ(), 14, 0.3D, 0.4D, 0.3D, 0.2D);
         int gain = Config.CHARGE_PER_HIT.get();
-        if (gain > 0) {
+        if (refund && gain > 0) {
             TimeData d = TimeMagic.get(p);
             TimeMagic.set(p, d.withCharge(d.charge() + gain));
         }
@@ -243,13 +263,261 @@ public final class LightningMagic {
         return null;
     }
 
+    // ---------- Manto de Raios ----------
+
+    static boolean mantleOn(ServerPlayer p) {
+        return MANTLE.contains(p.getUUID());
+    }
+
+    private static void aura(ServerPlayer p, int kind, boolean on) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), kind, on));
+        int spell = kind == AURA_MANTLE ? LightningSpells.MANTLE : LightningSpells.STATIC_FIELD;
+        PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(spell, on));          // acende o slot na combat bar
+    }
+
+    private static void toggleMantle(ServerPlayer p) {
+        if (mantleOn(p)) {
+            mantleOff(p, "mantle_off");
+            return;
+        }
+        if (!TimeMagic.canAffordCharge(p, Config.f(Config.MANTLE_MANA), Config.MANTLE_CHARGE.get())) {
+            bar(p, ChatFormatting.RED, "no_mana_or_charge");
+            return;
+        }
+        MANTLE.add(p.getUUID());
+        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_ID, Config.MANTLE_SPEED.get());
+        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID, Config.MANTLE_ATTACK_SPEED.get());
+        aura(p, AURA_MANTLE, true);
+        ServerLevel level = (ServerLevel) p.level();
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.5D, 0.8D, 0.5D, 0.4D);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7F, 1.2F);
+        bar(p, ChatFormatting.AQUA, "mantle_on");
+    }
+
+    private static void mantleOff(ServerPlayer p, String message) {
+        if (!MANTLE.remove(p.getUUID())) return;
+        removeModifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_ID);
+        removeModifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID);
+        aura(p, AURA_MANTLE, false);
+        if (message != null) bar(p, ChatFormatting.GRAY, message);
+    }
+
+    private static void modifier(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+                                 net.minecraft.resources.Identifier id, double amount) {
+        var inst = p.getAttribute(attr);
+        if (inst == null) return;
+        inst.removeModifier(id);
+        inst.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, amount,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    private static void removeModifier(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+                                       net.minecraft.resources.Identifier id) {
+        var inst = p.getAttribute(attr);
+        if (inst != null) inst.removeModifier(id);
+    }
+
+    /** Golpe com o Manto ligado: um choque a mais e um raio curto da mão até o alvo. */
+    static void onAttack(ServerPlayer p, LivingEntity target) {
+        if (!mantleOn(p)) return;
+        shock(p, target, Config.MANTLE_PUNCH_DAMAGE.get(), false);
+        drawBolt(p, hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), 0.05F);
+    }
+
+    // ---------- Campo Estático ----------
+
+    private static void toggleField(ServerPlayer p, boolean deflect) {
+        if (FIELD.containsKey(p.getUUID())) {
+            fieldOff(p, "field_off");
+            return;
+        }
+        if (!TimeMagic.canAffordCharge(p, Config.f(Config.FIELD_MANA), Config.FIELD_CHARGE.get())) {
+            bar(p, ChatFormatting.RED, "no_mana_or_charge");
+            return;
+        }
+        FIELD.put(p.getUUID(), deflect);
+        aura(p, AURA_FIELD, true);
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6F, 1.9F);
+        bar(p, ChatFormatting.AQUA, deflect ? "field_on_deflect" : "field_on");
+    }
+
+    private static void fieldOff(ServerPlayer p, String message) {
+        if (FIELD.remove(p.getUUID()) == null) return;
+        aura(p, AURA_FIELD, false);
+        if (message != null) bar(p, ChatFormatting.GRAY, message);
+    }
+
+    // ---------- Tempestade ----------
+
+    private static void storm(ServerPlayer p, boolean sustained) {
+        int[] st = STORM.get(p.getUUID());
+        if (st != null) {
+            if (st[0] < 0) stopStorm(p, true);                                     // Alt de novo solta a sustentada
+            return;
+        }
+        if (sustained) {
+            Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(LightningSpells.STORM);
+            if (ready != null && p.level().getGameTime() < ready) {
+                bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - p.level().getGameTime()) / 20.0D));
+                return;
+            }
+            if (!TimeMagic.canAffordCharge(p, Config.f(Config.STORM_MANA), Config.STORM_SUSTAIN_CHARGE.get())) {
+                bar(p, ChatFormatting.RED, "no_mana_or_charge");
+                return;
+            }
+            TimeMagic.spendCharge(p, Config.f(Config.STORM_MANA), 0);
+            STORM.put(p.getUUID(), new int[] { -1, (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
+            PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, true));
+            bar(p, ChatFormatting.AQUA, "storm_sustained");
+        } else {
+            if (!pay(p, LightningSpells.STORM, Config.STORM_MANA.get(), Config.STORM_CHARGE.get(), Config.STORM_COOLDOWN.get())) return;
+            STORM.put(p.getUUID(), new int[] { Config.STORM_BOLTS.get(), (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
+        }
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 0.8F);
+    }
+
+    private static void stopStorm(ServerPlayer p, boolean cooldown) {
+        int[] st = STORM.remove(p.getUUID());
+        if (st != null && st[0] < 0) {
+            PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, false));
+            if (cooldown) startCooldown(p, LightningSpells.STORM, Config.STORM_SUSTAIN_COOLDOWN.get());
+            bar(p, ChatFormatting.GRAY, "storm_off");
+        }
+    }
+
+    /** Um raio da tempestade: no inimigo mais perto que ainda não levou (ou num ponto aleatório do chão em volta). */
+    private static void stormBolt(ServerPlayer p) {
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.STORM_RADIUS.get();
+        List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
+                e -> e != p && e.isAlive() && !e.isSpectator() && e instanceof net.minecraft.world.entity.Mob && e.distanceTo(p) <= r);
+        Vec3 at;
+        if (!near.isEmpty() && p.getRandom().nextInt(4) != 0) {
+            LivingEntity t = near.get(p.getRandom().nextInt(near.size()));
+            at = t.position();
+        } else {
+            double a = p.getRandom().nextDouble() * Math.PI * 2, d = 2.0D + p.getRandom().nextDouble() * (r - 2.0D);
+            int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
+            at = new Vec3(x + 0.5D, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5D);
+        }
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+        if (bolt != null) {
+            bolt.snapTo(at.x, at.y, at.z);
+            bolt.setVisualOnly(!Config.SKY_FIRE.get());
+            bolt.setCause(p);
+            level.addFreshEntity(bolt);
+        }
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(2.0D),
+                e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= 2.0D + e.getBbWidth())) {
+            shock(p, e, Config.STORM_DAMAGE.get(), false);
+        }
+    }
+
+    // ---------- a cada tick ----------
+
+    static void tick(net.minecraft.server.MinecraftServer server) {
+        if (MANTLE.isEmpty() && FIELD.isEmpty() && STORM.isEmpty()) return;
+        java.util.Set<UUID> all = new java.util.HashSet<>(MANTLE);
+        all.addAll(FIELD.keySet());
+        all.addAll(STORM.keySet());
+        for (UUID id : all) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) {
+                if (p != null) {
+                    mantleOff(p, null);
+                    fieldOff(p, null);
+                    stopStorm(p, false);
+                }
+                MANTLE.remove(id);
+                FIELD.remove(id);
+                STORM.remove(id);
+                continue;
+            }
+            long now = p.level().getGameTime();
+            if (now % 20 == 0) drainToggles(p);
+            Boolean deflect = FIELD.get(id);
+            if (deflect != null) fieldTick(p, now, deflect);
+            int[] st = STORM.get(id);
+            if (st != null && (now - st[1]) % (st[0] < 0 ? Math.max(Config.STORM_INTERVAL.get(), 8) : Config.STORM_INTERVAL.get()) == 0) {
+                if (st[0] < 0) {
+                    if (!TimeMagic.canAffordCharge(p, 0, Config.STORM_SUSTAIN_CHARGE.get())) {
+                        bar(p, ChatFormatting.RED, "no_mana_or_charge");
+                        stopStorm(p, true);
+                        continue;
+                    }
+                    TimeMagic.spendCharge(p, 0, Config.STORM_SUSTAIN_CHARGE.get());
+                    stormBolt(p);
+                } else {
+                    stormBolt(p);
+                    if (--st[0] <= 0) STORM.remove(id);
+                }
+            }
+        }
+    }
+
+    /** Uma vez por segundo: o Manto e o Campo cobram mana e Carga; sem o suficiente, desligam. */
+    private static void drainToggles(ServerPlayer p) {
+        float mana = (mantleOn(p) ? Config.f(Config.MANTLE_MANA) : 0) + (FIELD.containsKey(p.getUUID()) ? Config.f(Config.FIELD_MANA) : 0);
+        int charge = (mantleOn(p) ? Config.MANTLE_CHARGE.get() : 0) + (FIELD.containsKey(p.getUUID()) ? Config.FIELD_CHARGE.get() : 0);
+        if (charge == 0 && mana == 0) return;
+        if (!TimeMagic.canAffordCharge(p, mana, charge)) {
+            mantleOff(p, "lightning_drained");
+            fieldOff(p, null);
+            return;
+        }
+        TimeMagic.spendCharge(p, mana, charge);
+    }
+
+    /** Campo Estático: deixa lento (sempre) e dá choque (uma vez por segundo) em quem está dentro; desvia projéteis. */
+    private static void fieldTick(ServerPlayer p, long now, boolean deflect) {
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.FIELD_RADIUS.get();
+        AABB area = p.getBoundingBox().inflate(r);
+        if (now % 10 == 0) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area,
+                    e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceTo(p) <= r)) {
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 30, 1), p);
+                if (now % 20 == 0) {
+                    shock(p, e, Config.FIELD_DAMAGE.get(), false);
+                    drawBolt(p, p.position().add(0, 1.0D, 0), e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.04F);
+                }
+            }
+        }
+        if (!deflect) return;
+        for (net.minecraft.world.entity.projectile.Projectile proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+                area, e -> e.isAlive() && e.getOwner() != p && e.distanceTo(p) <= r && !DEFLECTED.contains(e.getId()))) {
+            Vec3 v = proj.getDeltaMovement();
+            if (v.lengthSqr() < 0.01D || v.dot(p.position().subtract(proj.position())) <= 0.0D) continue;   // só o que vem na sua direção
+            proj.setDeltaMovement(v.scale(-0.6D));
+            proj.needsSync = true;
+            DEFLECTED.add(proj.getId());
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, proj.getX(), proj.getY(), proj.getZ(), 10, 0.1D, 0.1D, 0.1D, 0.3D);
+            drawBolt(p, p.position().add(0, 1.0D, 0), proj.position(), 0.04F);
+        }
+        if (now % 100 == 0) DEFLECTED.clear();
+    }
+
+    /** Quem passa a ver um jogador recebe o estado do Manto e do Campo dele. */
+    static void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
+        if (!(target instanceof ServerPlayer t)) return;
+        if (mantleOn(t)) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_MANTLE, true));
+        if (FIELD.containsKey(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_FIELD, true));
+    }
+
     static void forget(UUID player) {
         READY.remove(player);
         SECOND_DASH.remove(player);
+        MANTLE.remove(player);
+        FIELD.remove(player);
+        STORM.remove(player);
     }
 
     static void clear() {
         READY.clear();
         SECOND_DASH.clear();
+        MANTLE.clear();
+        FIELD.clear();
+        STORM.clear();
+        DEFLECTED.clear();
     }
 }

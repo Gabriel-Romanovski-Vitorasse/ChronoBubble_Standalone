@@ -79,6 +79,10 @@ public final class Config {
     public static final ModConfigSpec.IntValue BOLT_CHARGE, BOLT_COOLDOWN, CHAIN_TARGETS, CHAIN_CHARGE, CHAIN_COOLDOWN, SKY_CHARGE,
             SKY_COOLDOWN, CHARGE_PER_HIT, DASH_CHARGE, DASH_COOLDOWN, DOUBLE_DASH_WINDOW, PIERCE_CHARGE, PIERCE_COOLDOWN;
     public static final ModConfigSpec.BooleanValue SKY_FIRE;
+    public static final ModConfigSpec.DoubleValue MANTLE_SPEED, MANTLE_ATTACK_SPEED, MANTLE_PUNCH_DAMAGE, MANTLE_MANA, FIELD_RADIUS,
+            FIELD_DAMAGE, FIELD_MANA, STORM_RADIUS, STORM_DAMAGE, STORM_MANA;
+    public static final ModConfigSpec.IntValue MANTLE_CHARGE, FIELD_CHARGE, STORM_BOLTS, STORM_INTERVAL, STORM_CHARGE, STORM_COOLDOWN,
+            STORM_SUSTAIN_CHARGE, STORM_SUSTAIN_COOLDOWN;
     public static final ModConfigSpec.IntValue SWALLOW_CAPACITY, SWALLOW_TRANSFER, RESURRECTION_MIN_TIME, RESURRECTION_PROTECTION_SECONDS;
     public static final ModConfigSpec.BooleanValue RESURRECTION_ENABLED;
     public static final ModConfigSpec.BooleanValue BOOTS_NO_FALL;
@@ -128,6 +132,30 @@ public final class Config {
         PIERCE_MANA = s.comment("Alt: mana gasta").defineInRange("pierce_mana", 15.0, 0.0, 100000.0);
         PIERCE_CHARGE = s.comment("Alt: Carga gasta").defineInRange("pierce_charge", 30, 0, 1000000);
         PIERCE_COOLDOWN = s.comment("Alt: recarga (ticks)").defineInRange("pierce_cooldown_ticks", 60, 0, 6000);
+        s.pop();
+        s.comment("Manto de Raios (slot 3, liga/desliga): garras e grevas de energia").push("mantle");
+        MANTLE_SPEED = s.comment("Velocidade a mais (0.3 = +30%)").defineInRange("speed_bonus", 0.3, 0.0, 5.0);
+        MANTLE_ATTACK_SPEED = s.comment("Velocidade de ataque a mais (0.4 = +40%)").defineInRange("attack_speed_bonus", 0.4, 0.0, 5.0);
+        MANTLE_PUNCH_DAMAGE = s.comment("Dano el\u00e9trico a mais em cada golpe").defineInRange("punch_damage", 3.0, 0.0, 1000.0);
+        MANTLE_CHARGE = s.comment("Carga gasta por segundo ligado").defineInRange("charge_per_second", 4, 0, 100000);
+        MANTLE_MANA = s.comment("Mana gasta por segundo ligado").defineInRange("mana_per_second", 1.0, 0.0, 10000.0);
+        s.pop();
+        s.comment("Campo Est\u00e1tico (slot 4, liga/desliga): quem entra fica lento e leva choques; Shift: tamb\u00e9m desvia proj\u00e9teis").push("static_field");
+        FIELD_RADIUS = s.comment("Raio do campo (blocos)").defineInRange("radius", 5.0, 1.0, 32.0);
+        FIELD_DAMAGE = s.comment("Dano do choque (uma vez por segundo)").defineInRange("damage", 1.5, 0.0, 1000.0);
+        FIELD_CHARGE = s.comment("Carga gasta por segundo ligado").defineInRange("charge_per_second", 4, 0, 100000);
+        FIELD_MANA = s.comment("Mana gasta por segundo ligado").defineInRange("mana_per_second", 1.0, 0.0, 10000.0);
+        s.pop();
+        s.comment("Tempestade (slot 5): v\u00e1rios raios em volta; Alt: sustentada enquanto houver Carga").push("storm");
+        STORM_RADIUS = s.comment("Raio da tempestade (blocos)").defineInRange("radius", 8.0, 2.0, 48.0);
+        STORM_BOLTS = s.comment("Raios por tempestade").defineInRange("bolts", 6, 1, 64);
+        STORM_INTERVAL = s.comment("Ticks entre um raio e outro").defineInRange("interval_ticks", 5, 1, 200);
+        STORM_DAMAGE = s.comment("Dano de cada raio (em volta dele)").defineInRange("damage", 6.0, 0.0, 1000.0);
+        STORM_MANA = s.comment("Mana gasta").defineInRange("mana", 40.0, 0.0, 100000.0);
+        STORM_CHARGE = s.comment("Carga gasta").defineInRange("charge", 150, 0, 1000000);
+        STORM_COOLDOWN = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 400, 0, 72000);
+        STORM_SUSTAIN_CHARGE = s.comment("Alt: Carga gasta por raio").defineInRange("sustain_charge_per_bolt", 12, 0, 100000);
+        STORM_SUSTAIN_COOLDOWN = s.comment("Alt: recarga depois de parar (ticks)").defineInRange("sustain_cooldown_ticks", 200, 0, 72000);
         s.pop();
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");

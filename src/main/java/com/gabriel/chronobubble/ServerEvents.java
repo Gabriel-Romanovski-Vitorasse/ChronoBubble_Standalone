@@ -50,6 +50,7 @@ public final class ServerEvents {
             TimeRot.tick(e.getServer());
             ChronoZone.tick(e.getServer());
             Sustain.tick(e.getServer());
+            LightningMagic.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
@@ -151,6 +152,7 @@ public final class ServerEvents {
     private static void onAttack(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof LivingEntity target)) return;
         TimeSteal.onHit(p, target);                                         // soco do Time Steal, se estiver armado
+        LightningMagic.onAttack(p, target);                                 // golpe com o Manto de Raios
         Long until = PUNCH_ARMED.get(p.getUUID());
         if (until == null) return;
         PUNCH_ARMED.remove(p.getUUID());
@@ -217,7 +219,10 @@ public final class ServerEvents {
 
     /** Quem passa a ver uma entidade já congelada recebe o estado dela. */
     private static void onStartTracking(PlayerEvent.StartTracking event) {
-        if (event.getEntity() instanceof ServerPlayer v) ChronoZone.sendState(v, event.getTarget());
+        if (event.getEntity() instanceof ServerPlayer v) {
+            ChronoZone.sendState(v, event.getTarget());
+            LightningMagic.sendState(v, event.getTarget());
+        }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
         MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);
         if (inst != null) PacketDistributor.sendToPlayer(viewer, new Payloads.Stasis(target.getId(), inst.getDuration()));

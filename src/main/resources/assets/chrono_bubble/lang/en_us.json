@@ -144,5 +144,18 @@
   "spell.chrono_bubble.flash_step.shift_n": "Double dash: after the first one, you have %s s for a free second dash, in another direction.",
   "spell.chrono_bubble.flash_step.alt_n": "Pass through enemies: %s damage to anyone in the way. Cost: %s mana and %s Charge. Cooldown: %s s.",
   "menu.chrono_bubble.wet": "Water and rain",
-  "menu.chrono_bubble.wet_text": "Wet targets (in water or rain) take %sx damage. Each target hit gives back %s Charge."
+  "menu.chrono_bubble.wet_text": "Wet targets (in water or rain) take %sx damage. Each target hit gives back %s Charge.",
+  "msg.chrono_bubble.mantle_on": "Lightning Mantle on.",
+  "msg.chrono_bubble.mantle_off": "Lightning Mantle off.",
+  "msg.chrono_bubble.field_on": "Static Field on.",
+  "msg.chrono_bubble.field_on_deflect": "Static Field on (deflecting projectiles).",
+  "msg.chrono_bubble.field_off": "Static Field off.",
+  "msg.chrono_bubble.storm_sustained": "Sustained storm: press again (Alt) to stop.",
+  "msg.chrono_bubble.storm_off": "The storm has passed.",
+  "msg.chrono_bubble.lightning_drained": "Out of Charge: the Mantle and the Field turned off.",
+  "spell.chrono_bubble.mantle.normal_n": "Toggles on and off. With the Mantle: %s more speed, %s more attack speed and every hit deals %s extra electric damage, with a bolt from your hand to the target. Spends %s mana and %s Charge per second; turns off without Charge.",
+  "spell.chrono_bubble.static_field.normal_n": "Toggles a %s-block sphere: whoever enters is slowed and takes %s damage per second. Spends %s mana and %s Charge per second.",
+  "spell.chrono_bubble.static_field.shift_n": "Turns the field on also deflecting arrows, tridents and other projectiles coming at you.",
+  "spell.chrono_bubble.storm.normal_n": "%s bolts strike around you (up to %s blocks), preferring enemies, %s damage each. No fire. Cost: %s mana and %s Charge. Cooldown: %s s.",
+  "spell.chrono_bubble.storm.alt_n": "Sustained: bolts keep striking while you have Charge (%s per bolt). Alt again to stop. Cooldown afterwards: %s s."
 }

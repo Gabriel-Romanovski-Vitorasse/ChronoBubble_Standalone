@@ -77,7 +77,23 @@ public final class ChronoBubbleClient {
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (String piece : WizardKingModel.PIECES) e.registerLayerDefinition(WizardKingModel.layer(piece), () -> WizardKingModel.createLayer(piece));
+            e.registerLayerDefinition(WizardKingModel.MANTLE_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.MANTLE_JSON, "mantle"));
         });
+        // Manto de Raios: uma camada a mais no desenho do jogador, e a marca de "ligado" no estado de desenho dele
+        modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) {
+                net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
+                if (r != null) r.addLayer(new MantleLayer(r));
+            }
+        });
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
+                    @Override
+                    public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar,
+                            net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+                        state.setRenderData(MantleLayer.ON, ClientAuras.has(avatar.getId(), 0));
+                    }
+                }));
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
             e.registerItem(wizardKing("star"), ChronoBubble.WIZARD_KING_STAR.get());
             e.registerItem(wizardKing("robe"), ChronoBubble.WIZARD_KING_ROBE.get());
@@ -94,6 +110,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Cooldown.TYPE, (p, ctx) -> CombatBar.cooldown(p.spell(), p.ticks()));
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
+            e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
@@ -113,6 +130,7 @@ public final class ChronoBubbleClient {
             while (MENU_KEY.consumeClick()) openMenu();
             CombatBar.beforeTick(mc, castMode(mc));
             GrimoireRenderer.tick(mc);
+            ClientAuras.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -130,6 +148,7 @@ public final class ChronoBubbleClient {
             CombatBar.reset();
             GrimoireRenderer.reset();
             ClientBolts.clear();
+            ClientAuras.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
     }

@@ -1,0 +1,72 @@
+package com.gabriel.chronobubble.client;
+
+import com.gabriel.chronobubble.Config;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** Quem está com o Manto de Raios (0) ou o Campo Estático (1) ligado, e os arcos elétricos do Campo. */
+final class ClientAuras {
+    private static final Map<Integer, Set<Integer>> AURAS = new HashMap<>();
+
+    private ClientAuras() {
+    }
+
+    static void set(int entityId, int kind, boolean on) {
+        if (on) AURAS.computeIfAbsent(entityId, k -> new HashSet<>()).add(kind);
+        else {
+            Set<Integer> s = AURAS.get(entityId);
+            if (s != null) {
+                s.remove(kind);
+                if (s.isEmpty()) AURAS.remove(entityId);
+            }
+        }
+    }
+
+    static boolean has(int entityId, int kind) {
+        Set<Integer> s = AURAS.get(entityId);
+        return s != null && s.contains(kind);
+    }
+
+    static void clear() {
+        AURAS.clear();
+    }
+
+    /** A cada tick: faíscas na casca do Campo Estático e, de vez em quando, um arco elétrico pulando pela casca. */
+    static void tick(Minecraft mc) {
+        if (mc.level == null || AURAS.isEmpty()) return;
+        RandomSource r = mc.level.getRandom();
+        double radius = Config.FIELD_RADIUS.get();
+        for (Map.Entry<Integer, Set<Integer>> en : AURAS.entrySet()) {
+            Entity e = mc.level.getEntity(en.getKey());
+            if (e == null) continue;
+            if (en.getValue().contains(0) && r.nextInt(3) == 0) {           // Manto: faíscas saindo do corpo
+                mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, e.getX() + (r.nextDouble() - 0.5D) * 0.8D,
+                        e.getY() + r.nextDouble() * e.getBbHeight(), e.getZ() + (r.nextDouble() - 0.5D) * 0.8D, 0, 0.05D, 0);
+            }
+            if (!en.getValue().contains(1)) continue;
+            Vec3 c = e.position().add(0, e.getBbHeight() * 0.5D, 0);
+            for (int i = 0; i < 3; i++) {
+                Vec3 p = c.add(onSphere(r).scale(radius));
+                mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 0, 0, 0);
+            }
+            if (r.nextInt(4) == 0) {
+                Vec3 a = onSphere(r);
+                Vec3 b = a.add(onSphere(r).scale(0.5D)).normalize();
+                ClientBolts.add(c.add(a.scale(radius)), c.add(b.scale(radius)), r.nextInt(), 0.04F, mc.level.getGameTime());
+            }
+        }
+    }
+
+    private static Vec3 onSphere(RandomSource r) {
+        double u = r.nextDouble() * 2 - 1, t = r.nextDouble() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+        return new Vec3(s * Math.cos(t), u, s * Math.sin(t));
+    }
+}

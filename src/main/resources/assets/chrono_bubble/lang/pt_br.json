@@ -144,5 +144,18 @@
   "spell.chrono_bubble.flash_step.shift_n": "Dash duplo: depois do primeiro, você tem %s s para um segundo dash sem custo nem recarga, para outra direção.",
   "spell.chrono_bubble.flash_step.alt_n": "Atravessa os inimigos: %s de dano em quem estiver no caminho. Custo: %s de mana e %s de Carga. Recarga: %s s.",
   "menu.chrono_bubble.wet": "Água e chuva",
-  "menu.chrono_bubble.wet_text": "Alvos molhados (na água ou na chuva) levam %sx o dano. Cada alvo atingido devolve %s de Carga."
+  "menu.chrono_bubble.wet_text": "Alvos molhados (na água ou na chuva) levam %sx o dano. Cada alvo atingido devolve %s de Carga.",
+  "msg.chrono_bubble.mantle_on": "Manto de Raios ligado.",
+  "msg.chrono_bubble.mantle_off": "Manto de Raios desligado.",
+  "msg.chrono_bubble.field_on": "Campo Estático ligado.",
+  "msg.chrono_bubble.field_on_deflect": "Campo Estático ligado (desviando projéteis).",
+  "msg.chrono_bubble.field_off": "Campo Estático desligado.",
+  "msg.chrono_bubble.storm_sustained": "Tempestade sustentada: aperte de novo (Alt) para parar.",
+  "msg.chrono_bubble.storm_off": "A tempestade passou.",
+  "msg.chrono_bubble.lightning_drained": "Sem Carga: o Manto e o Campo desligaram.",
+  "spell.chrono_bubble.mantle.normal_n": "Liga e desliga. Com o Manto: %s mais velocidade, %s mais velocidade de ataque e cada golpe dá %s de dano elétrico a mais, com um raio da mão até o alvo. Gasta %s de mana e %s de Carga por segundo; sem Carga, desliga.",
+  "spell.chrono_bubble.static_field.normal_n": "Liga e desliga uma esfera de %s blocos: quem entra fica lento e leva %s de dano por segundo. Gasta %s de mana e %s de Carga por segundo.",
+  "spell.chrono_bubble.static_field.shift_n": "Liga o campo também desviando flechas, tridentes e outros projéteis que vierem na sua direção.",
+  "spell.chrono_bubble.storm.normal_n": "%s raios caem em volta (até %s blocos), de preferência nos inimigos, com %s de dano cada. Não põe fogo. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.storm.alt_n": "Sustentada: os raios continuam caindo enquanto houver Carga (%s por raio). Alt de novo para parar. Recarga depois: %s s."
 }
