@@ -236,7 +236,7 @@ public final class SpellsScreen extends Screen {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.LightMagic.ARROW) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.HELD_SPEAR_DAMAGE), n(Config.LIGHT_ARROW_RANGE),
+            list.add(new Entry(key, t(k + "normal_n", n(Config.HELD_SPEAR_MIN_DAMAGE), n(Config.HELD_SPEAR_DAMAGE), n(Config.LIGHT_ARROW_RANGE),
                     n(Config.LIGHT_ARROW_MANA), sec(Config.LIGHT_ARROW_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.SPEAR_COUNT), n(Config.LIGHT_ARROW_DAMAGE), n(Config.VOLLEY_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.BLADE_SECONDS), n(Config.BLADE_DAMAGE), n(Config.RADIANCE_DARK),

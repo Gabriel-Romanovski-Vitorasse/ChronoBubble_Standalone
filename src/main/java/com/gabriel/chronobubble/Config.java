@@ -85,7 +85,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue DISGUISE_MANA, SIZE_MANA, SHRINK_MANA;
     public static final ModConfigSpec.IntValue DISGUISE_SECONDS, DISGUISE_COOLDOWN, SIZE_SECONDS, SIZE_COOLDOWN, SHRINK_SECONDS;
     public static final ModConfigSpec.DoubleValue RADIANCE_DARK, RADIANCE_BRIGHT, LIGHT_ARROW_MANA, LIGHT_ARROW_DAMAGE, LIGHT_ARROW_RANGE,
-            VOLLEY_MANA, HELD_SPEAR_DAMAGE, BLADE_MANA, BLADE_DAMAGE, LIGHT_STEP_MANA, LIGHT_STEP_RANGE, BEHIND_MANA, REFLEX_MANA;
+            VOLLEY_MANA, HELD_SPEAR_DAMAGE, HELD_SPEAR_MIN_DAMAGE, BLADE_MANA, BLADE_DAMAGE, LIGHT_STEP_MANA, LIGHT_STEP_RANGE, BEHIND_MANA, REFLEX_MANA;
     public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, SPEAR_COUNT, BLADE_SECONDS, BLADE_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
             REFLEX_SECONDS, REFLEX_DODGES;
     public static final ModConfigSpec.DoubleValue SWORDS_MANA, SWORDS_DAMAGE, SWORDS_RANGE, RAIN_MANA, SHIELD_MANA, HEAL_MANA, HEAL_AMOUNT,
@@ -211,7 +211,8 @@ public final class Config {
         SPEAR_COUNT = s.comment("Flecha de Luz (Shift): quantas lan\u00e7as aparecem atr\u00e1s do mago").defineInRange("spear_count", 5, 1, 16);
         LIGHT_ARROW_COOLDOWN = s.comment("Flecha de Luz e agulhas: recarga (ticks)").defineInRange("arrow_cooldown_ticks", 25, 0, 72000);
         VOLLEY_MANA = s.comment("Flecha de Luz (Shift): mana da rajada de lan\u00e7as").defineInRange("volley_mana", 20.0, 0.0, 100000.0);
-        HELD_SPEAR_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a segurada e solta").defineInRange("held_spear_damage", 7.0, 0.0, 1000.0);
+        HELD_SPEAR_MIN_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a solta logo de cara").defineInRange("held_spear_min_damage", 5.0, 0.0, 1000.0);
+        HELD_SPEAR_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a carregada (segurando 1,5 s)").defineInRange("held_spear_damage", 12.0, 0.0, 1000.0);
         BLADE_MANA = s.comment("Flecha de Luz (Alt): mana da Espada de Luz empunhada").defineInRange("blade_mana", 35.0, 0.0, 100000.0);
         BLADE_DAMAGE = s.comment("Espada de Luz: dano base de cada golpe (multiplicado pela Radi\u00e2ncia na hora)").defineInRange("blade_damage", 8.0, 0.0, 1000.0);
         BLADE_SECONDS = s.comment("Espada de Luz: quanto tempo ela dura na m\u00e3o (s)").defineInRange("blade_seconds", 30, 1, 3600);

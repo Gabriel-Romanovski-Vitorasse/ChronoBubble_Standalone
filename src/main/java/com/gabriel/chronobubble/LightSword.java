@@ -66,7 +66,12 @@ public class LightSword extends ThrowableItemProjectile {
 
     /** Vira lan\u00e7a segurada: n\u00e3o se mexe nem some at\u00e9 {@link #launch}. */
     public void hold() {
-        entityData.set(STYLE, 1);
+        hold(true);
+    }
+
+    /** Segurada no ar (lan\u00e7a ou espada), parada at\u00e9 {@link #launch}; quem segura a move com {@link #aimFrom}. */
+    public void hold(boolean spear) {
+        entityData.set(STYLE, spear ? 1 : 0);
         held = true;
     }
 
