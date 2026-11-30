@@ -7,9 +7,11 @@ Saídas:
 - assets/chrono_bubble/textures/entity/lightning_mantle.png (64x64, translúcida: o jogo desenha brilhando).
 
 Placas angulares de energia ciano nos antebraços e nas canelas, ombreiras, três garras curvas em cada mão, espinho no
-cotovelo e no joelho e garras no bico dos pés. Desenho nosso, só inspirado na ideia de "garras e grevas de raio".
+cotovelo e no joelho, garras no bico dos pés e dois "chifres" de raio em zigue-zague subindo das costas, com galhos.
+Desenho nosso, só inspirado na ideia de "garras, grevas e chifres de raio".
 """
 import json
+import math
 import os
 from PIL import Image
 
@@ -51,7 +53,35 @@ def leg(parent):
     ]
 
 
-PIECES = {"mantle": arm("right_arm", -3) + arm("left_arm", -1) + leg("right_leg") + leg("left_leg")}
+def segment(a, b, mat="spike", inflate=-0.15):
+    """Um pedaço reto de raio de a até b: uma caixa fina girada (o jogo gira em Z, depois Y, depois X)."""
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    ux, uy, uz = dx / length, dy / length, dz / length
+    # a caixa aponta para -y (para cima); acha os ângulos que levam (0, -1, 0) até a direção do pedaço
+    bx = math.degrees(math.asin(max(-1.0, min(1.0, -uz))))
+    az = math.degrees(math.atan2(ux, -uy))
+    n = max(1, round(length))
+    return group("body", [box((-0.5, -n, -0.5), (1, n, 1), mat, inflate)], pivot=a, rotation=(bx, 0, az))
+
+
+def bolt_path(points, mat="spike", inflate=-0.15):
+    return [segment(points[i], points[i + 1], mat, inflate) for i in range(len(points) - 1)]
+
+
+def horn(sign):
+    """Chifre de raio nas costas: ponta principal em zigue-zague subindo e galhos saindo para fora. sign: -1 = direita."""
+    def p(x, y, z):
+        return (sign * x, y, z)
+    main = [p(3, 1, 2.6), p(5, -6, 3.4), p(4, -12, 3.9), p(6.5, -19, 4.4), p(5.5, -25, 4.9)]
+    groups = bolt_path(main, "spike", 0.05)                        # a ponta principal, mais grossa
+    groups += bolt_path([main[1], p(8, -9, 3.6), p(9.5, -14, 3.9)])   # galho de fora, embaixo
+    groups += bolt_path([main[2], p(2, -16, 4.1), p(2.5, -19, 4.2)])  # galhinho de dentro
+    groups += bolt_path([main[3], p(9, -22, 4.6), p(9.5, -26, 4.8)])  # galho de fora, em cima
+    return groups
+
+
+PIECES = {"mantle": arm("right_arm", -3) + arm("left_arm", -1) + leg("right_leg") + leg("left_leg") + horn(-1) + horn(1)}
 
 
 def uv_size(size):

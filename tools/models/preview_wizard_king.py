@@ -43,7 +43,7 @@ def cube_faces(frm, size, inflate, uv, mirror):
     return out
 
 
-def render(parts, view_yaw, size=(28, 36)):
+def render(parts, view_yaw, size=(34, 48)):
     W, H = size[0] * SCALE, size[1] * SCALE
     color = np.zeros((H, W, 4), np.uint8)
     color[..., :3] = (44, 48, 60)
@@ -53,7 +53,7 @@ def render(parts, view_yaw, size=(28, 36)):
     light = np.array([0.4, -0.7, -0.6]) / np.linalg.norm([0.4, -0.7, -0.6])
     ys, xs = np.mgrid[0:H, 0:W]
     px = (xs + 0.5) / SCALE - size[0] / 2
-    py = (ys + 0.5) / SCALE - 9
+    py = (ys + 0.5) / SCALE - 20
     for M, T, tex, faces in parts:
         tw, th = tex.shape[1], tex.shape[0]
         for verts, uvs in faces:
@@ -65,7 +65,7 @@ def render(parts, view_yaw, size=(28, 36)):
             if abs(det) < 1e-6:
                 continue
             x0, x1 = int(max(0, (min(P[:, 0]) + size[0] / 2) * SCALE)), int(min(W, (max(P[:, 0]) + size[0] / 2) * SCALE + 1))
-            y0, y1 = int(max(0, (min(P[:, 1]) + 9) * SCALE)), int(min(H, (max(P[:, 1]) + 9) * SCALE + 1))
+            y0, y1 = int(max(0, (min(P[:, 1]) + 20) * SCALE)), int(min(H, (max(P[:, 1]) + 20) * SCALE + 1))
             if x0 >= x1 or y0 >= y1:
                 continue
             qx, qy = px[y0:y1, x0:x1] - A_[0], py[y0:y1, x0:x1] - A_[1]
