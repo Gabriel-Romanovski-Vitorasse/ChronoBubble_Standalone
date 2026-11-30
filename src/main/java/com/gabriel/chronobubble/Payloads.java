@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "12";
+    public static final String VERSION = "13";
 
     private Payloads() {
     }
@@ -145,6 +145,17 @@ public final class Payloads {
     }
 
     /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
+    /** Cliente -> servidor: a tecla de uma magia foi solta (magias de "segurar e soltar", como a lan\u00e7a de luz). */
+    public record KeyUp(int spell) implements CustomPacketPayload {
+        public static final Type<KeyUp> TYPE = new Type<>(ChronoBubble.id("key_up"));
+        public static final StreamCodec<ByteBuf, KeyUp> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, KeyUp::spell, KeyUp::new);
+
+        @Override
+        public Type<KeyUp> type() {
+            return TYPE;
+        }
+    }
+
     /** Efeito grande da magia da luz (Sino de Luz, aviso e impacto do Pilar). Sino com {@code ticks} 0 = quebrar. */
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
@@ -192,6 +203,9 @@ public final class Payloads {
         r.playToClient(Stasis.TYPE, Stasis.CODEC);
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
+        r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
+        }));
         r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());
         }));

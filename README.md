@@ -104,11 +104,12 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 
 - **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
   mostra o multiplicador atual numa barra dourada.
-- **Flecha de Luz (slot 1):** 5 **lanças de luz** (finas, com espinhos cruzados como uma estrela esticada) surgem no
-  ar atrás de você, apontando para a mira, e disparam uma atrás da outra, 3 de dano cada (12 de mana). **Shift:** leque
-  de 5 agulhas, 3,5 de dano cada (20 de mana). **Alt:** uma **Espada de Luz** aparece na sua mão por 30 s; cada golpe dá
-  8 de dano vezes a Radiância do lugar (4 no escuro, 12 na luz forte; 35 de mana, recarga de 45 s). Ela some no fim ou
-  se for jogada no chão. Respeita o PvP e não acerta os seus pets.
+- **Flecha de Luz (slot 1):** **segure** a tecla: uma **lança de luz** (fina, com espinhos cruzados) aparece no ar ao
+  lado do seu ombro e acompanha a sua mira; **solte** para disparar, 7 de dano (12 de mana; depois de 10 s segurando ela
+  dispara sozinha). **Shift:** rajada de 5 lanças que surgem atrás de você e disparam uma atrás da outra, 3 de dano cada
+  (20 de mana). **Alt:** uma **Espada de Luz** aparece na sua mão por 30 s; cada golpe dá 8 de dano vezes a Radiância
+  do lugar (4 no escuro, 12 na luz forte; 35 de mana, recarga de 45 s). Ela some no fim ou se for jogada no chão.
+  Respeita o PvP e não acerta os seus pets.
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
   do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
   desviados e você pisca para o lado (25 de mana, recarga de 10 s).

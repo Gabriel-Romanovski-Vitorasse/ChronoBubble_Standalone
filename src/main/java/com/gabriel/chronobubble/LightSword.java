@@ -30,6 +30,10 @@ public class LightSword extends ThrowableItemProjectile {
     /** Lan\u00e7a: quantos ticks ainda fica parada no ar antes de disparar, e para onde vai. */
     private int hover;
     private net.minecraft.world.phys.Vec3 aim;
+    /** Lan\u00e7a segurada (tecla da Flecha de Luz apertada): fica parada, seguindo o mago, at\u00e9 ele soltar. */
+    private boolean held;
+    /** Tick em que foi disparada (a vida conta a partir da\u00ed). */
+    private int launchedAt;
 
     public LightSword(EntityType<? extends LightSword> type, Level level) {
         super(type, level);
@@ -60,6 +64,31 @@ public class LightSword extends ThrowableItemProjectile {
         return entityData.get(STYLE) == 1;
     }
 
+    /** Vira lan\u00e7a segurada: n\u00e3o se mexe nem some at\u00e9 {@link #launch}. */
+    public void hold() {
+        entityData.set(STYLE, 1);
+        held = true;
+    }
+
+    /** Lan\u00e7a segurada: muda de lugar e aponta para {@code to}. */
+    public void aimFrom(net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 to) {
+        setPos(at.x, at.y, at.z);
+        setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        net.minecraft.world.phys.Vec3 d = to.subtract(at);
+        setYRot((float) (net.minecraft.util.Mth.atan2(d.x, d.z) * net.minecraft.util.Mth.RAD_TO_DEG));
+        setXRot((float) (net.minecraft.util.Mth.atan2(d.y, d.horizontalDistance()) * net.minecraft.util.Mth.RAD_TO_DEG));
+    }
+
+    /** Solta a lan\u00e7a segurada em dire\u00e7\u00e3o a {@code to}. */
+    public void launch(net.minecraft.world.phys.Vec3 to, float speed, float damage) {
+        held = false;
+        hover = 0;
+        launchedAt = tickCount;
+        this.damage = damage;
+        net.minecraft.world.phys.Vec3 d = to.subtract(position());
+        shoot(d.x, d.y, d.z, speed, 0.0F);
+    }
+
     /** Vira lan\u00e7a de luz: fica {@code hoverTicks} parada no ar, j\u00e1 apontando para {@code to}, e ent\u00e3o dispara. */
     public void makeSpear(net.minecraft.world.phys.Vec3 to, int hoverTicks) {
         entityData.set(STYLE, 1);
@@ -86,6 +115,7 @@ public class LightSword extends ThrowableItemProjectile {
     public void tick() {
         // parada (presa na Zona do Tempo), a espada n\u00e3o deve virar para o norte: guarda para onde apontava
         float yRot = getYRot(), xRot = getXRot();
+        if (held && !level().isClientSide()) setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         if (hover > 0 && !level().isClientSide()) {                         // lan\u00e7a esperando: parada, depois dispara
             setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             if (--hover == 0 && aim != null) {
@@ -105,7 +135,7 @@ public class LightSword extends ThrowableItemProjectile {
             xRotO = xRot;
         }
         if (level() instanceof ServerLevel level) {
-            if (tickCount > MAX_LIFE_TICKS) discard();
+            if (held ? tickCount > 20 * 20 : tickCount - launchedAt > MAX_LIFE_TICKS) discard();   // segurada: no m\u00e1ximo 20 s
             else if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 1, 0.02D, 0.02D, 0.02D, 0.0D);
         }
     }

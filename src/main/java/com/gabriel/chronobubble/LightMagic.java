@@ -35,8 +35,9 @@ import java.util.UUID;
  * Magia da luz. Recurso: <b>Radiância</b> — a mana volta mais rápido em lugares claros (de dia, perto de tochas) e mais
  * devagar no escuro ({@link #radiance(Player)}).
  * <ul>
- *   <li>Slot 1, <b>Flecha de Luz</b>: lanças de luz surgem atrás do mago e disparam na mira (Shift: leque de 5
- *   agulhas; Alt: uma Espada de Luz na mão por 30 s, com dano que cresce com a Radiância).</li>
+ *   <li>Slot 1, <b>Flecha de Luz</b>: segurando a tecla, uma lança de luz fica no ar ao lado do ombro seguindo a mira;
+ *   ao soltar, ela dispara (Shift: rajada de lanças atrás do mago; Alt: uma Espada de Luz na mão por 30 s, com dano que
+ *   cresce com a Radiância).</li>
  *   <li>Slot 2, <b>Passo de Luz</b>: teleporte até a mira (Shift: para as costas do alvo; Alt: Reflexo de Luz, desvia
  *   sozinho dos próximos golpes).</li>
  * </ul>
@@ -185,9 +186,9 @@ public final class LightMagic {
     static void onCast(ServerPlayer p, int spell, int mode) {
         switch (spell) {
             case ARROW -> {
-                if (mode == Payloads.SHIFT) needles(p);
+                if (mode == Payloads.SHIFT) volley(p);
                 else if (mode == Payloads.ALT) blade(p);
-                else arrow(p);
+                else holdSpear(p);
             }
             case STEP -> {
                 if (mode == Payloads.SHIFT) behind(p);
@@ -349,11 +350,11 @@ public final class LightMagic {
     // ---------- Flecha de Luz ----------
 
     /**
-     * Tecla: lan\u00e7as de luz surgem no ar atr\u00e1s do mago, em leque acima dos ombros, j\u00e1 apontando para a mira; ficam um
+     * Shift: lan\u00e7as de luz surgem no ar atr\u00e1s do mago, em leque acima dos ombros, j\u00e1 apontando para a mira; ficam um
      * instante paradas e disparam uma atr\u00e1s da outra.
      */
-    private static void arrow(ServerPlayer p) {
-        if (!pay(p, ARROW, Config.LIGHT_ARROW_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
+    private static void volley(ServerPlayer p) {
+        if (!pay(p, ARROW, Config.VOLLEY_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         double range = Config.LIGHT_ARROW_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
@@ -377,16 +378,82 @@ public final class LightMagic {
         sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6F, 2.0F);
     }
 
-    /** Shift: leque de 5 agulhas (cada uma acerta um alvo). */
-    private static void needles(ServerPlayer p) {
-        if (!pay(p, ARROW, Config.NEEDLE_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
-        Vec3 from = hand(p);
-        for (int i = -2; i <= 2; i++) {
-            Vec3 dir = Vec3.directionFromRotation(p.getXRot(), p.getYRot() + i * 9.0F);
-            beam(p, from, dir, Config.LIGHT_ARROW_RANGE.get() * 0.75D, 0.1D, Config.NEEDLE_DAMAGE.get(), 1);
+    // ---------- lan\u00e7a segurada (tecla) ----------
+
+    /** Jogador -> a lan\u00e7a que ele est\u00e1 segurando (aparece ao apertar a tecla e dispara ao soltar). */
+    private static final Map<UUID, LightSword> HELD = new HashMap<>();
+    /** Segurando por mais que isto (ticks), a lan\u00e7a dispara sozinha. */
+    private static final int HOLD_MAX = 200;
+
+    /** Onde a lan\u00e7a segurada fica: no ar ao lado do ombro direito, um pouco acima. */
+    private static Vec3 spearAnchor(ServerPlayer p) {
+        Vec3 look = p.getViewVector(1.0F);
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        Vec3 right = flat.lengthSqr() < 1.0E-4D ? new Vec3(1, 0, 0) : flat.normalize().cross(new Vec3(0, 1, 0)).normalize();
+        return p.getEyePosition().add(right.scale(0.75D)).add(0, 0.45D, 0).add(look.scale(0.3D));
+    }
+
+    /** Para onde a lan\u00e7a aponta: o alvo na mira, o bloco olhado ou o ponto no alcance. */
+    private static Vec3 spearAim(ServerPlayer p) {
+        double range = Config.LIGHT_ARROW_RANGE.get();
+        LivingEntity target = TimeRot.targetInSight(p, range);
+        if (target != null) return target.position().add(0, target.getBbHeight() * 0.55D, 0);
+        Vec3 eye = p.getEyePosition();
+        return p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(range)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, p)).getLocation();
+    }
+
+    /** Tecla apertada: uma lan\u00e7a aparece ao lado do ombro e segue a mira enquanto a tecla estiver apertada. */
+    private static void holdSpear(ServerPlayer p) {
+        LightSword old = HELD.get(p.getUUID());
+        if (old != null && old.isAlive()) return;                          // j\u00e1 est\u00e1 segurando uma
+        if (!pay(p, ARROW, Config.LIGHT_ARROW_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 at = spearAnchor(p);
+        LightSword spear = new LightSword(level, p, at.x, at.y, at.z, Config.HELD_SPEAR_DAMAGE.get().floatValue());
+        spear.hold();
+        spear.aimFrom(at, spearAim(p));
+        level.addFreshEntity(spear);
+        HELD.put(p.getUUID(), spear);
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 8, 0.15D, 0.15D, 0.15D, 0.03D);
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
+    }
+
+    /** Soltou a tecla: a lan\u00e7a segurada dispara para a mira. */
+    static void onRelease(ServerPlayer p, int spell) {
+        if (spell == ARROW) fireHeld(p);
+    }
+
+    private static void fireHeld(ServerPlayer p) {
+        LightSword spear = HELD.remove(p.getUUID());
+        if (spear == null || !spear.isAlive()) return;
+        spear.launch(spearAim(p), 2.8F, Config.HELD_SPEAR_DAMAGE.get().floatValue());
+        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
+        sound(p, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.6F);
+    }
+
+    /** A cada tick: a lan\u00e7a segurada acompanha o mago e a mira; se ele sumir, ela some; se demorar, dispara sozinha. */
+    private static void heldTick(MinecraftServer server) {
+        for (var it = HELD.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            LightSword spear = e.getValue();
+            if (p == null || !p.isAlive() || !TimeMagic.light(p) || !spear.isAlive() || spear.level() != p.level()) {
+                if (spear.isAlive()) spear.discard();
+                it.remove();
+                continue;
+            }
+            if (spear.tickCount >= HOLD_MAX) {
+                it.remove();
+                HELD.put(e.getKey(), spear);                                // fireHeld tira de novo
+                fireHeld(p);
+                return;                                                     // o mapa mudou: continua no pr\u00f3ximo tick
+            }
+            spear.aimFrom(spearAnchor(p), spearAim(p));
+            if (spear.tickCount % 3 == 0) {
+                ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, spear.getX(), spear.getY(), spear.getZ(), 1, 0.1D, 0.1D, 0.1D, 0.01D);
+            }
         }
-        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 2.0F);
-        sound(p, SoundEvents.ARROW_SHOOT, 0.6F, 1.8F);
     }
 
     /** Alt: uma Espada de Luz aparece na m\u00e3o por {@code blade_seconds}; o dano dela cresce com a Radi\u00e2ncia. */
@@ -877,6 +944,7 @@ public final class LightMagic {
 
     static void tick(MinecraftServer server) {
         if (!FORMS.isEmpty()) formTick(server);
+        if (!HELD.isEmpty()) heldTick(server);
         if (!BELLS.isEmpty()) bellTick(server);
         if (!ORBITS.isEmpty()) {
             var it = ORBITS.entrySet().iterator();
@@ -921,6 +989,8 @@ public final class LightMagic {
         READY.remove(player);
         DODGES.remove(player);
         ORBITS.remove(player);
+        LightSword held = HELD.remove(player);
+        if (held != null) held.discard();
         FORMS.remove(player);
     }
 
@@ -928,6 +998,7 @@ public final class LightMagic {
         READY.clear();
         DODGES.clear();
         ORBITS.clear();
+        HELD.clear();
         FORMS.clear();
         STORED.clear();
         ORBS.clear();
