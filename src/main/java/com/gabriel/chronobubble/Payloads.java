@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "7";
+    public static final String VERSION = "9";
 
     private Payloads() {
     }
@@ -108,6 +108,31 @@ public final class Payloads {
         }
     }
 
+    /** Servidor -> cliente: Manto de Raios ({@code kind} 0) ou Campo Est\u00e1tico (1) de uma entidade ligou ou desligou. */
+    public record Aura(int entityId, int kind, boolean on) implements CustomPacketPayload {
+        public static final Type<Aura> TYPE = new Type<>(ChronoBubble.id("aura"));
+        public static final StreamCodec<ByteBuf, Aura> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Aura::entityId, ByteBufCodecs.VAR_INT, Aura::kind, ByteBufCodecs.BOOL, Aura::on, Aura::new);
+
+        @Override
+        public Type<Aura> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
+    public record Bolt(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, int seed, float width) implements CustomPacketPayload {
+        public static final Type<Bolt> TYPE = new Type<>(ChronoBubble.id("bolt"));
+        public static final StreamCodec<ByteBuf, Bolt> CODEC = StreamCodec.composite(
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, Bolt::from, net.minecraft.world.phys.Vec3.STREAM_CODEC, Bolt::to,
+                ByteBufCodecs.VAR_INT, Bolt::seed, ByteBufCodecs.FLOAT, Bolt::width, Bolt::new);
+
+        @Override
+        public Type<Bolt> type() {
+            return TYPE;
+        }
+    }
+
     /** Servidor -> cliente: uma magia entrou em recarga por {@code ticks} (para a combat bar). */
     public record Cooldown(int spell, int ticks) implements CustomPacketPayload {
         public static final Type<Cooldown> TYPE = new Type<>(ChronoBubble.id("cooldown"));
@@ -136,6 +161,8 @@ public final class Payloads {
         r.playToClient(Sustaining.TYPE, Sustaining.CODEC);
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
+        r.playToClient(Bolt.TYPE, Bolt.CODEC);
+        r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
     }
 

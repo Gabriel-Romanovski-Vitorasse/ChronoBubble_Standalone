@@ -171,12 +171,37 @@ public final class SpellsScreen extends Screen {
      */
     private static List<Entry> lightningEntries(int spell) {
         String k = "spell.chrono_bubble." + LightningSpells.nameOf(spell) + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
-        list.add(new Entry(t("menu.chrono_bubble.key"), t(k + "normal")));
-        if (spell != LightningSpells.MANTLE && spell != LightningSpells.STORM) list.add(new Entry(t("menu.chrono_bubble.shift"), t(k + "shift")));
-        if (spell != LightningSpells.STATIC_FIELD) list.add(new Entry(t("menu.chrono_bubble.alt"), t(k + "alt")));
-        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.soon_text")));
+        switch (spell) {
+            case LightningSpells.DISCHARGE -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.BOLT_RANGE), n(Config.BOLT_DAMAGE), n(Config.BOLT_MANA), n(Config.BOLT_CHARGE), sec(Config.BOLT_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(Config.CHAIN_TARGETS), n(Config.CHAIN_RADIUS), n(Config.CHAIN_DAMAGE), n(Config.CHAIN_MANA), n(Config.CHAIN_CHARGE), sec(Config.CHAIN_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.SKY_RANGE), n(Config.SKY_DAMAGE), n(Config.SKY_RADIUS), n(Config.SKY_MANA), n(Config.SKY_CHARGE), sec(Config.SKY_COOLDOWN))));
+            }
+            case LightningSpells.FLASH_STEP -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.DASH_DISTANCE), n(Config.DASH_MANA), n(Config.DASH_CHARGE), sec(Config.DASH_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", sec(Config.DOUBLE_DASH_WINDOW))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.PIERCE_DAMAGE), n(Config.PIERCE_MANA), n(Config.PIERCE_CHARGE), sec(Config.PIERCE_COOLDOWN))));
+            }
+            case LightningSpells.MANTLE -> list.add(new Entry(key, t(k + "normal_n", pct(Config.MANTLE_SPEED), pct(Config.MANTLE_ATTACK_SPEED),
+                    n(Config.MANTLE_PUNCH_DAMAGE), n(Config.MANTLE_MANA), n(Config.MANTLE_CHARGE))));
+            case LightningSpells.STATIC_FIELD -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.FIELD_RADIUS), n(Config.FIELD_DAMAGE), n(Config.FIELD_MANA), n(Config.FIELD_CHARGE))));
+                list.add(new Entry(shift, t(k + "shift_n")));
+            }
+            case LightningSpells.STORM -> {
+                list.add(new Entry(key, t(k + "normal_n", n(Config.STORM_BOLTS), n(Config.STORM_RADIUS), n(Config.STORM_DAMAGE),
+                        n(Config.STORM_MANA), n(Config.STORM_CHARGE), sec(Config.STORM_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.STORM_SUSTAIN_CHARGE), sec(Config.STORM_SUSTAIN_COOLDOWN))));
+            }
+            default -> {
+            }
+        }
+        if (spell != LightningSpells.MANTLE) {
+            list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(Config.WET_MULTIPLIER), n(Config.CHARGE_PER_HIT))));
+        }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_lightning",
                 fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_CHARGE),
                 sec(Config.CHARGE_REGEN_TICKS), n(Config.CHARGE_RAIN_MULTIPLIER))));

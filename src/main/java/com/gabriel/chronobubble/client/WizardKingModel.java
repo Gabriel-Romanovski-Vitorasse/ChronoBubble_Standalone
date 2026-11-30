@@ -32,8 +32,10 @@ import java.util.Map;
 public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
     public static final String[] PIECES = { "star", "robe", "legs", "boots" };
     private static final String JSON = "/assets/chrono_bubble/armor/wizard_king.json";
+    /** Garras e grevas de energia do Manto de Raios (mesmo formato; pe\u00e7a "mantle"). */
+    static final String MANTLE_JSON = "/assets/chrono_bubble/armor/lightning_mantle.json";
     private static final Map<String, WizardKingModel> BAKED = new HashMap<>();
-    private static JsonObject data;
+    private static final Map<String, JsonObject> DATA = new HashMap<>();
 
     private final ModelPart cape;
 
@@ -62,6 +64,13 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
         return new ModelLayerLocation(ChronoBubble.id("wizard_king"), piece);
     }
 
+    static final ModelLayerLocation MANTLE_LAYER = new ModelLayerLocation(ChronoBubble.id("lightning_mantle"), "main");
+
+    /** O modelo do Manto de Raios (montado na primeira vez). */
+    static WizardKingModel mantle() {
+        return BAKED.computeIfAbsent("#mantle", p -> new WizardKingModel(Minecraft.getInstance().getEntityModels().bakeLayer(MANTLE_LAYER)));
+    }
+
     /** O modelo pronto de uma peça (montado uma vez, na primeira vez que alguém a veste). */
     static WizardKingModel get(String piece) {
         return BAKED.computeIfAbsent(piece, p -> new WizardKingModel(Minecraft.getInstance().getEntityModels().bakeLayer(layer(p))));
@@ -71,16 +80,15 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
         BAKED.clear();
     }
 
-    private static JsonObject data() {
-        if (data == null) {
-            try (InputStream in = WizardKingModel.class.getResourceAsStream(JSON)) {
-                if (in == null) throw new IllegalStateException("faltando " + JSON);
-                data = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+    private static JsonObject data(String path) {
+        return DATA.computeIfAbsent(path, p -> {
+            try (InputStream in = WizardKingModel.class.getResourceAsStream(p)) {
+                if (in == null) throw new IllegalStateException("faltando " + p);
+                return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             } catch (java.io.IOException e) {
-                throw new IllegalStateException("não deu para ler " + JSON, e);
+                throw new IllegalStateException("não deu para ler " + p, e);
             }
-        }
-        return data;
+        });
     }
 
     private static float f(JsonArray a, int i) {
@@ -89,7 +97,12 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
 
     /** Monta a definição do modelo de uma peça a partir do JSON. */
     static LayerDefinition createLayer(String piece) {
-        JsonObject json = data();
+        return createLayer(JSON, piece);
+    }
+
+    /** Monta a defini\u00e7\u00e3o de uma pe\u00e7a de qualquer JSON nesse formato. */
+    static LayerDefinition createLayer(String path, String piece) {
+        JsonObject json = data(path);
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         Map<String, PartDefinition> parts = new HashMap<>();

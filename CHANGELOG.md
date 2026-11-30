@@ -16,6 +16,12 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Grimório do Relâmpago (etapa 3):** **Manto de Raios** (garras, grevas e chifres de luz na cabeça, em 3D numa camada do jogador,
+  velocidade, ataque rápido e choque a cada golpe), **Campo Estático** (lentidão e choques em volta; Shift desvia
+  projéteis) e **Tempestade** (raios em volta; Alt sustentada). Protocolo 9.
+- **Grimório do Relâmpago (etapa 2):** **Descarga** (raio reto; Shift: em cadeia por até 4 alvos; Alt: raio do céu na
+  mira, sem fogo) e **Passo Relâmpago** (dash com rastro de raio; Shift: dash duplo; Alt: atravessa e fere). Raios
+  desenhados em zigue-zague com brilho ciano; alvos molhados levam mais dano; acertos devolvem Carga. Protocolo 8.
 - **Grimório do Relâmpago (etapa 1):** cada jogador agora tem uma magia (tempo ou relâmpago; mundos antigos mantêm o
   tempo). O altar sorteia entre os dois. Recurso novo **Carga** (volta mais rápido na chuva, raios enchem), barra
   ciano no HUD, combat bar e menu com as 5 magias do relâmpago (ainda sem efeito). O grimório é um livro de capa

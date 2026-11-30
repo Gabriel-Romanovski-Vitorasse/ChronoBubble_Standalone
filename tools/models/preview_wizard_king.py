@@ -1,6 +1,6 @@
 """Prévia do conjunto do Rei Mago em 3D, sem abrir o jogo.
 
-Uso: python3 tools/models/preview_wizard_king.py saida.png [skin.png]
+Uso: python3 tools/models/preview_wizard_king.py saida.png [skin.png] [modelo.json textura.png]
 Monta as caixas igual ao Minecraft (mesmas UVs da classe ModelPart.Cube) e desenha de frente, de lado, de costas
 e andando. Com a skin, o jogador aparece por baixo da armadura.
 """
@@ -43,7 +43,7 @@ def cube_faces(frm, size, inflate, uv, mirror):
     return out
 
 
-def render(parts, view_yaw, size=(28, 36)):
+def render(parts, view_yaw, size=(34, 48)):
     W, H = size[0] * SCALE, size[1] * SCALE
     color = np.zeros((H, W, 4), np.uint8)
     color[..., :3] = (44, 48, 60)
@@ -53,7 +53,7 @@ def render(parts, view_yaw, size=(28, 36)):
     light = np.array([0.4, -0.7, -0.6]) / np.linalg.norm([0.4, -0.7, -0.6])
     ys, xs = np.mgrid[0:H, 0:W]
     px = (xs + 0.5) / SCALE - size[0] / 2
-    py = (ys + 0.5) / SCALE - 9
+    py = (ys + 0.5) / SCALE - 20
     for M, T, tex, faces in parts:
         tw, th = tex.shape[1], tex.shape[0]
         for verts, uvs in faces:
@@ -65,7 +65,7 @@ def render(parts, view_yaw, size=(28, 36)):
             if abs(det) < 1e-6:
                 continue
             x0, x1 = int(max(0, (min(P[:, 0]) + size[0] / 2) * SCALE)), int(min(W, (max(P[:, 0]) + size[0] / 2) * SCALE + 1))
-            y0, y1 = int(max(0, (min(P[:, 1]) + 9) * SCALE)), int(min(H, (max(P[:, 1]) + 9) * SCALE + 1))
+            y0, y1 = int(max(0, (min(P[:, 1]) + 20) * SCALE)), int(min(H, (max(P[:, 1]) + 20) * SCALE + 1))
             if x0 >= x1 or y0 >= y1:
                 continue
             qx, qy = px[y0:y1, x0:x1] - A_[0], py[y0:y1, x0:x1] - A_[1]
@@ -83,7 +83,9 @@ def render(parts, view_yaw, size=(28, 36)):
             nn = n / (np.linalg.norm(n) + 1e-9)
             shade = 0.55 + 0.45 * abs(float(nn @ light))
             region = color[y0:y1, x0:x1]
-            region[ok, :3] = (texel[ok, :3] * shade).astype(np.uint8)
+            alpha = texel[..., 3:4] / 255.0
+            mixed = texel[..., :3] * shade * alpha + region[..., :3] * (1 - alpha)
+            region[ok, :3] = mixed[ok].astype(np.uint8)
             zbuf[y0:y1, x0:x1][ok] = z[ok]
     return Image.fromarray(color)
 
@@ -114,8 +116,8 @@ def build(skin, walk):
         for name, frm, size, inf, uv, mir in boxes:
             R, T = part_tf(name)
             parts.append((R, T, sk, cube_faces(frm, size, inf, uv, mir)))
-    model = json.load(open(A + "armor/wizard_king.json"))
-    tex = np.array(Image.open(A + "textures/entity/equipment/wizard_king_3d.png").convert("RGBA"))
+    model = json.load(open(MODEL))
+    tex = np.array(Image.open(TEXTURE).convert("RGBA"))
     for piece in model["pieces"].values():
         for g in piece:
             R, T = part_tf(g["parent"])
@@ -130,6 +132,8 @@ def build(skin, walk):
 
 
 skin = Image.open(sys.argv[2]).convert("RGBA") if len(sys.argv) > 2 else None
+MODEL = sys.argv[3] if len(sys.argv) > 4 else A + "armor/wizard_king.json"
+TEXTURE = sys.argv[4] if len(sys.argv) > 4 else A + "textures/entity/equipment/wizard_king_3d.png"
 views = [render(build(skin, False), yaw) for yaw in (0, 60, 180)] + [render(build(skin, True), 90)]
 sheet = Image.new("RGBA", (sum(v.width for v in views), views[0].height))
 x = 0

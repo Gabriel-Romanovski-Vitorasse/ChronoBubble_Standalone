@@ -120,7 +120,7 @@ public final class CombatBar {
         boolean zoneOn = !bolt && ClientStasis.zones().containsKey(mc.player.getId());
         for (int i = 0; i < CombatSlots.SLOTS; i++) {
             int y = y0 + i * (SLOT + GAP), spell = slots[i];
-            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && !bolt && SUSTAINING[spell];
+            boolean lit = spell == Payloads.ZONE && zoneOn || spell >= 0 && SUSTAINING[spell];
             g.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, lit ? 0xFF7FD4FF : bolt ? 0xFF2F5F6A : 0xFF2A3A55);
             g.fill(x, y, x + SLOT, y + SLOT, 0xC0101826);
             if (spell >= 0) {

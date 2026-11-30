@@ -27,7 +27,7 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 - Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]` (o `forget` também deixa
   o jogador pegar outro grimório no altar).
 
-## Grimório do Relâmpago (em construção)
+## Grimório do Relâmpago
 
 A segunda magia. Em vez de Time, ela usa **Carga**: volta devagar sozinha (1 por segundo), **3 vezes mais rápido na
 chuva**, e ser **atingido por um raio** enche a Carga toda (e não machuca nem põe fogo). O grimório é um **livro de
@@ -42,8 +42,22 @@ brilho ciano e faíscas.
 | 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | — |
 | 5 | Tempestade | vários raios em volta | — | sustentada enquanto houver Carga |
 
-**Etapa 1 (pronta):** a magia do jogador (tempo ou relâmpago), o grimório no altar, a Carga com a barra no HUD, a
-combat bar e o menu (M) com as magias. **Próximas etapas:** as magias em si (Descarga e Passo Relâmpago primeiro).
+**Todas as 5 magias prontas**, além da Carga, do grimório no altar, da combat bar e do menu (M).
+
+- **Descarga:** raio reto até 24 blocos (6 de dano). Shift: raio em cadeia por até 4 alvos (5 de dano cada, salta até
+  6 blocos, 9 na chuva). Alt: o raio do céu cai no bloco da mira (10 de dano em volta, sem pôr fogo).
+- **Passo Relâmpago:** dash de até 10 blocos na direção da mira (dá para subir), com rastro de raio. Shift: abre 2 s
+  para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
+- **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
+  da cabeça (todo mundo vê),
+  +30% de velocidade, +40% de velocidade de ataque e cada golpe dá 3 de dano elétrico a mais. Gasta 4 de Carga por
+  segundo.
+- **Campo Estático** (liga/desliga): esfera de 5 blocos com arcos elétricos; quem entra fica lento e leva choque.
+  Shift: também desvia projéteis. Gasta 4 de Carga por segundo.
+- **Tempestade:** 6 raios caem em volta (8 blocos), mirando os inimigos, 6 de dano cada (recarga 20 s). Alt:
+  sustentada enquanto houver Carga (12 por raio); Alt de novo para parar.
+- Alvos molhados (na água ou na chuva) levam 1,5x o dano, e cada alvo atingido devolve 2 de Carga.
+- Números em `lightning.discharge`, `flash_step`, `mantle`, `static_field` e `storm` na config sincronizada.
 
 Config sincronizada: `lightning.max_charge`, `charge_regen_ticks`, `rain_multiplier` e `struck_refill`.
 Teste (operador): `/chronobubble awaken lightning [jogador]` ou `/chronobubble awaken time [jogador]`.
