@@ -16,8 +16,8 @@ seu grimório ("o grimório escolhe o mago"). **Cada jogador recebe um só, para
 Use o grimório (botão direito) para despertar a magia. Ele não some; usado de novo, abre o menu das magias.
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
-- O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo** e o
-  **Grimório do Relâmpago**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
+- O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
+  **Grimório do Relâmpago** e o **Grimório da Transmutação**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`).
 - O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
@@ -62,6 +62,21 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
 
 Config sincronizada: `lightning.max_charge`, `charge_regen_ticks`, `rain_multiplier` e `struck_refill`.
 Teste (operador): `/chronobubble awaken lightning [jogador]` ou `/chronobubble awaken time [jogador]`.
+
+## Grimório da Transmutação
+
+A terceira magia (só usa mana). Por enquanto tem uma magia, no slot 1:
+
+- **Feitiço do Sapo:** um feixe de bolhas e brilho de bruxa no alvo da mira (até 20 blocos, 30 de mana, recarga de
+  10 s) que o transforma em **sapo**:
+  - **mobs** viram um sapo de verdade por 30 s e depois voltam **iguais** (mesma vida, nome e equipamento). Se o sapo
+    morrer, o mob morreu;
+  - **jogadores** ficam 10 s em **Forma de Sapo**: encolhem, ficam lentos, pulam alto e todo mundo os vê como sapo;
+    não atacam, não quebram blocos, não usam itens nem lançam magias. Leite desfaz. Respeita o PvP do servidor;
+  - chefes (Wither, Dragão, Warden) são imunes.
+- O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
+- Config sincronizada: `transmutation.frog_*`. Teste (operador): `/chronobubble awaken transmutation` e
+  `/chronobubble frog <alvos>`.
 
 ## Swallowtail e Ressurreição do Tempo
 

@@ -178,6 +178,8 @@ public final class TransmutationMagic {
         if (frog == null) return;
         frog.snapTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), mob.getXRot());
         frog.setPersistenceRequired();
+        frog.setNoGravity(mob.isNoGravity());                               // um mob que flutuava n\u00e3o vira um sapo que cai
+        frog.fallDistance = 0.0F;
         if (mob.hasCustomName()) frog.setCustomName(mob.getCustomName());
         frog.setData(ChronoBubble.FROG_HEX, new FrogHex(saved, level.getGameTime() + Config.HEX_MOB_SECONDS.get() * 20L));
         mob.stopRiding();
