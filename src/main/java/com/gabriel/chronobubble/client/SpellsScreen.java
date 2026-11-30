@@ -255,7 +255,8 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(shift, t(k + "shift_n", n(Config.HEAL_RADIUS), n(Config.HEAL_AROUND_AMOUNT), n(Config.HEAL_AROUND_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.HEAL_RADIUS), n(Config.PURIFY_DAMAGE), n(Config.PURIFY_MANA), sec(Config.PURIFY_COOLDOWN))));
         } else {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.FLASH_MANA), sec(Config.FLASH_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
+                    n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.BELL_MANA), sec(Config.BELL_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_SECONDS), n(Config.ORB_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
         }

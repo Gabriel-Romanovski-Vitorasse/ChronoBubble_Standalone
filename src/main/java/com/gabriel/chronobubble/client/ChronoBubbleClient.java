@@ -128,6 +128,10 @@ public final class ChronoBubbleClient {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
             });
+            e.register(Payloads.LightFx.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientLightFx.add(p.kind(), p.id(), p.at(), p.radius(), p.ticks(), mc.level.getGameTime());
+            });
             e.register(Payloads.Ghost.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientShatter.burstAt(p.x(), p.y(), p.z(), p.radius(), mc.level.getGameTime());
@@ -163,6 +167,7 @@ public final class ChronoBubbleClient {
             CombatBar.reset();
             GrimoireRenderer.reset();
             ClientBolts.clear();
+            ClientLightFx.clear();
             ClientAuras.clear();
             ClientFrogs.clear();
         });
@@ -251,6 +256,7 @@ public final class ChronoBubbleClient {
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */

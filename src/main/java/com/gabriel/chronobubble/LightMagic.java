@@ -26,6 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -44,8 +45,8 @@ import java.util.UUID;
  *   espadas na mira; Alt: as espadas viram um escudo que destrói projéteis).</li>
  *   <li>Slot 4, <b>Luz Curativa</b>: cura você (Shift: cura quem está em volta; Alt: purifica efeitos ruins e queima
  *   mortos-vivos).</li>
- *   <li>Slot 5, <b>Clarão</b>: cega e atordoa em volta (Shift: orbe de luz que ilumina e revela; Alt, só de dia: pilar de
- *   luz do céu na mira).</li>
+ *   <li>Slot 5, <b>Clarão</b>: o Sino de Luz desce sobre o mago e o protege; ao se partir, cega e atordoa em volta
+ *   (Shift: orbe de luz que ilumina e revela; Alt, só de dia: pilar de luz do céu na mira).</li>
  * </ul>
  */
 public final class LightMagic {
@@ -70,6 +71,37 @@ public final class LightMagic {
 
     private static final List<Orb> ORBS = new ArrayList<>();
     private static final List<Pillar> PILLARS = new ArrayList<>();
+
+    /** Sino de Luz: dono, onde est\u00e1, at\u00e9 quando, quanto dano ainda aguenta e o id do efeito no cliente. */
+    private static final class Bell {
+        final UUID owner;
+        final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim;
+        final Vec3 at;
+        final long until;
+        final int id;
+        float hp;
+
+        Bell(UUID owner, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 at, long until, float hp, int id) {
+            this.owner = owner;
+            this.dim = dim;
+            this.at = at;
+            this.until = until;
+            this.hp = hp;
+            this.id = id;
+        }
+
+        /** Est\u00e1 dentro do sino (cilindro do tamanho dele). */
+        boolean inside(Entity e) {
+            if (e.level().dimension() != dim) return false;
+            double dx = e.getX() - at.x, dz = e.getZ() - at.z;
+            return dx * dx + dz * dz <= BELL_RADIUS * BELL_RADIUS && e.getY() >= at.y - 0.5D && e.getY() <= at.y + 4.5D;
+        }
+    }
+
+    private static final List<Bell> BELLS = new ArrayList<>();
+    private static int nextBellId = 1;
+    /** Raio do Sino de Luz (blocos); o desenho tem o mesmo tamanho. */
+    static final double BELL_RADIUS = 2.75D;
     /** Forma de Luz (asas e aur\u00e9ola): at\u00e9 quando e com qual id de entidade o jogador foi anunciado. */
     private record Form(long until, int entityId) {
     }
@@ -85,6 +117,7 @@ public final class LightMagic {
     static void register(IEventBus bus) {
         bus.addListener(LightMagic::onIncomingDamage);
         bus.addListener(LightMagic::onBladeHit);
+        bus.addListener(LightMagic::onBellDamage);
         bus.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent e) -> {   // jogada no ch\u00e3o, some
             if (e.getEntity().getItem().is(ChronoBubble.LIGHT_BLADE.get())) e.getEntity().discard();
         });
@@ -173,7 +206,7 @@ public final class LightMagic {
             case FLASH -> {
                 if (mode == Payloads.SHIFT) orb(p);
                 else if (mode == Payloads.ALT) pillar(p);
-                else flash(p);
+                else bell(p);
             }
             default -> bar(p, ChatFormatting.GRAY, "light_soon");
         }
@@ -668,14 +701,40 @@ public final class LightMagic {
 
     // ---------- Clar\u00e3o ----------
 
-    /** Tecla: um clar\u00e3o em volta: mobs perdem o alvo, ficam lentos e fracos; jogadores ficam cegos. */
-    private static void flash(ServerPlayer p) {
-        if (!pay(p, FLASH, Config.FLASH_MANA.get(), Config.FLASH_COOLDOWN.get())) return;
+    /**
+     * Tecla: o Sino de Luz desce sobre voc\u00ea. Enquanto dura, protege quem est\u00e1 dentro: golpes e magias vindos de fora
+     * batem nele (gastam a resist\u00eancia dele), proj\u00e9teis de fora somem e monstros s\u00e3o empurrados para fora. No fim (ou
+     * se quebrar), ele se parte num clar\u00e3o que fere, cega e atordoa os inimigos em volta.
+     */
+    private static void bell(ServerPlayer p) {
+        if (!pay(p, FLASH, Config.BELL_MANA.get(), Config.BELL_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
+        Vec3 at = p.position();
+        Bell b = new Bell(p.getUUID(), level.dimension(), at, level.getGameTime() + Config.BELL_SECONDS.get() * 20L,
+                Config.BELL_HP.get().floatValue(), nextBellId++);
+        BELLS.add(b);
+        fx(level, new Payloads.LightFx(0, b.id, at, (float) BELL_RADIUS, Config.BELL_SECONDS.get() * 20));
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.6F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 1.4F);
+        bar(p, ChatFormatting.GOLD, "light_bell_on", Config.BELL_SECONDS.get());
+    }
+
+    /** Avisa os jogadores perto para desenharem um efeito de luz. */
+    private static void fx(ServerLevel level, Payloads.LightFx payload) {
+        PacketDistributor.sendToPlayersNear(level, null, payload.at().x, payload.at().y, payload.at().z, 96.0D, payload);
+    }
+
+    /** O sino se parte: peda\u00e7os voando e um clar\u00e3o que fere, cega e atordoa os inimigos em volta. */
+    private static void shatter(MinecraftServer server, Bell b) {
+        ServerLevel level = server.getLevel(b.dim);
+        if (level == null) return;
+        fx(level, new Payloads.LightFx(0, b.id, b.at, (float) BELL_RADIUS, 0));
+        ServerPlayer p = server.getPlayerList().getPlayer(b.owner);
         double r = Config.FLASH_RADIUS.get();
         int ticks = Config.FLASH_SECONDS.get() * 20;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e != p && e.isAlive())) {
-            if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(b.at, b.at).inflate(r, 3.0D, r), LivingEntity::isAlive)) {
+            if (p == null || e == p || ally(p, e) || !canHurt(p, e)) continue;
+            lightDamage(e, p.damageSources().indirectMagic(p, p), Config.BELL_BURST_DAMAGE.get().floatValue(), p);
             if (e instanceof Player) {
                 e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0), p);
             } else {
@@ -684,10 +743,69 @@ public final class LightMagic {
                 e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 0), p);
             }
         }
-        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), p.getX(), p.getY() + 1.2D, p.getZ(), 3, 0.5D, 0.5D, 0.5D, 0);
-        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 60, 0.5D, 0.5D, 0.5D, 0.35D);
-        sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, 1.0F, 1.6F);
-        sound(p, SoundEvents.BEACON_DEACTIVATE, 0.8F, 2.0F);
+        Vec3 c = b.at.add(0, 2.0D, 0);
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), c.x, c.y, c.z, 3, 1.0D, 1.0D, 1.0D, 0);
+        level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 80, 1.5D, 1.5D, 1.5D, 0.3D);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2.0F, 0.8F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.5F, 1.2F);
+    }
+
+    /** O sino que protege esta criatura (o dono, jogadores e os pets do dono que est\u00e3o dentro), ou null. */
+    private static Bell bellOf(LivingEntity e) {
+        if (BELLS.isEmpty() || !(e.level() instanceof ServerLevel level)) return null;
+        for (Bell b : BELLS) {
+            if (!b.inside(e)) continue;
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(b.owner);
+            if (owner != null && (e instanceof Player || ally(owner, e))) return b;
+        }
+        return null;
+    }
+
+    /** Golpes e magias de fora batem no sino em vez de em quem est\u00e1 dentro. */
+    private static void onBellDamage(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        Bell b = bellOf(victim);
+        if (b == null) return;
+        Entity attacker = event.getSource().getEntity();
+        Entity direct = event.getSource().getDirectEntity();
+        boolean fromOutside = attacker != null && !b.inside(attacker) || direct != null && direct != attacker && !b.inside(direct);
+        if (!fromOutside) return;
+        event.setCanceled(true);
+        b.hp -= event.getAmount();
+        ServerLevel level = (ServerLevel) victim.level();
+        Vec3 hit = direct != null ? direct.position() : attacker.position();
+        level.sendParticles(ParticleTypes.WAX_OFF, hit.x, hit.y + 1.0D, hit.z, 10, 0.3D, 0.3D, 0.3D, 0.0D);
+        level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.6F, 1.8F);
+    }
+
+    private static void bellTick(MinecraftServer server) {
+        for (Iterator<Bell> it = BELLS.iterator(); it.hasNext(); ) {
+            Bell b = it.next();
+            ServerLevel level = server.getLevel(b.dim);
+            if (level == null || level.getGameTime() >= b.until || b.hp <= 0) {
+                it.remove();
+                shatter(server, b);
+                continue;
+            }
+            AABB box = new AABB(b.at, b.at).inflate(BELL_RADIUS + 0.5D, 0.0D, BELL_RADIUS + 0.5D).expandTowards(0, 4.6D, 0);
+            ServerPlayer owner = server.getPlayerList().getPlayer(b.owner);
+            for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box, e -> e.isAlive() && b.inside(e))) {
+                Entity shooter = proj.getOwner();
+                if (shooter != null && (b.inside(shooter) || shooter == owner)) continue;
+                b.hp -= 3.0F;                                                 // proj\u00e9til de fora: bate no sino e some
+                level.sendParticles(ParticleTypes.WAX_OFF, proj.getX(), proj.getY(), proj.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.0D);
+                level.playSound(null, proj.getX(), proj.getY(), proj.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.5F, 2.0F);
+                proj.discard();
+            }
+            for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box,
+                    m -> m instanceof net.minecraft.world.entity.monster.Enemy && b.inside(m))) {
+                Vec3 away = new Vec3(mob.getX() - b.at.x, 0, mob.getZ() - b.at.z);
+                if (away.lengthSqr() < 1.0E-4D) away = new Vec3(1, 0, 0);
+                away = away.normalize().scale(0.9D);
+                mob.push(away.x, 0.25D, away.z);                              // monstros s\u00e3o empurrados para fora
+                mob.needsSync = true;
+            }
+        }
     }
 
     /** Shift: um orbe de luz no ponto da mira, que ilumina o lugar e faz os mobs em volta brilharem. */
@@ -736,6 +854,7 @@ public final class LightMagic {
         }
         if (!pay(p, FLASH, Config.PILLAR_MANA.get(), Config.PILLAR_COOLDOWN.get())) return;
         PILLARS.add(new Pillar(p.getUUID(), at, level.getGameTime() + 20));
+        fx(level, new Payloads.LightFx(1, 0, at, Config.PILLAR_RADIUS.get().floatValue(), 20));
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.8F);
     }
 
@@ -747,9 +866,8 @@ public final class LightMagic {
             lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PILLAR_DAMAGE.get().floatValue(), p);
             if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
         }
-        for (double y = 0; y < 24; y += 0.5D) {
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 3, r * 0.3D, 0.2D, r * 0.3D, 0.0D);
-        }
+        fx(level, new Payloads.LightFx(2, 0, at, (float) r, 34));                // a coluna 3D (cliente)
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.5D, at.z, 60, r * 0.6D, 0.3D, r * 0.6D, 0.25D);
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), at.x, at.y + 1.0D, at.z, 2, 0.5D, 0.5D, 0.5D, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.2F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.6F);
@@ -759,6 +877,7 @@ public final class LightMagic {
 
     static void tick(MinecraftServer server) {
         if (!FORMS.isEmpty()) formTick(server);
+        if (!BELLS.isEmpty()) bellTick(server);
         if (!ORBITS.isEmpty()) {
             var it = ORBITS.entrySet().iterator();
             while (it.hasNext()) {
@@ -813,5 +932,6 @@ public final class LightMagic {
         STORED.clear();
         ORBS.clear();
         PILLARS.clear();
+        BELLS.clear();
     }
 }

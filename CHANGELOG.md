@@ -16,6 +16,9 @@
   opção `hud_position` (`top_right` ou `top_left`).
 - A faixa de numerais da zona do tempo não segue mais a câmera (de dentro, ficava sempre cortando a tela): fica presa
   no mundo e gira sozinha, devagar.
+- **Sino de Luz e Pilar de Luz novos:** a tecla do Clarão agora conjura o **Sino de Luz** (sino dourado 3D que
+  protege quem está dentro e se parte num clarão no fim); o **Pilar de Luz** ganhou aviso com círculo de runas e uma
+  coluna de luz 3D com anéis de runas e onda no chão. Efeitos desenhados no cliente (`ClientLightFx`). Protocolo 12.
 - **Flecha de Luz nova:** a tecla agora conjura uma rajada de **lanças de luz** 3D (com espinhos cruzados) que
   aparecem atrás do mago e disparam na mira; o Alt virou a **Espada de Luz** empunhada por 30 s, com dano que cresce
   com a Radiância (no lugar do feixe grosso).

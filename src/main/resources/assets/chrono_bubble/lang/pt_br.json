@@ -267,8 +267,8 @@
   "spell.chrono_bubble.healing_light.normal_n": "Cura %s de vida em você e dá Regeneração por 5 s. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.healing_light.shift_n": "Cura todos os jogadores e os seus pets num raio de %s blocos (%s de vida cada, mais Regeneração). Custo: %s de mana.",
   "spell.chrono_bubble.healing_light.alt_n": "Purifica: tira os efeitos ruins de você e dos aliados num raio de %s blocos; mortos-vivos perto levam %s de dano e pegam fogo. Custo: %s de mana. Recarga: %s s.",
-  "spell.chrono_bubble.flash.desc": "Um clarão que cega, revela e julga.",
-  "spell.chrono_bubble.flash.normal_n": "Um clarão num raio de %s blocos: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por %s s. Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.flash.desc": "Um sino de luz que protege, e um clarão quando ele se parte.",
+  "spell.chrono_bubble.flash.normal_n": "O Sino de Luz desce sobre você por %s s: golpes e magias de fora batem nele (aguenta %s de dano), projéteis de fora somem e monstros são empurrados para fora; protege também os jogadores e os seus pets lá dentro. No fim (ou se quebrar), ele se parte num clarão: %s de dano num raio de %s blocos, e os inimigos ficam cegos ou lentos e fracos por %s s. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.flash.shift_n": "Um orbe de luz no ponto da mira, que ilumina o lugar por %s s e faz os mobs em volta brilharem (dá para vê-los através das paredes). Custo: %s de mana.",
   "spell.chrono_bubble.flash.alt_n": "Só de dia e a céu aberto: depois de 1 s, um pilar de luz desce no ponto da mira, %s de dano num raio de %s blocos (mortos-vivos pegam fogo). Custo: %s de mana. Recarga: %s s.",
   "msg.chrono_bubble.light_zone_blocked": "Uma Zona do Tempo segura a sua luz.",
@@ -279,5 +279,6 @@
   "item.chrono_bubble.light_blade": "Espada de Luz",
   "msg.chrono_bubble.light_blade_on": "Espada de Luz por %s s (Radiância agora: %sx).",
   "msg.chrono_bubble.light_blade_gone": "A Espada de Luz se desfez.",
-  "msg.chrono_bubble.light_blade_hands_full": "Sem espaço: libere a mão ou a mochila para a Espada de Luz."
+  "msg.chrono_bubble.light_blade_hands_full": "Sem espaço: libere a mão ou a mochila para a Espada de Luz.",
+  "msg.chrono_bubble.light_bell_on": "O Sino de Luz desce sobre você (%s s)."
 }

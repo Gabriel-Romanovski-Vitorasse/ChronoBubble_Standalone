@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "11";
+    public static final String VERSION = "12";
 
     private Payloads() {
     }
@@ -145,6 +145,19 @@ public final class Payloads {
     }
 
     /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
+    /** Efeito grande da magia da luz (Sino de Luz, aviso e impacto do Pilar). Sino com {@code ticks} 0 = quebrar. */
+    public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
+        public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
+        public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, LightFx::kind, ByteBufCodecs.VAR_INT, LightFx::id, net.minecraft.world.phys.Vec3.STREAM_CODEC, LightFx::at,
+                ByteBufCodecs.FLOAT, LightFx::radius, ByteBufCodecs.VAR_INT, LightFx::ticks, LightFx::new);
+
+        @Override
+        public Type<LightFx> type() {
+            return TYPE;
+        }
+    }
+
     public record Bolt(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, int seed, float width) implements CustomPacketPayload {
         public static final Type<Bolt> TYPE = new Type<>(ChronoBubble.id("bolt"));
         public static final StreamCodec<ByteBuf, Bolt> CODEC = StreamCodec.composite(
@@ -186,6 +199,7 @@ public final class Payloads {
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
+        r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);

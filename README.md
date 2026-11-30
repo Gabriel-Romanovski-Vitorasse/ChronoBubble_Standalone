@@ -119,10 +119,13 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
   os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
-- **Clarão (slot 5):** clarão num raio de 8: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por
-  4 s (30 de mana, recarga de 12 s). **Shift:** orbe de luz na mira que ilumina por 60 s e faz os mobs em volta
-  brilharem (15 de mana). **Alt:** só de dia e a céu aberto — depois de 1 s, um pilar de luz desce na mira, 16 de dano
-  num raio de 3 (80 de mana, recarga de 30 s).
+- **Clarão (slot 5):** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
+  golpes e magias de fora batem nele (aguenta 40 de dano), projéteis de fora somem e monstros são empurrados para fora;
+  protege também jogadores e os seus pets lá dentro. No fim (ou se quebrar) ele se parte num clarão: 4 de dano, e os
+  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Shift:** orbe de luz na mira
+  que ilumina por 60 s e faz os mobs em volta brilharem (15 de mana). **Alt:** só de dia e a céu aberto — um círculo de
+  runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai, com anéis de
+  runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s).
 - **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
   respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
   `tools/models/make_light_wings.py`.
