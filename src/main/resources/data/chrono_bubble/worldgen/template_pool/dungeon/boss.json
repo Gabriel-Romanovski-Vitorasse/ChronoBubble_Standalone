@@ -1,0 +1,16 @@
+{
+  "fallback": "chrono_bubble:dungeon/caps_room",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "chrono_bubble:dungeon/boss_room",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

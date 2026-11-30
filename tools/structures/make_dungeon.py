@@ -26,6 +26,8 @@ DATA_VERSION = 5023                     # Minecraft 26.3
 R, H = 15, 9                            # sala: 15x15, altura 9
 DOOR = (6, 8)                           # passagem: do 6 ao 8 (3 de largura)
 DOOR_H = 4
+NS = "chrono_bubble:"
+MAIN = 10                               # o caminho principal (at\u00e9 o chefe) \u00e9 montado antes das salas dos lados
 
 NOT_SOLID = ("air", "glass_pane", "fence", "lantern", "carpet", "stairs", "slab", "candle", "cobweb", "end_rod",
              "amethyst_cluster", "lectern", "chest", "iron_bars", "chain", "torch", "button", "pressure_plate")
@@ -37,6 +39,7 @@ class Piece:
         self.blocks = {}
         self.rnd = random.Random(seed)
         self.chests = {}                                                 # posição -> tabela de loot
+        self.jigsaws = {}                                                # posição -> dados do bloco de encaixe
 
     def put(self, x, y, z, name, **props):
         if 0 <= x < self.w and 0 <= y < self.h and 0 <= z < self.d:
@@ -116,6 +119,24 @@ class Piece:
             if self.get(x, y, z) == "air" and self.get(x, y - 1, z) != "air":
                 self.put(x, y, z, "cobweb")
 
+    def jig(self, x, y, z, facing, name, target="minecraft:empty", pool="minecraft:empty", final="minecraft:air", priority=0):
+        """Bloco de encaixe (jigsaw): por ele o jogo liga esta peça a outra. {@code name} é o tipo deste encaixe; daqui
+        sai uma peça de {@code pool} que tenha um encaixe chamado {@code target}. Depois vira {@code final}."""
+        self.put(x, y, z, "jigsaw", orientation=facing + "_up")
+        self.jigsaws[(x, y, z)] = {"id": "minecraft:jigsaw", "name": name, "target": target, "pool": pool,
+                                   "final_state": final, "joint": "aligned", "placement_priority": priority, "selection_priority": 0}
+
+    def door_jig(self, side, name, target="minecraft:empty", pool="minecraft:empty", final="minecraft:air", priority=0):
+        """Encaixe no meio de uma passagem (n, s, e, w), no nível do chão + 1, virado para fora."""
+        mx, mz = self.w // 2, self.d // 2
+        x, z, f = {"n": (mx, 0, "north"), "s": (mx, self.d - 1, "south"), "w": (0, mz, "west"), "e": (self.w - 1, mz, "east")}[side]
+        self.jig(x, 1, z, f, name, target, pool, final, priority)
+
+    def room_doors(self, sides):
+        """Portas comuns de sala: qualquer uma pode ser a de entrada; as outras levam a corredores."""
+        for side in sides:
+            self.door_jig(side, NS + "room_in", NS + "door", NS + "dungeon/corridors")
+
     def chest(self, x, y, z, facing, loot):
         self.put(x, y, z, "chest", facing=facing, type="single", waterlogged=False)
         self.chests[(x, y, z)] = loot
@@ -147,6 +168,8 @@ class Piece:
             b = {"pos": [x, y, z], "state": index[key]}
             if (x, y, z) in self.chests:
                 b["nbt"] = {"id": "minecraft:chest", "LootTable": self.chests[(x, y, z)]}
+            if (x, y, z) in self.jigsaws:
+                b["nbt"] = self.jigsaws[(x, y, z)]
             if name == "spawner":
                 b["nbt"] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": {"id": "minecraft:" + props.pop("_mob", "zombie")}}}
             blist.append(b)
@@ -217,11 +240,14 @@ def entrance():
             p.put(x, y, z, "stone_bricks")
     p.put(7, top + 1, 2, "crying_obsidian")                              # uma runa que brilha na ruína
     p.webs(10)
+    p.door_jig("s", NS + "entrance", NS + "door", NS + "dungeon/to_hub", priority=MAIN)   # sai sempre para o cruzamento
     return p
 
 
-def corridor():
-    p = Piece("corridor", 5, DOOR_H + 2, R, seed=21)
+def corridor(name="corridor", target=NS + "room_in", pool=NS + "dungeon/rooms"):
+    """Corredor reto. A ponta norte (encaixe "door") liga na peça de onde ele sai; a ponta sul leva a {@code pool}.
+    As variantes levam sempre ao cruzamento, à sala de selos ou à arena do chefe (o caminho garantido)."""
+    p = Piece(name, 5, DOOR_H + 2, R, seed=21)
     for z in range(R):
         for x in range(5):
             p.put(x, 0, z, p.floor())
@@ -237,11 +263,15 @@ def corridor():
     p.light(1, 1, 7)
     p.put(4, 2, 7, "crying_obsidian")
     p.webs(3)
+    p.jig(2, 1, 0, "north", NS + "door")
+    p.jig(2, 1, R - 1, "south", NS + "corridor_out", target, pool, priority=0 if name == "corridor" else MAIN)
     return p
 
 
-def crossing():
-    p = Piece("crossing", R, H, R, seed=31)
+def crossing(name="crossing", hub=True):
+    """Cruzamento. O do caminho principal (hub) entra pelo norte, leva às salas pelos lados e aos selos pelo sul; o
+    comum (crossroom) é uma sala qualquer de 4 portas."""
+    p = Piece(name, R, H, R, seed=31)
     p.room_shell("nsew")
     p.rune_floor(7, 7, 3)
     for x, z in ((4, 4), (10, 4), (4, 10), (10, 10)):
@@ -250,6 +280,13 @@ def crossing():
         p.light(x, 1, z + (1 if z < 7 else -1))
     p.put(7, 0, 7, "crying_obsidian")
     p.webs(6)
+    if hub:
+        p.door_jig("n", NS + "hub_in")
+        p.door_jig("s", NS + "hub_out", NS + "door", NS + "dungeon/to_seal", priority=MAIN)
+        for side in "ew":
+            p.door_jig(side, NS + "hub_side", NS + "door", NS + "dungeon/corridors")
+    else:
+        p.room_doors("nsew")
     return p
 
 
@@ -263,6 +300,7 @@ def corner():
                     p.put(x, y, z, "cobbled_deepslate" if p.rnd.random() < 0.6 else "tuff")
     p.light(10, 1, 10)
     p.webs(8)
+    p.room_doors("se")
     return p
 
 
@@ -289,6 +327,7 @@ def trap_room():
             p.put(x, y, 12, "iron_bars")
     p.light(2, 1, 7)
     p.light(12, 1, 7)
+    p.room_doors("ns")
     return p
 
 
@@ -311,6 +350,9 @@ def seal_room():
     for x in (2, 12):
         p.put(x, 1, 7, "amethyst_cluster", facing="up", waterlogged=False)
     p.light(7, 1, 12)
+    p.door_jig("s", NS + "seal_in")
+    # a parede selada (norte) d\u00e1 direto na arena do chefe; o encaixe vira parte da parede de runas
+    p.door_jig("n", NS + "seal_out", NS + "boss_in", NS + "dungeon/boss", final="minecraft:crying_obsidian", priority=MAIN)
     return p
 
 
@@ -339,6 +381,7 @@ def monster_room():
             p.put(x, 1, z, "bone_block", axis="x")
     p.webs(12)
     p.light(2, 1, 12)
+    p.room_doors("nsew")
     return p
 
 
@@ -365,6 +408,7 @@ def library():
         p.put(x, 1, z, "candle", candles=3, lit=True, waterlogged=False)
     p.chest(11, 1, 12, "west", "minecraft:chests/stronghold_library")
     p.webs(10)
+    p.room_doors("nsew")
     return p
 
 
@@ -386,6 +430,7 @@ def vault():
     p.rune_floor(7, 10, 2)
     p.light(2, 1, 12)
     p.light(12, 1, 12)
+    p.room_doors("s")
     return p
 
 
@@ -411,10 +456,69 @@ def boss_room():
         p.stairs(27, 1, i, "west")
     p.put(14, 13, 14, "shroomlight")
     p.webs(14)
+    p.door_jig("n", NS + "boss_in")
     return p
 
 
-PIECES = [entrance, corridor, crossing, corner, trap_room, seal_room, monster_room, library, vault, boss_room]
+def cap(name):
+    """Tampa: uma parede que fecha uma passagem que ficou sem nada (quando não cabe outra peça)."""
+    p = Piece("cap_" + name.split(":")[-1], 5, DOOR_H + 2, 1, seed=111)
+    for x in range(5):
+        for y in range(DOOR_H + 2):
+            p.put(x, y, 0, p.wall())
+    p.jig(2, 1, 0, "south", name, final="minecraft:deepslate_bricks")
+    return p
+
+
+PIECES = [entrance, corridor, crossing, corner, trap_room, seal_room, monster_room, library, vault, boss_room,
+          lambda: corridor("corridor_hub", NS + "hub_in", NS + "dungeon/hub"),
+          lambda: corridor("corridor_seal", NS + "seal_in", NS + "dungeon/seal"),
+          lambda: crossing("crossroom", hub=False),
+          lambda: cap(NS + "door"), lambda: cap(NS + "room_in")]
+
+# grupos de peças (template pools): nome -> ([(peça, peso)], grupo reserva)
+POOLS = {
+    "start": ([("entrance", 1)], "minecraft:empty"),
+    "to_hub": ([("corridor_hub", 1)], "minecraft:empty"),
+    "hub": ([("crossing", 1)], "minecraft:empty"),
+    "corridors": ([("corridor", 1)], NS + "dungeon/caps_door"),
+    "rooms": ([("crossroom", 2), ("corner", 2), ("trap_room", 2), ("monster_room", 3), ("library", 2), ("vault", 1)],
+              NS + "dungeon/caps_room"),
+    "to_seal": ([("corridor_seal", 1)], NS + "dungeon/caps_door"),
+    "seal": ([("seal_room", 1)], NS + "dungeon/caps_room"),
+    "boss": ([("boss_room", 1)], NS + "dungeon/caps_room"),
+    "caps_door": ([("cap_door", 1)], "minecraft:empty"),
+    "caps_room": ([("cap_room_in", 1)], "minecraft:empty"),
+}
+WORLDGEN = "src/main/resources/data/chrono_bubble/worldgen/"
+
+
+def write_worldgen():
+    """Grava os grupos de peças, a estrutura, o conjunto (onde/quão longe) e a lista de biomas."""
+    import json
+    for pool, (elements, fallback) in POOLS.items():
+        data = {"fallback": fallback, "elements": [{"weight": w, "element": {
+            "element_type": "minecraft:single_pool_element", "location": NS + "dungeon/" + name,
+            "processors": {"processors": []}, "projection": "rigid"}} for name, w in elements]}
+        path = WORLDGEN + "template_pool/dungeon/" + pool + ".json"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        json.dump(data, open(path, "w"), indent=2)
+    structure = {
+        "type": "minecraft:jigsaw", "biomes": "#chrono_bubble:has_structure/arcane_dungeon",
+        "step": "underground_structures", "spawn_overrides": {}, "terrain_adaptation": "beard_thin",
+        "start_pool": NS + "dungeon/start", "size": 7, "max_distance_from_center": 116,   # + 12 do terreno = 128
+        # a ruína (y = 28 da peça da entrada) fica no nível do chão; o resto, embaixo da terra
+        "start_height": {"absolute": -28}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "use_expansion_hack": False,
+    }
+    json.dump(structure, open(WORLDGEN + "structure/arcane_dungeon.json", "w"), indent=2)
+    json.dump({"structures": [{"structure": NS + "arcane_dungeon", "weight": 1}],
+               "placement": {"type": "minecraft:random_spread", "spacing": 48, "separation": 20, "salt": 918273645}},
+              open(WORLDGEN + "structure_set/arcane_dungeons.json", "w"), indent=2)
+    tag = "src/main/resources/data/chrono_bubble/tags/worldgen/biome/has_structure/arcane_dungeon.json"
+    biomes = ["plains", "sunflower_plains", "forest", "birch_forest", "dark_forest", "flower_forest", "taiga",
+              "old_growth_pine_taiga", "savanna", "meadow", "cherry_grove", "desert", "badlands", "snowy_plains",
+              "jungle", "swamp", "windswept_hills", "grove", "snowy_taiga"]
+    json.dump({"replace": False, "values": ["minecraft:" + b for b in biomes]}, open(tag, "w"), indent=2)
 
 
 def rotated(piece):
@@ -478,13 +582,14 @@ if __name__ == "__main__":
     built = [f() for f in PIECES]
     for p in built:
         print("peça:", p.name, "tamanho:", (p.w, p.h, p.d), "arquivo:", p.save())
+    write_worldgen()
     if len(sys.argv) > 1:
         from preview_structure import load, render
         from PIL import Image, ImageDraw
         out = sys.argv[1]
         os.makedirs(out, exist_ok=True)
         imgs = []
-        for p in built:
+        for p in built[:10]:
             size, blocks = load(OUT + p.name + ".nbt")
             img = render(size, blocks, False, True, 7 if p.name != "boss_room" else 5, roofless=p.name != "entrance")
             ImageDraw.Draw(img).text((8, 8), p.name, fill=(255, 255, 255, 255))

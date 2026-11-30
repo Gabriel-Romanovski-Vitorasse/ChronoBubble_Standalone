@@ -145,6 +145,24 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
 - Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 
+## Masmorra Arcana (em construção)
+
+Dungeon subterrânea gerada com o mundo (mais ou menos uma a cada 750 blocos, em planícies, florestas, taigas, savanas,
+desertos, badlands, selvas, pântanos e áreas de neve). Na superfície, uma **ruína** de pilares quebrados em volta de um
+poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. As salas são sorteadas a cada dungeon:
+
+- o caminho principal é sempre **entrada → corredor → cruzamento → corredor → sala de selos → arena do chefe**;
+- dos lados do cruzamento saem corredores para salas sorteadas: **monstros** (jaula com spawner), **biblioteca
+  perdida** (baú de livros), **cofre** (baús de tesouro atrás de uma grade), **armadilhas** (fosso de magma, passarela e
+  flechas), **curva** com desabamento e outros cruzamentos; passagens que sobram são fechadas por uma parede.
+
+Por enquanto as salas são só a estrutura, com loot e spawners do jogo. Os selos, a chave do cofre, os mobs arcanos, o
+chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
+
+- Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
+- Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como
+  argumento, ele desenha as peças, uma dungeon de exemplo e o mapa visto de cima.
+
 ## Swallowtail e Ressurreição do Tempo
 
 A **Swallowtail** guarda Time (até 5000): clique direito guarda 100, Shift + clique direito devolve 100. A barra do item
