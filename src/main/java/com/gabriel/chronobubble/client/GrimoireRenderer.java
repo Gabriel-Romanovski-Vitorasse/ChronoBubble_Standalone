@@ -42,6 +42,9 @@ final class GrimoireRenderer {
     private static final Identifier FROG_BOOK_TEX = ChronoBubble.id("textures/entity/transmutation_grimoire_book.png");
     private static final RenderType FROG_BOOK_TYPE = RenderTypes.entityCutout(FROG_BOOK_TEX);
     private static final RenderType FROG_BOOK_HALO = RenderTypes.entityTranslucentEmissive(FROG_BOOK_TEX);
+    private static final Identifier LIGHT_BOOK_TEX = ChronoBubble.id("textures/entity/light_grimoire_book.png");
+    private static final RenderType LIGHT_BOOK_TYPE = RenderTypes.entityCutout(LIGHT_BOOK_TEX);
+    private static final RenderType LIGHT_BOOK_HALO = RenderTypes.entityTranslucentEmissive(LIGHT_BOOK_TEX);
     /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
     private static net.minecraft.client.model.object.book.BookModel bookModel;
     /** Tamanho do livro do rel\u00e2mpago e qu\u00e3o r\u00e1pido as p\u00e1ginas viram. */
@@ -132,6 +135,7 @@ final class GrimoireRenderer {
             String shown = shownMagic(mc, p);
             boolean bolt = !com.gabriel.chronobubble.Magic.TIME.equals(shown);       // rel\u00e2mpago e transmuta\u00e7\u00e3o s\u00e3o livros
             boolean frogBook = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(shown);
+            boolean lightBook = com.gabriel.chronobubble.Magic.LIGHT.equals(shown);
             if (!bolt) {
                 stack.rotate(Axis.XP.rotationDegrees(-12.0F));                             // leve inclinação
                 stack.rotate(Axis.YP.rotationDegrees(time * SPIN));                        // gira devagar
@@ -149,11 +153,11 @@ final class GrimoireRenderer {
                 net.minecraft.client.model.object.book.BookModel model = book(mc);
                 float f = time * FLIP_SPEED;
                 var state = net.minecraft.client.model.object.book.BookModel.State.forAnimation(time, flip(f + 0.25F), flip(f + 0.75F), 1.0F);
-                out.submitModel(model, state, stack, frogBook ? FROG_BOOK_TYPE : BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
+                out.submitModel(model, state, stack, lightBook ? LIGHT_BOOK_TYPE : frogBook ? FROG_BOOK_TYPE : BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
                         net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1, null, 0);
                 stack.scale(1.08F, 1.08F, 1.08F);                                         // brilho ciano em volta
-                int glow = ((int) (90 * pulse) << 24) | (frogBook ? 0x9BE870 : 0x6EEBFF);   // verde (sapo) ou ciano (raio)
-                out.submitModel(model, state, stack, frogBook ? FROG_BOOK_HALO : BOOK_HALO, BubbleRenderer.FULL_BRIGHT,
+                int glow = ((int) (90 * pulse) << 24) | (lightBook ? 0xFFE27A : frogBook ? 0x9BE870 : 0x6EEBFF);   // dourado, verde ou ciano
+                out.submitModel(model, state, stack, lightBook ? LIGHT_BOOK_HALO : frogBook ? FROG_BOOK_HALO : BOOK_HALO, BubbleRenderer.FULL_BRIGHT,
                         net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, glow, null, 0);
                 stack.popPose();
                 continue;

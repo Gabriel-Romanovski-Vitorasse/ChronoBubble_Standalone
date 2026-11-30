@@ -129,6 +129,48 @@ public final class ChronoZone {
         }
     }
 
+    /**
+     * A luz (e a Descarga) n\u00e3o atravessa a Zona do Tempo de outro jogador: devolve o ponto em que o caminho de
+     * {@code from} a {@code to} entra numa zona (ou {@code from}, se j\u00e1 come\u00e7a dentro), ou null se n\u00e3o cruza nenhuma.
+     */
+    public static Vec3 clipLight(net.minecraft.world.level.Level level, Vec3 from, Vec3 to, Entity caster) {
+        if (ACTIVE.isEmpty() || !(level instanceof ServerLevel sl)) return null;
+        double r = Config.ZONE_RADIUS.get();
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        if (len < 1.0E-6D) return null;
+        Vec3 u = d.scale(1.0D / len);
+        Vec3 best = null;
+        double bestT = Double.MAX_VALUE;
+        for (UUID id : ACTIVE) {
+            ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(id);
+            if (owner == null || owner == caster || owner.level() != level) continue;
+            Vec3 c = owner.position().add(0.0D, owner.getBbHeight() * 0.5D, 0.0D);
+            Vec3 oc = from.subtract(c);
+            double b = oc.dot(u), cc = oc.lengthSqr() - r * r;
+            if (cc <= 0.0D) return from;                                     // come\u00e7ou dentro da zona
+            double disc = b * b - cc;
+            if (disc < 0.0D) continue;
+            double t = -b - Math.sqrt(disc);
+            if (t >= 0.0D && t <= len && t < bestT) {
+                bestT = t;
+                best = from.add(u.scale(t));
+            }
+        }
+        return best;
+    }
+
+    /** O peda\u00e7o de luz que bateu na zona fica parado no ar um instante e some. */
+    public static void frozenLight(ServerLevel level, Vec3 at, Vec3 dir) {
+        Vec3 u = dir.lengthSqr() < 1.0E-6D ? Vec3.ZERO : dir.normalize();
+        for (int i = 0; i < 6; i++) {
+            Vec3 p = at.add(u.scale(i * 0.12D));
+            level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        level.sendParticles(ParticleTypes.ENCHANT, at.x, at.y, at.z, 10, 0.2D, 0.2D, 0.2D, 0.3D);
+        level.playSound(null, at.x, at.y, at.z, ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.4F, 1.8F);
+    }
+
     /** Quem passa a ver um jogador com a zona ligada recebe o estado dela. */
     static void sendState(ServerPlayer viewer, Entity target) {
         if (isActive(target)) PacketDistributor.sendToPlayer(viewer, new Payloads.Zone(target.getId(), true));

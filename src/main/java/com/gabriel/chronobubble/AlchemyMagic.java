@@ -198,9 +198,20 @@ public final class AlchemyMagic {
     }
 
     private static void place(ServerLevel level, BlockPos pos, BlockState block) {
+        place(level, pos, block, Config.ALCHEMY_SECONDS.get() * 20);
+    }
+
+    /** P\u00f5e um bloco tempor\u00e1rio num lugar vazio (usado tamb\u00e9m pelo orbe de luz do Clar\u00e3o); false se n\u00e3o deu. */
+    static boolean placeTemporary(ServerLevel level, BlockPos pos, BlockState block, int ticks) {
+        if (!level.isInWorldBounds(pos) || tracked(level, pos) || !level.getBlockState(pos).isAir()) return false;
+        place(level, pos, block, ticks);
+        return true;
+    }
+
+    private static void place(ServerLevel level, BlockPos pos, BlockState block, int ticks) {
         BlockState original = level.getBlockState(pos);
         String k = key(level, pos);
-        CHANGES.put(k, new Change(level.dimension(), original, block, level.getGameTime() + Config.ALCHEMY_SECONDS.get() * 20L));
+        CHANGES.put(k, new Change(level.dimension(), original, block, level.getGameTime() + ticks));
         POSITIONS.put(k, pos);
         level.setBlock(pos, block, Block.UPDATE_ALL);
         if (level.getRandom().nextInt(3) == 0) {

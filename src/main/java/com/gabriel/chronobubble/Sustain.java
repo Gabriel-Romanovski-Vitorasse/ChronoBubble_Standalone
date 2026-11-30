@@ -82,6 +82,13 @@ public final class Sustain {
         if (any) TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
     }
 
+    /** Tira um alvo de todos os sustentados (a purifica\u00e7\u00e3o da luz liberta um aliado). */
+    static void releaseTarget(LivingEntity target) {
+        for (Map<Integer, Session> m : SESSIONS.values()) {
+            for (Session s : m.values()) s.targets.remove(target);
+        }
+    }
+
     static void grigora(ServerPlayer p, boolean sustained) {
         long now = p.level().getGameTime();
         Long ready = GRIGORA_READY.get(p.getUUID());

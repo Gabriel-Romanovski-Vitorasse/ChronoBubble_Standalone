@@ -17,7 +17,7 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
 - O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
-  **Grimório do Relâmpago** e o **Grimório da Transmutação**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
+  **Grimório do Relâmpago**, o **Grimório da Transmutação** e o **Grimório da Luz**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`).
 - O grimório é o mesmo cilindro de páginas em espiral do ChronoBubble 1.16.5: flutua em 3D ao lado de quem o segura
@@ -97,6 +97,42 @@ A terceira magia (só usa mana), com cinco magias:
 - Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,
   `wall_mana` e `golem_*`. Teste (operador): `/chronobubble awaken transmutation`, `/chronobubble frog <alvos>` e
   `/chronobubble golem <posição>`.
+
+## Grimório da Luz
+
+A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações com a magia do tempo.
+
+- **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
+  mostra o multiplicador atual numa barra dourada.
+- **Flecha de Luz (slot 1):** feixe instantâneo de 32 blocos, 6 de dano em cada alvo, atravessando até 4 (12 de mana).
+  **Shift:** leque de 5 agulhas, 3,5 de dano cada (20 de mana). **Alt:** concentra 1 s e solta um feixe grosso e
+  longo, 14 de dano em todos no caminho (40 de mana, recarga de 5 s). Respeita o PvP e não acerta os seus pets.
+- **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
+  do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
+  desviados e você pisca para o lado (25 de mana, recarga de 10 s).
+- **Espadas do Julgamento (slot 3):** 3 espadas de luz giram à sua volta e disparam sozinhas, uma de cada vez, nos
+  inimigos até 16 blocos (6 de dano cada; 30 de mana). São projéteis de verdade. **Shift:** chuva de 8 espadas do céu
+  em volta da mira (45 de mana). **Alt:** as espadas viram um escudo giratório por 6 s que destrói os projéteis que
+  chegam perto (35 de mana).
+- **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
+  os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
+  aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
+- **Clarão (slot 5):** clarão num raio de 8: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por
+  4 s (30 de mana, recarga de 12 s). **Shift:** orbe de luz na mira que ilumina por 60 s e faz os mobs em volta
+  brilharem (15 de mana). **Alt:** só de dia e a céu aberto — depois de 1 s, um pilar de luz desce na mira, 16 de dano
+  num raio de 3 (80 de mana, recarga de 30 s).
+- **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
+  respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
+  `tools/models/make_light_wings.py`.
+- **Luz e tempo:**
+  - a **Zona do Tempo** de outro jogador segura a luz: feixes param na borda (o pedaço que entrou fica parado no ar e
+    some), as espadas ficam presas como flechas e o Passo de Luz não a atravessa. A **Descarga** do relâmpago também
+    para nela;
+  - **luz represada:** num alvo congelado pelo Chrono Stasis, o dano de luz fica guardado e cai todo de uma vez quando
+    o congelamento acaba sozinho (até 30; chefes no máximo 20% da vida). Tirado antes (leite, purificação), se perde;
+  - a **purificação** (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo.
+- O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
+- Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 
 ## Swallowtail e Ressurreição do Tempo
 

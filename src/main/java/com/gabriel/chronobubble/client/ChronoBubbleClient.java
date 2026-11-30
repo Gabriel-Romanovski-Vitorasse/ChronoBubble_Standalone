@@ -73,17 +73,25 @@ public final class ChronoBubbleClient {
             e.register(GRIGORA_KEY);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
-                e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new));
+                {
+                    e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
+                    e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(),
+                            ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.25F, true));
+                });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (String piece : WizardKingModel.PIECES) e.registerLayerDefinition(WizardKingModel.layer(piece), () -> WizardKingModel.createLayer(piece));
             e.registerLayerDefinition(WizardKingModel.MANTLE_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.MANTLE_JSON, "mantle"));
+            e.registerLayerDefinition(WizardKingModel.WINGS_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.WINGS_JSON, "light"));
         });
         // Manto de Raios: uma camada a mais no desenho do jogador, e a marca de "ligado" no estado de desenho dele
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
-                if (r != null) r.addLayer(new MantleLayer(r));
+                if (r != null) {
+                    r.addLayer(new MantleLayer(r));
+                    r.addLayer(new LightWingsLayer(r));
+                }
             }
         });
         modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
@@ -92,6 +100,9 @@ public final class ChronoBubbleClient {
                     public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar,
                             net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
                         state.setRenderData(MantleLayer.ON, ClientAuras.has(avatar.getId(), 0));
+                        boolean wings = ClientAuras.has(avatar.getId(), 2);
+                        state.setRenderData(LightWingsLayer.ON, wings);
+                        state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));
@@ -259,6 +270,13 @@ public final class ChronoBubbleClient {
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
         if (com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return;   // s\u00f3 mana
+        if (TimeMagic.light(mc.player)) {                                    // Radi\u00e2ncia (luz), em dourado
+            float r = com.gabriel.chronobubble.LightMagic.radiance(mc.player);
+            float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
+            g.text(font, Component.translatable("hud.chrono_bubble.radiance", String.format(java.util.Locale.ROOT, "%.1f", r)), x, y + 18, 0xFFFFE9A8, true);
+            bar(g, x, y + 28, w, hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A);
+            return;
+        }
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano
             int maxCharge = Config.MAX_CHARGE.get();
             g.text(font, Component.translatable("hud.chrono_bubble.charge", d.charge(), maxCharge), x, y + 18, 0xFF9FF6FF, true);

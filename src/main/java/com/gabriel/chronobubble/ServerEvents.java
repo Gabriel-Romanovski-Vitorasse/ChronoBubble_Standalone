@@ -51,6 +51,7 @@ public final class ServerEvents {
             ChronoZone.tick(e.getServer());
             Sustain.tick(e.getServer());
             LightningMagic.tick(e.getServer());
+            LightMagic.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
@@ -58,6 +59,7 @@ public final class ServerEvents {
             ChronoZone.clear();
             Sustain.clear();
             LightningMagic.clear();
+            LightMagic.clear();
         });
     }
 
@@ -222,6 +224,7 @@ public final class ServerEvents {
         if (event.getEntity() instanceof ServerPlayer v) {
             ChronoZone.sendState(v, event.getTarget());
             LightningMagic.sendState(v, event.getTarget());
+            LightMagic.sendState(v, event.getTarget());
         }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
         MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);
@@ -267,6 +270,7 @@ public final class ServerEvents {
         Sustain.forget(event.getEntity().getUUID());
         LightningMagic.forget(event.getEntity().getUUID());
         TransmutationMagic.forget(event.getEntity().getUUID());
+        LightMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

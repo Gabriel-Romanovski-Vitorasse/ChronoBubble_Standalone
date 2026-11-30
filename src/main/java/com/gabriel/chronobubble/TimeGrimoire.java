@@ -60,13 +60,17 @@ public class TimeGrimoire extends Item {
         TimeMagic.setMagic(p, magic);
         ServerLevel level = (ServerLevel) p.level();
         boolean bolt = Magic.LIGHTNING.equals(magic);
+        if (Magic.LIGHT.equals(magic)) {                                    // luz: clar\u00e3o dourado
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
+            level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
+        }
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), bolt ? SoundEvents.LIGHTNING_BOLT_THUNDER : SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, bolt ? 0.5F : 1.0F, bolt ? 1.6F : 0.6F);
         level.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.0D, p.getZ(), 80, 0.6D, 0.9D, 0.6D, 1.0D);
         level.sendParticles(bolt ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(),
                 bolt ? 60 : 20, 0.4D, 0.6D, 0.4D, bolt ? 0.4D : 0.05D);
-        p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_" + magic).withStyle(bolt ? ChatFormatting.YELLOW : ChatFormatting.AQUA));
+        p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_" + magic).withStyle(bolt ? ChatFormatting.YELLOW : Magic.LIGHT.equals(magic) ? ChatFormatting.GOLD : ChatFormatting.AQUA));
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_hint").withStyle(ChatFormatting.GRAY));
     }
 

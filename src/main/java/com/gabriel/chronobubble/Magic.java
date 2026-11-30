@@ -6,6 +6,7 @@ public final class Magic {
     public static final String TIME = "time";
     public static final String LIGHTNING = "lightning";
     public static final String TRANSMUTATION = "transmutation";
+    public static final String LIGHT = "light";
 
     private Magic() {
     }
