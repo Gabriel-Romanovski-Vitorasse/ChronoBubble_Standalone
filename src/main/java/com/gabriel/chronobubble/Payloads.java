@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "10";
+    public static final String VERSION = "11";
 
     private Payloads() {
     }
@@ -120,6 +120,18 @@ public final class Payloads {
         }
     }
 
+    /** Servidor -> cliente: um jogador se disfar\u00e7ou de {@code mobType} (ex.: "minecraft:spider"); vazio = tirou o disfarce. */
+    public record Disguise(int entityId, String mobType) implements CustomPacketPayload {
+        public static final Type<Disguise> TYPE = new Type<>(ChronoBubble.id("disguise"));
+        public static final StreamCodec<ByteBuf, Disguise> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Disguise::entityId, ByteBufCodecs.STRING_UTF8, Disguise::mobType, Disguise::new);
+
+        @Override
+        public Type<Disguise> type() {
+            return TYPE;
+        }
+    }
+
     /** Servidor -> cliente: um jogador virou sapo por {@code ticks} (0 = voltou ao normal). */
     public record FrogForm(int entityId, int ticks) implements CustomPacketPayload {
         public static final Type<FrogForm> TYPE = new Type<>(ChronoBubble.id("frog_form"));
@@ -176,6 +188,7 @@ public final class Payloads {
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
+        r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
     }
 

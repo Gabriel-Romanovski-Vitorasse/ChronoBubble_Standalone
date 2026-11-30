@@ -48,7 +48,7 @@ public final class SpellsScreen extends Screen {
 
     /** Nome (chave) da magia no slot l\u00f3gico {@code spell}, da magia do jogador. */
     private String spellName(int spell) {
-        if (frog) return "frog_hex";
+        if (frog) return CombatBar.TRANSMUTATION_NAMES[Math.min(spell, CombatBar.TRANSMUTATION_NAMES.length - 1)];
         return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
     }
 
@@ -59,13 +59,13 @@ public final class SpellsScreen extends Screen {
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         tabs.clear();
-        for (int i = 0; i < (frog ? 1 : 5); i++) {
+        for (int i = 0; i < (frog ? CombatBar.TRANSMUTATION_NAMES.length : 5); i++) {
             int spell = i;
             Button b = Button.builder(Component.translatable("spell.chrono_bubble." + spellName(i) + ".name"), btn -> select(spell))
                     .bounds(px + PAD, py + 26 + i * 24, LIST_W - PAD, 20).build();
             tabs.add(addRenderableWidget(b));
         }
-        select(frog ? 0 : selected);
+        select(frog ? Math.min(selected, CombatBar.TRANSMUTATION_NAMES.length - 1) : selected);
     }
 
     private void select(int spell) {
@@ -114,7 +114,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : frog ? frogEntries() : bolt ? lightningEntries(selected) : entries(selected)) {
+        for (Entry e : frog ? frogEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -174,13 +174,47 @@ public final class SpellsScreen extends Screen {
      * Magias do rel\u00e2mpago: descri\u00e7\u00e3o e como usar. Os n\u00fameros (custo, dano, recarga) entram quando cada magia
      * ficar pronta; por enquanto o menu avisa que ela chega na pr\u00f3xima etapa.
      */
-    private static List<Entry> frogEntries() {
+    private static List<Entry> frogEntries(int spell) {
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
-        list.add(new Entry(null, t("spell.chrono_bubble.frog_hex.desc")));
-        list.add(new Entry(t("menu.chrono_bubble.key"), t("spell.chrono_bubble.frog_hex.normal_n", n(Config.HEX_RANGE), n(Config.HEX_MOB_SECONDS),
-                n(Config.HEX_PLAYER_SECONDS), n(Config.HEX_MANA), sec(Config.HEX_COOLDOWN))));
-        list.add(new Entry(t("menu.chrono_bubble.frog_form"), t("menu.chrono_bubble.frog_form_text")));
-        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.transmutation_soon")));
+        switch (spell) {
+            case 1 -> {
+                list.add(new Entry(null, t("spell.chrono_bubble.disguise.desc")));
+                list.add(new Entry(key, t("spell.chrono_bubble.disguise.normal_n", n(Config.HEX_RANGE), n(Config.DISGUISE_SECONDS),
+                        n(Config.DISGUISE_MANA), sec(Config.DISGUISE_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.disguise.shift_n")));
+                list.add(new Entry(alt, t("spell.chrono_bubble.disguise.alt_n")));
+                list.add(new Entry(t("menu.chrono_bubble.disguise_powers"), t("menu.chrono_bubble.disguise_powers_text")));
+            }
+            case 2 -> {
+                list.add(new Entry(null, t("spell.chrono_bubble.size.desc")));
+                list.add(new Entry(key, t("spell.chrono_bubble.size.normal_n", n(Config.SIZE_SECONDS), n(Config.SIZE_MANA), sec(Config.SIZE_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.size.shift_n", n(Config.SIZE_SECONDS), n(Config.SIZE_MANA))));
+                list.add(new Entry(alt, t("spell.chrono_bubble.size.alt_n", n(Config.SHRINK_SECONDS), n(Config.SHRINK_MANA))));
+            }
+            case 3 -> {
+                list.add(new Entry(null, t("spell.chrono_bubble.alchemy.desc")));
+                list.add(new Entry(key, t("spell.chrono_bubble.alchemy.normal_n", n(Config.ALCHEMY_RADIUS), n(Config.ALCHEMY_SECONDS),
+                        n(Config.ALCHEMY_MANA), sec(Config.ALCHEMY_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.alchemy.shift_n", n(Config.BRIDGE_LENGTH), n(Config.BRIDGE_MANA))));
+                list.add(new Entry(alt, t("spell.chrono_bubble.alchemy.alt_n", n(Config.WALL_MANA))));
+                list.add(new Entry(t("menu.chrono_bubble.alchemy_rules"), t("menu.chrono_bubble.alchemy_rules_text")));
+            }
+            case 4 -> {
+                list.add(new Entry(null, t("spell.chrono_bubble.matter_golem.desc")));
+                list.add(new Entry(key, t("spell.chrono_bubble.matter_golem.normal_n", n(Config.GOLEM_SECONDS), n(Config.GOLEM_MANA),
+                        sec(Config.GOLEM_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.matter_golem.shift_n")));
+                list.add(new Entry(alt, t("spell.chrono_bubble.matter_golem.alt_n")));
+                list.add(new Entry(t("menu.chrono_bubble.golem_kinds"), t("menu.chrono_bubble.golem_kinds_text")));
+            }
+            default -> {
+                list.add(new Entry(null, t("spell.chrono_bubble.frog_hex.desc")));
+                list.add(new Entry(key, t("spell.chrono_bubble.frog_hex.normal_n", n(Config.HEX_RANGE), n(Config.HEX_MOB_SECONDS),
+                        n(Config.HEX_PLAYER_SECONDS), n(Config.HEX_MANA), sec(Config.HEX_COOLDOWN))));
+                list.add(new Entry(t("menu.chrono_bubble.frog_form"), t("menu.chrono_bubble.frog_form_text")));
+            }
+        }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_transmutation",
                 fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())))));
         return list;

@@ -65,7 +65,7 @@ Teste (operador): `/chronobubble awaken lightning [jogador]` ou `/chronobubble a
 
 ## Grimório da Transmutação
 
-A terceira magia (só usa mana). Por enquanto tem uma magia, no slot 1:
+A terceira magia (só usa mana), com cinco magias:
 
 - **Feitiço do Sapo:** um feixe de bolhas e brilho de bruxa no alvo da mira (até 20 blocos, 30 de mana, recarga de
   10 s) que o transforma em **sapo**:
@@ -74,9 +74,29 @@ A terceira magia (só usa mana). Por enquanto tem uma magia, no slot 1:
   - **jogadores** ficam 10 s em **Forma de Sapo**: encolhem, ficam lentos, pulam alto e todo mundo os vê como sapo;
     não atacam, não quebram blocos, não usam itens nem lançam magias. Leite desfaz. Respeita o PvP do servidor;
   - chefes (Wither, Dragão, Warden) são imunes.
+- **Disfarce (slot 2):** copia o mob na mira (35 de mana, 30 s, recarga de 20 s). Todos te veem como ele, você fica do
+  tamanho dele e ganha os poderes dele: aranha escala paredes, voadores sobem segurando o pulo e caem devagar, bichos
+  da água respiram e nadam rápido, cavalos e lobos correm, coelhos e slimes pulam alto. Disfarçado de monstro, os
+  monstros não te atacam. **Shift:** habilidade especial (enderman teleporta até 16 blocos; creeper explode sem quebrar
+  blocos e o disfarce acaba). **Alt:** desfaz. Leite também desfaz.
+- **Tamanho (slot 3):** **gigante** por 30 s (dobra de tamanho, mais alcance e dano, sobe blocos sem pular, aguenta
+  quedas, um pouco mais lento; 25 de mana). **Shift:** **minúsculo** (passa por buracos de 1 bloco, mais rápido).
+  **Alt:** **encolhe o alvo** na mira por 15 s (fica pequeno e bate 70% mais fraco; 30 de mana; chefes imunes,
+  respeita o PvP).
+- **Alquimia (slot 4):** tudo o que ela muda volta sozinho em 20 s (e também quando o servidor desliga). A tecla
+  transmuta os blocos num raio de 2 em volta da mira: terra, pedra e outros blocos sólidos viram vidro, água vira gelo
+  e lava vira obsidiana (30 de mana). **Shift:** ponte de folhas de 16 blocos, que sobe ou desce conforme o olhar
+  (20 de mana). **Alt:** muralha de tijolos de pedra 5×3 à frente (25 de mana). Quebrar um bloco transmutado só devolve
+  o original (sem farmar); baús e blocos muito duros não mudam.
+- **Golem de Matéria (slot 5):** o bloco na mira vira um aliado por 60 s (50 de mana, recarga de 30 s). Ferro vira
+  golem de ferro, neve vira golem de neve, abóbora vira **espantalho** (os monstros em volta largam os jogadores e vão
+  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, com o bloco na cabeça e vida e
+  força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
+  no fim (ou se morrerem) voltam a ser o bloco, sem drops. **Shift:** chama os aliados. **Alt:** desfaz os aliados.
 - O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
-- Config sincronizada: `transmutation.frog_*`. Teste (operador): `/chronobubble awaken transmutation` e
-  `/chronobubble frog <alvos>`.
+- Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,
+  `wall_mana` e `golem_*`. Teste (operador): `/chronobubble awaken transmutation`, `/chronobubble frog <alvos>` e
+  `/chronobubble golem <posição>`.
 
 ## Swallowtail e Ressurreição do Tempo
 

@@ -44,6 +44,14 @@ final class GrimoireEvents {
                                     c.getSource().sendSuccess(() -> Component.translatable("msg.chrono_bubble.cmd_frog", count), true);
                                     return count;
                                 })))
+                .then(Commands.literal("golem")                                 // teste: o bloco na posição vira aliado
+                        .then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                .executes(c -> {
+                                    var pos = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(c, "pos");
+                                    boolean ok = MatterGolem.animate(c.getSource().getLevel(), pos, c.getSource().getPlayer());
+                                    c.getSource().sendSuccess(() -> Component.translatable(ok ? "msg.chrono_bubble.cmd_golem" : "msg.chrono_bubble.golem_cannot"), true);
+                                    return ok ? 1 : 0;
+                                })))
                 .then(Commands.literal("forget")
                         .executes(c -> setAwakened(c, c.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("player", EntityArgument.player())

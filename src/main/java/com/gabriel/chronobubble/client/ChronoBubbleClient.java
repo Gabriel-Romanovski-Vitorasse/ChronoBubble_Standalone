@@ -113,6 +113,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
+            e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
@@ -133,6 +134,7 @@ public final class ChronoBubbleClient {
             CombatBar.beforeTick(mc, castMode(mc));
             GrimoireRenderer.tick(mc);
             ClientAuras.tick(mc);
+            ClientFrogs.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();

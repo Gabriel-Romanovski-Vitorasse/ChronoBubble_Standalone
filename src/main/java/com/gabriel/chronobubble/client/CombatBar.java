@@ -88,9 +88,8 @@ public final class CombatBar {
     private static final Identifier[] ICONS = new Identifier[5];
     private static final Identifier[] LIGHTNING_ICONS = new Identifier[5];
     private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
-    /** Transmuta\u00e7\u00e3o: s\u00f3 o Feiti\u00e7o do Sapo por enquanto (slot 1). */
-    private static final int[] FROG_ONLY = { 0, -1, -1, -1, -1 };
-    private static final Identifier FROG_ICON = ChronoBubble.id("textures/gui/spell_frog_hex.png");
+    /** Transmuta\u00e7\u00e3o: Feiti\u00e7o do Sapo, Disfarce, Tamanho, Alquimia e Golem de Mat\u00e9ria. */
+    static final String[] TRANSMUTATION_NAMES = { "frog_hex", "disguise", "size", "alchemy", "matter_golem" };
 
     static {
         for (int i = 0; i < ICONS.length; i++) {
@@ -102,13 +101,15 @@ public final class CombatBar {
     /** \u00cdcone de uma magia da magia do jogador (tempo ou rel\u00e2mpago). */
     static Identifier icon(int spell) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return FROG_ICON;
+        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) {
+            return ChronoBubble.id("textures/gui/spell_" + TRANSMUTATION_NAMES[Math.min(spell, TRANSMUTATION_NAMES.length - 1)] + ".png");
+        }
         return mc.player != null && TimeMagic.lightning(mc.player) ? LIGHTNING_ICONS[spell] : ICONS[spell];
     }
 
     /** Magia de cada slot: a ordem da config (tempo) ou a ordem fixa (rel\u00e2mpago). */
     static int[] slots(Minecraft mc) {
-        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return FROG_ONLY;
+        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return IN_ORDER;
         return mc.player != null && TimeMagic.lightning(mc.player) ? IN_ORDER : CombatSlots.resolve(Config.COMBAT_SLOTS.get());
     }
 
