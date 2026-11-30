@@ -76,6 +76,8 @@ public final class ChronoBubbleClient {
                 {
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
                     e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
+                    // golem de ferro: o Golem de Mat\u00e9ria pequeno sai com a textura do bloco de que foi feito
+                    e.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, MatterGolemRenderer::new);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {

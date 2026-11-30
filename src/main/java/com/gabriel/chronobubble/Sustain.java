@@ -100,7 +100,7 @@ public final class Sustain {
             TimeSteal.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
-        double r = Config.GRIGORA_RADIUS.get();
+        double r = Config.GRIGORA_RADIUS.get() + (TimeMagic.fullSet(p) ? 2.0D : 0.0D);   // conjunto do Rei Mago: raio maior
         List<LivingEntity> hit = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(p) <= r * r);
         if (hit.isEmpty()) {

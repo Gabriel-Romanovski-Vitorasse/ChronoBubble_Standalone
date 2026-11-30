@@ -94,8 +94,8 @@ A terceira magia (só usa mana), com cinco magias:
   o original (sem farmar); baús e blocos muito duros não mudam.
 - **Golem de Matéria (slot 5):** o bloco na mira vira um aliado por 60 s (50 de mana, recarga de 30 s). Ferro vira
   golem de ferro, neve vira golem de neve, abóbora vira **espantalho** (os monstros em volta largam os jogadores e vão
-  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, com o bloco na cabeça e vida e
-  força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
+  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, pintado com a textura do bloco (o
+  desenho do golem de ferro com a cor de pedra, terra, obsidiana...), com vida e força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
   no fim (ou se morrerem) voltam a ser o bloco, sem drops. **Shift:** chama os aliados. **Alt:** desfaz os aliados.
 - O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
 - Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,
@@ -169,14 +169,18 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 ## Conjunto do Rei Mago
 
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
-branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Os bônus só valem para quem já despertou a magia do tempo.
+branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Bônus |
-|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x mais rápido |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima, +50% de regeneração |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação |
+|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x | Disfarce e Tamanho duram o dobro |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Forma de Luz dura o dobro | + imune a virar sapo e a ser encolhido |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas | magias gastam 25% menos mana |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe | + golens duram 50% mais |
+
+**Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
+metade da mana; Luz — as asas e a auréola de luz ficam sempre visíveis; Transmutação — um bloco igual ao lado do
+escolhido também vira golem. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no

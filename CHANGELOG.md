@@ -2,6 +2,14 @@
 
 ## 2.0.0 (não lançado)
 
+- **Conjunto do Rei Mago para todas as magias:** cada peça tem um bônus para cada magia (Tempo como antes; Relâmpago,
+  Luz e Transmutação com bônus próprios), a mana extra do Manto e as Botas sem queda valem para todas, e o conjunto
+  completo dá um bônus extra por magia. A descrição das peças lista tudo. Config: `wizard_king.robe_shock_damage`.
+
+- **Golem de Matéria com a textura do bloco:** o golem pequeno não leva mais o bloco na cabeça; ele sai pintado com a
+  textura do bloco de que foi feito (montada no cliente a partir do golem de ferro, mantendo luz e sombra, olhos e
+  trepadeiras).
+
 - **Torre dos Grimórios nova:** octogonal e bem maior (15×15, ~68 de altura), com fundação no chão (sem flutuar nem
   ficar enterrada), quatro níveis (entrada, biblioteca com baú, estudo e salão do altar com tablado, runas e cristais),
   varanda, telhado em cone e agulha luminosa. Corrigidos: vidraças apareciam como postes soltos (agora já vêm ligadas)

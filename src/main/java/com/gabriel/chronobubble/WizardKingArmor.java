@@ -17,17 +17,33 @@ public class WizardKingArmor extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-        if (stack.is(ChronoBubble.WIZARD_KING_STAR.get())) {
-            builder.accept(Component.translatable("item.chrono_bubble.wizard_king_star.desc", Config.STAR_TIME_REGEN.get()).withStyle(ChatFormatting.AQUA));
-        } else if (stack.is(ChronoBubble.WIZARD_KING_BOOTS.get())) {
-            builder.accept(Component.translatable("item.chrono_bubble.wizard_king_boots.desc").withStyle(ChatFormatting.AQUA));
-        } else if (stack.is(ChronoBubble.WIZARD_KING_ROBE.get())) {
-            builder.accept(Component.translatable("item.chrono_bubble.wizard_king_robe.desc",
-                    Math.round(Config.ROBE_MANA_BONUS.get()), Math.round(Config.ROBE_REGEN_BONUS.get() * 100.0D)).withStyle(ChatFormatting.AQUA));
-        } else {
-            builder.accept(Component.translatable("item.chrono_bubble.wizard_king_leggings.desc",
-                    Math.round(Config.LEGS_TIME_DISCOUNT.get() * 100.0D)).withStyle(ChatFormatting.AQUA));
+        String piece = stack.is(ChronoBubble.WIZARD_KING_STAR.get()) ? "star" : stack.is(ChronoBubble.WIZARD_KING_ROBE.get()) ? "robe"
+                : stack.is(ChronoBubble.WIZARD_KING_BOOTS.get()) ? "boots" : "leggings";
+        String k = "item.chrono_bubble.wizard_king_" + piece + ".";
+        // o que vale para todas as magias
+        if (piece.equals("robe")) {
+            builder.accept(Component.translatable(k + "all", Math.round(Config.ROBE_MANA_BONUS.get()), Math.round(Config.ROBE_REGEN_BONUS.get() * 100.0D))
+                    .withStyle(ChatFormatting.AQUA));
+        } else if (piece.equals("boots")) {
+            builder.accept(Component.translatable(k + "all").withStyle(ChatFormatting.AQUA));
         }
+        // o b\u00f4nus de cada magia, com a cor dela
+        int discount = (int) Math.round(Config.LEGS_TIME_DISCOUNT.get() * 100.0D);
+        Object arg = switch (piece) {
+            case "star" -> Config.STAR_TIME_REGEN.get();
+            case "leggings" -> discount;
+            case "robe" -> Config.ROBE_SHOCK_DAMAGE.get();
+            default -> "";
+        };
+        builder.accept(Component.translatable(k + "time", arg).withStyle(ChatFormatting.DARK_AQUA));
+        builder.accept(Component.translatable(k + "lightning", arg).withStyle(ChatFormatting.YELLOW));
+        builder.accept(Component.translatable(k + "light", arg).withStyle(ChatFormatting.GOLD));
+        builder.accept(Component.translatable(k + "transmutation", arg).withStyle(ChatFormatting.GREEN));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set").withStyle(ChatFormatting.LIGHT_PURPLE));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_time").withStyle(ChatFormatting.DARK_AQUA));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_lightning").withStyle(ChatFormatting.YELLOW));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_light").withStyle(ChatFormatting.GOLD));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_transmutation").withStyle(ChatFormatting.GREEN));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.needs_magic").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -6,8 +6,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -58,7 +56,7 @@ import java.util.UUID;
  *   <li>bloco de ferro → golem de ferro; bloco de neve → golem de neve;</li>
  *   <li>abóbora → espantalho: os monstros perto dele largam os jogadores e vão até ele;</li>
  *   <li>qualquer outro bloco sólido → um golem pequeno daquele material (vida e força conforme a dureza do bloco),
- *   com o bloco na cabeça.</li>
+ *   pintado com a textura do bloco.</li>
  * </ul>
  * O aliado segue o dono, ataca quem o dono atacar e quem atacar o dono, e nunca ataca jogadores. Quando o tempo acaba
  * (ou ele morre), volta a ser o bloco onde está, sem drops. Shift chama os seus golems; Alt desfaz todos agora.
@@ -131,6 +129,16 @@ public final class MatterGolem {
         }
         if (!TransmutationMagic.pay(p, TransmutationMagic.GOLEM, Config.GOLEM_MANA.get(), Config.GOLEM_COOLDOWN.get())) return;
         if (animate(level, pos, p)) TransmutationMagic.bar(p, ChatFormatting.LIGHT_PURPLE, "golem_made", state.getBlock().getName());
+        if (TimeMagic.fullSet(p)) {                                           // conjunto do Rei Mago: um bloco igual ao lado tamb\u00e9m
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+                BlockPos other = pos.relative(dir);
+                if (level.getBlockState(other).is(state.getBlock()) && p.mayInteract(level, other)
+                        && !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, other, level.getBlockState(other), p)).isCanceled()
+                        && animate(level, other, p)) {
+                    break;
+                }
+            }
+        }
     }
 
     /** Dá vida ao bloco em {@code pos} (usado pela magia e pelo comando de teste). */
@@ -140,14 +148,14 @@ public final class MatterGolem {
         Entity ally = create(level, state, state.getDestroySpeed(level, pos));
         if (ally == null) return false;
         CompoundTag data = ally.getPersistentData();
-        data.putLong(UNTIL, level.getGameTime() + Config.GOLEM_SECONDS.get() * 20L);
+        long seconds = Math.round(Config.GOLEM_SECONDS.get() * (owner != null && TimeMagic.boots(owner) ? 1.5D : 1.0D));   // Botas: +50%
+        data.putLong(UNTIL, level.getGameTime() + seconds * 20L);
         data.put(BLOCK, NbtUtils.writeBlockState(state));
         data.putLong(ORIGIN, pos.asLong());
         data.putString(OWNER, owner == null ? "" : owner.getStringUUID());
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         ally.snapTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, owner == null ? 0.0F : owner.getYRot() + 180.0F, 0.0F);
         level.addFreshEntity(ally);
-        if (ally instanceof IronGolem golem && golem.getAttributeBaseValue(Attributes.SCALE) < 1.0D) crown(level, golem, state);
         burst(level, ally, state);
         return true;
     }
@@ -181,6 +189,8 @@ public final class MatterGolem {
         setBase(golem, Attributes.MOVEMENT_SPEED, 0.3D);
         golem.setHealth((float) health);
         golem.setCustomName(Component.translatable("entity.chrono_bubble.matter_golem", state.getBlock().getName()));
+        // o cliente pinta o golem com a textura do bloco
+        golem.setData(ChronoBubble.MATTER_BLOCK, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         return golem;
     }
 
@@ -204,30 +214,6 @@ public final class MatterGolem {
         stand.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.WHEAT));
         stand.setCustomName(Component.translatable("entity.chrono_bubble.scarecrow"));
         return stand;
-    }
-
-    /** O bloco de verdade montado na cabeça do golem pequeno (só visual). */
-    private static void crown(ServerLevel level, IronGolem golem, BlockState state) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", "minecraft:block_display");
-        tag.put("block_state", NbtUtils.writeBlockState(state));
-        CompoundTag t = new CompoundTag();
-        t.put("translation", floats(-0.3F, -0.15F, -0.3F));
-        t.put("left_rotation", floats(0.0F, 0.0F, 0.0F, 1.0F));
-        t.put("scale", floats(0.6F, 0.6F, 0.6F));
-        t.put("right_rotation", floats(0.0F, 0.0F, 0.0F, 1.0F));
-        tag.put("transformation", t);
-        Entity display = EntityType.loadEntityRecursive(tag, level, new EntitySpawnRequest(EntitySpawnReason.MOB_SUMMONED, true), x -> x);
-        if (display == null) return;
-        display.snapTo(golem.getX(), golem.getY(), golem.getZ(), 0.0F, 0.0F);
-        level.addFreshEntity(display);
-        display.startRiding(golem, true, false);
-    }
-
-    private static ListTag floats(float... values) {
-        ListTag list = new ListTag();
-        for (float v : values) list.add(FloatTag.valueOf(v));
-        return list;
     }
 
     // ---------- comportamento ----------
