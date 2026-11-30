@@ -36,13 +36,13 @@ final class GrimoireRenderer {
     private static final Identifier EMBLEM_TEX = ChronoBubble.id("textures/effect/grimoire_emblem.png");
     private static final RenderType PAGES_TYPE = RenderTypes.entityCutout(PAGES_TEX);
     private static final RenderType HALO_TYPE = RenderTypes.entityTranslucentEmissive(PAGES_TEX);
-    private static final Identifier BOOK_TEX = ChronoBubble.id("textures/effect/lightning_book.png");
+    private static final Identifier BOOK_TEX = ChronoBubble.id("textures/entity/lightning_grimoire_book.png");
     private static final RenderType BOOK_TYPE = RenderTypes.entityCutout(BOOK_TEX);
     private static final RenderType BOOK_HALO = RenderTypes.entityTranslucentEmissive(BOOK_TEX);
-    /** Livro do rel\u00e2mpago aberto (em blocos): largura de cada metade, altura e quanto as capas se abrem. */
-    private static final float BOOK_W = 0.24F, BOOK_H = 0.34F, BOOK_OPEN = 22.0F;
-    /** Uma p\u00e1gina vira a cada {@code FLIP_EVERY} ticks e leva {@code FLIP_TICKS} para passar. */
-    private static final float FLIP_EVERY = 40.0F, FLIP_TICKS = 14.0F;
+    /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
+    private static net.minecraft.client.model.object.book.BookModel bookModel;
+    /** Tamanho do livro do rel\u00e2mpago e qu\u00e3o r\u00e1pido as p\u00e1ginas viram. */
+    private static final float BOOK_SCALE = 1.5F, FLIP_SPEED = 0.03F;
     private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucentEmissive(EMBLEM_TEX);
 
     /** Tick do mundo em que o jogador local despertou a magia (para a montagem), ou -1. */
@@ -124,18 +124,23 @@ final class GrimoireRenderer {
                 stack.rotate(Axis.YP.rotationDegrees(time * SPIN));                        // gira devagar
             }
             if (bolt) {
-                // rel\u00e2mpago: um livro ABERTO (como na refer\u00eancia), parado de frente, virando uma p\u00e1gina de cada vez,
-                // com brilho ciano pulsando
+                // rel\u00e2mpago: o livro de capa dura do jogo (como o da mesa de encantamento) com a nossa textura, aberto,
+                // com as p\u00e1ginas viradas para o mago (e um pouco para tr\u00e1s, para a c\u00e2mera ver), virando sozinhas
                 float grow = n / (float) PAGES;
                 float pulse = 0.75F + 0.25F * (float) Math.abs(Math.sin(time * 0.35D));
-                int haloA = Math.min(255, (int) (100 * pulse));
-                float flip = flipAngle(time);
-                stack.rotate(Axis.YP.rotationDegrees(-25.0F));                              // um pouco virado para fora
-                stack.rotate(Axis.XP.rotationDegrees(-28.0F));                              // p\u00e1ginas olhando um pouco para cima
-                stack.rotate(Axis.ZP.rotationDegrees(4.0F * (float) Math.sin(time * 0.05D)));
-                stack.scale(grow, grow, grow);
-                out.submitCustomGeometry(stack, BOOK_TYPE, (pose, b) -> drawOpenBook(pose, b, 1.0F, 255, 255, 255, 255, flip));
-                out.submitCustomGeometry(stack, BOOK_HALO, (pose, b) -> drawOpenBook(pose, b, 1.12F, 110, 235, 255, haloA, Float.NaN));
+                boolean rightSide = Config.GRIMOIRE_SIDE.get() < 0.0D;
+                stack.rotate(Axis.YP.rotationDegrees(rightSide ? 27.0F : 153.0F));      // p\u00e1ginas para o mago
+                stack.rotate(Axis.ZP.rotationDegrees(18.0F + 3.0F * (float) Math.sin(time * 0.05D)));   // um pouco para cima
+                stack.scale(BOOK_SCALE * grow, BOOK_SCALE * grow, BOOK_SCALE * grow);
+                net.minecraft.client.model.object.book.BookModel model = book(mc);
+                float f = time * FLIP_SPEED;
+                var state = net.minecraft.client.model.object.book.BookModel.State.forAnimation(time, flip(f + 0.25F), flip(f + 0.75F), 1.0F);
+                out.submitModel(model, state, stack, BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1, null, 0);
+                stack.scale(1.08F, 1.08F, 1.08F);                                         // brilho ciano em volta
+                int glow = ((int) (90 * pulse) << 24) | 0x6EEBFF;
+                out.submitModel(model, state, stack, BOOK_HALO, BubbleRenderer.FULL_BRIGHT,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, glow, null, 0);
                 stack.popPose();
                 continue;
             }
@@ -176,61 +181,17 @@ final class GrimoireRenderer {
         }
     }
 
-    /** \u00c2ngulo da p\u00e1gina que est\u00e1 virando (da direita para a esquerda), ou NaN quando nenhuma est\u00e1 virando. */
-    private static float flipAngle(float time) {
-        float t = (time % FLIP_EVERY) / FLIP_TICKS;
-        if (t >= 1.0F) return Float.NaN;
-        float e = t * t * (3.0F - 2.0F * t);                                     // suave no come\u00e7o e no fim
-        // de -abertura (direita) at\u00e9 -(180 - abertura) (= esquerda), passando por -90: a p\u00e1gina passa pela frente (+z)
-        return -BOOK_OPEN - e * (180.0F - 2.0F * BOOK_OPEN);
+    /** Quanto uma p\u00e1gina j\u00e1 virou (0 a 1), como na mesa de encantamento. */
+    private static float flip(float f) {
+        return Mth.clamp((f - (float) Math.floor(f)) * 1.6F - 0.3F, 0.0F, 1.0F);
     }
 
-    /**
-     * Livro aberto, com a lombada no eixo vertical (x = 0) e as duas metades abertas para +z (quem olha de frente v\u00ea as
-     * p\u00e1ginas). Cada metade: a capa por fora e a p\u00e1gina aberta por dentro. {@code flip}: \u00e2ngulo da p\u00e1gina virando
-     * (NaN = nenhuma). Textura 64x64: frente (0..24, 0..32), tr\u00e1s (24..48, 0..32), p\u00e1gina (24..48, 32..64).
-     */
-    private static void drawOpenBook(PoseStack.Pose pose, VertexConsumer b, float scale, int r, int g, int bl, int a, float flip) {
-        float px = 1.0F / 64.0F;
-        float w = BOOK_W * scale, h = BOOK_H * 0.5F * scale;
-        // metade direita (\u00e2ngulo -abertura) e esquerda (180 + abertura)
-        half(b, pose, -BOOK_OPEN, w, h, 0.0F, 0.0F, 24 * px, 32 * px, r, g, bl, a);
-        half(b, pose, 180.0F + BOOK_OPEN, w, h, 0.0F, 24 * px, 48 * px, 32 * px, r, g, bl, a);
-        float lift = 0.012F * scale;                                             // as p\u00e1ginas ficam um pouco acima das capas
-        page(b, pose, -BOOK_OPEN, w * 0.96F, h * 0.94F, lift, r, g, bl, a, px);
-        page(b, pose, 180.0F + BOOK_OPEN, w * 0.96F, h * 0.94F, lift, r, g, bl, a, px);
-        if (!Float.isNaN(flip)) page(b, pose, flip, w * 0.95F, h * 0.93F, lift * 2.0F, r, g, bl, a, px);
-    }
-
-    /** Capa de uma metade: ret\u00e2ngulo da lombada at\u00e9 a borda, na dire\u00e7\u00e3o {@code deg} (em volta do eixo vertical). */
-    private static void half(VertexConsumer b, PoseStack.Pose pose, float deg, float w, float h, float lift,
-                             float u0, float u1, float v1, int r, int g, int bl, int a) {
-        double rad = Math.toRadians(deg);
-        float dx = (float) Math.cos(rad) * w, dz = (float) -Math.sin(rad) * w;
-        float nx = (float) Math.sin(rad), nz = (float) Math.cos(rad);
-        boolean left = Math.cos(rad) < 0.0D;
-        float ua = left ? u1 : u0, ub = left ? u0 : u1;                         // a capa de tr\u00e1s \u00e9 vista espelhada
-        quad(b, pose, 0, -h, 0, dx, -h, dz, dx, h, dz, 0, h, 0, ua, v1, ub, 0, r, g, bl, a, -nx, 0, -nz);
-    }
-
-    /** P\u00e1gina aberta numa dire\u00e7\u00e3o, levantada {@code lift} na dire\u00e7\u00e3o de quem olha (+z). */
-    private static void page(VertexConsumer b, PoseStack.Pose pose, float deg, float w, float h, float lift,
-                             int r, int g, int bl, int a, float px) {
-        double rad = Math.toRadians(deg);
-        float dx = (float) Math.cos(rad) * w, dz = (float) -Math.sin(rad) * w;
-        boolean left = Math.cos(rad) < 0.0D;
-        float ua = left ? 48 * px : 24 * px, ub = left ? 24 * px : 48 * px;
-        quad(b, pose, 0, -h, lift, dx, -h, dz + lift, dx, h, dz + lift, 0, h, lift, ua, 64 * px, ub, 32 * px, r, g, bl, a, 0, 0, 1);
-    }
-
-    /** Um quadril\u00e1tero com a textura de (u0, v0) [embaixo \u00e0 esquerda] a (u1, v1) [em cima \u00e0 direita]. */
-    private static void quad(VertexConsumer b, PoseStack.Pose pose, float x0, float y0, float z0, float x1, float y1, float z1,
-                             float x2, float y2, float z2, float x3, float y3, float z3, float u0, float v0, float u1, float v1,
-                             int r, int g, int bl, int a, float nx, float ny, float nz) {
-        vertex(b, pose, x0, y0, z0, u0, v0, r, g, bl, a, nx, ny, nz);
-        vertex(b, pose, x1, y1, z1, u1, v0, r, g, bl, a, nx, ny, nz);
-        vertex(b, pose, x2, y2, z2, u1, v1, r, g, bl, a, nx, ny, nz);
-        vertex(b, pose, x3, y3, z3, u0, v1, r, g, bl, a, nx, ny, nz);
+    private static net.minecraft.client.model.object.book.BookModel book(Minecraft mc) {
+        if (bookModel == null) {
+            bookModel = new net.minecraft.client.model.object.book.BookModel(
+                    mc.getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.BOOK));
+        }
+        return bookModel;
     }
 
     /** Estrela brilhante no centro do topo do cilindro. */
