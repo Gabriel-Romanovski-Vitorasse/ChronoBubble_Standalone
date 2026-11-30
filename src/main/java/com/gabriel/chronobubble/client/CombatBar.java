@@ -90,9 +90,9 @@ public final class CombatBar {
     private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
     /** Transmuta\u00e7\u00e3o: Feiti\u00e7o do Sapo, Disfarce, Tamanho, Alquimia e Golem de Mat\u00e9ria. */
     static final String[] TRANSMUTATION_NAMES = { "frog_hex", "disguise", "size", "alchemy", "matter_golem" };
-    /** Luz: quantas magias j\u00e1 est\u00e3o prontas (Flecha e Passo; as outras chegam nas pr\u00f3ximas etapas). */
-    static final int LIGHT_READY = 2;
-    private static final int[] LIGHT_SLOTS = { 0, 1, -1, -1, -1 };
+    /** Luz: quantas magias j\u00e1 est\u00e3o prontas. */
+    static final int LIGHT_READY = 5;
+    private static final int[] LIGHT_SLOTS = { 0, 1, 2, 3, 4 };
 
     static {
         for (int i = 0; i < ICONS.length; i++) {

@@ -2,6 +2,8 @@
 
 Uso (na raiz do repositório): python3 tools/textures/make_light_icons.py
 Flecha de Luz: um feixe dourado na diagonal com ponta de flecha. Passo de Luz: uma silhueta com rastro de luz.
+Espadas do Julgamento: três espadas em leque. Luz Curativa: uma cruz com brilho. Clarão: um sol estourando.
+Também a espada de luz que voa (textures/item/light_sword.png).
 Desenha grande e reduz, com um brilho dourado em volta.
 """
 from PIL import Image, ImageDraw, ImageFilter
@@ -46,3 +48,51 @@ finish(im).save(OUT % "light_step")
 
 # efeito Reflexo de Luz: o ícone do passo em 18x18
 Image.open(OUT % "light_step").resize((18, 18), Image.LANCZOS).save(EFFECT % "light_reflex")
+
+
+def sword(d, x0, y0, x1, y1, w):
+    """Uma espada de luz de (x0, y0) (cabo) a (x1, y1) (ponta)."""
+    d.line([(x0, y0), (x1, y1)], fill=GOLD + (255,), width=w * 2)
+    d.line([(x0, y0), (x1, y1)], fill=WHITE + (255,), width=w)
+    mx, my = x0 + (x1 - x0) * 0.22, y0 + (y1 - y0) * 0.22                  # guarda
+    nx, ny = -(y1 - y0), (x1 - x0)
+    n = (nx * nx + ny * ny) ** 0.5
+    nx, ny = nx / n * w * 2.5, ny / n * w * 2.5
+    d.line([(mx - nx, my - ny), (mx + nx, my + ny)], fill=GOLD_D + (255,), width=w)
+
+
+# Espadas do Julgamento
+im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+d = ImageDraw.Draw(im)
+sword(d, W * 0.5, W * 0.95, W * 0.5, W * 0.08, K)
+sword(d, W * 0.3, W * 0.92, W * 0.12, W * 0.2, K)
+sword(d, W * 0.7, W * 0.92, W * 0.88, W * 0.2, K)
+finish(im).save(OUT % "judgment_swords")
+
+# Luz Curativa
+im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+d = ImageDraw.Draw(im)
+d.rectangle([W * 0.38, W * 0.12, W * 0.62, W * 0.88], fill=WHITE + (255,), outline=GOLD + (255,), width=K)
+d.rectangle([W * 0.12, W * 0.38, W * 0.88, W * 0.62], fill=WHITE + (255,), outline=GOLD + (255,), width=K)
+d.rectangle([W * 0.39, W * 0.39, W * 0.61, W * 0.61], fill=WHITE + (255,))
+d.ellipse([W * 0.44, W * 0.44, W * 0.56, W * 0.56], fill=(140, 230, 120, 255))
+finish(im).save(OUT % "healing_light")
+
+# Clarão
+im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+d = ImageDraw.Draw(im)
+import math
+for i in range(12):
+    a = i * math.pi / 6
+    r0, r1 = W * 0.22, W * (0.46 if i % 2 == 0 else 0.36)
+    d.line([(W / 2 + math.cos(a) * r0, W / 2 + math.sin(a) * r0), (W / 2 + math.cos(a) * r1, W / 2 + math.sin(a) * r1)],
+           fill=GOLD + (255,), width=K * 2)
+d.ellipse([W * 0.28, W * 0.28, W * 0.72, W * 0.72], fill=GOLD + (255,))
+d.ellipse([W * 0.34, W * 0.34, W * 0.66, W * 0.66], fill=WHITE + (255,))
+finish(im).save(OUT % "flash")
+
+# a espada de luz que voa (item só para o desenho): na diagonal, como as espadas do jogo
+im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+d = ImageDraw.Draw(im)
+sword(d, W * 0.12, W * 0.88, W * 0.9, W * 0.1, K)
+finish(im).save("src/main/resources/assets/chrono_bubble/textures/item/light_sword.png")

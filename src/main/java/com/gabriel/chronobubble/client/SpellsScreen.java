@@ -240,10 +240,23 @@ public final class SpellsScreen extends Screen {
                     n(Config.LIGHT_ARROW_MANA), sec(Config.LIGHT_ARROW_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.NEEDLE_DAMAGE), n(Config.NEEDLE_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.RAY_DAMAGE), n(Config.RAY_MANA), sec(Config.RAY_COOLDOWN))));
-        } else {
+        } else if (spell == com.gabriel.chronobubble.LightMagic.STEP) {
             list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_STEP_RANGE), n(Config.LIGHT_STEP_MANA), sec(Config.LIGHT_STEP_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.BEHIND_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.REFLEX_SECONDS), n(Config.REFLEX_DODGES), n(Config.REFLEX_MANA), sec(Config.REFLEX_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.LightMagic.SWORDS) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.SWORDS_COUNT), n(Config.SWORDS_RANGE), n(Config.SWORDS_DAMAGE),
+                    n(Config.SWORDS_SECONDS), n(Config.SWORDS_MANA), sec(Config.SWORDS_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.RAIN_COUNT), n(Config.SWORDS_DAMAGE), n(Config.RAIN_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.SHIELD_SECONDS), n(Config.SHIELD_MANA))));
+        } else if (spell == com.gabriel.chronobubble.LightMagic.HEAL) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.HEAL_AMOUNT), n(Config.HEAL_MANA), sec(Config.HEAL_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.HEAL_RADIUS), n(Config.HEAL_AROUND_AMOUNT), n(Config.HEAL_AROUND_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.HEAL_RADIUS), n(Config.PURIFY_DAMAGE), n(Config.PURIFY_MANA), sec(Config.PURIFY_COOLDOWN))));
+        } else {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.FLASH_MANA), sec(Config.FLASH_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_SECONDS), n(Config.ORB_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
         }
         list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.light_soon")));
         var p = minecraftPlayer();

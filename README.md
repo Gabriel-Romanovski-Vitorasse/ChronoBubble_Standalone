@@ -100,8 +100,8 @@ A terceira magia (só usa mana), com cinco magias:
 
 ## Grimório da Luz
 
-A quarta magia (só usa mana), ainda em construção: os slots 1 e 2 estão prontos; Espadas do Julgamento, Luz Curativa
-e Clarão (3 a 5), as asas e a auréola e as interações com a magia do tempo vêm nas próximas etapas.
+A quarta magia (só usa mana), com cinco magias. As asas e a auréola e as interações com a magia do tempo vêm na
+próxima etapa.
 
 - **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
   mostra o multiplicador atual numa barra dourada.
@@ -111,6 +111,17 @@ e Clarão (3 a 5), as asas e a auréola e as interações com a magia do tempo v
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
   do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
   desviados e você pisca para o lado (25 de mana, recarga de 10 s).
+- **Espadas do Julgamento (slot 3):** 3 espadas de luz giram à sua volta e disparam sozinhas, uma de cada vez, nos
+  inimigos até 16 blocos (6 de dano cada; 30 de mana). São projéteis de verdade. **Shift:** chuva de 8 espadas do céu
+  em volta da mira (45 de mana). **Alt:** as espadas viram um escudo giratório por 6 s que destrói os projéteis que
+  chegam perto (35 de mana).
+- **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
+  os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
+  aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
+- **Clarão (slot 5):** clarão num raio de 8: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por
+  4 s (30 de mana, recarga de 12 s). **Shift:** orbe de luz na mira que ilumina por 60 s e faz os mobs em volta
+  brilharem (15 de mana). **Alt:** só de dia e a céu aberto — depois de 1 s, um pilar de luz desce na mira, 16 de dano
+  num raio de 3 (80 de mana, recarga de 30 s).
 - O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
 - Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 

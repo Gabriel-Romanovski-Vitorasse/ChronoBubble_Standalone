@@ -37,10 +37,17 @@ import java.util.UUID;
  *   <li>Slot 2, <b>Passo de Luz</b>: teleporte até a mira (Shift: para as costas do alvo; Alt: Reflexo de Luz, desvia
  *   sozinho dos próximos golpes).</li>
  * </ul>
- * Os slots 3 a 5 (Espadas do Julgamento, Luz Curativa e Clarão) chegam na próxima etapa.
+ * <ul>
+ *   <li>Slot 3, <b>Espadas do Julgamento</b>: 3 espadas giram em volta e disparam sozinhas nos inimigos (Shift: chuva de
+ *   espadas na mira; Alt: as espadas viram um escudo que destrói projéteis).</li>
+ *   <li>Slot 4, <b>Luz Curativa</b>: cura você (Shift: cura quem está em volta; Alt: purifica efeitos ruins e queima
+ *   mortos-vivos).</li>
+ *   <li>Slot 5, <b>Clarão</b>: cega e atordoa em volta (Shift: orbe de luz que ilumina e revela; Alt, só de dia: pilar de
+ *   luz do céu na mira).</li>
+ * </ul>
  */
 public final class LightMagic {
-    public static final int ARROW = 0, STEP = 1;
+    public static final int ARROW = 0, STEP = 1, SWORDS = 2, HEAL = 3, FLASH = 4;
     /** Os nomes (ícones, textos) de cada slot. */
     public static final String[] NAMES = { "light_arrow", "light_step", "judgment_swords", "healing_light", "flash" };
 
@@ -48,6 +55,21 @@ public final class LightMagic {
     private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
     /** Feixes grossos carregando: jogador -> tick em que disparam. */
     private static final Map<UUID, Long> CHARGING = new HashMap<>();
+    /** Espadas em volta do jogador: quantas restam, at\u00e9 quando e se \u00e9 o escudo (Alt). */
+    private record Orbit(int left, long until, boolean shield, long nextShot) {
+    }
+
+    private static final Map<UUID, Orbit> ORBITS = new HashMap<>();
+
+    /** Orbes de luz (Shift do Clar\u00e3o) e pilares de luz carregando (Alt). */
+    private record Orb(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 at, long until) {
+    }
+
+    private record Pillar(UUID owner, Vec3 at, long fireAt) {
+    }
+
+    private static final List<Orb> ORBS = new ArrayList<>();
+    private static final List<Pillar> PILLARS = new ArrayList<>();
     /** Reflexo de Luz: quantos desvios ainda restam. */
     private static final Map<UUID, Integer> DODGES = new HashMap<>();
 
@@ -76,6 +98,20 @@ public final class LightMagic {
                 if (mode == Payloads.SHIFT) behind(p);
                 else if (mode == Payloads.ALT) reflex(p);
                 else step(p);
+            }
+            case SWORDS -> {
+                if (mode == Payloads.SHIFT) swordRain(p);
+                else swords(p, mode == Payloads.ALT);
+            }
+            case HEAL -> {
+                if (mode == Payloads.SHIFT) healAround(p);
+                else if (mode == Payloads.ALT) purify(p);
+                else healSelf(p);
+            }
+            case FLASH -> {
+                if (mode == Payloads.SHIFT) orb(p);
+                else if (mode == Payloads.ALT) pillar(p);
+                else flash(p);
             }
             default -> bar(p, ChatFormatting.GRAY, "light_soon");
         }
@@ -315,9 +351,283 @@ public final class LightMagic {
         }
     }
 
+    // ---------- Espadas do Julgamento ----------
+
+    /** Tecla: 3 espadas giram em volta e disparam sozinhas. Alt: viram um escudo giratório que destrói projéteis. */
+    private static void swords(ServerPlayer p, boolean shield) {
+        double mana = shield ? Config.SHIELD_MANA.get() : Config.SWORDS_MANA.get();
+        if (!pay(p, SWORDS, mana, Config.SWORDS_COOLDOWN.get())) return;
+        long now = p.level().getGameTime();
+        int seconds = shield ? Config.SHIELD_SECONDS.get() : Config.SWORDS_SECONDS.get();
+        ORBITS.put(p.getUUID(), new Orbit(Config.SWORDS_COUNT.get(), now + seconds * 20L, shield, now + 10));
+        sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.5F);
+        bar(p, ChatFormatting.GOLD, shield ? "light_shield" : "light_swords", Config.SWORDS_COUNT.get());
+    }
+
+    /** Onde cada espada est\u00e1 na volta em torno do jogador. */
+    private static Vec3 orbitPoint(ServerPlayer p, int i, int count, long time) {
+        double a = time * 0.2D + i * Math.PI * 2.0D / Math.max(1, count);
+        return p.position().add(Math.cos(a) * 1.3D, p.getBbHeight() * 0.65D, Math.sin(a) * 1.3D);
+    }
+
+    private static void orbitTick(ServerPlayer p, Orbit o, long now) {
+        ServerLevel level = (ServerLevel) p.level();
+        for (int i = 0; i < o.left(); i++) {
+            Vec3 at = orbitPoint(p, i, o.left(), now);
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.0D, 0.15D, 0.0D, 0.0D);
+        }
+        if (o.shield()) {
+            AABB box = p.getBoundingBox().inflate(3.0D);
+            for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box,
+                    e -> e.isAlive() && e.getOwner() != p)) {
+                level.sendParticles(ParticleTypes.WAX_OFF, proj.getX(), proj.getY(), proj.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.0D);
+                level.playSound(null, proj.getX(), proj.getY(), proj.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.6F);
+                proj.discard();
+            }
+            return;
+        }
+        if (now < o.nextShot()) return;
+        LivingEntity target = nearestEnemy(p, Config.SWORDS_RANGE.get());
+        if (target == null) return;
+        Vec3 from = orbitPoint(p, o.left() - 1, o.left(), now);
+        Vec3 dir = target.position().add(0, target.getBbHeight() * 0.5D, 0).subtract(from).normalize();
+        LightSword sword = new LightSword(level, p, from.x, from.y, from.z, Config.SWORDS_DAMAGE.get().floatValue());
+        sword.shoot(dir.x, dir.y, dir.z, 1.8F, 0.0F);
+        level.addFreshEntity(sword);
+        level.playSound(null, from.x, from.y, from.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.7F, 1.8F);
+        ORBITS.put(p.getUUID(), new Orbit(o.left() - 1, o.until(), false, now + 12));
+    }
+
+    /** O inimigo mais perto que d\u00e1 para ver: monstros e quem est\u00e1 mirando em voc\u00ea. */
+    private static LivingEntity nearestEnemy(ServerPlayer p, double range) {
+        LivingEntity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), e -> e != p && e.isAlive())) {
+            boolean enemy = e instanceof net.minecraft.world.entity.monster.Enemy
+                    || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p;
+            if (!enemy || !canHurt(p, e) || !p.hasLineOfSight(e)) continue;
+            double d = e.distanceToSqr(p);
+            if (d < bestD) {
+                bestD = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    /** Shift: uma chuva de espadas cai do c\u00e9u em volta do ponto da mira. */
+    private static void swordRain(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition();
+        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(32.0D)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, p));
+        LivingEntity t = TimeRot.targetInSight(p, 32.0D);
+        Vec3 at = t != null ? t.position() : hit.getLocation();
+        if (!pay(p, SWORDS, Config.RAIN_MANA.get(), Config.SWORDS_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        for (int i = 0; i < Config.RAIN_COUNT.get(); i++) {
+            double ox = (p.getRandom().nextDouble() - 0.5D) * 6.0D, oz = (p.getRandom().nextDouble() - 0.5D) * 6.0D;
+            double oy = 10.0D + p.getRandom().nextDouble() * 6.0D;
+            LightSword s = new LightSword(level, p, at.x + ox, at.y + oy, at.z + oz, Config.SWORDS_DAMAGE.get().floatValue());
+            s.shoot(-ox * 0.05D, -1.0D, -oz * 0.05D, 1.4F, 0.0F);
+            level.addFreshEntity(s);
+        }
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 12.0D, at.z, 30, 2.5D, 1.5D, 2.5D, 0.02D);
+        sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
+    }
+
+    // ---------- Luz Curativa ----------
+
+    private static void healSelf(ServerPlayer p) {
+        if (!pay(p, HEAL, Config.HEAL_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
+        heal(p, Config.HEAL_AMOUNT.get().floatValue());
+        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
+    }
+
+    /** Shift: cura os jogadores e os seus pets em volta (inclusive voc\u00ea). */
+    private static void healAround(ServerPlayer p) {
+        if (!pay(p, HEAL, Config.HEAL_AROUND_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
+        double r = Config.HEAL_RADIUS.get();
+        int n = 0;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e.isAlive() && ally(p, e))) {
+            heal(e, Config.HEAL_AROUND_AMOUNT.get().floatValue());
+            n++;
+        }
+        ring(p, r);
+        sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.4F);
+        bar(p, ChatFormatting.GOLD, "light_healed", n);
+    }
+
+    /** Aliados: jogadores e os pets do jogador. */
+    private static boolean ally(ServerPlayer p, LivingEntity e) {
+        return e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner());
+    }
+
+    private static void heal(LivingEntity e, float amount) {
+        e.heal(amount);
+        e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 0));
+        ((ServerLevel) e.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY() + 1.0D, e.getZ(), 8, 0.4D, 0.5D, 0.4D, 0.0D);
+        ((ServerLevel) e.level()).sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + 1.0D, e.getZ(), 10, 0.4D, 0.6D, 0.4D, 0.03D);
+    }
+
+    /** Alt: tira os efeitos ruins de voc\u00ea e dos aliados em volta; mortos-vivos perto levam dano e pegam fogo. */
+    private static void purify(ServerPlayer p) {
+        if (!pay(p, HEAL, Config.PURIFY_MANA.get(), Config.PURIFY_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.HEAL_RADIUS.get();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), LivingEntity::isAlive)) {
+            if (ally(p, e)) {
+                for (var inst : List.copyOf(e.getActiveEffects())) {
+                    if (inst.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) e.removeEffect(inst.getEffect());
+                }
+                level.sendParticles(ParticleTypes.WAX_OFF, e.getX(), e.getY() + 1.0D, e.getZ(), 12, 0.4D, 0.6D, 0.4D, 0.0D);
+            } else if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && canHurt(p, e)) {
+                e.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.PURIFY_DAMAGE.get().floatValue());
+                e.igniteForSeconds(3.0F);
+            }
+        }
+        ring(p, r);
+        sound(p, SoundEvents.BELL_BLOCK, 0.8F, 1.6F);
+    }
+
+    /** Um anel de luz no ch\u00e3o, do tamanho da \u00e1rea. */
+    private static void ring(ServerPlayer p, double r) {
+        ServerLevel level = (ServerLevel) p.level();
+        for (int i = 0; i < 32; i++) {
+            double a = i * Math.PI * 2.0D / 32.0D;
+            level.sendParticles(ParticleTypes.END_ROD, p.getX() + Math.cos(a) * r, p.getY() + 0.2D, p.getZ() + Math.sin(a) * r, 1, 0, 0.05D, 0, 0.0D);
+        }
+    }
+
+    // ---------- Clar\u00e3o ----------
+
+    /** Tecla: um clar\u00e3o em volta: mobs perdem o alvo, ficam lentos e fracos; jogadores ficam cegos. */
+    private static void flash(ServerPlayer p) {
+        if (!pay(p, FLASH, Config.FLASH_MANA.get(), Config.FLASH_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.FLASH_RADIUS.get();
+        int ticks = Config.FLASH_SECONDS.get() * 20;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e != p && e.isAlive())) {
+            if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
+            if (e instanceof Player) {
+                e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0), p);
+            } else {
+                if (e instanceof net.minecraft.world.entity.Mob m) m.setTarget(null);
+                e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 1), p);
+                e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 0), p);
+            }
+        }
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), p.getX(), p.getY() + 1.2D, p.getZ(), 3, 0.5D, 0.5D, 0.5D, 0);
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 60, 0.5D, 0.5D, 0.5D, 0.35D);
+        sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, 1.0F, 1.6F);
+        sound(p, SoundEvents.BEACON_DEACTIVATE, 0.8F, 2.0F);
+    }
+
+    /** Shift: um orbe de luz no ponto da mira, que ilumina o lugar e faz os mobs em volta brilharem. */
+    private static void orb(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition();
+        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(24.0D)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, p));
+        BlockPos pos = hit instanceof net.minecraft.world.phys.BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK
+                ? bh.getBlockPos().relative(bh.getDirection()) : BlockPos.containing(hit.getLocation());
+        ServerLevel level = (ServerLevel) p.level();
+        if (!level.getBlockState(pos).isAir() || !p.mayInteract(level, pos)) {
+            bar(p, ChatFormatting.GRAY, "alchemy_blocked");
+            return;
+        }
+        if (!pay(p, FLASH, Config.ORB_MANA.get(), Config.ORB_COOLDOWN.get())) return;
+        int ticks = Config.ORB_SECONDS.get() * 20;
+        AlchemyMagic.placeTemporary(level, pos, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), ticks);
+        Vec3 at = Vec3.atCenterOf(pos);
+        ORBS.add(new Orb(level.dimension(), at, level.getGameTime() + ticks));
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(16.0D), e -> e != p && !(e instanceof Player))) {
+            e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0), p);
+        }
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 30, 0.3D, 0.3D, 0.3D, 0.1D);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.8F);
+    }
+
+    /** Alt (s\u00f3 de dia, a c\u00e9u aberto): um pilar de luz desce do c\u00e9u no ponto da mira depois de 1 s. */
+    private static void pillar(ServerPlayer p) {
+        ServerLevel level = (ServerLevel) p.level();
+        if (!level.isBrightOutside()) {
+            bar(p, ChatFormatting.GRAY, "light_pillar_night");
+            return;
+        }
+        LivingEntity t = TimeRot.targetInSight(p, 32.0D);
+        Vec3 at;
+        if (t != null) {
+            at = t.position();
+        } else {
+            Vec3 eye = p.getEyePosition();
+            at = level.clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(32.0D)), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, p)).getLocation();
+        }
+        if (!level.canSeeSky(BlockPos.containing(at).above())) {
+            bar(p, ChatFormatting.GRAY, "light_pillar_sky");
+            return;
+        }
+        if (!pay(p, FLASH, Config.PILLAR_MANA.get(), Config.PILLAR_COOLDOWN.get())) return;
+        PILLARS.add(new Pillar(p.getUUID(), at, level.getGameTime() + 20));
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.8F);
+    }
+
+    private static void firePillar(ServerPlayer p, Vec3 at) {
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.PILLAR_RADIUS.get();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 4.0D, r), e -> e != p && e.isAlive())) {
+            if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
+            e.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.PILLAR_DAMAGE.get().floatValue());
+            if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
+        }
+        for (double y = 0; y < 24; y += 0.5D) {
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 3, r * 0.3D, 0.2D, r * 0.3D, 0.0D);
+        }
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), at.x, at.y + 1.0D, at.z, 2, 0.5D, 0.5D, 0.5D, 0);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.2F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.6F);
+    }
+
     // ---------- tick, limpeza ----------
 
     static void tick(MinecraftServer server) {
+        if (!ORBITS.isEmpty()) {
+            var it = ORBITS.entrySet().iterator();
+            while (it.hasNext()) {
+                var e = it.next();
+                ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+                long now = p == null ? 0 : p.level().getGameTime();
+                if (p == null || !p.isAlive() || now >= e.getValue().until() || e.getValue().left() <= 0) {
+                    it.remove();
+                    continue;
+                }
+                orbitTick(p, e.getValue(), now);
+            }
+        }
+        if (!ORBS.isEmpty()) {
+            ORBS.removeIf(o -> {
+                ServerLevel level = server.getLevel(o.dim());
+                if (level == null || level.getGameTime() >= o.until()) return true;
+                if (level.getGameTime() % 5 == 0) level.sendParticles(ParticleTypes.END_ROD, o.at().x, o.at().y, o.at().z, 2, 0.15D, 0.15D, 0.15D, 0.01D);
+                return false;
+            });
+        }
+        if (!PILLARS.isEmpty()) {
+            PILLARS.removeIf(pl -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(pl.owner());
+                if (p == null) return true;
+                ServerLevel level = (ServerLevel) p.level();
+                if (level.getGameTime() >= pl.fireAt()) {
+                    firePillar(p, pl.at());
+                    return true;
+                }
+                for (int i = 0; i < 8; i++) {                                 // aviso: um c\u00edrculo dourado no ch\u00e3o
+                    double a = level.getGameTime() * 0.3D + i * Math.PI / 4.0D, r = Config.PILLAR_RADIUS.get();
+                    level.sendParticles(ParticleTypes.WAX_OFF, pl.at().x + Math.cos(a) * r, pl.at().y + 0.2D, pl.at().z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                }
+                return false;
+            });
+        }
         if (CHARGING.isEmpty()) return;
         var it = CHARGING.entrySet().iterator();
         while (it.hasNext()) {
@@ -342,11 +652,15 @@ public final class LightMagic {
         READY.remove(player);
         CHARGING.remove(player);
         DODGES.remove(player);
+        ORBITS.remove(player);
     }
 
     static void clear() {
         READY.clear();
         CHARGING.clear();
         DODGES.clear();
+        ORBITS.clear();
+        ORBS.clear();
+        PILLARS.clear();
     }
 }

@@ -61,6 +61,9 @@ public class ChronoBubble {
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
             StasisOrb::new, MobCategory.MISC, b -> b.sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
+    /** Espada de luz (Espadas do Julgamento). */
+    public static final DeferredHolder<EntityType<?>, EntityType<LightSword>> LIGHT_SWORD_ENTITY = ENTITIES.registerEntityType("light_sword",
+            LightSword::new, MobCategory.MISC, b -> b.sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(2));
 
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final DeferredHolder<SoundEvent, SoundEvent> STASIS_START = SOUNDS.register("stasis_start",
@@ -83,6 +86,8 @@ public class ChronoBubble {
     /** Grim\u00f3rio da Transmuta\u00e7\u00e3o: transforma\u00e7\u00f5es (a primeira \u00e9 o Feiti\u00e7o do Sapo). */
     public static final DeferredItem<TimeGrimoire> TRANSMUTATION_GRIMOIRE = ITEMS.registerItem("transmutation_grimoire",
             props -> new TimeGrimoire(props, Magic.TRANSMUTATION), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** S\u00f3 o desenho da espada de luz voando (n\u00e3o aparece no criativo). */
+    public static final DeferredItem<Item> LIGHT_SWORD = ITEMS.registerSimpleItem("light_sword");
     /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
