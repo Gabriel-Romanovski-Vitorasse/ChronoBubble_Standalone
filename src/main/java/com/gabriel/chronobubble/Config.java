@@ -84,6 +84,8 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue HEX_PLAYERS;
     public static final ModConfigSpec.DoubleValue DISGUISE_MANA, SIZE_MANA, SHRINK_MANA;
     public static final ModConfigSpec.IntValue DISGUISE_SECONDS, DISGUISE_COOLDOWN, SIZE_SECONDS, SIZE_COOLDOWN, SHRINK_SECONDS;
+    public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
+    public static final ModConfigSpec.IntValue ALCHEMY_RADIUS, ALCHEMY_SECONDS, ALCHEMY_COOLDOWN, BRIDGE_LENGTH, GOLEM_SECONDS, GOLEM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue MANTLE_SPEED, MANTLE_ATTACK_SPEED, MANTLE_PUNCH_DAMAGE, MANTLE_MANA, FIELD_RADIUS,
             FIELD_DAMAGE, FIELD_MANA, STORM_RADIUS, STORM_DAMAGE, STORM_MANA;
     public static final ModConfigSpec.IntValue MANTLE_CHARGE, FIELD_CHARGE, STORM_BOLTS, STORM_INTERVAL, STORM_CHARGE, STORM_COOLDOWN,
@@ -178,6 +180,16 @@ public final class Config {
         SIZE_COOLDOWN = s.comment("Tamanho: recarga (ticks)").defineInRange("size_cooldown_ticks", 200, 0, 72000);
         SHRINK_MANA = s.comment("Tamanho (Alt): mana gasta para encolher o alvo").defineInRange("shrink_mana", 30.0, 0.0, 100000.0);
         SHRINK_SECONDS = s.comment("Tamanho (Alt): quanto tempo o alvo fica encolhido (s)").defineInRange("shrink_seconds", 15, 1, 3600);
+        ALCHEMY_MANA = s.comment("Alquimia (slot 4): mana gasta para transmutar os blocos na mira").defineInRange("alchemy_mana", 30.0, 0.0, 100000.0);
+        ALCHEMY_RADIUS = s.comment("Alquimia: raio da \u00e1rea transmutada (blocos)").defineInRange("alchemy_radius", 2, 0, 6);
+        ALCHEMY_SECONDS = s.comment("Alquimia: quanto tempo os blocos ficam mudados, a ponte e a muralha duram (s)").defineInRange("alchemy_seconds", 20, 1, 3600);
+        ALCHEMY_COOLDOWN = s.comment("Alquimia: recarga (ticks)").defineInRange("alchemy_cooldown_ticks", 100, 0, 72000);
+        BRIDGE_MANA = s.comment("Alquimia (Shift): mana gasta na ponte de folhas").defineInRange("bridge_mana", 20.0, 0.0, 100000.0);
+        BRIDGE_LENGTH = s.comment("Alquimia (Shift): comprimento da ponte (blocos)").defineInRange("bridge_length", 16, 2, 64);
+        WALL_MANA = s.comment("Alquimia (Alt): mana gasta na muralha de pedra").defineInRange("wall_mana", 25.0, 0.0, 100000.0);
+        GOLEM_MANA = s.comment("Golem de Mat\u00e9ria (slot 5): mana gasta").defineInRange("golem_mana", 50.0, 0.0, 100000.0);
+        GOLEM_SECONDS = s.comment("Golem de Mat\u00e9ria: quanto tempo o aliado dura (s)").defineInRange("golem_seconds", 60, 1, 3600);
+        GOLEM_COOLDOWN = s.comment("Golem de Mat\u00e9ria: recarga (ticks)").defineInRange("golem_cooldown_ticks", 600, 0, 72000);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);

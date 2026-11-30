@@ -44,10 +44,10 @@ import java.util.UUID;
  *   <li>Jogadores: ganham a Forma de Sapo ({@link FrogFormEffect}): encolhem, ficam lentos, pulam alto e são desenhados
  *   como sapo; não atacam, não quebram blocos, não usam itens nem lançam magias. Leite tira. Respeita o PvP.</li>
  * </ul>
- * As outras transformações (slots 2 a 5) ficam para depois.
+ * Slot 2: {@code Disfarce}; 3: {@code Tamanho}; 4: {@link AlchemyMagic}; 5: {@link MatterGolem}.
  */
 public final class TransmutationMagic {
-    public static final int FROG_HEX = 0, DISGUISE = 1, SIZE = 2;
+    public static final int FROG_HEX = 0, DISGUISE = 1, SIZE = 2, ALCHEMY = 3, GOLEM = 4;
     /** Jogador -> magia -> tick em que a recarga acaba. */
     private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
     private static final net.minecraft.resources.Identifier DISGUISE_SCALE = ChronoBubble.id("disguise_scale");
@@ -62,6 +62,8 @@ public final class TransmutationMagic {
         bus.addListener(TransmutationMagic::onEffectRemoved);
         bus.addListener(TransmutationMagic::onStartTracking);
         bus.addListener(TransmutationMagic::onChangeTarget);
+        AlchemyMagic.register(bus);
+        MatterGolem.register(bus);
         // sapo não ataca, não quebra, não usa itens
         bus.addListener((AttackEntityEvent e) -> {
             if (isFrog(e.getEntity())) e.setCanceled(true);
@@ -84,7 +86,7 @@ public final class TransmutationMagic {
         return p.hasEffect(ChronoBubble.FROG_FORM);
     }
 
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
+    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
         p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
     }
 
@@ -93,12 +95,14 @@ public final class TransmutationMagic {
             case FROG_HEX -> frogHex(p);
             case DISGUISE -> disguise(p, mode);
             case SIZE -> size(p, mode);
+            case ALCHEMY -> AlchemyMagic.cast(p, mode);
+            case GOLEM -> MatterGolem.cast(p, mode);
             default -> bar(p, ChatFormatting.GRAY, "transmutation_soon");
         }
     }
 
     /** A recarga desta magia acabou? (se n\u00e3o, avisa quanto falta) */
-    private static boolean ready(ServerPlayer p, int spell) {
+    static boolean ready(ServerPlayer p, int spell) {
         long now = p.level().getGameTime();
         Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
         if (ready != null && now < ready) {
@@ -109,7 +113,7 @@ public final class TransmutationMagic {
     }
 
     /** Gasta a mana e come\u00e7a a recarga; false se n\u00e3o tiver mana. */
-    private static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
+    static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
             bar(p, ChatFormatting.RED, "no_mana");
             return false;
@@ -294,7 +298,7 @@ public final class TransmutationMagic {
     }
 
     /** O feixe do feitiço: bolhas e brilho de bruxa da mão até o alvo, e o som de feitiço. */
-    private static void beam(ServerPlayer p, LivingEntity target) {
+    static void beam(ServerPlayer p, LivingEntity target) {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.getEyePosition().add(p.getViewVector(1.0F).scale(0.6D)).add(0, -0.25D, 0);
         Vec3 to = target.position().add(0, target.getBbHeight() * 0.5D, 0);
@@ -307,7 +311,7 @@ public final class TransmutationMagic {
     }
 
     /** A nuvem de fumaça e o "croac" de quando alguém vira (ou deixa de ser) sapo. */
-    private static void poof(Entity e) {
+    static void poof(Entity e) {
         ServerLevel level = (ServerLevel) e.level();
         level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 25, 0.35D, 0.4D, 0.35D, 0.02D);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY() + 0.5D, e.getZ(), 12, 0.4D, 0.4D, 0.4D, 0.0D);
