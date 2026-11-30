@@ -46,6 +46,8 @@ public class ChronoBubble {
 
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
     public static final DeferredHolder<MobEffect, ChronoStasisEffect> STASIS = EFFECTS.register("chrono_stasis", ChronoStasisEffect::new);
+    /** Forma de Sapo: o Feiti\u00e7o do Sapo em jogadores. */
+    public static final DeferredHolder<MobEffect, FrogFormEffect> FROG_FORM = EFFECTS.register("frog_form", FrogFormEffect::new);
 
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
@@ -69,6 +71,9 @@ public class ChronoBubble {
     /** Grim\u00f3rio do Rel\u00e2mpago: desperta a magia do rel\u00e2mpago (recurso: Carga). */
     public static final DeferredItem<TimeGrimoire> LIGHTNING_GRIMOIRE = ITEMS.registerItem("lightning_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHTNING), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** Grim\u00f3rio da Transmuta\u00e7\u00e3o: transforma\u00e7\u00f5es (a primeira \u00e9 o Feiti\u00e7o do Sapo). */
+    public static final DeferredItem<TimeGrimoire> TRANSMUTATION_GRIMOIRE = ITEMS.registerItem("transmutation_grimoire",
+            props -> new TimeGrimoire(props, Magic.TRANSMUTATION), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     /** Conjunto do Rei Mago: estrela, manto, vestes e botas (visual tirado da skin do Rei Mago feita pelo Gabriel). */
     public static final ArmorMaterial WIZARD_KING = new ArmorMaterial(20,
@@ -104,6 +109,9 @@ public class ChronoBubble {
     public static final Supplier<AttachmentType<Boolean>> GRIMOIRE_RECEIVED = ATTACHMENTS.register("grimoire_received",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).copyOnDeath().build());
     /** Marca no mob: "fui eu que desliguei a IA dele" (só então ela é religada). */
+    /** No sapo do Feiti\u00e7o do Sapo: quem ele era e quando volta. Salvo com o sapo (sobrevive a descarregar o chunk). */
+    public static final Supplier<AttachmentType<FrogHex>> FROG_HEX = ATTACHMENTS.register("frog_hex",
+            () -> AttachmentType.builder(() -> new FrogHex(new net.minecraft.nbt.CompoundTag(), 0L)).serialize(FrogHex.CODEC).build());
     public static final Supplier<AttachmentType<Boolean>> FROZE_AI = ATTACHMENTS.register("froze_ai",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
 
@@ -121,10 +129,12 @@ public class ChronoBubble {
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
         TimeResurrection.register(NeoForge.EVENT_BUS);
+        TransmutationMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
                 e.accept(LIGHTNING_GRIMOIRE.get());
+                e.accept(TRANSMUTATION_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }

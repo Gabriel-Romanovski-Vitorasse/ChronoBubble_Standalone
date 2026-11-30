@@ -31,7 +31,19 @@ final class GrimoireEvents {
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> awaken(c, EntityArgument.getPlayer(c, "player"), Magic.TIME)))
                         .then(magicLiteral(Magic.TIME))
-                        .then(magicLiteral(Magic.LIGHTNING)))
+                        .then(magicLiteral(Magic.LIGHTNING))
+                        .then(magicLiteral(Magic.TRANSMUTATION)))
+                .then(Commands.literal("frog")                                  // teste: transforma os alvos em sapo
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(c -> {
+                                    int n = 0;
+                                    for (var e : EntityArgument.getEntities(c, "targets")) {
+                                        if (e instanceof net.minecraft.world.entity.LivingEntity le && TransmutationMagic.hex(c.getSource().getEntity(), le)) n++;
+                                    }
+                                    int count = n;
+                                    c.getSource().sendSuccess(() -> Component.translatable("msg.chrono_bubble.cmd_frog", count), true);
+                                    return count;
+                                })))
                 .then(Commands.literal("forget")
                         .executes(c -> setAwakened(c, c.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("player", EntityArgument.player())

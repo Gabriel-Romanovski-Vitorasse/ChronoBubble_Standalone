@@ -1,6 +1,7 @@
-"""Grimório do Relâmpago como livro: textura do modelo 3D e ícone do item.
+"""Grimórios em forma de livro (Relâmpago e Transmutação): textura do modelo 3D e ícone do item.
 
-Uso (na raiz do repositório): python3 tools/textures/make_lightning_book.py
+Uso (na raiz do repositório): python3 tools/textures/make_book_grimoires.py
+Relâmpago: azul-gelo com selo de raio. Transmutação: verde-musgo com detalhes rosa e um selo de olhinhos de sapo.
 
 - textures/entity/lightning_grimoire_book.png (64x32): textura nossa no formato do modelo de livro do Minecraft (o da
   mesa de encantamento: capas, lombada, blocos de páginas e as duas páginas que viram). O GrimoireRenderer usa esse
@@ -13,9 +14,13 @@ from PIL import Image, ImageDraw, ImageFilter
 
 A = "src/main/resources/assets/chrono_bubble/textures/"
 rnd = random.Random(5)
-ICE, ICE_D, ICE_L = (196, 228, 246), (150, 196, 228), (226, 244, 255)
-SILVER, SILVER_D = (236, 244, 250), (150, 170, 190)
-CYAN, DEEP = (90, 230, 255), (40, 120, 175)
+PALETTES = {
+    # capa (normal, escura, clara), moldura (clara, escura), destaque e fundo do selo
+    "lightning": ((196, 228, 246), (150, 196, 228), (226, 244, 255), (236, 244, 250), (150, 170, 190), (90, 230, 255), (40, 120, 175)),
+    "transmutation": ((118, 168, 86), (84, 128, 62), (156, 200, 118), (255, 196, 224), (196, 118, 160), (255, 128, 196), (44, 84, 42)),
+}
+EMBLEM = "lightning"
+ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP = PALETTES["lightning"]
 PAGE, PAGE_D = (246, 244, 236), (210, 206, 196)
 
 
@@ -36,7 +41,13 @@ def cover(w, h, front=True):
         r = min(w, h) // 3
         d.polygon([(cx, cy - r), (cx + r * 0.7, cy), (cx, cy + r), (cx - r * 0.7, cy)], outline=SILVER + (255,))
         d.polygon([(cx, cy - r + 3), (cx + r * 0.7 - 3, cy), (cx, cy + r - 3), (cx - r * 0.7 + 3, cy)], fill=DEEP + (255,))
-        d.line([(cx + 2, cy - 6), (cx - 2, cy), (cx + 1, cy), (cx - 2, cy + 6)], fill=CYAN + (255,), width=1)
+        if EMBLEM == "transmutation":                                       # olhinhos de sapo
+            for ex in (cx - 3, cx + 1):
+                d.ellipse([ex, cy - 2, ex + 2, cy + 0], fill=(250, 250, 240, 255))
+                d.point((ex + 1, cy - 1), fill=(20, 20, 20, 255))
+            d.line([(cx - 2, cy + 3), (cx + 2, cy + 3)], fill=CYAN + (255,))
+        else:
+            d.line([(cx + 2, cy - 6), (cx - 2, cy), (cx + 1, cy), (cx - 2, cy + 6)], fill=CYAN + (255,), width=1)
         for dy in (-r - 3, r + 3):                                          # pontas de cima e de baixo
             d.line([(cx, cy + dy - 1), (cx, cy + dy + 1)], fill=SILVER + (255,))
     else:
@@ -95,8 +106,13 @@ def model_texture():
                 t.putpixel((x0 + x, y), c + (255,))
         for cx, cy in ((0, 0), (5, 0), (0, 9), (5, 9)):                  # cantos de metal
             t.putpixel((x0 + cx, cy), (255, 255, 255, 255))
-        for (x, y) in ((3, 2), (2, 3), (3, 3), (2, 4), (3, 5), (2, 6), (3, 6), (2, 7)):   # selo: raio no meio
-            t.putpixel((x0 + x, y), CYAN + (255,))
+        if EMBLEM == "transmutation":                                       # selo: dois olhinhos e a boca
+            for (x, y, c) in ((1, 3, (250, 250, 240)), (4, 3, (250, 250, 240)), (1, 4, (20, 20, 20)), (4, 4, (20, 20, 20)),
+                              (2, 6, CYAN), (3, 6, CYAN)):
+                t.putpixel((x0 + x, y), c + (255,))
+        else:
+            for (x, y) in ((3, 2), (2, 3), (3, 3), (2, 4), (3, 5), (2, 6), (3, 6), (2, 7)):   # selo: raio no meio
+                t.putpixel((x0 + x, y), CYAN + (255,))
         t.putpixel((x0 + 2, 1), SILVER + (255,)); t.putpixel((x0 + 3, 8), SILVER + (255,))
 
     for x0 in (0, 6, 16, 22):                                             # as duas faces das duas capas
@@ -138,22 +154,34 @@ def model_texture():
     return t
 
 
-model_texture().save(A + "entity/lightning_grimoire_book.png")
+def make(name):
+    global ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP, EMBLEM
+    ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP = PALETTES[name]
+    EMBLEM = name
+    rnd.seed(5)
+    model_texture().save(A + "entity/%s_grimoire_book.png" % name)
 
-# ícone: a frente da capa um pouco de lado, com a lombada à esquerda e as páginas aparecendo à direita
-K = 8
-big = Image.new("RGBA", (32 * K, 32 * K), (0, 0, 0, 0))
-front = cover(24, 32, True).resize((20 * K, 26 * K), Image.NEAREST)
-side = spine(8, 32).resize((4 * K, 26 * K), Image.NEAREST)
-pg = pages(8, 32, True).resize((2 * K, 24 * K), Image.NEAREST)
-big.alpha_composite(side, (4 * K, 3 * K))
-big.alpha_composite(front, (8 * K, 3 * K))
-big.alpha_composite(pg, (27 * K, 4 * K))
-a = big.split()[3].filter(ImageFilter.MaxFilter(K + 1)).filter(ImageFilter.GaussianBlur(K * 1.4))
-g = Image.new("RGBA", big.size, CYAN + (0,))
-g.putalpha(a.point(lambda v: int(v * 0.8)))
-out = Image.alpha_composite(g, big)
-d = ImageDraw.Draw(out)
-for sx, sy in ((2 * K, 6 * K), (29 * K, 27 * K)):                          # faíscas
-    d.line([(sx, sy), (sx + K * 2, sy + K * 1.5), (sx + K * 0.5, sy + K * 2.5), (sx + K * 2.5, sy + K * 4)], fill=CYAN + (255,), width=K)
-out.resize((32, 32), Image.LANCZOS).save(A + "item/lightning_grimoire.png")
+    # ícone: a frente da capa um pouco de lado, com a lombada à esquerda e as páginas aparecendo à direita
+    K = 8
+    big = Image.new("RGBA", (32 * K, 32 * K), (0, 0, 0, 0))
+    front = cover(24, 32, True).resize((20 * K, 26 * K), Image.NEAREST)
+    side = spine(8, 32).resize((4 * K, 26 * K), Image.NEAREST)
+    pg = pages(8, 32, True).resize((2 * K, 24 * K), Image.NEAREST)
+    big.alpha_composite(side, (4 * K, 3 * K))
+    big.alpha_composite(front, (8 * K, 3 * K))
+    big.alpha_composite(pg, (27 * K, 4 * K))
+    a = big.split()[3].filter(ImageFilter.MaxFilter(K + 1)).filter(ImageFilter.GaussianBlur(K * 1.4))
+    g = Image.new("RGBA", big.size, CYAN + (0,))
+    g.putalpha(a.point(lambda v: int(v * 0.8)))
+    out = Image.alpha_composite(g, big)
+    d = ImageDraw.Draw(out)
+    for sx, sy in ((2 * K, 6 * K), (29 * K, 27 * K)):                          # faíscas (raio) ou bolhas (sapo)
+        if name == "transmutation":
+            d.ellipse([sx, sy, sx + K * 2.5, sy + K * 2.5], outline=CYAN + (255,), width=K // 2)
+        else:
+            d.line([(sx, sy), (sx + K * 2, sy + K * 1.5), (sx + K * 0.5, sy + K * 2.5), (sx + K * 2.5, sy + K * 4)], fill=CYAN + (255,), width=K)
+    out.resize((32, 32), Image.LANCZOS).save(A + "item/%s_grimoire.png" % name)
+
+
+for book in PALETTES:
+    make(book)
