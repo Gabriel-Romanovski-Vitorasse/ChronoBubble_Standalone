@@ -2,8 +2,8 @@
 
 Uso (na raiz do repositório): python3 tools/textures/make_lightning_book.py
 
-- textures/effect/lightning_book.png (64x64): capa da frente, capa de trás, lombada e as bordas das páginas, usadas
-  pelo GrimoireRenderer (o livro flutuando ao lado do mago);
+- textures/effect/lightning_book.png (64x64): capa da frente, capa de trás, lombada, as bordas das páginas e a página
+  aberta, usadas pelo GrimoireRenderer (o livro aberto flutuando ao lado do mago, virando as páginas);
 - textures/item/lightning_grimoire.png (32x32): o ícone, o mesmo livro visto de frente com a lombada.
 Capa azul-gelo com moldura prateada, um selo de losangos com um raio no meio e raios em zigue-zague na lombada.
 """
@@ -65,12 +65,28 @@ def pages(w, h, vertical=True):
     return im
 
 
+def page_face(w, h):
+    """Página aberta: papel claro com linhas de escrita em ciano apagado e um pequeno raio no meio."""
+    im = Image.new("RGBA", (w, h), PAGE + (255,))
+    d = ImageDraw.Draw(im)
+    for y in range(4, h - 3, 3):
+        if 13 <= y <= 19:
+            continue
+        x0, x1 = 3 + rnd.randint(0, 1), w - 4 - rnd.randint(0, 4)
+        d.line([(x0, y), (x1, y)], fill=(150, 200, 220, 255))
+    cx, cy = w // 2, 16
+    d.line([(cx + 2, cy - 3), (cx - 1, cy), (cx + 1, cy), (cx - 2, cy + 3)], fill=CYAN + (255,))
+    d.rectangle([0, 0, w - 1, h - 1], outline=PAGE_D + (255,))
+    return im
+
+
 tex = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 tex.paste(cover(24, 32, True), (0, 0))          # frente
 tex.paste(cover(24, 32, False), (24, 0))        # trás
 tex.paste(spine(8, 32), (48, 0))                # lombada
 tex.paste(pages(8, 32, True), (56, 0))          # páginas (lado aberto)
 tex.paste(pages(24, 8, False), (0, 32))         # páginas (em cima e embaixo)
+tex.paste(page_face(24, 32), (24, 32))         # página aberta (escrita e um selo de raio)
 tex.save(A + "effect/lightning_book.png")
 
 # ícone: a frente da capa um pouco de lado, com a lombada à esquerda e as páginas aparecendo à direita

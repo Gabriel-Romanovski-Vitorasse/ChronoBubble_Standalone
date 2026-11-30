@@ -31,7 +31,8 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 A segunda magia. Em vez de Time, ela usa **Carga**: volta devagar sozinha (1 por segundo), **3 vezes mais rápido na
 chuva**, e ser **atingido por um raio** enche a Carga toda (e não machuca nem põe fogo). O grimório é um **livro de
-capa azul-gelo** com raios na lombada, que flutua ao lado do mago com brilho ciano e faíscas.
+capa azul-gelo** com raios na lombada, que flutua **aberto** ao lado do mago, virando uma página a cada 2 s, com
+brilho ciano e faíscas.
 
 | Slot | Magia | Tecla | Shift | Alt |
 |---|---|---|---|---|

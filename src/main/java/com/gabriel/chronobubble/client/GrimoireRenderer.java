@@ -39,8 +39,10 @@ final class GrimoireRenderer {
     private static final Identifier BOOK_TEX = ChronoBubble.id("textures/effect/lightning_book.png");
     private static final RenderType BOOK_TYPE = RenderTypes.entityCutout(BOOK_TEX);
     private static final RenderType BOOK_HALO = RenderTypes.entityTranslucentEmissive(BOOK_TEX);
-    /** Livro do rel\u00e2mpago (em blocos): largura, altura e espessura. */
-    private static final float BOOK_W = 0.30F, BOOK_H = 0.40F, BOOK_T = 0.10F;
+    /** Livro do rel\u00e2mpago aberto (em blocos): largura de cada metade, altura e quanto as capas se abrem. */
+    private static final float BOOK_W = 0.24F, BOOK_H = 0.34F, BOOK_OPEN = 22.0F;
+    /** Uma p\u00e1gina vira a cada {@code FLIP_EVERY} ticks e leva {@code FLIP_TICKS} para passar. */
+    private static final float FLIP_EVERY = 40.0F, FLIP_TICKS = 14.0F;
     private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucentEmissive(EMBLEM_TEX);
 
     /** Tick do mundo em que o jogador local despertou a magia (para a montagem), ou -1. */
@@ -115,20 +117,25 @@ final class GrimoireRenderer {
                     Config.GRIMOIRE_FRONT.get());                                            // flutua ao lado, balançando
             float scale = Config.f(Config.GRIMOIRE_SCALE);
             stack.scale(scale, scale, scale);
-            stack.rotate(Axis.XP.rotationDegrees(-12.0F));                                 // leve inclinação
-            stack.rotate(Axis.YP.rotationDegrees(time * SPIN));                            // gira devagar
             int n = pages;
             boolean bolt = lightning(mc, p);
+            if (!bolt) {
+                stack.rotate(Axis.XP.rotationDegrees(-12.0F));                             // leve inclinação
+                stack.rotate(Axis.YP.rotationDegrees(time * SPIN));                        // gira devagar
+            }
             if (bolt) {
-                // rel\u00e2mpago: um livro de capa azul-gelo (como na refer\u00eancia) com brilho ciano pulsando
+                // rel\u00e2mpago: um livro ABERTO (como na refer\u00eancia), parado de frente, virando uma p\u00e1gina de cada vez,
+                // com brilho ciano pulsando
                 float grow = n / (float) PAGES;
                 float pulse = 0.75F + 0.25F * (float) Math.abs(Math.sin(time * 0.35D));
-                int haloA = Math.min(255, (int) (110 * pulse));
-                stack.rotate(Axis.YP.rotationDegrees(-time * SPIN * 0.6F));                 // gira mais devagar que o cilindro
-                stack.rotate(Axis.ZP.rotationDegrees(8.0F * (float) Math.sin(time * 0.05D)));
+                int haloA = Math.min(255, (int) (100 * pulse));
+                float flip = flipAngle(time);
+                stack.rotate(Axis.YP.rotationDegrees(-25.0F));                              // um pouco virado para fora
+                stack.rotate(Axis.XP.rotationDegrees(-28.0F));                              // p\u00e1ginas olhando um pouco para cima
+                stack.rotate(Axis.ZP.rotationDegrees(4.0F * (float) Math.sin(time * 0.05D)));
                 stack.scale(grow, grow, grow);
-                out.submitCustomGeometry(stack, BOOK_TYPE, (pose, b) -> drawBook(pose, b, 1.0F, 255, 255, 255, 255));
-                out.submitCustomGeometry(stack, BOOK_HALO, (pose, b) -> drawBook(pose, b, 1.18F, 110, 235, 255, haloA));
+                out.submitCustomGeometry(stack, BOOK_TYPE, (pose, b) -> drawOpenBook(pose, b, 1.0F, 255, 255, 255, 255, flip));
+                out.submitCustomGeometry(stack, BOOK_HALO, (pose, b) -> drawOpenBook(pose, b, 1.12F, 110, 235, 255, haloA, Float.NaN));
                 stack.popPose();
                 continue;
             }
@@ -169,23 +176,51 @@ final class GrimoireRenderer {
         }
     }
 
+    /** \u00c2ngulo da p\u00e1gina que est\u00e1 virando (da direita para a esquerda), ou NaN quando nenhuma est\u00e1 virando. */
+    private static float flipAngle(float time) {
+        float t = (time % FLIP_EVERY) / FLIP_TICKS;
+        if (t >= 1.0F) return Float.NaN;
+        float e = t * t * (3.0F - 2.0F * t);                                     // suave no come\u00e7o e no fim
+        // de -abertura (direita) at\u00e9 -(180 - abertura) (= esquerda), passando por -90: a p\u00e1gina passa pela frente (+z)
+        return -BOOK_OPEN - e * (180.0F - 2.0F * BOOK_OPEN);
+    }
+
     /**
-     * Livro fechado (rel\u00e2mpago). Textura 64x64: frente (0..24, 0..32), tr\u00e1s (24..48), lombada (48..56), borda das
-     * p\u00e1ginas (56..64) e as p\u00e1ginas de cima e de baixo (0..24, 32..40).
+     * Livro aberto, com a lombada no eixo vertical (x = 0) e as duas metades abertas para +z (quem olha de frente v\u00ea as
+     * p\u00e1ginas). Cada metade: a capa por fora e a p\u00e1gina aberta por dentro. {@code flip}: \u00e2ngulo da p\u00e1gina virando
+     * (NaN = nenhuma). Textura 64x64: frente (0..24, 0..32), tr\u00e1s (24..48, 0..32), p\u00e1gina (24..48, 32..64).
      */
-    private static void drawBook(PoseStack.Pose pose, VertexConsumer b, float scale, int r, int g, int bl, int a) {
-        float x = BOOK_W * 0.5F * scale, y = BOOK_H * 0.5F * scale, z = BOOK_T * 0.5F * scale;
+    private static void drawOpenBook(PoseStack.Pose pose, VertexConsumer b, float scale, int r, int g, int bl, int a, float flip) {
         float px = 1.0F / 64.0F;
-        // frente (+z) e tr\u00e1s (-z)
-        quad(b, pose, -x, -y, z, x, -y, z, x, y, z, -x, y, z, 0, 32 * px, 24 * px, 0, r, g, bl, a, 0, 0, 1);
-        quad(b, pose, x, -y, -z, -x, -y, -z, -x, y, -z, x, y, -z, 24 * px, 32 * px, 48 * px, 0, r, g, bl, a, 0, 0, -1);
-        // lombada (-x) e o lado das p\u00e1ginas (+x, um pouco para dentro)
-        quad(b, pose, -x, -y, -z, -x, -y, z, -x, y, z, -x, y, -z, 48 * px, 32 * px, 56 * px, 0, r, g, bl, a, -1, 0, 0);
-        float xi = x - 0.01F * scale;
-        quad(b, pose, xi, -y, z, xi, -y, -z, xi, y, -z, xi, y, z, 56 * px, 32 * px, 64 * px, 0, r, g, bl, a, 1, 0, 0);
-        // p\u00e1ginas em cima e embaixo
-        quad(b, pose, -x, y, z, x, y, z, x, y, -z, -x, y, -z, 0, 40 * px, 24 * px, 32 * px, r, g, bl, a, 0, 1, 0);
-        quad(b, pose, -x, -y, -z, x, -y, -z, x, -y, z, -x, -y, z, 0, 40 * px, 24 * px, 32 * px, r, g, bl, a, 0, -1, 0);
+        float w = BOOK_W * scale, h = BOOK_H * 0.5F * scale;
+        // metade direita (\u00e2ngulo -abertura) e esquerda (180 + abertura)
+        half(b, pose, -BOOK_OPEN, w, h, 0.0F, 0.0F, 24 * px, 32 * px, r, g, bl, a);
+        half(b, pose, 180.0F + BOOK_OPEN, w, h, 0.0F, 24 * px, 48 * px, 32 * px, r, g, bl, a);
+        float lift = 0.012F * scale;                                             // as p\u00e1ginas ficam um pouco acima das capas
+        page(b, pose, -BOOK_OPEN, w * 0.96F, h * 0.94F, lift, r, g, bl, a, px);
+        page(b, pose, 180.0F + BOOK_OPEN, w * 0.96F, h * 0.94F, lift, r, g, bl, a, px);
+        if (!Float.isNaN(flip)) page(b, pose, flip, w * 0.95F, h * 0.93F, lift * 2.0F, r, g, bl, a, px);
+    }
+
+    /** Capa de uma metade: ret\u00e2ngulo da lombada at\u00e9 a borda, na dire\u00e7\u00e3o {@code deg} (em volta do eixo vertical). */
+    private static void half(VertexConsumer b, PoseStack.Pose pose, float deg, float w, float h, float lift,
+                             float u0, float u1, float v1, int r, int g, int bl, int a) {
+        double rad = Math.toRadians(deg);
+        float dx = (float) Math.cos(rad) * w, dz = (float) -Math.sin(rad) * w;
+        float nx = (float) Math.sin(rad), nz = (float) Math.cos(rad);
+        boolean left = Math.cos(rad) < 0.0D;
+        float ua = left ? u1 : u0, ub = left ? u0 : u1;                         // a capa de tr\u00e1s \u00e9 vista espelhada
+        quad(b, pose, 0, -h, 0, dx, -h, dz, dx, h, dz, 0, h, 0, ua, v1, ub, 0, r, g, bl, a, -nx, 0, -nz);
+    }
+
+    /** P\u00e1gina aberta numa dire\u00e7\u00e3o, levantada {@code lift} na dire\u00e7\u00e3o de quem olha (+z). */
+    private static void page(VertexConsumer b, PoseStack.Pose pose, float deg, float w, float h, float lift,
+                             int r, int g, int bl, int a, float px) {
+        double rad = Math.toRadians(deg);
+        float dx = (float) Math.cos(rad) * w, dz = (float) -Math.sin(rad) * w;
+        boolean left = Math.cos(rad) < 0.0D;
+        float ua = left ? 48 * px : 24 * px, ub = left ? 24 * px : 48 * px;
+        quad(b, pose, 0, -h, lift, dx, -h, dz + lift, dx, h, dz + lift, 0, h, lift, ua, 64 * px, ub, 32 * px, r, g, bl, a, 0, 0, 1);
     }
 
     /** Um quadril\u00e1tero com a textura de (u0, v0) [embaixo \u00e0 esquerda] a (u1, v1) [em cima \u00e0 direita]. */

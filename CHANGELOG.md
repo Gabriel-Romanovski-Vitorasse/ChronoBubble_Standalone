@@ -19,7 +19,7 @@
 - **Grimório do Relâmpago (etapa 1):** cada jogador agora tem uma magia (tempo ou relâmpago; mundos antigos mantêm o
   tempo). O altar sorteia entre os dois. Recurso novo **Carga** (volta mais rápido na chuva, raios enchem), barra
   ciano no HUD, combat bar e menu com as 5 magias do relâmpago (ainda sem efeito). O grimório é um livro de capa
-  azul-gelo em 3D, com brilho e faíscas. `/chronobubble awaken time|lightning`. Protocolo de rede 7.
+  azul-gelo em 3D, aberto e virando as páginas, com brilho e faíscas. `/chronobubble awaken time|lightning`. Protocolo de rede 7.
 - **Torre dos Grimórios:** estrutura nova e rara com o **Altar dos Grimórios** no topo. O altar sorteia um grimório
   da tag `chrono_bubble:grimoires` (pronta para grimórios futuros) e cada jogador recebe um só, para sempre. Os
   grimórios não aparecem mais nos baús (a config `chest_chance` saiu).
