@@ -237,14 +237,13 @@
   "menu.chrono_bubble.resources_light": "Mana: até %s, volta %s por segundo agora. Radiância: a mana volta de %sx (escuro total) até %sx (sol ou luz forte) — lute em lugares claros. No criativo, nada é gasto.",
   "hud.chrono_bubble.radiance": "Radiância %sx",
   "msg.chrono_bubble.light_soon": "Esta magia de luz chega numa próxima etapa do mod.",
-  "msg.chrono_bubble.light_charging": "Concentrando a luz...",
   "msg.chrono_bubble.light_reflex": "Reflexo de Luz: os próximos %s golpes serão desviados.",
   "effect.chrono_bubble.light_reflex": "Reflexo de Luz",
   "spell.chrono_bubble.light_arrow.name": "Flecha de Luz",
-  "spell.chrono_bubble.light_arrow.desc": "Feixes de luz instantâneos, que atravessam os inimigos.",
-  "spell.chrono_bubble.light_arrow.normal_n": "Um feixe reto até %s blocos, %s de dano em cada alvo, atravessando até %s alvos. Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.light_arrow.desc": "Lanças de luz surgem atrás de você e disparam na mira.",
+  "spell.chrono_bubble.light_arrow.normal_n": "%s lanças de luz aparecem no ar atrás de você, apontando para a mira, e disparam uma atrás da outra (%s de dano cada, até %s blocos). Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.light_arrow.shift_n": "Um leque de 5 agulhas de luz; cada uma acerta um alvo com %s de dano. Custo: %s de mana.",
-  "spell.chrono_bubble.light_arrow.alt_n": "Concentra a luz por 1 s e solta um feixe grosso e longo, %s de dano em todos no caminho. Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.light_arrow.alt_n": "Uma Espada de Luz aparece na sua mão por %s s. Cada golpe dá %s de dano vezes a Radiância do lugar (de %sx no escuro até %sx na luz forte). Ela some no fim do tempo ou se for jogada no chão. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.light_step.name": "Passo de Luz",
   "spell.chrono_bubble.light_step.desc": "Viaja na velocidade da luz.",
   "spell.chrono_bubble.light_step.normal_n": "Teleporta até o ponto da mira (até %s blocos), deixando um rastro de luz. Custo: %s de mana. Recarga: %s s.",
@@ -276,5 +275,9 @@
   "menu.chrono_bubble.light_form": "Forma de Luz",
   "menu.chrono_bubble.light_form_text": "Cada magia de luz acende asas e uma auréola de luz por %s s (todos veem). As asas batem quando você está no ar e seguram a queda, como Queda Lenta.",
   "menu.chrono_bubble.light_time": "Luz e tempo",
-  "menu.chrono_bubble.light_time_text": "A Zona do Tempo de outro jogador segura a luz: feixes param na borda, espadas ficam presas e o Passo de Luz não a atravessa (a Descarga do relâmpago também para nela). Num alvo congelado pelo Chrono Stasis, o dano de luz fica represado e cai todo de uma vez quando o congelamento acaba sozinho (até %s; chefes no máximo 20%% da vida). A purificação (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo."
+  "menu.chrono_bubble.light_time_text": "A Zona do Tempo de outro jogador segura a luz: feixes param na borda, espadas ficam presas e o Passo de Luz não a atravessa (a Descarga do relâmpago também para nela). Num alvo congelado pelo Chrono Stasis, o dano de luz fica represado e cai todo de uma vez quando o congelamento acaba sozinho (até %s; chefes no máximo 20%% da vida). A purificação (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo.",
+  "item.chrono_bubble.light_blade": "Espada de Luz",
+  "msg.chrono_bubble.light_blade_on": "Espada de Luz por %s s (Radiância agora: %sx).",
+  "msg.chrono_bubble.light_blade_gone": "A Espada de Luz se desfez.",
+  "msg.chrono_bubble.light_blade_hands_full": "Sem espaço: libere a mão ou a mochila para a Espada de Luz."
 }

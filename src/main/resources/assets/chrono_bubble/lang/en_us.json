@@ -237,14 +237,13 @@
   "menu.chrono_bubble.resources_light": "Mana: up to %s, regenerating %s per second right now. Radiance: mana regenerates from %sx (total darkness) up to %sx (sun or bright light) — fight in bright places. Nothing is spent in creative.",
   "hud.chrono_bubble.radiance": "Radiance %sx",
   "msg.chrono_bubble.light_soon": "This light spell comes in a later stage of the mod.",
-  "msg.chrono_bubble.light_charging": "Gathering light...",
   "msg.chrono_bubble.light_reflex": "Light Reflex: the next %s hits will be dodged.",
   "effect.chrono_bubble.light_reflex": "Light Reflex",
   "spell.chrono_bubble.light_arrow.name": "Light Arrow",
-  "spell.chrono_bubble.light_arrow.desc": "Instant beams of light that pierce enemies.",
-  "spell.chrono_bubble.light_arrow.normal_n": "A straight beam up to %s blocks, %s damage to each target, piercing up to %s targets. Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.light_arrow.desc": "Spears of light appear behind you and fire at your aim.",
+  "spell.chrono_bubble.light_arrow.normal_n": "%s spears of light appear in the air behind you, pointing at your aim, and fire one after another (%s damage each, up to %s blocks). Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.light_arrow.shift_n": "A fan of 5 light needles; each hits one target for %s damage. Cost: %s mana.",
-  "spell.chrono_bubble.light_arrow.alt_n": "Gather light for 1 s and release a thick, long beam: %s damage to everyone in its path. Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.light_arrow.alt_n": "A Light Blade appears in your hand for %s s. Each hit deals %s damage times the local Radiance (from %sx in darkness to %sx in bright light). It fades at the end or if thrown away. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.light_step.name": "Light Step",
   "spell.chrono_bubble.light_step.desc": "Travel at the speed of light.",
   "spell.chrono_bubble.light_step.normal_n": "Teleport to the aimed spot (up to %s blocks), leaving a trail of light. Cost: %s mana. Cooldown: %s s.",
@@ -276,5 +275,9 @@
   "menu.chrono_bubble.light_form": "Light Form",
   "menu.chrono_bubble.light_form_text": "Every light spell lights up wings and a halo of light for %s s (everyone sees them). The wings flap while you're in the air and slow your fall, like Slow Falling.",
   "menu.chrono_bubble.light_time": "Light and time",
-  "menu.chrono_bubble.light_time_text": "Another player's Time Zone holds light: beams stop at its edge, swords get stuck and Light Step can't cross it (lightning's Discharge stops there too). On a target frozen by Chrono Stasis, light damage is stored and lands all at once when the freeze ends on its own (up to %s; bosses at most 20%% of their health). Purification (Healing Light's Alt) removes Frozen and frees allies from sustained spells, without advancing time."
+  "menu.chrono_bubble.light_time_text": "Another player's Time Zone holds light: beams stop at its edge, swords get stuck and Light Step can't cross it (lightning's Discharge stops there too). On a target frozen by Chrono Stasis, light damage is stored and lands all at once when the freeze ends on its own (up to %s; bosses at most 20%% of their health). Purification (Healing Light's Alt) removes Frozen and frees allies from sustained spells, without advancing time.",
+  "item.chrono_bubble.light_blade": "Light Blade",
+  "msg.chrono_bubble.light_blade_on": "Light Blade for %s s (Radiance now: %sx).",
+  "msg.chrono_bubble.light_blade_gone": "The Light Blade faded away.",
+  "msg.chrono_bubble.light_blade_hands_full": "No room: free your hand or inventory for the Light Blade."
 }

@@ -85,8 +85,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue DISGUISE_MANA, SIZE_MANA, SHRINK_MANA;
     public static final ModConfigSpec.IntValue DISGUISE_SECONDS, DISGUISE_COOLDOWN, SIZE_SECONDS, SIZE_COOLDOWN, SHRINK_SECONDS;
     public static final ModConfigSpec.DoubleValue RADIANCE_DARK, RADIANCE_BRIGHT, LIGHT_ARROW_MANA, LIGHT_ARROW_DAMAGE, LIGHT_ARROW_RANGE,
-            NEEDLE_MANA, NEEDLE_DAMAGE, RAY_MANA, RAY_DAMAGE, LIGHT_STEP_MANA, LIGHT_STEP_RANGE, BEHIND_MANA, REFLEX_MANA;
-    public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, LIGHT_ARROW_PIERCE, RAY_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
+            NEEDLE_MANA, NEEDLE_DAMAGE, BLADE_MANA, BLADE_DAMAGE, LIGHT_STEP_MANA, LIGHT_STEP_RANGE, BEHIND_MANA, REFLEX_MANA;
+    public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, SPEAR_COUNT, BLADE_SECONDS, BLADE_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
             REFLEX_SECONDS, REFLEX_DODGES;
     public static final ModConfigSpec.DoubleValue SWORDS_MANA, SWORDS_DAMAGE, SWORDS_RANGE, RAIN_MANA, SHIELD_MANA, HEAL_MANA, HEAL_AMOUNT,
             HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_MANA, FLASH_RADIUS, ORB_MANA, PILLAR_MANA,
@@ -205,15 +205,16 @@ public final class Config {
         RADIANCE_DARK = s.comment("Radi\u00e2ncia no escuro total (multiplica a recupera\u00e7\u00e3o de mana)").defineInRange("radiance_dark", 0.5, 0.0, 10.0);
         RADIANCE_BRIGHT = s.comment("Radi\u00e2ncia na luz m\u00e1xima (sol, tochas)").defineInRange("radiance_bright", 1.5, 0.0, 10.0);
         LIGHT_ARROW_MANA = s.comment("Flecha de Luz (slot 1): mana gasta").defineInRange("arrow_mana", 12.0, 0.0, 100000.0);
-        LIGHT_ARROW_DAMAGE = s.comment("Flecha de Luz: dano em cada alvo").defineInRange("arrow_damage", 6.0, 0.0, 1000.0);
-        LIGHT_ARROW_RANGE = s.comment("Flecha de Luz: alcance (blocos)").defineInRange("arrow_range", 32.0, 4.0, 128.0);
-        LIGHT_ARROW_PIERCE = s.comment("Flecha de Luz: quantos alvos o feixe atravessa").defineInRange("arrow_pierce", 4, 1, 64);
-        LIGHT_ARROW_COOLDOWN = s.comment("Flecha de Luz e agulhas: recarga (ticks)").defineInRange("arrow_cooldown_ticks", 15, 0, 72000);
+        LIGHT_ARROW_DAMAGE = s.comment("Flecha de Luz: dano de cada lan\u00e7a de luz").defineInRange("spear_damage", 3.0, 0.0, 1000.0);
+        LIGHT_ARROW_RANGE = s.comment("Flecha de Luz: alcance da mira e das agulhas (blocos)").defineInRange("arrow_range", 32.0, 4.0, 128.0);
+        SPEAR_COUNT = s.comment("Flecha de Luz: quantas lan\u00e7as aparecem atr\u00e1s do mago").defineInRange("spear_count", 5, 1, 16);
+        LIGHT_ARROW_COOLDOWN = s.comment("Flecha de Luz e agulhas: recarga (ticks)").defineInRange("arrow_cooldown_ticks", 25, 0, 72000);
         NEEDLE_MANA = s.comment("Flecha de Luz (Shift): mana do leque de 5 agulhas").defineInRange("needle_mana", 20.0, 0.0, 100000.0);
         NEEDLE_DAMAGE = s.comment("Flecha de Luz (Shift): dano de cada agulha").defineInRange("needle_damage", 3.5, 0.0, 1000.0);
-        RAY_MANA = s.comment("Flecha de Luz (Alt): mana do feixe grosso").defineInRange("ray_mana", 40.0, 0.0, 100000.0);
-        RAY_DAMAGE = s.comment("Flecha de Luz (Alt): dano do feixe grosso").defineInRange("ray_damage", 14.0, 0.0, 1000.0);
-        RAY_COOLDOWN = s.comment("Flecha de Luz (Alt): recarga (ticks)").defineInRange("ray_cooldown_ticks", 100, 0, 72000);
+        BLADE_MANA = s.comment("Flecha de Luz (Alt): mana da Espada de Luz empunhada").defineInRange("blade_mana", 35.0, 0.0, 100000.0);
+        BLADE_DAMAGE = s.comment("Espada de Luz: dano base de cada golpe (multiplicado pela Radi\u00e2ncia na hora)").defineInRange("blade_damage", 8.0, 0.0, 1000.0);
+        BLADE_SECONDS = s.comment("Espada de Luz: quanto tempo ela dura na m\u00e3o (s)").defineInRange("blade_seconds", 30, 1, 3600);
+        BLADE_COOLDOWN = s.comment("Espada de Luz: recarga (ticks), contada a partir de quando ela aparece").defineInRange("blade_cooldown_ticks", 900, 0, 72000);
         LIGHT_STEP_MANA = s.comment("Passo de Luz (slot 2): mana gasta").defineInRange("step_mana", 10.0, 0.0, 100000.0);
         LIGHT_STEP_RANGE = s.comment("Passo de Luz: alcance (blocos)").defineInRange("step_range", 24.0, 2.0, 128.0);
         LIGHT_STEP_COOLDOWN = s.comment("Passo de Luz: recarga (ticks)").defineInRange("step_cooldown_ticks", 20, 0, 72000);

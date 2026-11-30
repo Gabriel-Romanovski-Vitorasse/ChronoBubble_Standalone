@@ -236,10 +236,11 @@ public final class SpellsScreen extends Screen {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.LightMagic.ARROW) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_ARROW_RANGE), n(Config.LIGHT_ARROW_DAMAGE), n(Config.LIGHT_ARROW_PIERCE),
+            list.add(new Entry(key, t(k + "normal_n", n(Config.SPEAR_COUNT), n(Config.LIGHT_ARROW_DAMAGE), n(Config.LIGHT_ARROW_RANGE),
                     n(Config.LIGHT_ARROW_MANA), sec(Config.LIGHT_ARROW_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.NEEDLE_DAMAGE), n(Config.NEEDLE_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.RAY_DAMAGE), n(Config.RAY_MANA), sec(Config.RAY_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.BLADE_SECONDS), n(Config.BLADE_DAMAGE), n(Config.RADIANCE_DARK),
+                    n(Config.RADIANCE_BRIGHT), n(Config.BLADE_MANA), sec(Config.BLADE_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.LightMagic.STEP) {
             list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_STEP_RANGE), n(Config.LIGHT_STEP_MANA), sec(Config.LIGHT_STEP_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.BEHIND_MANA))));

@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -33,8 +34,8 @@ import java.util.UUID;
  * Magia da luz. Recurso: <b>Radiância</b> — a mana volta mais rápido em lugares claros (de dia, perto de tochas) e mais
  * devagar no escuro ({@link #radiance(Player)}).
  * <ul>
- *   <li>Slot 1, <b>Flecha de Luz</b>: feixe instantâneo que atravessa vários alvos (Shift: leque de 5 agulhas; Alt:
- *   carrega 1 s e solta um feixe grosso).</li>
+ *   <li>Slot 1, <b>Flecha de Luz</b>: lanças de luz surgem atrás do mago e disparam na mira (Shift: leque de 5
+ *   agulhas; Alt: uma Espada de Luz na mão por 30 s, com dano que cresce com a Radiância).</li>
  *   <li>Slot 2, <b>Passo de Luz</b>: teleporte até a mira (Shift: para as costas do alvo; Alt: Reflexo de Luz, desvia
  *   sozinho dos próximos golpes).</li>
  * </ul>
@@ -54,8 +55,6 @@ public final class LightMagic {
 
     /** Jogador -> magia -> tick em que a recarga acaba. */
     private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
-    /** Feixes grossos carregando: jogador -> tick em que disparam. */
-    private static final Map<UUID, Long> CHARGING = new HashMap<>();
     /** Espadas em volta do jogador: quantas restam, at\u00e9 quando e se \u00e9 o escudo (Alt). */
     private record Orbit(int left, long until, boolean shield, long nextShot) {
     }
@@ -85,6 +84,10 @@ public final class LightMagic {
 
     static void register(IEventBus bus) {
         bus.addListener(LightMagic::onIncomingDamage);
+        bus.addListener(LightMagic::onBladeHit);
+        bus.addListener((net.neoforged.neoforge.event.entity.item.ItemTossEvent e) -> {   // jogada no ch\u00e3o, some
+            if (e.getEntity().getItem().is(ChronoBubble.LIGHT_BLADE.get())) e.getEntity().discard();
+        });
         bus.addListener(LightMagic::onStasisExpired);
         bus.addListener(LightMagic::onStasisRemoved);
     }
@@ -150,7 +153,7 @@ public final class LightMagic {
         switch (spell) {
             case ARROW -> {
                 if (mode == Payloads.SHIFT) needles(p);
-                else if (mode == Payloads.ALT) startCharge(p);
+                else if (mode == Payloads.ALT) blade(p);
                 else arrow(p);
             }
             case STEP -> {
@@ -312,12 +315,33 @@ public final class LightMagic {
 
     // ---------- Flecha de Luz ----------
 
+    /**
+     * Tecla: lan\u00e7as de luz surgem no ar atr\u00e1s do mago, em leque acima dos ombros, j\u00e1 apontando para a mira; ficam um
+     * instante paradas e disparam uma atr\u00e1s da outra.
+     */
     private static void arrow(ServerPlayer p) {
         if (!pay(p, ARROW, Config.LIGHT_ARROW_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
-        beam(p, hand(p), p.getViewVector(1.0F), Config.LIGHT_ARROW_RANGE.get(), 0.15D, Config.LIGHT_ARROW_DAMAGE.get(),
-                Config.LIGHT_ARROW_PIERCE.get());
-        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
-        sound(p, SoundEvents.BEACON_DEACTIVATE, 0.4F, 2.0F);
+        ServerLevel level = (ServerLevel) p.level();
+        double range = Config.LIGHT_ARROW_RANGE.get();
+        LivingEntity target = TimeRot.targetInSight(p, range);
+        Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
+        Vec3 aim = target != null ? target.position().add(0, target.getBbHeight() * 0.55D, 0)
+                : level.clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        Vec3 right = flat.lengthSqr() < 1.0E-4D ? new Vec3(1, 0, 0) : flat.normalize().cross(new Vec3(0, 1, 0)).normalize();
+        int n = Config.SPEAR_COUNT.get();
+        for (int i = 0; i < n; i++) {
+            double side = i - (n - 1) / 2.0D;
+            Vec3 at = eye.add(right.scale(side * 0.8D)).add(0, 0.9D - Math.abs(side) * 0.18D, 0).subtract(look.scale(0.6D));
+            Vec3 to = aim.add((p.getRandom().nextDouble() - 0.5D) * 0.4D, (p.getRandom().nextDouble() - 0.5D) * 0.4D,
+                    (p.getRandom().nextDouble() - 0.5D) * 0.4D);
+            LightSword spear = new LightSword(level, p, at.x, at.y, at.z, Config.LIGHT_ARROW_DAMAGE.get().floatValue());
+            spear.makeSpear(to, 8 + i * 2);
+            level.addFreshEntity(spear);
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.1D, 0.1D, 0.1D, 0.02D);
+        }
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.8F);
+        sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6F, 2.0F);
     }
 
     /** Shift: leque de 5 agulhas (cada uma acerta um alvo). */
@@ -332,19 +356,36 @@ public final class LightMagic {
         sound(p, SoundEvents.ARROW_SHOOT, 0.6F, 1.8F);
     }
 
-    /** Alt: carrega 1 s (pode andar) e solta o feixe grosso para onde estiver olhando. */
-    private static void startCharge(ServerPlayer p) {
-        if (CHARGING.containsKey(p.getUUID())) return;
-        if (!pay(p, ARROW, Config.RAY_MANA.get(), Config.RAY_COOLDOWN.get())) return;
-        CHARGING.put(p.getUUID(), p.level().getGameTime() + 20L);
-        sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.6F);
-        bar(p, ChatFormatting.GOLD, "light_charging");
+    /** Alt: uma Espada de Luz aparece na m\u00e3o por {@code blade_seconds}; o dano dela cresce com a Radi\u00e2ncia. */
+    private static void blade(ServerPlayer p) {
+        var inv = p.getInventory();
+        ItemStack held = p.getMainHandItem();
+        boolean refresh = held.is(ChronoBubble.LIGHT_BLADE.get());
+        if (!held.isEmpty() && !refresh && inv.getFreeSlot() < 0) {
+            bar(p, ChatFormatting.GRAY, "light_blade_hands_full");
+            return;
+        }
+        if (!pay(p, ARROW, Config.BLADE_MANA.get(), Config.BLADE_COOLDOWN.get())) return;
+        ItemStack blade = LightBladeItem.make(p.level().getGameTime(), Config.BLADE_SECONDS.get() * 20);
+        if (!held.isEmpty() && !refresh) inv.add(held.copyAndClear());           // o que estava na m\u00e3o vai para a mochila
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, blade);
+        ServerLevel level = (ServerLevel) p.level();
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 30, 0.4D, 0.6D, 0.4D, 0.08D);
+        sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
+        sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
+        bar(p, ChatFormatting.GOLD, "light_blade_on", Config.BLADE_SECONDS.get(), String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
     }
 
-    private static void fireRay(ServerPlayer p) {
-        beam(p, hand(p), p.getViewVector(1.0F), Config.LIGHT_ARROW_RANGE.get() * 1.5D, 0.6D, Config.RAY_DAMAGE.get(), 64);
-        sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 2.0F);
-        sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, 1.0F, 0.8F);
+    /** Golpe com a Espada de Luz: o dano base da config vezes a Radi\u00e2ncia de agora. Jogada no ch\u00e3o, ela some. */
+    private static void onBladeHit(LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getDirectEntity() instanceof ServerPlayer p) || event.getSource().getEntity() != p) return;
+        ItemStack held = p.getMainHandItem();
+        if (!held.is(ChronoBubble.LIGHT_BLADE.get()) || LightBladeItem.expired(held, p.level().getGameTime())) return;
+        if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) return;
+        // o golpe chega aqui com o dano de m\u00e3o vazia (1) j\u00e1 ajustado pela recarga e pelo cr\u00edtico: multiplica
+        event.setAmount(event.getAmount() * (float) (Config.BLADE_DAMAGE.get() * radiance(p)));
+        LivingEntity t = event.getEntity();
+        ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.08D);
     }
 
     private static void sound(ServerPlayer p, net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
@@ -755,29 +796,10 @@ public final class LightMagic {
                 return false;
             });
         }
-        if (CHARGING.isEmpty()) return;
-        var it = CHARGING.entrySet().iterator();
-        while (it.hasNext()) {
-            var e = it.next();
-            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-            if (p == null || !p.isAlive()) {
-                it.remove();
-                continue;
-            }
-            long now = p.level().getGameTime();
-            if (now >= e.getValue()) {
-                it.remove();
-                fireRay(p);
-            } else if (now % 2 == 0) {
-                Vec3 h = hand(p);
-                ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, h.x, h.y, h.z, 3, 0.25D, 0.25D, 0.25D, 0.0D);
-            }
-        }
     }
 
     static void forget(UUID player) {
         READY.remove(player);
-        CHARGING.remove(player);
         DODGES.remove(player);
         ORBITS.remove(player);
         FORMS.remove(player);
@@ -785,7 +807,6 @@ public final class LightMagic {
 
     static void clear() {
         READY.clear();
-        CHARGING.clear();
         DODGES.clear();
         ORBITS.clear();
         FORMS.clear();
