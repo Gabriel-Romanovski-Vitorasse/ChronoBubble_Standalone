@@ -104,23 +104,30 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 
 - **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
   mostra o multiplicador atual numa barra dourada.
-- **Flecha de Luz (slot 1):** feixe instantâneo de 32 blocos, 6 de dano em cada alvo, atravessando até 4 (12 de mana).
-  **Shift:** leque de 5 agulhas, 3,5 de dano cada (20 de mana). **Alt:** concentra 1 s e solta um feixe grosso e
-  longo, 14 de dano em todos no caminho (40 de mana, recarga de 5 s). Respeita o PvP e não acerta os seus pets.
+- **Flecha de Luz (slot 1):** **segure** a tecla: uma **lança de luz** (fina, com espinhos cruzados) aparece no ar ao
+  lado do seu ombro, acompanha a sua mira e cresce enquanto carrega; **solte** para disparar, de 5 de dano (solta na
+  hora) até 12 (carregada por 1,5 s) (12 de mana; depois de 10 s segurando ela dispara sozinha). **Shift:** rajada de 5 lanças que surgem atrás de você e disparam uma atrás da outra, 3 de dano cada
+  (20 de mana). **Alt:** uma **Espada de Luz** aparece na sua mão por 30 s; cada golpe dá 8 de dano vezes a Radiância
+  do lugar (4 no escuro, 12 na luz forte; 35 de mana, recarga de 45 s). Ela some no fim ou se for jogada no chão.
+  Respeita o PvP e não acerta os seus pets.
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
   do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
   desviados e você pisca para o lado (25 de mana, recarga de 10 s).
-- **Espadas do Julgamento (slot 3):** 3 espadas de luz giram à sua volta e disparam sozinhas, uma de cada vez, nos
-  inimigos até 16 blocos (6 de dano cada; 30 de mana). São projéteis de verdade. **Shift:** chuva de 8 espadas do céu
-  em volta da mira (45 de mana). **Alt:** as espadas viram um escudo giratório por 6 s que destrói os projéteis que
-  chegam perto (35 de mana).
+- **Espadas do Julgamento (slot 3):** 3 **espadas de luz 3D** descem do céu e giram em volta de você num carrossel,
+  subindo e descendo, com rastro de luz e um anel no chão; quando um inimigo aparece (até 16 blocos), a espada mais
+  perto vira para ele e dispara (6 de dano cada; 30 de mana). **Shift:** chuva de 8 espadas grandes do céu em volta da
+  mira (45 de mana). **Alt:** as espadas giram rápido e bem perto de você por 6 s, como um escudo que destrói os
+  projéteis que chegam perto (35 de mana).
 - **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
   os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
-- **Clarão (slot 5):** clarão num raio de 8: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por
-  4 s (30 de mana, recarga de 12 s). **Shift:** orbe de luz na mira que ilumina por 60 s e faz os mobs em volta
-  brilharem (15 de mana). **Alt:** só de dia e a céu aberto — depois de 1 s, um pilar de luz desce na mira, 16 de dano
-  num raio de 3 (80 de mana, recarga de 30 s).
+- **Clarão (slot 5):** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
+  golpes e magias de fora batem nele (aguenta 40 de dano), projéteis de fora somem e monstros são empurrados para fora;
+  protege também jogadores e os seus pets lá dentro. No fim (ou se quebrar) ele se parte num clarão: 4 de dano, e os
+  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Shift:** orbe de luz na mira
+  que ilumina por 60 s e faz os mobs em volta brilharem (15 de mana). **Alt:** só de dia e a céu aberto — um círculo de
+  runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai, com anéis de
+  runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s).
 - **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
   respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
   `tools/models/make_light_wings.py`.

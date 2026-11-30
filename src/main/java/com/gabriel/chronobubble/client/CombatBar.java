@@ -76,7 +76,15 @@ public final class CombatBar {
             }
         }
         for (int spell : casts) ClientPacketDistributor.sendToServer(new Payloads.Cast(spell, mode));
+        // soltou a tecla de um slot: avisa (magias de segurar e soltar, como a lan\u00e7a de luz)
+        for (int i = 0; i < CombatSlots.SLOTS; i++) {
+            boolean down = active && mc.options.keyHotbarSlots[i].isDown();
+            if (WAS_DOWN[i] && !down && slots[i] >= 0) ClientPacketDistributor.sendToServer(new Payloads.KeyUp(slots[i]));
+            WAS_DOWN[i] = down;
+        }
     }
+
+    private static final boolean[] WAS_DOWN = new boolean[CombatSlots.SLOTS];
 
     static void sustaining(int spell, boolean on) {
         if (spell >= 0 && spell < SUSTAINING.length) SUSTAINING[spell] = on;

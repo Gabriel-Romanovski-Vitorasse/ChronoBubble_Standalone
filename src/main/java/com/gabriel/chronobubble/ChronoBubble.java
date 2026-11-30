@@ -88,6 +88,8 @@ public class ChronoBubble {
             props -> new TimeGrimoire(props, Magic.TRANSMUTATION), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     /** S\u00f3 o desenho da espada de luz voando (n\u00e3o aparece no criativo). */
     public static final DeferredItem<Item> LIGHT_SWORD = ITEMS.registerSimpleItem("light_sword");
+    /** Espada de Luz empunhada (Alt da Flecha de Luz): tempor\u00e1ria, dano pela Radi\u00e2ncia. */
+    public static final DeferredItem<LightBladeItem> LIGHT_BLADE = ITEMS.registerItem("light_blade", LightBladeItem::new);
     /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -110,6 +112,9 @@ public class ChronoBubble {
     /** Time guardado numa Swallowtail. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_TIME = COMPONENTS.registerComponentType("stored_time",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** At\u00e9 quando (tick do mundo) a Espada de Luz empunhada existe. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> LIGHT_BLADE_UNTIL = COMPONENTS.registerComponentType("light_blade_until",
+            b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     /** Swallowtail: guarda Time; com 1500 ou mais guardado, paga a Ressurrei\u00e7\u00e3o do Tempo. */
     public static final DeferredItem<SwallowtailItem> SWALLOWTAIL = ITEMS.registerItem("swallowtail", SwallowtailItem::new,
             () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
