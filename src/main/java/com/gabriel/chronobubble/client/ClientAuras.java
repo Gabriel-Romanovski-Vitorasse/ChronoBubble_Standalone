@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Quem está com o Manto de Raios (0) ou o Campo Estático (1) ligado, e os arcos elétricos do Campo. */
+/** Quem está com o Manto de Raios (0), o Campo Estático (1) ou a Forma de Luz (2) ligados, e as partículas de cada um. */
 final class ClientAuras {
     private static final Map<Integer, Set<Integer>> AURAS = new HashMap<>();
 
@@ -50,6 +50,12 @@ final class ClientAuras {
             if (en.getValue().contains(0) && r.nextInt(3) == 0) {           // Manto: faíscas saindo do corpo
                 mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, e.getX() + (r.nextDouble() - 0.5D) * 0.8D,
                         e.getY() + r.nextDouble() * e.getBbHeight(), e.getZ() + (r.nextDouble() - 0.5D) * 0.8D, 0, 0.05D, 0);
+            }
+            if (en.getValue().contains(2) && r.nextInt(4) == 0) {           // Forma de Luz: brilho caindo das asas
+                double a = e.getYRot() * Math.PI / 180.0D;
+                double back = 0.35D, side = (r.nextDouble() - 0.5D) * 1.6D;
+                mc.level.addParticle(ParticleTypes.END_ROD, e.getX() + Math.sin(a) * back + Math.cos(a) * side,
+                        e.getY() + 0.9D + r.nextDouble() * 0.9D, e.getZ() - Math.cos(a) * back + Math.sin(a) * side, 0, -0.02D, 0);
             }
             if (!en.getValue().contains(1)) continue;
             Vec3 c = e.position().add(0, e.getBbHeight() * 0.5D, 0);

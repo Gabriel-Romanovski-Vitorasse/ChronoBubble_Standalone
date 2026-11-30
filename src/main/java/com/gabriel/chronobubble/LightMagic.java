@@ -20,6 +20,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -70,6 +71,12 @@ public final class LightMagic {
 
     private static final List<Orb> ORBS = new ArrayList<>();
     private static final List<Pillar> PILLARS = new ArrayList<>();
+    /** Forma de Luz (asas e aur\u00e9ola): at\u00e9 quando e com qual id de entidade o jogador foi anunciado. */
+    private record Form(long until, int entityId) {
+    }
+
+    private static final Map<UUID, Form> FORMS = new HashMap<>();
+    public static final int AURA_LIGHT_FORM = 2;
     /** Reflexo de Luz: quantos desvios ainda restam. */
     private static final Map<UUID, Integer> DODGES = new HashMap<>();
 
@@ -78,6 +85,58 @@ public final class LightMagic {
 
     static void register(IEventBus bus) {
         bus.addListener(LightMagic::onIncomingDamage);
+        bus.addListener(LightMagic::onStasisExpired);
+        bus.addListener(LightMagic::onStasisRemoved);
+    }
+
+    // ---------- luz represada ----------
+
+    /** Dano de luz guardado num alvo congelado: quanto e de quem. */
+    private record Stored(float damage, UUID owner) {
+    }
+
+    private static final Map<UUID, Stored> STORED = new HashMap<>();
+
+    /**
+     * Todo dano de luz passa por aqui. Num alvo congelado pelo Chrono Stasis o tempo est\u00e1 parado, ent\u00e3o a luz n\u00e3o
+     * chega: o dano fica guardado e cai todo de uma vez quando o congelamento acaba sozinho.
+     */
+    public static void lightDamage(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float damage,
+                                   @org.jspecify.annotations.Nullable ServerPlayer owner) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        if (target.hasEffect(ChronoBubble.STASIS) && owner != null) {
+            STORED.merge(target.getUUID(), new Stored(damage, owner.getUUID()), (a, b) -> new Stored(a.damage() + b.damage(), b.owner()));
+            level.sendParticles(ParticleTypes.WAX_ON, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
+                    6, 0.3D, 0.4D, 0.3D, 0.0D);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F, 1.6F);
+            return;
+        }
+        target.hurtServer(level, source, damage);
+    }
+
+    /** O congelamento acabou sozinho: a luz guardada chega toda de uma vez (com limite; chefes no m\u00e1ximo 20% da vida). */
+    private static void onStasisExpired(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Expired event) {
+        var inst = event.getEffectInstance();
+        LivingEntity t = event.getEntity();
+        if (inst == null || !inst.getEffect().is(ChronoBubble.STASIS) || !(t.level() instanceof ServerLevel level)) return;
+        Stored s = STORED.remove(t.getUUID());
+        if (s == null || !t.isAlive()) return;
+        float dmg = Math.min(s.damage(), Config.f(Config.STORED_LIGHT_CAP));
+        if (t instanceof net.minecraft.world.entity.boss.wither.WitherBoss || t instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+            dmg = Math.min(dmg, t.getMaxHealth() * 0.2F);
+        }
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(s.owner());
+        var source = owner != null ? owner.damageSources().indirectMagic(owner, owner) : t.damageSources().magic();
+        t.hurtServer(level, source, dmg);
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8),
+                t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 2, 0.3D, 0.3D, 0.3D, 0);
+        level.sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 40, 0.3D, 0.5D, 0.3D, 0.3D);
+        level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.2F, 1.4F);
+    }
+
+    /** Tirado antes da hora (leite, purifica\u00e7\u00e3o): a luz guardada se perde, como o tempo avan\u00e7ado. */
+    private static void onStasisRemoved(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Remove event) {
+        if (event.getEffect().is(ChronoBubble.STASIS)) STORED.remove(event.getEntity().getUUID());
     }
 
     /** Multiplicador da recuperação de mana pela luz do lugar: do mínimo (escuro total) ao máximo (luz máxima). */
@@ -143,7 +202,55 @@ public final class LightMagic {
         TimeMagic.spendCharge(p, (float) mana, 0);
         READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
         Payloads.cooldown(p, spell, cooldown);
+        lightForm(p);
         return true;
+    }
+
+    // ---------- Forma de Luz ----------
+
+    /** Toda magia de luz acende as asas e a aur\u00e9ola por alguns segundos (ou renova o tempo). */
+    private static void lightForm(ServerPlayer p) {
+        int seconds = Config.LIGHT_FORM_SECONDS.get();
+        if (seconds <= 0) return;
+        Form old = FORMS.put(p.getUUID(), new Form(p.level().getGameTime() + seconds * 20L, p.getId()));
+        if (old == null || old.entityId() != p.getId()) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, true));
+            sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.4F);
+        }
+    }
+
+    private static void formTick(MinecraftServer server) {
+        var it = FORMS.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null) {
+                it.remove();
+                continue;
+            }
+            Form f = e.getValue();
+            if (p.getId() != f.entityId()) {                                   // renasceu: anuncia o novo corpo
+                f = new Form(f.until(), p.getId());
+                e.setValue(f);
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, true));
+            }
+            if (p.level().getGameTime() >= f.until() || !TimeMagic.light(p)) {
+                it.remove();
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, false));
+                continue;
+            }
+            // as asas seguram a queda
+            if (!p.onGround() && !p.isFallFlying() && p.getDeltaMovement().y < -0.08D) {
+                p.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 10, 0, false, false, false));
+            }
+        }
+    }
+
+    /** Quem passa a ver um jogador fica sabendo se ele est\u00e1 na Forma de Luz. */
+    static void sendState(ServerPlayer viewer, Entity target) {
+        if (target instanceof ServerPlayer t && FORMS.containsKey(t.getUUID())) {
+            PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_LIGHT_FORM, true));
+        }
     }
 
     /** De onde a luz sai: a mão de quem lança, um pouco à frente dos olhos. */
@@ -163,6 +270,11 @@ public final class LightMagic {
         Vec3 to = eye.add(dir.scale(range));
         HitResult wall = level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
+        Vec3 zone = ChronoZone.clipLight(level, eye, end, p);
+        if (zone != null) {                                                  // a Zona do Tempo segura a luz na borda
+            end = zone;
+            ChronoZone.frozenLight(level, zone, dir);
+        }
         List<LivingEntity> hit = new ArrayList<>();
         AABB box = new AABB(eye, end).inflate(width + 1.0D);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive() && !e.isSpectator())) {
@@ -171,7 +283,7 @@ public final class LightMagic {
         hit.sort(Comparator.comparingDouble(e -> e.distanceToSqr(eye)));
         for (int i = 0; i < Math.min(maxTargets, hit.size()); i++) {
             LivingEntity e = hit.get(i);
-            e.hurtServer(level, p.damageSources().indirectMagic(p, p), (float) damage);
+            lightDamage(e, p.damageSources().indirectMagic(p, p), (float) damage, p);
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.08D);
         }
@@ -277,11 +389,22 @@ public final class LightMagic {
         return p.level().noCollision(p, p.getBoundingBox().move(feet.subtract(p.position())));
     }
 
-    /** O teleporte em si: rastro de luz, clarão na saída e na chegada. */
+    /** O teleporte em si: rastro de luz, clarão na saída e na chegada. Não atravessa a Zona do Tempo de outro jogador. */
     private static void blink(ServerPlayer p, Vec3 dest) {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
+        Vec3 zone = ChronoZone.clipLight(level, from.add(mid), dest.add(mid), p);
+        if (zone != null) {
+            Vec3 dir = dest.subtract(from).normalize();
+            Vec3 stop = zone.subtract(mid).subtract(dir.scale(0.8D));
+            ChronoZone.frozenLight(level, zone, dir);
+            if (stop.distanceToSqr(from) < 1.0D || !fits(p, stop)) {
+                bar(p, ChatFormatting.GRAY, "light_zone_blocked");
+                return;
+            }
+            dest = stop;
+        }
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), from.x, from.y + 1.0D, from.z, 1, 0, 0, 0, 0);
         draw(level, from.add(mid), dest.add(mid), 0.3D);
         p.teleportTo(dest.x, dest.y, dest.z);
@@ -477,12 +600,14 @@ public final class LightMagic {
         double r = Config.HEAL_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), LivingEntity::isAlive)) {
             if (ally(p, e)) {
+                // liberta do tempo: sai dos sustentados e perde o Congelado (como o leite: sem tempo avan\u00e7ado)
+                Sustain.releaseTarget(e);
                 for (var inst : List.copyOf(e.getActiveEffects())) {
                     if (inst.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) e.removeEffect(inst.getEffect());
                 }
                 level.sendParticles(ParticleTypes.WAX_OFF, e.getX(), e.getY() + 1.0D, e.getZ(), 12, 0.4D, 0.6D, 0.4D, 0.0D);
             } else if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && canHurt(p, e)) {
-                e.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.PURIFY_DAMAGE.get().floatValue());
+                lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PURIFY_DAMAGE.get().floatValue(), p);
                 e.igniteForSeconds(3.0F);
             }
         }
@@ -577,7 +702,7 @@ public final class LightMagic {
         double r = Config.PILLAR_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 4.0D, r), e -> e != p && e.isAlive())) {
             if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
-            e.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.PILLAR_DAMAGE.get().floatValue());
+            lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PILLAR_DAMAGE.get().floatValue(), p);
             if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
         }
         for (double y = 0; y < 24; y += 0.5D) {
@@ -591,6 +716,7 @@ public final class LightMagic {
     // ---------- tick, limpeza ----------
 
     static void tick(MinecraftServer server) {
+        if (!FORMS.isEmpty()) formTick(server);
         if (!ORBITS.isEmpty()) {
             var it = ORBITS.entrySet().iterator();
             while (it.hasNext()) {
@@ -653,6 +779,7 @@ public final class LightMagic {
         CHARGING.remove(player);
         DODGES.remove(player);
         ORBITS.remove(player);
+        FORMS.remove(player);
     }
 
     static void clear() {
@@ -660,6 +787,8 @@ public final class LightMagic {
         CHARGING.clear();
         DODGES.clear();
         ORBITS.clear();
+        FORMS.clear();
+        STORED.clear();
         ORBS.clear();
         PILLARS.clear();
     }

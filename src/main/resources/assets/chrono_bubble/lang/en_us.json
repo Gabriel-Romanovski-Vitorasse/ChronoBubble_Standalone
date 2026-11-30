@@ -235,7 +235,6 @@
   "msg.chrono_bubble.cmd_awaken_light": "%s awakened light magic.",
   "menu.chrono_bubble.title_light": "Grimoire of Light — Spells",
   "menu.chrono_bubble.resources_light": "Mana: up to %s, regenerating %s per second right now. Radiance: mana regenerates from %sx (total darkness) up to %sx (sun or bright light) — fight in bright places. Nothing is spent in creative.",
-  "menu.chrono_bubble.light_soon": "Next stage: the wings and halo of light and the interactions with time magic (the Time Zone holds light, light damage stored in frozen targets and purification removing Frozen).",
   "hud.chrono_bubble.radiance": "Radiance %sx",
   "msg.chrono_bubble.light_soon": "This light spell comes in a later stage of the mod.",
   "msg.chrono_bubble.light_charging": "Gathering light...",
@@ -272,5 +271,10 @@
   "spell.chrono_bubble.flash.desc": "A flash that blinds, reveals and judges.",
   "spell.chrono_bubble.flash.normal_n": "A flash within %s blocks: mobs lose their target and get slow and weak, players are blinded, for %s s. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.flash.shift_n": "An orb of light at the aimed spot that lights the area for %s s and makes nearby mobs glow (visible through walls). Cost: %s mana.",
-  "spell.chrono_bubble.flash.alt_n": "Daytime and open sky only: after 1 s, a pillar of light comes down at the aimed spot, %s damage within %s blocks (undead catch fire). Cost: %s mana. Cooldown: %s s."
+  "spell.chrono_bubble.flash.alt_n": "Daytime and open sky only: after 1 s, a pillar of light comes down at the aimed spot, %s damage within %s blocks (undead catch fire). Cost: %s mana. Cooldown: %s s.",
+  "msg.chrono_bubble.light_zone_blocked": "A Time Zone holds your light.",
+  "menu.chrono_bubble.light_form": "Light Form",
+  "menu.chrono_bubble.light_form_text": "Every light spell lights up wings and a halo of light for %s s (everyone sees them). The wings flap while you're in the air and slow your fall, like Slow Falling.",
+  "menu.chrono_bubble.light_time": "Light and time",
+  "menu.chrono_bubble.light_time_text": "Another player's Time Zone holds light: beams stop at its edge, swords get stuck and Light Step can't cross it (lightning's Discharge stops there too). On a target frozen by Chrono Stasis, light damage is stored and lands all at once when the freeze ends on its own (up to %s; bosses at most 20%% of their health). Purification (Healing Light's Alt) removes Frozen and frees allies from sustained spells, without advancing time."
 }

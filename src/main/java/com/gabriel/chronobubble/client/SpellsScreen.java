@@ -258,7 +258,8 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_SECONDS), n(Config.ORB_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
         }
-        list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.light_soon")));
+        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", n(Config.LIGHT_FORM_SECONDS))));
+        list.add(new Entry(t("menu.chrono_bubble.light_time"), t("menu.chrono_bubble.light_time_text", n(Config.STORED_LIGHT_CAP))));
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_light",
                 fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.RADIANCE_DARK), n(Config.RADIANCE_BRIGHT))));

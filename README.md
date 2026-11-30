@@ -100,8 +100,7 @@ A terceira magia (só usa mana), com cinco magias:
 
 ## Grimório da Luz
 
-A quarta magia (só usa mana), com cinco magias. As asas e a auréola e as interações com a magia do tempo vêm na
-próxima etapa.
+A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações com a magia do tempo.
 
 - **Radiância:** a mana volta conforme a luz do lugar — 0,5x no escuro total até 1,5x sob o sol ou luz forte. O HUD
   mostra o multiplicador atual numa barra dourada.
@@ -122,6 +121,16 @@ próxima etapa.
   4 s (30 de mana, recarga de 12 s). **Shift:** orbe de luz na mira que ilumina por 60 s e faz os mobs em volta
   brilharem (15 de mana). **Alt:** só de dia e a céu aberto — depois de 1 s, um pilar de luz desce na mira, 16 de dano
   num raio de 3 (80 de mana, recarga de 30 s).
+- **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
+  respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
+  `tools/models/make_light_wings.py`.
+- **Luz e tempo:**
+  - a **Zona do Tempo** de outro jogador segura a luz: feixes param na borda (o pedaço que entrou fica parado no ar e
+    some), as espadas ficam presas como flechas e o Passo de Luz não a atravessa. A **Descarga** do relâmpago também
+    para nela;
+  - **luz represada:** num alvo congelado pelo Chrono Stasis, o dano de luz fica guardado e cai todo de uma vez quando
+    o congelamento acaba sozinho (até 30; chefes no máximo 20% da vida). Tirado antes (leite, purificação), se perde;
+  - a **purificação** (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo.
 - O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
 - Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 

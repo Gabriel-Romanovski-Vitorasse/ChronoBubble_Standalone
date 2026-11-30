@@ -224,6 +224,7 @@ public final class ServerEvents {
         if (event.getEntity() instanceof ServerPlayer v) {
             ChronoZone.sendState(v, event.getTarget());
             LightningMagic.sendState(v, event.getTarget());
+            LightMagic.sendState(v, event.getTarget());
         }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
         MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);

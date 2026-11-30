@@ -3,7 +3,8 @@
 Uso (na raiz do repositório): python3 tools/models/make_light_wings.py
 
 Saídas:
-- assets/chrono_bubble/armor/light_wings.json (mesmo formato do conjunto do Rei Mago; peças "wings" e "halo");
+- assets/chrono_bubble/armor/light_wings.json (mesmo formato do conjunto do Rei Mago; peça "light"). As peças
+  "wing_right", "wing_left" e "halo" são vazias e seguram o resto, para o jogo bater as asas e girar a auréola;
 - assets/chrono_bubble/textures/entity/light_wings.png (64x64, translúcida: o jogo desenha brilhando).
 
 Cada asa tem um "osso" que sobe das costas para fora e uma fileira de penas largas e chatas penduradas nele (as de
@@ -34,7 +35,7 @@ def group(parent, boxes, pivot=(0, 0, 0), rotation=(0, 0, 0), name=None):
     return {"parent": parent, "pivot": list(pivot), "rotation": list(rotation), "boxes": boxes, "name": name}
 
 
-def segment(a, b, mat, parent, width=1, inflate=0.0, name=None):
+def segment(a, b, mat, parent, width=1, inflate=0.0, name=None, origin=(0, 0, 0)):
     """Uma peça reta de a até b: uma caixa (largura x comprimento x 1) girada (o jogo gira em Z, depois Y, depois X)."""
     dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
@@ -42,7 +43,8 @@ def segment(a, b, mat, parent, width=1, inflate=0.0, name=None):
     bx = math.degrees(math.asin(max(-1.0, min(1.0, -uz))))
     az = math.degrees(math.atan2(ux, -uy))
     n = max(1, round(length))
-    return group(parent, [box((-width / 2, -n, -0.5), (width, n, 1), mat, inflate)], pivot=a, rotation=(bx, 0, az), name=name)
+    local = tuple(a[i] - origin[i] for i in range(3))                  # posição dentro da peça-mãe
+    return group(parent, [box((-width / 2, -n, -0.5), (width, n, 1), mat, inflate)], pivot=local, rotation=(bx, 0, az), name=name)
 
 
 def lerp(a, b, t):
@@ -55,22 +57,24 @@ def wing(sign):
     abertas) e uma fileira de penas pequenas cobre a base, como numa asa de verdade."""
     name = "wing_right" if sign < 0 else "wing_left"
     root = (sign * 1.5, 2.5, 2.6)
+    # o "ombro" da asa: uma peça vazia presa nas costas; tudo da asa fica preso nela, então girar o ombro bate a asa
+    out = [group("body", [], pivot=root, name=name)]
     elbow = (sign * 6.5, -4.0, 4.0)
     tip = (sign * WING_SPAN, -10.0, 5.2)
-    out = [segment(root, elbow, "bone", "body", 2, 0.0, name), segment(elbow, tip, "bone", "body", 1, 0.15, name)]
+    out += [segment(root, elbow, "bone", name, 2, 0.0, None, root), segment(elbow, tip, "bone", name, 1, 0.15, None, root)]
     for i in range(FEATHERS):                                             # penas grandes
         t = i / (FEATHERS - 1)
         base = lerp(root, elbow, t * 2) if t < 0.5 else lerp(elbow, tip, (t - 0.5) * 2)
         angle = math.radians(4 + 34 * t)
         length = 8 + 9 * t
         end = (base[0] + sign * math.sin(angle) * length, base[1] + math.cos(angle) * length, base[2] + 0.8)
-        out.append(segment(base, end, "feather", "body", FEATHER_W, 0.0, name))
+        out.append(segment(base, end, "feather", name, FEATHER_W, 0.0, None, root))
     for i in range(FEATHERS - 2):                                         # penas pequenas por cima da base
         t = (i + 0.5) / (FEATHERS - 2)
         base = lerp(root, elbow, t * 2) if t < 0.5 else lerp(elbow, tip, (t - 0.5) * 2)
         angle = math.radians(10 + 30 * t)
         end = (base[0] + sign * math.sin(angle) * 5, base[1] + math.cos(angle) * 5, base[2] + 1.6)
-        out.append(segment(base, end, "covert", "body", 2, 0.0, name))
+        out.append(segment(base, end, "covert", name, 2, 0.0, None, root))
     return out
 
 
@@ -79,10 +83,12 @@ def halo():
     for i in range(16):
         a = i * math.pi * 2 / 16
         pts.append((math.cos(a) * HALO_RADIUS, HALO_HEIGHT + math.sin(a) * 0.9, math.sin(a) * HALO_RADIUS + 0.8))
-    return [segment(pts[i], pts[(i + 1) % 16], "halo", "head", 1, 0.05, "halo") for i in range(16)]
+    center = (0.0, HALO_HEIGHT, 0.8)                                      # a auréola gira em volta do centro
+    return [group("head", [], pivot=center, name="halo")] + [
+        segment(pts[i], pts[(i + 1) % 16], "halo", "halo", 1, 0.05, None, center) for i in range(16)]
 
 
-PIECES = {"wings": wing(-1) + wing(1), "halo": halo()}
+PIECES = {"light": wing(-1) + wing(1) + halo()}
 
 
 def uv_size(size):

@@ -34,20 +34,44 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
     private static final String JSON = "/assets/chrono_bubble/armor/wizard_king.json";
     /** Garras e grevas de energia do Manto de Raios (mesmo formato; pe\u00e7a "mantle"). */
     static final String MANTLE_JSON = "/assets/chrono_bubble/armor/lightning_mantle.json";
+    /** Asas e aur\u00e9ola de luz (pe\u00e7a "light"). */
+    static final String WINGS_JSON = "/assets/chrono_bubble/armor/light_wings.json";
     private static final Map<String, WizardKingModel> BAKED = new HashMap<>();
     private static final Map<String, JsonObject> DATA = new HashMap<>();
 
     private final ModelPart cape;
+    /** Asas e aur\u00e9ola (s\u00f3 no modelo das asas de luz). */
+    private final ModelPart wingRight, wingLeft, halo;
 
     private WizardKingModel(ModelPart root) {
         super(root);
         ModelPart body = root.getChild("body");
         this.cape = body.hasChild("cape") ? body.getChild("cape") : null;
+        this.wingRight = body.hasChild("wing_right") ? body.getChild("wing_right") : null;
+        this.wingLeft = body.hasChild("wing_left") ? body.getChild("wing_left") : null;
+        ModelPart head = root.getChild("head");
+        this.halo = head.hasChild("halo") ? head.getChild("halo") : null;
     }
 
     @Override
     public void setupAnim(HumanoidRenderState state) {
         super.setupAnim(state);
+        if (wingRight != null && wingLeft != null) {
+            // parado: as asas "respiram" devagar; no ar: batem r\u00e1pido e mais abertas
+            Float air = state.getRenderData(LightWingsLayer.FLAP);
+            float flying = air == null ? 0.0F : air;
+            float t = state.ageInTicks;
+            float swing = (1.0F - flying) * (0.08F * Mth.sin(t * 0.1F)) + flying * (0.45F * Mth.sin(t * 0.55F));
+            float open = 0.12F + flying * 0.15F;
+            wingRight.yRot = -(open + swing);
+            wingLeft.yRot = open + swing;
+            wingRight.zRot = flying * 0.1F * Mth.sin(t * 0.55F);
+            wingLeft.zRot = -wingRight.zRot;
+        }
+        if (halo != null) {
+            halo.yRot = state.ageInTicks * 0.04F;                              // gira devagar
+            halo.y += 0.4F * Mth.sin(state.ageInTicks * 0.08F);                 // e flutua
+        }
         if (cape != null) {
             // levanta pouco ao andar (no m\u00e1ximo ~20\u00b0), balan\u00e7a de leve com os passos e com o tempo, e afasta das
             // pernas ao agachar
@@ -65,6 +89,12 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
     }
 
     static final ModelLayerLocation MANTLE_LAYER = new ModelLayerLocation(ChronoBubble.id("lightning_mantle"), "main");
+    static final ModelLayerLocation WINGS_LAYER = new ModelLayerLocation(ChronoBubble.id("light_wings"), "main");
+
+    /** O modelo das asas e da aur\u00e9ola de luz (montado na primeira vez). */
+    static WizardKingModel wings() {
+        return BAKED.computeIfAbsent("#wings", p -> new WizardKingModel(Minecraft.getInstance().getEntityModels().bakeLayer(WINGS_LAYER)));
+    }
 
     /** O modelo do Manto de Raios (montado na primeira vez). */
     static WizardKingModel mantle() {
@@ -130,9 +160,10 @@ public final class WizardKingModel extends HumanoidModel<HumanoidRenderState> {
             }
             JsonArray pivot = g.getAsJsonArray("pivot"), rot = g.getAsJsonArray("rotation");
             String name = g.has("name") && !g.get("name").isJsonNull() ? g.get("name").getAsString() : "part_" + index;
-            parts.get(g.get("parent").getAsString()).addOrReplaceChild(name, cubes, PartPose.offsetAndRotation(
+            PartDefinition child = parts.get(g.get("parent").getAsString()).addOrReplaceChild(name, cubes, PartPose.offsetAndRotation(
                     f(pivot, 0), f(pivot, 1), f(pivot, 2),
                     f(rot, 0) * Mth.DEG_TO_RAD, f(rot, 1) * Mth.DEG_TO_RAD, f(rot, 2) * Mth.DEG_TO_RAD));
+            parts.putIfAbsent(name, child);                                // um grupo com nome pode segurar os pr\u00f3ximos
             index++;
         }
         JsonArray tex = json.getAsJsonArray("texture_size");

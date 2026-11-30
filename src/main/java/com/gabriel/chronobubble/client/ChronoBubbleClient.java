@@ -82,12 +82,16 @@ public final class ChronoBubbleClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (String piece : WizardKingModel.PIECES) e.registerLayerDefinition(WizardKingModel.layer(piece), () -> WizardKingModel.createLayer(piece));
             e.registerLayerDefinition(WizardKingModel.MANTLE_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.MANTLE_JSON, "mantle"));
+            e.registerLayerDefinition(WizardKingModel.WINGS_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.WINGS_JSON, "light"));
         });
         // Manto de Raios: uma camada a mais no desenho do jogador, e a marca de "ligado" no estado de desenho dele
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
-                if (r != null) r.addLayer(new MantleLayer(r));
+                if (r != null) {
+                    r.addLayer(new MantleLayer(r));
+                    r.addLayer(new LightWingsLayer(r));
+                }
             }
         });
         modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
@@ -96,6 +100,9 @@ public final class ChronoBubbleClient {
                     public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar,
                             net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
                         state.setRenderData(MantleLayer.ON, ClientAuras.has(avatar.getId(), 0));
+                        boolean wings = ClientAuras.has(avatar.getId(), 2);
+                        state.setRenderData(LightWingsLayer.ON, wings);
+                        state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));

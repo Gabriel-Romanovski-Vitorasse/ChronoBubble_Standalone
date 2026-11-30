@@ -118,14 +118,17 @@ def build(skin, walk):
             parts.append((R, T, sk, cube_faces(frm, size, inf, uv, mir)))
     model = json.load(open(MODEL))
     tex = np.array(Image.open(TEXTURE).convert("RGBA"))
+    named = {}                                                            # peças com nome podem ser mães de outras
     for piece in model["pieces"].values():
         for g in piece:
-            R, T = part_tf(g["parent"])
+            R, T = named[g["parent"]] if g["parent"] in named else part_tf(g["parent"])
             rx, ry, rz = (math.radians(a) for a in g["rotation"])
             if g.get("name") == "cape":
                 rx += cape
             Rg = R @ rot(rx, ry, rz)
             Tg = T + R @ np.array(g["pivot"], float)
+            if g.get("name"):
+                named[g["name"]] = (Rg, Tg)
             for b in g["boxes"]:
                 parts.append((Rg, Tg, tex, cube_faces(b["from"], b["size"], b["inflate"], b["uv"], b["mirror"])))
     return parts

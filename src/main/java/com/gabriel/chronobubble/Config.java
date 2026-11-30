@@ -92,7 +92,8 @@ public final class Config {
             HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_MANA, FLASH_RADIUS, ORB_MANA, PILLAR_MANA,
             PILLAR_DAMAGE, PILLAR_RADIUS;
     public static final ModConfigSpec.IntValue SWORDS_COUNT, SWORDS_SECONDS, SWORDS_COOLDOWN, RAIN_COUNT, SHIELD_SECONDS, HEAL_COOLDOWN,
-            PURIFY_COOLDOWN, FLASH_SECONDS, FLASH_COOLDOWN, ORB_SECONDS, ORB_COOLDOWN, PILLAR_COOLDOWN;
+            PURIFY_COOLDOWN, FLASH_SECONDS, FLASH_COOLDOWN, ORB_SECONDS, ORB_COOLDOWN, PILLAR_COOLDOWN, LIGHT_FORM_SECONDS;
+    public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
     public static final ModConfigSpec.IntValue ALCHEMY_RADIUS, ALCHEMY_SECONDS, ALCHEMY_COOLDOWN, BRIDGE_LENGTH, GOLEM_SECONDS, GOLEM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue MANTLE_SPEED, MANTLE_ATTACK_SPEED, MANTLE_PUNCH_DAMAGE, MANTLE_MANA, FIELD_RADIUS,
@@ -250,6 +251,9 @@ public final class Config {
         PILLAR_MANA = s.comment("Clar\u00e3o (Alt): mana do pilar de luz").defineInRange("pillar_mana", 80.0, 0.0, 100000.0);
         PILLAR_DAMAGE = s.comment("Clar\u00e3o (Alt): dano do pilar").defineInRange("pillar_damage", 16.0, 0.0, 1000.0);
         PILLAR_RADIUS = s.comment("Clar\u00e3o (Alt): raio do pilar (blocos)").defineInRange("pillar_radius", 3.0, 0.5, 16.0);
+        STORED_LIGHT_CAP = s.comment("Luz represada: dano m\u00e1ximo que cai de uma vez quando o Chrono Stasis acaba").defineInRange("stored_light_cap", 30.0, 0.0, 1000.0);
+        LIGHT_FORM_SECONDS = s.comment("Forma de Luz: por quantos segundos as asas e a aur\u00e9ola ficam depois de cada magia de luz (0 = nunca)")
+                .defineInRange("light_form_seconds", 12, 0, 3600);
         PILLAR_COOLDOWN = s.comment("Clar\u00e3o (Alt): recarga (ticks)").defineInRange("pillar_cooldown_ticks", 600, 0, 72000);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");

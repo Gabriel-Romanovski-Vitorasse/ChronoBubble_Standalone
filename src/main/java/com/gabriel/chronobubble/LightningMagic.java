@@ -140,7 +140,11 @@ public final class LightningMagic {
         double range = Config.BOLT_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
         Vec3 end;
-        if (target != null) {
+        Vec3 zone = target == null ? null : ChronoZone.clipLight(p.level(), hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), p);
+        if (zone != null) {                                                  // a Zona do Tempo segura o raio na borda
+            end = zone;
+            ChronoZone.frozenLight((ServerLevel) p.level(), zone, zone.subtract(hand(p)));
+        } else if (target != null) {
             end = target.position().add(0, target.getBbHeight() * 0.55D, 0);
             shock(p, target, Config.BOLT_DAMAGE.get());
         } else {

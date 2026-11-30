@@ -235,7 +235,6 @@
   "msg.chrono_bubble.cmd_awaken_light": "%s despertou a magia da luz.",
   "menu.chrono_bubble.title_light": "Grimório da Luz — Magias",
   "menu.chrono_bubble.resources_light": "Mana: até %s, volta %s por segundo agora. Radiância: a mana volta de %sx (escuro total) até %sx (sol ou luz forte) — lute em lugares claros. No criativo, nada é gasto.",
-  "menu.chrono_bubble.light_soon": "Na próxima etapa: as asas e a auréola de luz e as interações com a magia do tempo (a Zona do Tempo segura a luz, dano de luz represado em alvos congelados e a purificação tirando o Congelado).",
   "hud.chrono_bubble.radiance": "Radiância %sx",
   "msg.chrono_bubble.light_soon": "Esta magia de luz chega numa próxima etapa do mod.",
   "msg.chrono_bubble.light_charging": "Concentrando a luz...",
@@ -272,5 +271,10 @@
   "spell.chrono_bubble.flash.desc": "Um clarão que cega, revela e julga.",
   "spell.chrono_bubble.flash.normal_n": "Um clarão num raio de %s blocos: mobs perdem o alvo e ficam lentos e fracos, jogadores ficam cegos, por %s s. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.flash.shift_n": "Um orbe de luz no ponto da mira, que ilumina o lugar por %s s e faz os mobs em volta brilharem (dá para vê-los através das paredes). Custo: %s de mana.",
-  "spell.chrono_bubble.flash.alt_n": "Só de dia e a céu aberto: depois de 1 s, um pilar de luz desce no ponto da mira, %s de dano num raio de %s blocos (mortos-vivos pegam fogo). Custo: %s de mana. Recarga: %s s."
+  "spell.chrono_bubble.flash.alt_n": "Só de dia e a céu aberto: depois de 1 s, um pilar de luz desce no ponto da mira, %s de dano num raio de %s blocos (mortos-vivos pegam fogo). Custo: %s de mana. Recarga: %s s.",
+  "msg.chrono_bubble.light_zone_blocked": "Uma Zona do Tempo segura a sua luz.",
+  "menu.chrono_bubble.light_form": "Forma de Luz",
+  "menu.chrono_bubble.light_form_text": "Cada magia de luz acende asas e uma auréola de luz por %s s (todos veem). As asas batem quando você está no ar e seguram a queda, como Queda Lenta.",
+  "menu.chrono_bubble.light_time": "Luz e tempo",
+  "menu.chrono_bubble.light_time_text": "A Zona do Tempo de outro jogador segura a luz: feixes param na borda, espadas ficam presas e o Passo de Luz não a atravessa (a Descarga do relâmpago também para nela). Num alvo congelado pelo Chrono Stasis, o dano de luz fica represado e cai todo de uma vez quando o congelamento acaba sozinho (até %s; chefes no máximo 20%% da vida). A purificação (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo."
 }
