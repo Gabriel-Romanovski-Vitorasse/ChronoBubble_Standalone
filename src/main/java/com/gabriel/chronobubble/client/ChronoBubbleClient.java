@@ -75,8 +75,7 @@ public final class ChronoBubbleClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 {
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
-                    e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(),
-                            ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.25F, true));
+                    e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {

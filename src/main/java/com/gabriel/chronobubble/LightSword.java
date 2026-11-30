@@ -19,6 +19,9 @@ import net.minecraft.world.phys.HitResult;
  */
 public class LightSword extends ThrowableItemProjectile {
     private static final int MAX_LIFE_TICKS = 80;
+    /** Tamanho do desenho (1 = espada normal; as da chuva s\u00e3o maiores). Vai para o cliente. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Float> SCALE = net.minecraft.network.syncher.SynchedEntityData
+            .defineId(LightSword.class, net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
     /** Dano ao acertar (definido por quem lança). */
     float damage = 5.0F;
 
@@ -33,6 +36,20 @@ public class LightSword extends ThrowableItemProjectile {
     }
 
     @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SCALE, 1.0F);
+    }
+
+    public float scale() {
+        return entityData.get(SCALE);
+    }
+
+    public void setScale(float scale) {
+        entityData.set(SCALE, scale);
+    }
+
+    @Override
     protected Item getDefaultItem() {
         return ChronoBubble.LIGHT_SWORD.get();
     }
@@ -44,7 +61,15 @@ public class LightSword extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        // parada (presa na Zona do Tempo), a espada n\u00e3o deve virar para o norte: guarda para onde apontava
+        float yRot = getYRot(), xRot = getXRot();
         super.tick();
+        if (getDeltaMovement().lengthSqr() < 1.0E-6D) {
+            setYRot(yRot);
+            setXRot(xRot);
+            yRotO = yRot;
+            xRotO = xRot;
+        }
         if (level() instanceof ServerLevel level) {
             if (tickCount > MAX_LIFE_TICKS) discard();
             else if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 1, 0.02D, 0.02D, 0.02D, 0.0D);
