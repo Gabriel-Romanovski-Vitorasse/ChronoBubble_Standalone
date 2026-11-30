@@ -92,6 +92,7 @@ public final class ChronoBubbleClient {
                     public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar,
                             net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
                         state.setRenderData(MantleLayer.ON, ClientAuras.has(avatar.getId(), 0));
+                        state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
@@ -111,6 +112,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
+            e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
@@ -143,12 +145,14 @@ public final class ChronoBubbleClient {
             while (GRIGORA_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.GRIGORA, mode));
         });
         game.addListener(ChronoBubbleClient::onSubmitGeometry);
+        game.addListener(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, ClientFrogs::onRenderLiving);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientStasis.clear();
             CombatBar.reset();
             GrimoireRenderer.reset();
             ClientBolts.clear();
             ClientAuras.clear();
+            ClientFrogs.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
     }
@@ -194,6 +198,7 @@ public final class ChronoBubbleClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         LevelRenderState state = event.getLevelRenderState();
+        ClientFrogs.camera = state.cameraRenderState;
         float partial = state.worldPartialTicks;
         Vec3 cam = state.cameraRenderState.pos;
         float camYaw = state.cameraRenderState.yRot;
@@ -251,6 +256,7 @@ public final class ChronoBubbleClient {
         int maxTime = Config.MAX_TIME.get();
         g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
         bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
+        if (com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return;   // s\u00f3 mana
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano
             int maxCharge = Config.MAX_CHARGE.get();
             g.text(font, Component.translatable("hud.chrono_bubble.charge", d.charge(), maxCharge), x, y + 18, 0xFF9FF6FF, true);

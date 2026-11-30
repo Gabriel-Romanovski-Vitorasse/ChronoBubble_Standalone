@@ -88,6 +88,9 @@ public final class CombatBar {
     private static final Identifier[] ICONS = new Identifier[5];
     private static final Identifier[] LIGHTNING_ICONS = new Identifier[5];
     private static final int[] IN_ORDER = { 0, 1, 2, 3, 4 };
+    /** Transmuta\u00e7\u00e3o: s\u00f3 o Feiti\u00e7o do Sapo por enquanto (slot 1). */
+    private static final int[] FROG_ONLY = { 0, -1, -1, -1, -1 };
+    private static final Identifier FROG_ICON = ChronoBubble.id("textures/gui/spell_frog_hex.png");
 
     static {
         for (int i = 0; i < ICONS.length; i++) {
@@ -99,11 +102,13 @@ public final class CombatBar {
     /** \u00cdcone de uma magia da magia do jogador (tempo ou rel\u00e2mpago). */
     static Identifier icon(int spell) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return FROG_ICON;
         return mc.player != null && TimeMagic.lightning(mc.player) ? LIGHTNING_ICONS[spell] : ICONS[spell];
     }
 
     /** Magia de cada slot: a ordem da config (tempo) ou a ordem fixa (rel\u00e2mpago). */
     static int[] slots(Minecraft mc) {
+        if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return FROG_ONLY;
         return mc.player != null && TimeMagic.lightning(mc.player) ? IN_ORDER : CombatSlots.resolve(Config.COMBAT_SLOTS.get());
     }
 
@@ -112,7 +117,7 @@ public final class CombatBar {
         Minecraft mc = Minecraft.getInstance();
         if (!active || mc.player == null || mc.level == null) return;
         int[] slots = slots(mc);
-        boolean bolt = TimeMagic.lightning(mc.player);
+        boolean bolt = !TimeMagic.awakened(mc.player);                      // rel\u00e2mpago ou transmuta\u00e7\u00e3o
         int total = CombatSlots.SLOTS * SLOT + (CombatSlots.SLOTS - 1) * GAP;
         int x = "left".equals(Config.COMBAT_BAR_POSITION.get()) ? 4 : g.guiWidth() - SLOT - 4;
         int y0 = g.guiHeight() / 2 - total / 2;

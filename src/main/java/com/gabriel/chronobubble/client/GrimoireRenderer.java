@@ -39,11 +39,16 @@ final class GrimoireRenderer {
     private static final Identifier BOOK_TEX = ChronoBubble.id("textures/entity/lightning_grimoire_book.png");
     private static final RenderType BOOK_TYPE = RenderTypes.entityCutout(BOOK_TEX);
     private static final RenderType BOOK_HALO = RenderTypes.entityTranslucentEmissive(BOOK_TEX);
+    private static final Identifier FROG_BOOK_TEX = ChronoBubble.id("textures/entity/transmutation_grimoire_book.png");
+    private static final RenderType FROG_BOOK_TYPE = RenderTypes.entityCutout(FROG_BOOK_TEX);
+    private static final RenderType FROG_BOOK_HALO = RenderTypes.entityTranslucentEmissive(FROG_BOOK_TEX);
     /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
     private static net.minecraft.client.model.object.book.BookModel bookModel;
     /** Tamanho do livro do rel\u00e2mpago e qu\u00e3o r\u00e1pido as p\u00e1ginas viram. */
     // o livro do jogo tem 10 pixels (0,625 bloco) de altura: 0,83 deixa ele com os mesmos ~0,52 bloco do grim\u00f3rio do tempo
     private static final float BOOK_SCALE = 0.83F, FLIP_SPEED = 0.03F;
+    /** Os livros (rel\u00e2mpago, transmuta\u00e7\u00e3o) abertos ficam este tanto (em blocos) mais longe do corpo que o cilindro. */
+    private static final float BOOK_GAP = 0.35F;
     private static final RenderType EMBLEM_TYPE = RenderTypes.entityTranslucentEmissive(EMBLEM_TEX);
 
     /** Tick do mundo em que o jogador local despertou a magia (para a montagem), ou -1. */
@@ -77,9 +82,15 @@ final class GrimoireRenderer {
 
     /** Este jogador est\u00e1 com o grim\u00f3rio do rel\u00e2mpago? (na m\u00e3o, ou \u00e9 o jogador local com essa magia) */
     private static boolean lightning(Minecraft mc, Player p) {
-        if (p.getMainHandItem().is(ChronoBubble.LIGHTNING_GRIMOIRE.get()) || p.getOffhandItem().is(ChronoBubble.LIGHTNING_GRIMOIRE.get())) return true;
-        if (p.getMainHandItem().is(ChronoBubble.TIME_GRIMOIRE.get()) || p.getOffhandItem().is(ChronoBubble.TIME_GRIMOIRE.get())) return false;
-        return p == mc.player && TimeMagic.lightning(p);
+        return com.gabriel.chronobubble.Magic.LIGHTNING.equals(shownMagic(mc, p));
+    }
+
+    /** Qual grim\u00f3rio desenhar: o que est\u00e1 na m\u00e3o ou, para o jogador local, o da magia dele. */
+    private static String shownMagic(Minecraft mc, Player p) {
+        for (var hand : new net.minecraft.world.item.ItemStack[] { p.getMainHandItem(), p.getOffhandItem() }) {
+            if (hand.getItem() instanceof com.gabriel.chronobubble.TimeGrimoire g) return g.magic;
+        }
+        return p == mc.player ? TimeMagic.magic(p) : com.gabriel.chronobubble.Magic.TIME;
     }
 
     static void reset() {
@@ -91,9 +102,8 @@ final class GrimoireRenderer {
         if (p.isInvisible() || !p.isAlive()) return false;
         boolean local = p == mc.player;
         if (local && mc.options.getCameraType().isFirstPerson()) return false;
-        for (var item : new net.minecraft.world.item.Item[] { ChronoBubble.TIME_GRIMOIRE.get(), ChronoBubble.LIGHTNING_GRIMOIRE.get() }) {
-            if (p.getMainHandItem().is(item) || p.getOffhandItem().is(item)) return true;
-        }
+        if (p.getMainHandItem().getItem() instanceof com.gabriel.chronobubble.TimeGrimoire
+                || p.getOffhandItem().getItem() instanceof com.gabriel.chronobubble.TimeGrimoire) return true;
         return local && CombatBar.isActive() || local && awakenedAt >= 0;
     }
 
@@ -119,7 +129,9 @@ final class GrimoireRenderer {
             float scale = Config.f(Config.GRIMOIRE_SCALE);
             stack.scale(scale, scale, scale);
             int n = pages;
-            boolean bolt = lightning(mc, p);
+            String shown = shownMagic(mc, p);
+            boolean bolt = !com.gabriel.chronobubble.Magic.TIME.equals(shown);       // rel\u00e2mpago e transmuta\u00e7\u00e3o s\u00e3o livros
+            boolean frogBook = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(shown);
             if (!bolt) {
                 stack.rotate(Axis.XP.rotationDegrees(-12.0F));                             // leve inclinação
                 stack.rotate(Axis.YP.rotationDegrees(time * SPIN));                        // gira devagar
@@ -130,17 +142,18 @@ final class GrimoireRenderer {
                 float grow = n / (float) PAGES;
                 float pulse = 0.75F + 0.25F * (float) Math.abs(Math.sin(time * 0.35D));
                 boolean rightSide = Config.GRIMOIRE_SIDE.get() < 0.0D;
+                stack.translate(rightSide ? -BOOK_GAP : BOOK_GAP, 0.0F, 0.0F);          // um pouco mais longe do bra\u00e7o
                 stack.rotate(Axis.YP.rotationDegrees(rightSide ? 27.0F : 153.0F));      // p\u00e1ginas para o mago
                 stack.rotate(Axis.ZP.rotationDegrees(18.0F + 3.0F * (float) Math.sin(time * 0.05D)));   // um pouco para cima
                 stack.scale(BOOK_SCALE * grow, BOOK_SCALE * grow, BOOK_SCALE * grow);
                 net.minecraft.client.model.object.book.BookModel model = book(mc);
                 float f = time * FLIP_SPEED;
                 var state = net.minecraft.client.model.object.book.BookModel.State.forAnimation(time, flip(f + 0.25F), flip(f + 0.75F), 1.0F);
-                out.submitModel(model, state, stack, BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
+                out.submitModel(model, state, stack, frogBook ? FROG_BOOK_TYPE : BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
                         net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1, null, 0);
                 stack.scale(1.08F, 1.08F, 1.08F);                                         // brilho ciano em volta
-                int glow = ((int) (90 * pulse) << 24) | 0x6EEBFF;
-                out.submitModel(model, state, stack, BOOK_HALO, BubbleRenderer.FULL_BRIGHT,
+                int glow = ((int) (90 * pulse) << 24) | (frogBook ? 0x9BE870 : 0x6EEBFF);   // verde (sapo) ou ciano (raio)
+                out.submitModel(model, state, stack, frogBook ? FROG_BOOK_HALO : BOOK_HALO, BubbleRenderer.FULL_BRIGHT,
                         net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, glow, null, 0);
                 stack.popPose();
                 continue;

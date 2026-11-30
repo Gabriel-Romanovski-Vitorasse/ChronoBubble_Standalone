@@ -266,6 +266,7 @@ public final class ServerEvents {
         TimeHop.forget(event.getEntity().getUUID());
         Sustain.forget(event.getEntity().getUUID());
         LightningMagic.forget(event.getEntity().getUUID());
+        TransmutationMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

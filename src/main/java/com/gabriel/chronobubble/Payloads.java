@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "9";
+    public static final String VERSION = "10";
 
     private Payloads() {
     }
@@ -120,6 +120,18 @@ public final class Payloads {
         }
     }
 
+    /** Servidor -> cliente: um jogador virou sapo por {@code ticks} (0 = voltou ao normal). */
+    public record FrogForm(int entityId, int ticks) implements CustomPacketPayload {
+        public static final Type<FrogForm> TYPE = new Type<>(ChronoBubble.id("frog_form"));
+        public static final StreamCodec<ByteBuf, FrogForm> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, FrogForm::entityId, ByteBufCodecs.VAR_INT, FrogForm::ticks, FrogForm::new);
+
+        @Override
+        public Type<FrogForm> type() {
+            return TYPE;
+        }
+    }
+
     /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
     public record Bolt(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, int seed, float width) implements CustomPacketPayload {
         public static final Type<Bolt> TYPE = new Type<>(ChronoBubble.id("bolt"));
@@ -163,12 +175,22 @@ public final class Payloads {
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
+        r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
     }
 
     private static void onCast(Cast cast, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
+            if (p.hasEffect(ChronoBubble.FROG_FORM)) {
+                p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.frog_no_magic")
+                        .withStyle(net.minecraft.ChatFormatting.GREEN));
+                return;
+            }
+            if (Magic.TRANSMUTATION.equals(TimeMagic.magic(p))) {
+                TransmutationMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
             if (TimeMagic.lightning(p)) {
                 LightningMagic.onCast(p, cast.spell(), cast.mode());
                 return;

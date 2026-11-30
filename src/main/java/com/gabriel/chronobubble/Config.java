@@ -79,6 +79,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue BOLT_CHARGE, BOLT_COOLDOWN, CHAIN_TARGETS, CHAIN_CHARGE, CHAIN_COOLDOWN, SKY_CHARGE,
             SKY_COOLDOWN, CHARGE_PER_HIT, DASH_CHARGE, DASH_COOLDOWN, DOUBLE_DASH_WINDOW, PIERCE_CHARGE, PIERCE_COOLDOWN;
     public static final ModConfigSpec.BooleanValue SKY_FIRE;
+    public static final ModConfigSpec.DoubleValue HEX_RANGE, HEX_MANA;
+    public static final ModConfigSpec.IntValue HEX_COOLDOWN, HEX_PLAYER_SECONDS, HEX_MOB_SECONDS;
+    public static final ModConfigSpec.BooleanValue HEX_PLAYERS;
     public static final ModConfigSpec.DoubleValue MANTLE_SPEED, MANTLE_ATTACK_SPEED, MANTLE_PUNCH_DAMAGE, MANTLE_MANA, FIELD_RADIUS,
             FIELD_DAMAGE, FIELD_MANA, STORM_RADIUS, STORM_DAMAGE, STORM_MANA;
     public static final ModConfigSpec.IntValue MANTLE_CHARGE, FIELD_CHARGE, STORM_BOLTS, STORM_INTERVAL, STORM_CHARGE, STORM_COOLDOWN,
@@ -157,6 +160,14 @@ public final class Config {
         STORM_SUSTAIN_CHARGE = s.comment("Alt: Carga gasta por raio").defineInRange("sustain_charge_per_bolt", 12, 0, 100000);
         STORM_SUSTAIN_COOLDOWN = s.comment("Alt: recarga depois de parar (ticks)").defineInRange("sustain_cooldown_ticks", 200, 0, 72000);
         s.pop();
+        s.pop();
+        s.comment("Magia da transmuta\u00e7\u00e3o: Feiti\u00e7o do Sapo (slot 1) transforma o alvo na mira em sapo por um tempo").push("transmutation");
+        HEX_RANGE = s.comment("Alcance do feiti\u00e7o (blocos)").defineInRange("frog_range", 20.0, 2.0, 128.0);
+        HEX_MANA = s.comment("Mana gasta").defineInRange("frog_mana", 30.0, 0.0, 100000.0);
+        HEX_COOLDOWN = s.comment("Recarga (ticks)").defineInRange("frog_cooldown_ticks", 200, 0, 72000);
+        HEX_PLAYER_SECONDS = s.comment("Segundos que um jogador fica sapo").defineInRange("frog_player_seconds", 10, 1, 3600);
+        HEX_MOB_SECONDS = s.comment("Segundos que um mob fica sapo").defineInRange("frog_mob_seconds", 30, 1, 36000);
+        HEX_PLAYERS = s.comment("O feiti\u00e7o pega em jogadores (respeitando o PvP e os times do servidor)").define("frog_players", true);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);
