@@ -191,7 +191,8 @@ public final class LightMagic {
     public static float radiance(Player p) {
         int light = p.level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
         float min = Config.f(Config.RADIANCE_DARK), max = Config.f(Config.RADIANCE_BRIGHT);
-        return min + (max - min) * light / 15.0F;
+        float r = min + (max - min) * light / 15.0F;
+        return TimeMagic.star(p) ? Math.max(1.0F, r) : r;                       // Estrela: o escuro n\u00e3o atrapalha
     }
 
     static void onCast(ServerPlayer p, int spell, int mode) {
@@ -248,6 +249,7 @@ public final class LightMagic {
             return false;
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
+        if (TimeMagic.leggings(p)) cooldown = Math.round(cooldown * 0.8F);    // Vestes: recargas 20% mais curtas
         READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
         Payloads.cooldown(p, spell, cooldown);
         lightForm(p);
@@ -258,7 +260,7 @@ public final class LightMagic {
 
     /** Toda magia de luz acende as asas e a aur\u00e9ola por alguns segundos (ou renova o tempo). */
     private static void lightForm(ServerPlayer p) {
-        int seconds = Config.LIGHT_FORM_SECONDS.get();
+        int seconds = Config.LIGHT_FORM_SECONDS.get() * (TimeMagic.robe(p) ? 2 : 1);   // Manto: Forma de Luz em dobro
         if (seconds <= 0) return;
         Form old = FORMS.put(p.getUUID(), new Form(p.level().getGameTime() + seconds * 20L, p.getId()));
         if (old == null || old.entityId() != p.getId()) {
@@ -526,13 +528,18 @@ public final class LightMagic {
 
     /** Teleporta até o ponto da mira (o bloco olhado, em cima dele, ou o ar no alcance). */
     private static void step(ServerPlayer p) {
-        Vec3 dest = aimedSpot(p, Config.LIGHT_STEP_RANGE.get());
+        Vec3 dest = aimedSpot(p, stepRange(p));
         if (dest == null) {
             bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
         if (!pay(p, STEP, Config.LIGHT_STEP_MANA.get(), Config.LIGHT_STEP_COOLDOWN.get())) return;
         blink(p, dest);
+    }
+
+    /** Alcance do Passo de Luz (as Botas do Rei Mago levam 50% mais longe). */
+    private static double stepRange(ServerPlayer p) {
+        return Config.LIGHT_STEP_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);
     }
 
     /** Onde dá para chegar na mira: em cima do bloco olhado, ou no ponto mais longe que caiba antes dele. */
@@ -582,7 +589,7 @@ public final class LightMagic {
 
     /** Shift: aparece nas costas do alvo na mira, já olhando para ele. */
     private static void behind(ServerPlayer p) {
-        LivingEntity target = TimeRot.targetInSight(p, Config.LIGHT_STEP_RANGE.get());
+        LivingEntity target = TimeRot.targetInSight(p, stepRange(p));
         if (target == null) {
             bar(p, ChatFormatting.GRAY, "no_target");
             return;
@@ -1023,6 +1030,11 @@ public final class LightMagic {
     // ---------- tick, limpeza ----------
 
     static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 == 0) {                               // conjunto do Rei Mago: asas sempre vis\u00edveis
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                if (TimeMagic.light(p) && TimeMagic.fullSet(p)) lightForm(p);
+            }
+        }
         if (!FORMS.isEmpty()) formTick(server);
         if (!HELD.isEmpty()) heldTick(server);
         if (!BELLS.isEmpty()) bellTick(server);

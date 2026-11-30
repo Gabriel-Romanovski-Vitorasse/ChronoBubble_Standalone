@@ -169,14 +169,18 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 ## Conjunto do Rei Mago
 
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
-branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Os bônus só valem para quem já despertou a magia do tempo.
+branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Bônus |
-|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x mais rápido |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima, +50% de regeneração |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação |
+|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x | Disfarce e Tamanho duram o dobro |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Forma de Luz dura o dobro | + imune a virar sapo e a ser encolhido |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas | magias gastam 25% menos mana |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe | + golens duram 50% mais |
+
+**Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
+metade da mana; Luz — as asas e a auréola de luz ficam sempre visíveis; Transmutação — um bloco igual ao lado do
+escolhido também vira golem. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no

@@ -104,6 +104,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue SWALLOW_CAPACITY, SWALLOW_TRANSFER, RESURRECTION_MIN_TIME, RESURRECTION_PROTECTION_SECONDS;
     public static final ModConfigSpec.BooleanValue RESURRECTION_ENABLED;
     public static final ModConfigSpec.BooleanValue BOOTS_NO_FALL;
+    public static final ModConfigSpec.DoubleValue ROBE_SHOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue GRIMOIRE_3D;
     public static final ModConfigSpec.ConfigValue<String> HUD_POSITION;
     public static final ModConfigSpec.DoubleValue GRIMOIRE_SIDE, GRIMOIRE_HEIGHT, GRIMOIRE_FRONT, GRIMOIRE_SCALE;
@@ -277,6 +278,7 @@ public final class Config {
         ROBE_REGEN_BONUS = s.comment("Manto: regenera\u00e7\u00e3o de mana a mais (0.5 = +50%)").defineInRange("robe_regen_bonus", 0.5, 0.0, 10.0);
         LEGS_TIME_DISCOUNT = s.comment("Vestes: desconto no Time gasto pelas magias (0.25 = 25% a menos)").defineInRange("legs_time_discount", 0.25, 0.0, 1.0);
         BOOTS_NO_FALL = s.comment("Botas: sem dano de queda").define("boots_no_fall", true);
+        ROBE_SHOCK_DAMAGE = s.comment("Manto (rel\u00e2mpago): choque em quem bate corpo a corpo").defineInRange("robe_shock_damage", 2.0, 0.0, 1000.0);
         s.pop();
         s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
         MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 500.0, 1.0, 100000.0);
