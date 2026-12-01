@@ -28,6 +28,20 @@ public class MatterGolemRenderer extends IronGolemRenderer {
     private static final Identifier GOLEM = Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
     /** Bloco -> textura pronta (ou null se não deu para montar: fica o golem de ferro normal). */
     private static final Map<String, Identifier> CACHE = new HashMap<>();
+    /** Golem (id da entidade) -> bloco, como o servidor avisou. */
+    private static final Map<Integer, String> BLOCKS = new HashMap<>();
+
+    static void remember(int entityId, String block) {
+        BLOCKS.put(entityId, block);
+    }
+
+    static void forget(int entityId) {
+        BLOCKS.remove(entityId);
+    }
+
+    static void forgetAll() {
+        BLOCKS.clear();
+    }
 
     public MatterGolemRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -36,7 +50,7 @@ public class MatterGolemRenderer extends IronGolemRenderer {
     @Override
     public void extractRenderState(IronGolem entity, IronGolemRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        String block = entity.getData(ChronoBubble.MATTER_BLOCK);
+        String block = BLOCKS.getOrDefault(entity.getId(), entity.getData(ChronoBubble.MATTER_BLOCK));
         state.setRenderData(BLOCK, block.isEmpty() ? null : block);
     }
 

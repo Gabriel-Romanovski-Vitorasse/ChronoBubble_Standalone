@@ -156,8 +156,19 @@ public final class MatterGolem {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         ally.snapTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, owner == null ? 0.0F : owner.getYRot() + 180.0F, 0.0F);
         level.addFreshEntity(ally);
+        sendBlock(ally, null);                                                // quem est\u00e1 perto j\u00e1 v\u00ea o golem pintado
         burst(level, ally, state);
         return true;
+    }
+
+    /** Avisa de que bloco o golem \u00e9 feito: a quem j\u00e1 o v\u00ea (viewer null) ou a quem passou a v\u00ea-lo. */
+    static void sendBlock(Entity e, net.minecraft.server.level.ServerPlayer viewer) {
+        if (!(e instanceof IronGolem)) return;
+        String block = e.getData(ChronoBubble.MATTER_BLOCK);
+        if (block.isEmpty()) return;
+        var payload = new Payloads.MatterBlock(e.getId(), block);
+        if (viewer != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, payload);
+        else net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(e, payload);
     }
 
     /** O aliado certo para cada bloco. */

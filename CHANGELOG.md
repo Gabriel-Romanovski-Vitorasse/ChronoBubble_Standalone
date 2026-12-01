@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.2.8 (não lançado)
+## 2.2.9 (não lançado)
+
+- **Corrigido:** o Golem de Matéria aparecia com a textura normal de ferro. O cliente não recebia de que bloco ele era
+  (a sincronização automática da NeoForge não chegava); agora o servidor avisa com uma mensagem própria quando o golem
+  nasce e quando alguém passa a vê-lo.
+
+## 2.2.8
 
 - **Katana de Luz com o fio para baixo:** o modelo estava espelhado (fio e curva para cima na mão); agora o fio fica
   para baixo e a ponta sobe, como uma katana de verdade. Na bainha continua com o fio para cima.
