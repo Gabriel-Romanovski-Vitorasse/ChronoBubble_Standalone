@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 (não lançado)
+
+- **Corrigido de vez:** o Golem de Matéria continuava com a textura de ferro porque o desenho do golem que o jogo usava
+  não era o do mod (outro desenho estava no lugar). Agora a pintura é uma camada por cima do desenho do golem que
+  estiver em uso, como as rachaduras do jogo, então funciona junto com outros mods. Mensagens `[golem]` no log ajudam
+  a achar problemas; se a imagem do bloco faltar, o golem sai com a cor do bloco no mapa.
+
 ## 2.2.9 (não lançado)
 
 - **Corrigido:** o Golem de Matéria aparecia com a textura normal de ferro. O cliente não recebia de que bloco ele era

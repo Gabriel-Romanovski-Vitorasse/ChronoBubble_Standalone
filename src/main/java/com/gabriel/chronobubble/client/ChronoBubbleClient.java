@@ -76,8 +76,6 @@ public final class ChronoBubbleClient {
                 {
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
                     e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
-                    // golem de ferro: o Golem de Mat\u00e9ria pequeno sai com a textura do bloco de que foi feito
-                    e.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, MatterGolemRenderer::new);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
@@ -87,6 +85,16 @@ public final class ChronoBubbleClient {
         });
         // Manto de Raios: uma camada a mais no desenho do jogador, e a marca de "ligado" no estado de desenho dele
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            // golem de ferro (o do jogo ou o de outro mod): uma camada pinta o Golem de Mat\u00e9ria com a textura do bloco
+            if (e.getRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> golem) {
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                net.minecraft.client.renderer.entity.LivingEntityRenderer raw = golem;
+                raw.addLayer(new MatterGolemLayer(raw));
+                ChronoBubble.LOGGER.info("[golem] camada adicionada ao desenho do golem de ferro ({})", golem.getClass().getName());
+            } else {
+                ChronoBubble.LOGGER.warn("[golem] o desenho do golem de ferro n\u00e3o \u00e9 de entidade viva: {}",
+                        e.getRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM));
+            }
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
                 if (r != null) {
@@ -96,6 +104,15 @@ public final class ChronoBubbleClient {
                 }
             }
         });
+        // Golem de Mat\u00e9ria: de que bloco ele \u00e9 (vale para qualquer desenho de entidade viva, inclusive o de outro mod)
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerEntityModifier(new com.google.common.reflect.TypeToken<net.minecraft.client.renderer.entity.LivingEntityRenderer<
+                        net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, ?>>() {
+                }, (entity, state) -> {
+                    if (entity instanceof net.minecraft.world.entity.animal.golem.IronGolem golem) {
+                        state.setRenderData(MatterGolemLayer.BLOCK, MatterGolemLayer.blockOf(golem));
+                    }
+                }));
         modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
                 e.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
                     @Override
@@ -134,7 +151,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
-            e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemRenderer.remember(p.entityId(), p.block()));
+            e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemLayer.remember(p.entityId(), p.block()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
@@ -163,7 +180,7 @@ public final class ChronoBubbleClient {
         });
         // um golem que saiu da tela: esquece de que bloco ele era (o n\u00famero dele pode ir para outro golem)
         game.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
-            if (e.getLevel().isClientSide()) MatterGolemRenderer.forget(e.getEntity().getId());
+            if (e.getLevel().isClientSide()) MatterGolemLayer.forget(e.getEntity().getId());
         });
         game.addListener((ClientTickEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -196,7 +213,7 @@ public final class ChronoBubbleClient {
             ClientBolts.clear();
             ClientLightFx.clear();
             ClientAuras.clear();
-            MatterGolemRenderer.forgetAll();
+            MatterGolemLayer.forgetAll();
             ClientFrogs.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());

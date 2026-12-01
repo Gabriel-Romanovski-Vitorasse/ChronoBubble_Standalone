@@ -3,9 +3,12 @@ package com.gabriel.chronobubble.client;
 import com.gabriel.chronobubble.ChronoBubble;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.IronGolemRenderer;
-import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -19,12 +22,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Golem de ferro do jogo, mas o Golem de Matéria pequeno sai pintado com a textura do bloco de que foi feito
- * (pedra, terra, obsidiana...). A textura é montada uma vez por bloco: o desenho do golem de ferro dá a luz e a sombra,
+ * Camada a mais no desenho do golem de ferro: o Golem de Matéria pequeno é desenhado de novo por cima com a textura do
+ * bloco de que foi feito (pedra, terra, obsidiana...), do mesmo jeito que o jogo desenha as rachaduras do golem. Assim
+ * funciona com qualquer desenho de golem (o do jogo ou o de outro mod), sem trocar o desenho inteiro. A textura é montada uma vez por bloco: o desenho do golem de ferro dá a luz e a sombra,
  * e a cor vem do bloco repetido por cima; os olhos e as trepadeiras do golem continuam como eram.
  */
-public class MatterGolemRenderer extends IronGolemRenderer {
-    private static final ContextKey<String> BLOCK = new ContextKey<>(ChronoBubble.id("matter_block"));
+public class MatterGolemLayer extends RenderLayer<LivingEntityRenderState, EntityModel<LivingEntityRenderState>> {
+    static final ContextKey<String> BLOCK = new ContextKey<>(ChronoBubble.id("matter_block"));
     private static final Identifier GOLEM = Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
     /** Bloco -> textura pronta (ou null se não deu para montar: fica o golem de ferro normal). */
     private static final Map<String, Identifier> CACHE = new HashMap<>();
@@ -45,28 +49,27 @@ public class MatterGolemRenderer extends IronGolemRenderer {
         BLOCKS.clear();
     }
 
-    public MatterGolemRenderer(EntityRendererProvider.Context context) {
-        super(context);
+    public MatterGolemLayer(RenderLayerParent<LivingEntityRenderState, EntityModel<LivingEntityRenderState>> parent) {
+        super(parent);
+    }
+
+    /** De que bloco \u00e9 este golem (ou null se \u00e9 um golem de ferro comum). */
+    static String blockOf(IronGolem golem) {
+        String block = BLOCKS.getOrDefault(golem.getId(), golem.getData(ChronoBubble.MATTER_BLOCK));
+        return block.isEmpty() ? null : block;
     }
 
     @Override
-    public void extractRenderState(IronGolem entity, IronGolemRenderState state, float partialTicks) {
-        super.extractRenderState(entity, state, partialTicks);
-        String block = BLOCKS.getOrDefault(entity.getId(), entity.getData(ChronoBubble.MATTER_BLOCK));
-        state.setRenderData(BLOCK, block.isEmpty() ? null : block);
-    }
-
-    @Override
-    public Identifier getTextureLocation(IronGolemRenderState state) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector out, int light, LivingEntityRenderState state, float yRot, float xRot) {
         String block = state.getRenderData(BLOCK);
-        if (block == null) return super.getTextureLocation(state);
+        if (block == null || state.isInvisible) return;
         Identifier tex = CACHE.computeIfAbsent(block, b -> {
             Identifier made = build(b);
             ChronoBubble.LOGGER.info("[golem] textura de {}: {}", b, made == null ? "falhou (fica a de ferro)" : made);
             return made == null ? NONE : made;
         });
-        if (tex == NONE) return super.getTextureLocation(state);
-        return tex;
+        if (tex == NONE) return;
+        renderColoredCutoutModel(getParentModel(), tex, poseStack, out, light, state, -1, 1);
     }
 
     static void clearCache() {
