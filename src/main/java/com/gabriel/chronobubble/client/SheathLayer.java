@@ -122,7 +122,7 @@ final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static float[] toBody(float[] p, float slide, float shrink) {
         float[] d = KatanaGeometry.DIR;
         float l = (float) Math.sqrt(d[1] * d[1] + d[2] * d[2]);
-        float ex = 0.0F, ey = -d[2] / l, ez = d[1] / l;                       // fio para cima
+        float ex = 0.0F, ey = d[2] / l, ez = -d[1] / l;                       // -X do modelo (o fio) para cima
         float qx = p[0] - KatanaGeometry.CX, qy = p[1] - KatanaGeometry.BASE + slide, qz = p[2] - KatanaGeometry.CZ;
         float s = KatanaGeometry.SCALE * shrink;
         float x = KatanaGeometry.HIP[0] + s * (qx * ex + qy * d[0] + qz);
