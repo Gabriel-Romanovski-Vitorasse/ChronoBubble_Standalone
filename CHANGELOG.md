@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.2.7 (não lançado)
+## 2.2.8 (não lançado)
+
+- **Katana de Luz com o fio para baixo:** o modelo estava espelhado (fio e curva para cima na mão); agora o fio fica
+  para baixo e a ponta sobe, como uma katana de verdade. Na bainha continua com o fio para cima.
+
+## 2.2.7
 
 - **Planar como de elytra:** na Forma de Luz, Shift no ar abre as asas e você plana com a física e a pose da elytra
   (sem precisar de uma); segurar Pular planando dá um impulso de luz para onde você olha.

@@ -44,6 +44,26 @@ def element(frm, to, part, rot=None, emission=15):
     return e
 
 
+def mirror(els):
+    """Espelha em X (em volta do eixo da espada): o fio e a curva trocam de lado. Assim, na mão, o fio fica para baixo
+    (a pose de espada do jogo deixa o +X do modelo para cima); na bainha o hip_map compensa e o fio fica para cima."""
+    out = []
+    for e in els:
+        e = dict(e)
+        x0, x1 = e["from"][0], e["to"][0]
+        e["from"] = [round(2 * CX - x1, 3)] + e["from"][1:]
+        e["to"] = [round(2 * CX - x0, 3)] + e["to"][1:]
+        r = e.get("rotation")
+        if r:
+            r = dict(r)
+            r["origin"] = [round(2 * CX - r["origin"][0], 3)] + r["origin"][1:]
+            if r["axis"] in ("y", "z"):
+                r["angle"] = -r["angle"]
+            e["rotation"] = r
+        out.append(e)
+    return out
+
+
 def build():
     els = []
     # ---- cabo (tsuka): trama em 4 gomos + kashira
@@ -84,7 +104,7 @@ def build():
     tx, ty = x - 0.25, y - 0.3
     rot = {"origin": [round(tx, 3), round(ty, 3), CZ], "axis": "z", "angle": round(45.0 + total, 2)}
     els.append(element((tx - 0.9, ty - 0.9, CZ - 0.35), (tx + 0.9, ty + 0.9, CZ + 0.35), "edge", rot))
-    return els
+    return mirror(els)
 
 
 # ---------- transformações de exibição ----------
@@ -305,7 +325,7 @@ def build_saya():
                             __color=SAYA_GOLD, __emit=0))
         r = math.radians(a)
         x, y = x - seg * math.sin(r), y + seg * math.cos(r)
-    return out
+    return mirror(out)
 
 
 # Onde a bainha fica no corpo (pixels do modelo do jogador, y para baixo, frente = -z): na cintura esquerda, cabo para a
@@ -324,7 +344,7 @@ def norm(v):
 def hip_map(p, slide=0.0):
     """Ponto do modelo (unidades da katana) -> ponto no corpo; slide desloca ao longo da lâmina (negativo = para fora)."""
     d = norm(SHEATH_DIR)
-    e = norm([0.0, -d[2], d[1]])                                       # fio para cima (perpendicular à lâmina)
+    e = norm([0.0, d[2], -d[1]])                                       # -X do modelo (o fio, depois do espelho) para cima
     nrm = [1.0, 0.0, 0.0]                                              # lado chato da lâmina para fora
     q = [(p[0] - CX), (p[1] - BLADE_BASE + slide), (p[2] - CZ)]
     return tuple(HIP[i] + SHEATH_SCALE * (q[0] * e[i] + q[1] * d[i] + q[2] * nrm[i]) for i in range(3))
