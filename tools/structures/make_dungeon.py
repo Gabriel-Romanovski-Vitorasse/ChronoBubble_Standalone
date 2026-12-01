@@ -435,27 +435,88 @@ def vault():
 
 
 def boss_room():
-    """Arena do chefe: sala grande (29x29, alta), pilares em volta, um círculo de runas grande no meio, arquibancadas
-    de pedra e a porta norte. Na versão final, o chefe nasce no centro."""
-    w = 29
-    p = Piece("boss_room", w, 14, w, seed=101)
-    p.room_shell("n", h=14)
-    p.rune_floor(14, 14, 9)
-    p.rune_floor(14, 14, 5)
-    for x in range(12, 17):                                              # tablado do centro
-        for z in range(12, 17):
+    """Arena do chefe (Cavaleiro do Vazio): sal\u00e3o redondo de ~27 blocos com c\u00fapula. No ch\u00e3o, dois c\u00edrculos de runas
+    roxas e um tablado no centro; seis pilares quebrados em volta (de alturas diferentes, com entulho) para se esconder;
+    no fundo (sul) um trono vazio sobre degraus; no alto da c\u00fapula, uma fenda do vazio selada (na fase 3 do chefe ela
+    se abre). Luz fraca de lanternas de alma. A porta fica ao norte."""
+    w, h = 29, 17
+    c = 14
+    p = Piece("boss_room", w, h, w, seed=101)
+    R = 13.0
+    for x in range(w):
+        for z in range(w):
+            d = math.hypot(x - c, z - c)
+            if d > R + 1.2:                                                  # cantos: pedra maci\u00e7a
+                for y in range(h):
+                    p.put(x, y, z, "deepslate_tiles")
+                continue
+            p.put(x, 0, z, p.floor())
+            top = int(round(7 + math.sqrt(max(0.0, R * R - min(d, R) ** 2)) * 0.62))   # altura da c\u00fapula aqui
+            for y in range(1, h):
+                if d > R:                                                    # parede redonda
+                    p.put(x, y, z, "polished_deepslate" if y in (1, 6) else p.wall())
+                elif y >= top:
+                    p.put(x, y, z, "deepslate_tiles" if y == top else "deepslate_tiles")
+                else:
+                    p.put(x, y, z, "air")
+    p.rune_floor(c, c, 10)
+    p.rune_floor(c, c, 6)
+    for x in range(c - 2, c + 3):                                            # tablado do centro
+        for z in range(c - 2, c + 3):
             p.put(x, 0, z, "chiseled_deepslate" if (x + z) % 2 else "polished_blackstone")
-    for a in range(8):                                                   # pilares em volta
-        ang = a * math.pi / 4
-        x, z = round(14 + math.cos(ang) * 11), round(14 + math.sin(ang) * 11)
-        for y in range(1, 13):
-            p.put(x, y, z, "chiseled_deepslate" if y % 4 == 0 else "deepslate_bricks")
-        p.light(x + (1 if x < 14 else -1), 1, z)
-    for i in range(2, 27):                                               # degraus nas laterais
-        p.stairs(1, 1, i, "east")
-        p.stairs(27, 1, i, "west")
-    p.put(14, 13, 14, "shroomlight")
-    p.webs(14)
+    p.put(c, 0, c, "crying_obsidian")
+    # seis pilares quebrados com entulho
+    heights = [12, 7, 10, 5, 11, 8]
+    for i in range(6):
+        ang = math.pi / 6 + i * math.pi / 3
+        x, z = round(c + math.cos(ang) * 9.5), round(c + math.sin(ang) * 9.5)
+        for dx in (0, 1):
+            for dz in (0, 1):
+                for y in range(1, heights[i] + (1 if (dx + dz) % 2 else 0)):
+                    p.put(x + dx, y, z + dz, "chiseled_deepslate" if y % 4 == 0 else "deepslate_bricks")
+        for _ in range(4):                                                   # entulho em volta da base
+            rx, rz = x + p.rnd.choice((-1, 2)), z + p.rnd.randint(-1, 2)
+            if p.get(rx, 1, rz) == "air":
+                p.put(rx, 1, rz, p.rnd.choice(["cobbled_deepslate", "deepslate_brick_slab", "cracked_deepslate_bricks"]))
+        p.light(x + (2 if x < c else -1), 1, z)
+    # trono vazio no fundo (sul), sobre tr\u00eas degraus
+    tz = 23
+    for step in range(3):
+        for x in range(c - 4 + step, c + 5 - step):
+            for z in range(tz - 2 + step, tz + 4):
+                p.put(x, step + 1, z, "polished_blackstone_bricks")
+    for x in range(c - 1, c + 2):
+        p.put(x, 4, tz + 1, "polished_blackstone")                           # assento
+        for y in range(4, 10):
+            p.put(x, y, tz + 2, "polished_blackstone" if y < 9 else "chiseled_polished_blackstone")   # encosto alto
+    p.put(c, 7, tz + 1, "crying_obsidian")
+    for x in (c - 2, c + 2):                                                 # bra\u00e7os do trono
+        p.put(x, 4, tz + 1, "polished_blackstone_wall", up=True, north="none", south="none", east="none", west="none", waterlogged=False)
+        p.put(x, 5, tz + 1, "amethyst_cluster", facing="up", waterlogged=False)
+    # fenda do vazio selada no alto da c\u00fapula
+    for x in range(w):
+        for z in range(w):
+            d = math.hypot(x - c, z - c)
+            if d <= 2.6:
+                for y in range(h - 1, 0, -1):
+                    if p.get(x, y - 1, z) == "air" and p.get(x, y, z) != "air":
+                        p.put(x, y, z, "crying_obsidian" if d > 1.4 else "obsidian")
+                        break
+    for i in range(6):                                                       # lanternas penduradas na c\u00fapula
+        ang = i * math.pi / 3
+        x, z = round(c + math.cos(ang) * 6), round(c + math.sin(ang) * 6)
+        for y in range(h - 1, 0, -1):
+            if p.get(x, y, z) != "air" and p.get(x, y - 1, z) == "air":
+                p.put(x, y - 1, z, "chain", axis="y", waterlogged=False)
+                p.put(x, y - 2, z, "soul_lantern", hanging=True, waterlogged=False)
+                break
+    # passagem norte (atravessa a parede redonda)
+    for x in range(c - 1, c + 2):
+        for z in range(0, 3):
+            for y in range(1, DOOR_H + 1):
+                p.put(x, y, z, "air")
+    p.put(c, DOOR_H + 1, 0, "chiseled_deepslate")
+    p.webs(10)
     p.door_jig("n", NS + "boss_in")
     return p
 
