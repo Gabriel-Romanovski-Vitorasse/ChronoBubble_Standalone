@@ -99,8 +99,9 @@ public final class Config {
             STAR_SHOT_RANGE, FALLING_MANA, FALLING_RANGE, FALLING_DAMAGE, FALLING_RADIUS, CONJUNCTION_MANA, CONJUNCTION_RANGE;
     public static final ModConfigSpec.IntValue STAR_COOLDOWN, STAR_SECONDS, STAR_MAX, STAR_SHOT_TICKS, FALLING_COOLDOWN, CONJUNCTION_COOLDOWN;
     public static final ModConfigSpec.DoubleValue QUARTILE_RANGE, HASTA_MANA, HASTA_DAMAGE, HASTA_RANGE, HASTA_SPLIT_DAMAGE, HASTA_MAJOR_MANA,
-            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP, GARDEN_MANA, GARDEN_RADIUS, CONSTELLATION_MANA;
-    public static final ModConfigSpec.IntValue GARDEN_SECONDS, GARDEN_COOLDOWN, CONSTELLATION_COOLDOWN;
+            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP, GARDEN_MANA, GARDEN_RADIUS, CONSTELLATION_MANA,
+            ORBIT_MANA, FLIGHT_MANA;
+    public static final ModConfigSpec.IntValue GARDEN_SECONDS, GARDEN_COOLDOWN, CONSTELLATION_COOLDOWN, ORBIT_REGEN;
     public static final ModConfigSpec.IntValue HASTA_COOLDOWN, HASTA_MAJOR_COOLDOWN, WHIP_COOLDOWN, LASSO_SECONDS, SCUTUM_SECONDS, SCUTUM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
@@ -293,6 +294,9 @@ public final class Config {
         STAR_SHOT_TICKS = s.comment("Estrela: intervalo entre os feixes de cada estrela (ticks)").defineInRange("star_shot_ticks", 20, 1, 1200);
         CONSTELLATION_MANA = s.comment("Constela\u00e7\u00e3o (Shift 1): mana das 4 estrelas em volta do mago").defineInRange("constellation_mana", 24.0, 0.0, 100000.0);
         CONSTELLATION_COOLDOWN = s.comment("Constela\u00e7\u00e3o (Shift 1): recarga (ticks)").defineInRange("constellation_cooldown_ticks", 60, 0, 72000);
+        ORBIT_MANA = s.comment("\u00d3rbita (Shift 1): mana por segundo enquanto as estrelas giram").defineInRange("orbit_mana_per_second", 0.5, 0.0, 10000.0);
+        FLIGHT_MANA = s.comment("\u00d3rbita (Shift 1): mana extra por segundo voando").defineInRange("flight_mana_per_second", 1.0, 0.0, 10000.0);
+        ORBIT_REGEN = s.comment("\u00d3rbita (Shift 1): quanto tempo uma estrela quebrada demora para voltar (ticks)").defineInRange("orbit_regen_ticks", 200, 1, 72000);
         FALLING_MANA = s.comment("Estrela Cadente (Alt): mana").defineInRange("falling_mana", 30.0, 0.0, 100000.0);
         FALLING_COOLDOWN = s.comment("Estrela Cadente (Alt): recarga (ticks)").defineInRange("falling_cooldown_ticks", 200, 0, 72000);
         FALLING_RANGE = s.comment("Estrela Cadente (Alt): alcance da mira (blocos)").defineInRange("falling_range", 32.0, 1.0, 128.0);

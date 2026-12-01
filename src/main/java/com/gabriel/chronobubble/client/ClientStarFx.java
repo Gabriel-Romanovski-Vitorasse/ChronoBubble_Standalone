@@ -39,6 +39,9 @@ final class ClientStarFx {
         boolean burst;
         /** Parada na Zona do Tempo: o tempo do desenho fica congelado neste instante. */
         float frozenAt = -1;
+        /** Estrela da \u00f3rbita (Shift 1): a posi\u00e7\u00e3o 0 a 3 em volta do dono (-1 = parada no mundo) e onde foi vista por \u00faltimo. */
+        int slot = -1;
+        Vec3 last;
 
         Star(int id, int owner, Vec3 at, int color, long born, long until) {
             this.owner = owner;
@@ -143,6 +146,12 @@ final class ClientStarFx {
                 Shield sh = SHIELDS.get(id);
                 if (sh != null && sh.dyingAt < 0) sh.dyingAt = now;
             }
+            case StarMagic.FX_ORBIT_ADD -> {
+                Star s = new Star(id, owner, b, color, now, Long.MAX_VALUE);
+                s.slot = (int) Math.round(a.x);
+                s.last = b;
+                STARS.put(id, s);
+            }
             case StarMagic.FX_FREEZE -> {
                 Star s = STARS.get(id);
                 if (s != null) {
@@ -207,6 +216,16 @@ final class ClientStarFx {
                 continue;
             } else if (s.until - t < 60) {
                 alpha = 0.55F + 0.45F * (float) Math.abs(Math.cos((s.until - t) * 0.35D));   // pisca no fim
+            }
+            Vec3 pos = s.at;
+            if (s.slot >= 0) {                                             // da \u00f3rbita: gira em volta do dono
+                var level = net.minecraft.client.Minecraft.getInstance().level;
+                var e = level == null ? null : level.getEntity(s.owner);
+                if (e != null) s.last = StarMagic.orbitPos(e.getPosition(partial), e.getBbHeight(), s.slot, t);
+                if (s.last == null) continue;
+                pos = s.last;
+                star(quads, pos, s.spikes, s.lengths, s.color, t, scale * 0.75F, alpha, cam);
+                continue;
             }
             if (s.frozenAt >= 0) {                                         // congelada: n\u00e3o gira nem pisca, fica azulada
                 star(quads, s.at, s.spikes, s.lengths, mix(s.color, 0xBFE8FF, 0.6F), s.frozenAt, scale * 0.9F, alpha * 0.85F, cam);

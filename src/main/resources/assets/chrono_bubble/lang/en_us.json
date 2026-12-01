@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Star",
   "spell.chrono_bubble.star.desc": "Scatter stars in the air: each one fires starlight beams at nearby enemies.",
   "spell.chrono_bubble.star.normal_n": "A star appears at the aimed spot (up to %s blocks) and floats there for %s s (times Starlight). You can have up to %s at once: the oldest fades. Each star fires on its own at monsters (and whoever is attacking you) up to %s blocks away: %s damage per beam (times Starlight), one every %s s. The Quartiles and Conjunction use the stars. Cost: %s mana.",
-  "spell.chrono_bubble.star.shift_n": "Constellation: 4 stars appear in a square around you, at head height — ready for a Quartile, and marks to come back to with Conjunction. Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.star.shift_n": "Orbiting Constellation: 4 stars appear and keep spinning around your head, following you wherever you go, until they're broken. Each one throws itself in front of a projectile coming at you and breaks; a broken star (or one spent on a Quartile) comes back on its own. With all 4 whole you can fly like in creative (double jump). Press again to dismiss it. Cost: %s mana, plus %s per second while they spin; a broken star returns in %s s; while flying, +%s mana per second.",
   "spell.chrono_bubble.star.alt_n": "Falling Star: a star falls from the sky on the aimed spot and explodes: %s damage (times Starlight) within %s blocks, knocking enemies away. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartile Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Four stars gather their light into a spear.",
@@ -357,5 +357,9 @@
   "item.chrono_bubble.wizard_king_robe.star": "Star: stars last twice as long",
   "item.chrono_bubble.wizard_king_leggings.star": "Star: +2 to the star limit",
   "item.chrono_bubble.wizard_king_boots.star": "Star: Conjunction reaches 50%% farther",
-  "item.chrono_bubble.wizard_king.set_star": "  Star: Quartiles spend only 3 stars"
+  "item.chrono_bubble.wizard_king.set_star": "  Star: Quartiles spend only 3 stars",
+  "msg.chrono_bubble.star_orbit_on": "Orbiting Constellation (%s mana/s). With all 4 stars, double jump to fly.",
+  "msg.chrono_bubble.star_orbit_off": "The constellation faded.",
+  "msg.chrono_bubble.star_orbit_drained": "Out of mana: the constellation faded.",
+  "msg.chrono_bubble.star_orbit_broken": "Orbit incomplete (%s/4): no flight until the star comes back."
 }
