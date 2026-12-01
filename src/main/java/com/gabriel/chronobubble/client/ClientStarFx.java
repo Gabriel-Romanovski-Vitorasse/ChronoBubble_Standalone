@@ -31,11 +31,14 @@ final class ClientStarFx {
         final int owner;
         final Vec3 at;
         final int color;
-        final long born, until;
+        final long born;
+        long until;
         final Vec3[] spikes = new Vec3[SPIKES];
         final float[] lengths = new float[SPIKES];
         long dyingAt = -1;
         boolean burst;
+        /** Parada na Zona do Tempo: o tempo do desenho fica congelado neste instante. */
+        float frozenAt = -1;
 
         Star(int id, int owner, Vec3 at, int color, long born, long until) {
             this.owner = owner;
@@ -95,6 +98,23 @@ final class ClientStarFx {
     private static final Map<Integer, Shield> SHIELDS = new HashMap<>();
     private static final List<Lasso> LASSOS = new ArrayList<>();
 
+    /** Jardim Estelar: centro (no ch\u00e3o), raio e tempo. */
+    private static final class Garden {
+        final Vec3 center;
+        final double radius;
+        final long born, until;
+        long dyingAt = -1;
+
+        Garden(Vec3 center, double radius, long born, long until) {
+            this.center = center;
+            this.radius = radius;
+            this.born = born;
+            this.until = until;
+        }
+    }
+
+    private static final Map<Integer, Garden> GARDENS = new HashMap<>();
+
     private static final Map<Integer, Star> STARS = new HashMap<>();
     private static final List<Beam> BEAMS = new ArrayList<>();
     private static final List<Fall> FALLS = new ArrayList<>();
@@ -123,6 +143,18 @@ final class ClientStarFx {
                 Shield sh = SHIELDS.get(id);
                 if (sh != null && sh.dyingAt < 0) sh.dyingAt = now;
             }
+            case StarMagic.FX_FREEZE -> {
+                Star s = STARS.get(id);
+                if (s != null) {
+                    s.frozenAt = color == 1 ? now : -1;
+                    s.until = now + ticks;
+                }
+            }
+            case StarMagic.FX_GARDEN -> GARDENS.put(id, new Garden(a, owner / 100.0D, now, now + ticks));
+            case StarMagic.FX_GARDEN_OFF -> {
+                Garden g = GARDENS.get(id);
+                if (g != null && g.dyingAt < 0) g.dyingAt = now;
+            }
             case StarMagic.FX_LASSO -> LASSOS.add(new Lasso(id, owner, color, now, now + ticks));
             default -> {
             }
@@ -145,6 +177,7 @@ final class ClientStarFx {
         WHIPS.clear();
         SHIELDS.clear();
         LASSOS.clear();
+        GARDENS.clear();
     }
 
     private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
@@ -152,10 +185,11 @@ final class ClientStarFx {
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
         if (STARS.isEmpty() && BEAMS.isEmpty() && FALLS.isEmpty() && LANCES.isEmpty() && LINKS.isEmpty() && WHIPS.isEmpty()
-                && SHIELDS.isEmpty() && LASSOS.isEmpty()) return;
+                && SHIELDS.isEmpty() && LASSOS.isEmpty() && GARDENS.isEmpty()) return;
         float t = now + partial;
         List<Quad> quads = new ArrayList<>();
         quartiles(quads, t, cam);
+        gardens(quads, t, cam);
         for (Iterator<Star> it = STARS.values().iterator(); it.hasNext(); ) {
             Star s = it.next();
             float scale = Math.min(1.0F, (t - s.born) / BIRTH);
@@ -173,6 +207,10 @@ final class ClientStarFx {
                 continue;
             } else if (s.until - t < 60) {
                 alpha = 0.55F + 0.45F * (float) Math.abs(Math.cos((s.until - t) * 0.35D));   // pisca no fim
+            }
+            if (s.frozenAt >= 0) {                                         // congelada: n\u00e3o gira nem pisca, fica azulada
+                star(quads, s.at, s.spikes, s.lengths, mix(s.color, 0xBFE8FF, 0.6F), s.frozenAt, scale * 0.9F, alpha * 0.85F, cam);
+                continue;
             }
             star(quads, s.at, s.spikes, s.lengths, s.color, t, scale * 0.9F, alpha, cam);
         }
@@ -216,6 +254,71 @@ final class ClientStarFx {
                 v(buf, pose, q.d.subtract(cam), q.argb);
             }
         });
+    }
+
+    /**
+     * Jardim Estelar: uma c\u00fapula de estrelas. Tr\u00eas an\u00e9is de estrelas coloridas giram em alturas diferentes (cada um
+     * para um lado), ligados por fios finos de constela\u00e7\u00e3o; meridianos de luz bem fracos desenham a c\u00fapula e um
+     * c\u00edrculo brilhante marca o ch\u00e3o. Nasce subindo do ch\u00e3o e no fim se desfaz.
+     */
+    private static void gardens(List<Quad> quads, float t, Vec3 cam) {
+        for (Iterator<Garden> it = GARDENS.values().iterator(); it.hasNext(); ) {
+            Garden g = it.next();
+            float fade = 1.0F;
+            if (g.dyingAt >= 0) {
+                float k = (t - g.dyingAt) / 20.0F;
+                if (k >= 1.0F) {
+                    it.remove();
+                    continue;
+                }
+                fade = 1.0F - k;
+            } else if (t > g.until + 40) {
+                it.remove();
+                continue;
+            }
+            float grow = Math.min(1.0F, (t - g.born) / 20.0F);
+            double r = g.radius;
+            Vec3 c = g.center;
+            // c\u00edrculo no ch\u00e3o
+            int n = 48;
+            for (int i = 0; i < n; i++) {
+                double a0 = 2 * Math.PI * i / n + t * 0.005D, a1 = 2 * Math.PI * (i + 1) / n + t * 0.005D;
+                Vec3 p0 = c.add(Math.cos(a0) * r, 0.05D, Math.sin(a0) * r), p1 = c.add(Math.cos(a1) * r, 0.05D, Math.sin(a1) * r);
+                ribbon(quads, p0, p1, 0.18F, argb((int) (110 * fade), 0xB98CFF), cam);
+            }
+            // meridianos fracos
+            for (int m = 0; m < 8; m++) {
+                double az = m * Math.PI / 4 + t * 0.004D;
+                Vec3 prev = null;
+                for (int i = 0; i <= 12; i++) {
+                    double el = (Math.PI / 2) * i / 12.0D * grow;
+                    Vec3 p = c.add(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r);
+                    if (prev != null) ribbon(quads, prev, p, 0.05F, argb((int) (45 * fade), 0xD9C8FF), cam);
+                    prev = p;
+                }
+            }
+            // an\u00e9is de estrelas girando
+            double[] heights = { 0.22D, 0.5D, 0.78D };
+            int[] counts = { 12, 9, 6 };
+            for (int ring = 0; ring < 3; ring++) {
+                double el = (Math.PI / 2) * heights[ring];
+                if (heights[ring] > grow) continue;
+                double rr = Math.cos(el) * r, y = Math.sin(el) * r;
+                double spin = t * 0.012D * (ring % 2 == 0 ? 1 : -1);
+                Vec3 first = null, prev = null;
+                for (int i = 0; i < counts[ring]; i++) {
+                    double a = spin + 2 * Math.PI * i / counts[ring];
+                    Vec3 p = c.add(Math.cos(a) * rr, y, Math.sin(a) * rr);
+                    int color = StarMagic.COLORS[(i + ring) % StarMagic.COLORS.length];
+                    star(quads, p, null, null, color, t + i * 7, 0.55F, fade, cam);
+                    if (prev != null) ribbon(quads, prev, p, 0.04F, argb((int) (90 * fade), 0xFFFFFF), cam);
+                    if (first == null) first = p;
+                    prev = p;
+                }
+                if (prev != null && first != null) ribbon(quads, prev, first, 0.04F, argb((int) (90 * fade), 0xFFFFFF), cam);
+            }
+            star(quads, c.add(0, r * grow, 0), null, null, 0xFFFFFF, t, 1.1F, fade, cam);          // a estrela do topo
+        }
     }
 
     /** Lan\u00e7as, fios das constela\u00e7\u00f5es, chicotes, barreiras e la\u00e7os. */

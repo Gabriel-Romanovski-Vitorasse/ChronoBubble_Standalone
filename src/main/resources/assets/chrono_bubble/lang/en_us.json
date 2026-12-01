@@ -350,5 +350,12 @@
   "spell.chrono_bubble.star_flagellum.alt_n": "Lasso: the whip binds the aimed target (up to %s blocks) for %s s; it can't walk or jump, with a ring of stars around it.",
   "spell.chrono_bubble.star_scutum.normal_n": "A standing barrier of light in front of you (4 wide, 3 tall): projectiles from outside vanish, monsters can't pass, and hits and spells that would go through it strike it instead (it takes %s damage, times Starlight). Lasts %s s. You can walk through. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star_scutum.shift_n": "A box of barriers around the ally you aim at (or around you, if you aim at no one).",
-  "spell.chrono_bubble.star_scutum.alt_n": "Mirrored shield: instead of vanishing, projectiles fly back at whoever shot them."
+  "spell.chrono_bubble.star_scutum.alt_n": "Mirrored shield: instead of vanishing, projectiles fly back at whoever shot them.",
+  "msg.chrono_bubble.star_garden": "Star Garden for %s s.",
+  "spell.chrono_bubble.conjunction.alt_n": "Star Garden: a dome of stars spins around you (radius %s, times Starlight) for %s s. Inside it, you and your allies get Strength and Speed; enemies get Weakness and Slowness; and your stars fire twice as often. Cost: %s mana. Cooldown: %s s.",
+  "item.chrono_bubble.wizard_king_star.star": "Star: Starlight never drops below 1.0x",
+  "item.chrono_bubble.wizard_king_robe.star": "Star: stars last twice as long",
+  "item.chrono_bubble.wizard_king_leggings.star": "Star: +2 to the star limit",
+  "item.chrono_bubble.wizard_king_boots.star": "Star: Conjunction reaches 50%% farther",
+  "item.chrono_bubble.wizard_king.set_star": "  Star: Quartiles spend only 3 stars"
 }

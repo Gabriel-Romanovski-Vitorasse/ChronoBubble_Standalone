@@ -289,7 +289,7 @@ public final class SpellsScreen extends Screen {
         } else if (spell == com.gabriel.chronobubble.StarMagic.CONJUNCTION) {
             list.add(new Entry(key, t(k + "normal_n", n(Config.CONJUNCTION_RANGE), n(Config.CONJUNCTION_MANA), sec(Config.CONJUNCTION_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n")));
-            list.add(new Entry(alt, t("menu.chrono_bubble.star_soon_text")));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.GARDEN_RADIUS), n(Config.GARDEN_SECONDS), n(Config.GARDEN_MANA), sec(Config.GARDEN_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.StarMagic.HASTA) {
             list.add(new Entry(key, t(k + "normal_n", n(Config.HASTA_DAMAGE), n(Config.HASTA_RANGE), n(Config.HASTA_MANA), sec(Config.HASTA_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n", n(Config.HASTA_SPLIT_DAMAGE))));

@@ -2,6 +2,12 @@
 
 ## 2.3.2 (não lançado)
 
+- **Magia da Estrela (etapa 3):** **Jardim Estelar** (Alt 5) — cúpula de estrelas girando em três anéis, com fios de
+  constelação e um círculo no chão; dentro dela os aliados ganham Força e Velocidade, os inimigos Fraqueza e Lentidão e
+  as estrelas do mago atiram o dobro. **Tempo:** estrelas dentro da Zona do Tempo de outro jogador ficam paradas
+  (azuladas, sem atirar nem se apagar) e os feixes param na borda da zona. **Rei Mago (Estrela):** Estrela — Brilho
+  Estelar mínimo 1,0x; Manto — estrelas duram o dobro; Vestes — +2 estrelas; Botas — Conjunção 50% mais longe;
+  conjunto completo — Quartis gastam 3 estrelas. Config: `garden_*`.
 - **Magia da Estrela (etapa 2): os Quartis.** Cada um gasta 4 estrelas (as mais perto), que correm por fios de luz
   até virar o feitiço. **Quartil Hasta** (feixe-lança; Shift: uma estrela por alvo; Alt: Hasta Maior com 8 estrelas),
   **Quartil Flagelo** (chicote em arco; Shift: puxa; Alt: laço que prende o alvo) e **Quartil Escudo** (barreira que
