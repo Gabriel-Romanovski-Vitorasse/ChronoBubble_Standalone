@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.3.4 (não lançado)
+## 2.3.5 (não lançado)
+
+- **Corrigido:** as estrelas da Constelação em órbita não apareciam (o cliente as apagava no primeiro quadro: a conta
+  do "fim da estrela" estourava para as que duram até quebrar).
+
+## 2.3.4
 
 - **Constelação em órbita (Shift 1):** 4 estrelas giram em volta da cabeça do mago e o seguem até serem quebradas
   (cada uma segura um projétil; volta sozinha em 10 s, também depois de gasta num Quartil). Com as 4 inteiras, **voo

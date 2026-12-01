@@ -211,10 +211,10 @@ final class ClientStarFx {
                 }
                 alpha = 1.0F - k;
                 scale *= s.burst ? 1.0F + 1.4F * k : 1.0F - k;              // estoura para fora ou some encolhendo
-            } else if (t > s.until + 20) {
+            } else if (s.slot < 0 && t > s.until + 20) {                 // (as da órbita não acabam: until é "para sempre")
                 it.remove();                                               // o servidor não avisou: some sozinha
                 continue;
-            } else if (s.until - t < 60) {
+            } else if (s.slot < 0 && s.until - t < 60) {
                 alpha = 0.55F + 0.45F * (float) Math.abs(Math.cos((s.until - t) * 0.35D));   // pisca no fim
             }
             Vec3 pos = s.at;
