@@ -256,6 +256,7 @@ public final class Payloads {
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
+            if (ctx.player() instanceof ServerPlayer sp && TimeMagic.lightning(sp)) LightningArts.onRelease(sp, p.spell());
         }));
         r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
