@@ -132,7 +132,7 @@ HANDHELD = {
     "firstperson_righthand": ([0, -90, 25], [1.13, 3.2, 1.13], 0.68),
     "firstperson_lefthand": ([0, 90, -25], [1.13, 3.2, 1.13], 0.68),
 }
-GRIP = [0.0, -9.0 / 16.0, 0.0]          # ponto da mão no nosso modelo, relativo ao centro (8, 8, 8), em blocos
+GRIP = [0.0, (-6.0 - 8.0) / 16.0, 0.0]  # ponto da mão: no cabo (y = -14..-2), um pouco abaixo da tsuba; relativo ao centro (8, 8, 8), em blocos
 SPRITE_GRIP = [-5.0 / 16.0, -5.0 / 16.0, 0.0]
 SIZE = 0.62                              # a katana fica ~1,7 bloco na mão (a espada de ferro tem ~1,1)
 
@@ -431,7 +431,7 @@ if __name__ == "__main__":
         sheet.save(sys.argv[1])
         # escala: Steve com a katana (tamanho na mão em 3ª pessoa) e Steve com uma espada de ferro do lado
         s = 0.85 * SIZE                                                # escala da pose de 3ª pessoa
-        kat = [dict(e, __grip=(8.0, -1.0, 8.0), __s=s) for e in els]
+        kat = [dict(e, __grip=(8.0, -6.0, 8.0), __s=s) for e in els]
         iron = [dict(box(7.4, -1, 7.5, 8.6, 3, 8.5, (120, 90, 60)), __grip=(8, 0, 8), __s=0.85),
                 dict(box(5.5, 3, 7.5, 10.5, 4, 8.5, (90, 90, 90)), __grip=(8, 0, 8), __s=0.85),
                 dict(box(7.2, 4, 7.7, 8.8, 15, 8.3, (215, 215, 220)), __grip=(8, 0, 8), __s=0.85)]

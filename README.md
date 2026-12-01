@@ -115,8 +115,8 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
   tsuba de três discos de sol, cabo trançado) aparece na sua mão por 30 s; cada golpe dá 6 de dano (como a espada de
   ferro) e mais até 4 com a Radiância do lugar (6 no escuro, 10 na luz forte; o Fulgor da Forma de Luz soma por cima)
   e deixa um rastro de luz curvo no ar (35 de mana, recarga de 45 s). Enquanto ela existe, uma **bainha** escura com
-  detalhes dourados fica na cintura esquerda; quando o tempo acaba, a katana sai da mão, entra deslizando na bainha
-  (com um clique) e as duas somem num brilho. Se for jogada no chão, some na hora (e a bainha junto).
+  detalhes dourados fica na cintura esquerda; quando o tempo acaba, o braço leva a katana até a cintura, a lâmina
+  entra deslizando na bainha com a mão acompanhando o cabo, clique, o braço volta e as duas somem num brilho. Se for jogada no chão, some na hora (e a bainha junto).
   Modelo gerado por `tools/models/make_light_katana.py`.
   Respeita o PvP e não acerta os seus pets.
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
@@ -132,7 +132,8 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
 - **Forma de Luz (slot 5):** a tecla liga e desliga a forma (10 de mana para ligar e 3 por segundo ligada). Aparecem
   **asas e uma auréola de luz** em 3D (todos veem) e os inimigos num raio de 16 passam a brilhar. Enquanto ligada:
-  - **Voo de luz:** segure Pular no ar para subir e Shift no ar para planar; sem dano de queda;
+  - **Voo de luz:** segure Pular no ar para subir; Shift no ar abre as asas e você plana como de elytra, sem
+    precisar de uma (segure Pular planando para um impulso de luz para onde olha); sem dano de queda;
   - **Luz própria:** ilumina em volta, a Radiância não fica abaixo de 1,0x e Cegueira e Escuridão não pegam;
   - **Fulgor:** cada magia de luz lançada dá 1 de Fulgor (máximo 5): +6% de dano de luz e recargas 4% menores por
     Fulgor. Com 5, o **Ápice**: a lança segurada (tecla 1) já sai carregada no máximo;

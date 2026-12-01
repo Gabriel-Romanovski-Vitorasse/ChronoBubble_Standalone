@@ -1,6 +1,16 @@
 # Changelog
 
-## 2.2.6 (não lançado)
+## 2.2.7 (não lançado)
+
+- **Planar como de elytra:** na Forma de Luz, Shift no ar abre as asas e você plana com a física e a pose da elytra
+  (sem precisar de uma); segurar Pular planando dá um impulso de luz para onde você olha.
+- **Katana de Luz sem o brilho rosa** do encantamento.
+- **Guardar a katana com gesto:** no fim do tempo o braço direito leva a katana até a cintura esquerda, a lâmina
+  entra deslizando na bainha com a mão acompanhando o cabo, clique, e o braço volta (pose de braço nova da NeoForge,
+  sem precisar de outro mod). Em primeira pessoa a mão sai da tela quando chega na bainha.
+- **Katana de Luz segurada pelo cabo:** o ponto da mão estava perto da tsuba, então ela era segurada pela lâmina.
+
+## 2.2.6
 
 - **Versão automática pelo pull request:** PR 26 → 2.2.6, PR 27 → 2.2.7 (o build lê o número no git).
 - **Katana de Luz (Alt 1):** a espada de luz virou uma katana 3D (lâmina curva dourada com fio branco, tsuba de três
