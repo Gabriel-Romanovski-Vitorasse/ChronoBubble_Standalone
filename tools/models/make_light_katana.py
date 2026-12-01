@@ -47,39 +47,43 @@ def element(frm, to, part, rot=None, emission=15):
 def build():
     els = []
     # ---- cabo (tsuka): trama em 4 gomos + kashira
-    els.append(element((CX - 0.9, -14.0, CZ - 0.75), (CX + 0.9, -2.0, CZ + 0.75), "grip"))
+    els.append(element((CX - 1.3, -14.0, CZ - 1.1), (CX + 1.3, -2.0, CZ + 1.1), "grip"))
     for y in (-11.5, -8.5, -5.5):                                     # amarrações douradas entre os gomos
-        els.append(element((CX - 1.0, y - 0.25, CZ - 0.85), (CX + 1.0, y + 0.25, CZ + 0.85), "dark"))
-    els.append(element((CX - 1.05, -15.2, CZ - 0.9), (CX + 1.05, -13.8, CZ + 0.9), "gold"))   # kashira
-    # ---- tsuba de sol: octógono (dois quadrados, um girado 45°) + oito raios
-    for ang in (0.0, 45.0):
-        els.append(element((CX - 2.4, -2.2, CZ - 2.4), (CX + 2.4, -1.4, CZ + 2.4), "gold",
-                           {"origin": [CX, -1.8, CZ], "axis": "y", "angle": ang}))
-    for i in range(8):
-        ang = i * 45.0 + 22.5
-        els.append(element((CX + 2.0, -2.0, CZ - 0.35), (CX + 3.5, -1.6, CZ + 0.35), "dark",
-                           {"origin": [CX, -1.8, CZ], "axis": "y", "angle": ang if ang <= 180 else ang - 360}))
-    els.append(element((CX - 1.2, -2.4, CZ - 1.2), (CX + 1.2, -1.2, CZ + 1.2), "dark"))      # miolo do sol
+        els.append(element((CX - 1.45, y - 0.3, CZ - 1.25), (CX + 1.45, y + 0.3, CZ + 1.25), "dark"))
+    els.append(element((CX - 1.5, -15.4, CZ - 1.3), (CX + 1.5, -13.8, CZ + 1.3), "gold"))   # kashira
+    # ---- tsuba em trevo: três discos de sol em volta da lâmina (cada disco = octógono dourado com um sol gravado)
+    els.append(element((CX - 1.7, -2.5, CZ - 1.7), (CX + 1.7, -1.1, CZ + 1.7), "dark"))      # miolo
+    for i in range(3):
+        t = math.radians(90 + 120 * i)                              # um disco para cada lado do fio e um para trás
+        dx, dz = CX + math.cos(t) * 2.7, CZ + math.sin(t) * 2.7
+        for ang in (0.0, 45.0):                                      # disco
+            els.append(element((dx - 2.1, -2.2, dz - 2.1), (dx + 2.1, -1.4, dz + 2.1), "gold",
+                               {"origin": [round(dx, 3), -1.8, round(dz, 3)], "axis": "y", "angle": ang}))
+        for ang in (22.5, -22.5):                                    # anel gravado
+            els.append(element((dx - 1.3, -2.35, dz - 1.3), (dx + 1.3, -1.25, dz + 1.3), "dark",
+                               {"origin": [round(dx, 3), -1.8, round(dz, 3)], "axis": "y", "angle": ang}))
+        els.append(element((dx - 0.7, -2.45, dz - 0.7), (dx + 0.7, -1.15, dz + 0.7), "gold",   # sol no meio
+                           {"origin": [round(dx, 3), -1.8, round(dz, 3)], "axis": "y", "angle": 45.0}))
     # ---- habaki (colar da lâmina)
-    els.append(element((CX - 1.0, -1.4, CZ - 0.55), (CX + 1.0, 0.6, CZ + 0.55), "gold"))
+    els.append(element((CX - 1.5, -1.4, CZ - 0.75), (CX + 1.3, 0.8, CZ + 0.75), "gold"))
     # ---- lâmina curva: segmentos inclinando aos poucos para trás (-X); o fio fica em +X
     n, length, total = 9, 3.3, 11.0                                   # 9 segmentos, curva total de 11°
     x, y, a = CX, 0.4, 0.0
     for i in range(n):
         a = total * (i + 0.5) / n                                    # inclinação deste segmento
-        w = 1.9 - 0.6 * i / (n - 1)                                  # afina para a ponta
+        w = 2.9 - 0.9 * i / (n - 1)                                  # afina para a ponta
         last = i == n - 1
         seg = length * (0.7 if last else 1.0)
         rot = {"origin": [round(x, 3), round(y, 3), CZ], "axis": "z", "angle": round(a, 2)}
-        els.append(element((x - w * 0.55, y, CZ - 0.3), (x + w * 0.2, y + seg + 0.15, CZ + 0.3), "core", rot))
-        els.append(element((x + w * 0.2, y, CZ - 0.18), (x + w * 0.45, y + seg + 0.15, CZ + 0.18), "edge", rot))
+        els.append(element((x - w * 0.55, y, CZ - 0.45), (x + w * 0.2, y + seg + 0.15, CZ + 0.45), "core", rot))
+        els.append(element((x + w * 0.2, y, CZ - 0.28), (x + w * 0.45, y + seg + 0.15, CZ + 0.28), "edge", rot))
         r = math.radians(a)
         x, y = x - seg * math.sin(r), y + seg * math.cos(r)
     # ponta (kissaki): uma cunha estreita, mais inclinada
     # ponta (kissaki): um losango (quadrado girado 45°) meio enterrado no fim da lâmina
-    tx, ty = x - 0.15, y - 0.2
+    tx, ty = x - 0.25, y - 0.3
     rot = {"origin": [round(tx, 3), round(ty, 3), CZ], "axis": "z", "angle": round(45.0 + total, 2)}
-    els.append(element((tx - 0.6, ty - 0.6, CZ - 0.25), (tx + 0.6, ty + 0.6, CZ + 0.25), "edge", rot))
+    els.append(element((tx - 0.9, ty - 0.9, CZ - 0.35), (tx + 0.9, ty + 0.9, CZ + 0.35), "edge", rot))
     return els
 
 
@@ -180,6 +184,8 @@ def write_texture():
 # ---------- prévia ----------
 
 def corners(e):
+    if "__pts" in e:
+        return e["__pts"]
     (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
     pts = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
     r = e.get("rotation")
@@ -200,7 +206,7 @@ def render(els, yaw, pitch, roll, px, size, title, center=(8, 8, 8)):
     polys = []
     for e in els:
         pts = [apply(view, [p[i] - center[i] for i in range(3)]) for p in corners(e)]
-        col = UV[e["__part"]][1]
+        col = e.get("__color") or UV[e["__part"]][1]
         for f in FACES:
             q = [pts[i] for i in f]
             # normal para sombrear
@@ -253,6 +259,38 @@ def trail(size, title):
     return img
 
 
+def box(x0, y0, z0, x1, y1, z1, color, rot=None):
+    e = {"from": [x0, y0, z0], "to": [x1, y1, z1], "__part": "gold", "__color": color}
+    if rot:
+        e["rotation"] = rot
+    return e
+
+
+def moved(e, fn):
+    """Uma cópia do elemento já com os cantos transformados (vira uma 'caixa' de 8 pontos livres)."""
+    return {"__pts": [fn(p) for p in corners(e)], "__part": e["__part"], "__color": e.get("__color")}
+
+
+def steve_scene(els, sword):
+    """Steve padrão (2 blocos = 32 px) segurando a espada: braço direito para a frente, espada inclinada para cima."""
+    skin, shirt, pants, hair = (200, 150, 110), (60, 170, 190), (60, 60, 150), (70, 45, 30)
+    out = [box(-4, 0, -2, 0, 12, 2, pants), box(0, 0, -2, 4, 12, 2, (50, 50, 130)), box(-4, 12, -2, 4, 24, 2, shirt),
+           box(-4, 24, -4, 4, 32, 4, skin), box(-4.1, 30, -4.1, 4.1, 32.2, 4.1, hair),
+           box(-8, 12, -2, -4, 24, 2, shirt)]
+    shoulder = (6.0, 22.0, 0.0)
+    arm = box(4, 12, -2, 8, 24, 2, shirt, {"origin": list(shoulder), "axis": "x", "angle": -70})
+    out.append(arm)
+    hand = apply(rx(-70), [0, -10.0, 0])
+    hand = [shoulder[i] + hand[i] for i in range(3)]
+    for e in sword:
+        def fn(p, e=e):
+            q = [(p[0] - e["__grip"][0]) * e["__s"], (p[1] - e["__grip"][1]) * e["__s"], (p[2] - e["__grip"][2]) * e["__s"]]
+            q = apply(rx(50), q)                                     # lâmina para a frente e para cima
+            return tuple(hand[i] + q[i] for i in range(3))
+        out.append(moved(e, fn))
+    return out
+
+
 if __name__ == "__main__":
     els = build()
     write_model(els)
@@ -274,3 +312,15 @@ if __name__ == "__main__":
         sheet.paste(views[3], (x, 0))
         sheet.paste(trail((300, 340), "rastro do golpe"), (x, 300))
         sheet.save(sys.argv[1])
+        # escala: Steve com a katana (tamanho na mão em 3ª pessoa) e Steve com uma espada de ferro do lado
+        s = 0.85 * SIZE                                                # escala da pose de 3ª pessoa
+        kat = [dict(e, __grip=(8.0, -1.0, 8.0), __s=s) for e in els]
+        iron = [dict(box(7.4, -1, 7.5, 8.6, 3, 8.5, (120, 90, 60)), __grip=(8, 0, 8), __s=0.85),
+                dict(box(5.5, 3, 7.5, 10.5, 4, 8.5, (90, 90, 90)), __grip=(8, 0, 8), __s=0.85),
+                dict(box(7.2, 4, 7.7, 8.8, 15, 8.3, (215, 215, 220)), __grip=(8, 0, 8), __s=0.85)]
+        a = render(steve_scene(els, kat), 70, -12, 0, 11, (620, 640), "Steve + Katana de Luz (~1,7 bloco)", (0, 20, 12))
+        b = render(steve_scene(els, iron), 70, -12, 0, 11, (620, 640), "Steve + espada de ferro (para comparar)", (0, 20, 12))
+        scale = Image.new("RGB", (1240, 640), (24, 22, 30))
+        scale.paste(a, (0, 0))
+        scale.paste(b, (620, 0))
+        scale.save(sys.argv[1].replace(".png", "_steve.png"))
