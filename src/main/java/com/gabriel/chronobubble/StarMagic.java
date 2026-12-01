@@ -45,17 +45,27 @@ public final class StarMagic {
     public static final int[] COLORS = { 0xFFE873, 0x7AF2FF, 0xFF8FD6, 0xB98CFF };
     /** Tipos de efeito no cliente ({@link Payloads.StarFx}). */
     public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4, FX_LANCE = 5, FX_LINK = 6, FX_WHIP = 7,
-            FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10, FX_FREEZE = 11, FX_GARDEN = 12, FX_GARDEN_OFF = 13;
+            FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10, FX_FREEZE = 11, FX_GARDEN = 12, FX_GARDEN_OFF = 13, FX_ORBIT_ADD = 14;
+    /** \u00d3rbita: raio, altura acima da cabe\u00e7a e velocidade (rad/tick). O cliente usa as mesmas contas. */
+    public static final double ORBIT_RADIUS = 1.6D, ORBIT_HEIGHT = 0.3D, ORBIT_SPEED = 0.08D;
+
+    /** Onde est\u00e1 a estrela orbital {@code slot} do jogador no tempo {@code t} (em volta da cabe\u00e7a, girando). */
+    public static Vec3 orbitPos(Vec3 feet, double height, int slot, double t) {
+        double a = t * ORBIT_SPEED + slot * Math.PI / 2.0D;
+        return feet.add(Math.cos(a) * ORBIT_RADIUS, height + ORBIT_HEIGHT + 0.15D * Math.sin(t * 0.1D + slot), Math.sin(a) * ORBIT_RADIUS);
+    }
 
     private static final class Star {
         final int id;
         final UUID owner;
         final int ownerEntity;
         final ResourceKey<Level> dim;
-        final Vec3 at;
+        Vec3 at;
         long until;
         final int color;
         long nextShot;
+        /** Estrela orbital (Shift 1): qual das 4 posi\u00e7\u00f5es da \u00f3rbita (-1 = estrela parada no mundo). */
+        int slot = -1;
         /** Parada dentro da Zona do Tempo de outro jogador: n\u00e3o atira e n\u00e3o se apaga. */
         boolean frozen;
 
@@ -216,26 +226,170 @@ public final class StarMagic {
         bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
     }
 
-    /** Shift: Constela\u00e7\u00e3o — 4 estrelas aparecem num quadrado em volta de voc\u00ea (prontas para um Quartil). */
+    // ---------- \u00d3rbita (Shift 1) ----------
+
+    /** 4 estrelas girando em volta do mago: cada posi\u00e7\u00e3o tem a sua estrela (ou espera voltar depois de quebrar). */
+    private static final class Orbit {
+        final int entityId;
+        final Star[] slots = new Star[4];
+        final long[] regenAt = new long[4];
+
+        Orbit(int entityId) {
+            this.entityId = entityId;
+        }
+
+        int alive() {
+            int n = 0;
+            for (Star x : slots) if (x != null) n++;
+            return n;
+        }
+    }
+
+    private static final Map<UUID, Orbit> ORBITS = new HashMap<>();
+    private static final net.minecraft.resources.Identifier FLIGHT_ID = ChronoBubble.id("star_flight");
+
+    public static boolean orbitOn(Player p) {
+        return ORBITS.containsKey(p.getUUID());
+    }
+
+    /**
+     * Shift: Constela\u00e7\u00e3o em \u00f3rbita — 4 estrelas aparecem e ficam girando em volta de voc\u00ea at\u00e9 serem quebradas
+     * (cada uma segura um proj\u00e9til e volta sozinha depois de um tempo), gastando um pouco de mana por segundo. Apertar de
+     * novo desfaz a \u00f3rbita. Com as 4 inteiras, voc\u00ea pode voar como no criativo.
+     */
     private static void constellation(ServerPlayer p) {
+        if (orbitOn(p)) {
+            orbitOff(p, "star_orbit_off");
+            return;
+        }
         if (!pay(p, STAR + 30, STAR, Config.CONSTELLATION_MANA.get(), Config.CONSTELLATION_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = 2.0D, y = p.getBbHeight() + 0.3D;
-        double yaw = Math.toRadians(p.getYRot());
-        for (int i = 0; i < 4; i++) {                                         // cantos do quadrado, virado para onde voc\u00ea olha
-            double a = yaw + Math.PI / 4 + i * Math.PI / 2;
-            spawnStar(p, p.position().add(-Math.sin(a) * r, y, Math.cos(a) * r));
-        }
-        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + y, p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
+        Orbit o = new Orbit(p.getId());
+        ORBITS.put(p.getUUID(), o);
+        for (int i = 0; i < 4; i++) o.slots[i] = spawnOrbitStar(p, i);
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + p.getBbHeight(), p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
         sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
         sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_orbit_on", String.format(java.util.Locale.ROOT, "%.1f", Config.ORBIT_MANA.get()));
+    }
+
+    private static Star spawnOrbitStar(ServerPlayer p, int slot) {
+        ServerLevel level = (ServerLevel) p.level();
+        long now = level.getGameTime();
+        int color = COLORS[slot % COLORS.length];
+        Star s = new Star(nextId++, p.getUUID(), p.getId(), level.dimension(), orbitPos(p.position(), p.getBbHeight(), slot, now),
+                Long.MAX_VALUE, color, now + 10);
+        s.slot = slot;
+        STARS.add(s);
+        fx(level, new Payloads.StarFx(FX_ORBIT_ADD, s.id, p.getId(), new Vec3(slot, 0, 0), s.at, color, 0));
+        return s;
+    }
+
+    /** Desfaz a \u00f3rbita: as estrelas se apagam e o voo acaba. */
+    private static void orbitOff(ServerPlayer p, String message) {
+        Orbit o = ORBITS.remove(p.getUUID());
+        if (o == null) return;
+        ServerLevel level = (ServerLevel) p.level();
+        for (Star x : o.slots) {
+            if (x == null) continue;
+            STARS.remove(x);
+            fx(level, new Payloads.StarFx(FX_REMOVE, x.id, x.ownerEntity, x.at, x.at, x.color, 0));
+        }
+        setFlight(p, false);
+        if (message != null) bar(p, ChatFormatting.GRAY, message);
+    }
+
+    /** Uma estrela da \u00f3rbita saiu (quebrou ou foi gasta num Quartil): a posi\u00e7\u00e3o espera para ganhar outra. */
+    private static void orbitLost(Star s, long now) {
+        Orbit o = ORBITS.get(s.owner);
+        if (o == null || s.slot < 0 || o.slots[s.slot] != s) return;
+        o.slots[s.slot] = null;
+        o.regenAt[s.slot] = now + Config.ORBIT_REGEN.get();
+    }
+
+    /** Voo livre (como no criativo) enquanto a \u00f3rbita est\u00e1 inteira. */
+    private static void setFlight(ServerPlayer p, boolean on) {
+        var inst = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        if (inst == null) return;
+        boolean has = inst.hasModifier(FLIGHT_ID);
+        if (on && !has) {
+            inst.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(FLIGHT_ID, 1.0D,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        } else if (!on && has) {
+            inst.removeModifier(FLIGHT_ID);
+            if (!p.isCreative() && !p.isSpectator() && p.getAbilities().flying) {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+            }
+        }
+    }
+
+    /** A cada tick: as estrelas acompanham o mago, seguram proj\u00e9teis, voltam depois de quebrar e cobram a mana. */
+    private static void orbitTick(MinecraftServer server) {
+        for (UUID id : new ArrayList<>(ORBITS.keySet())) {
+            Orbit o = ORBITS.get(id);
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null) {
+                ORBITS.remove(id);
+                continue;
+            }
+            if (!p.isAlive() || p.getId() != o.entityId || !starMagic(p)) {
+                orbitOff(p, null);
+                continue;
+            }
+            ServerLevel level = (ServerLevel) p.level();
+            long now = level.getGameTime();
+            if (now % 20 == 0) {                                             // mana por segundo (voando, um pouco mais)
+                float cost = Config.f(Config.ORBIT_MANA) + (p.getAbilities().flying ? Config.f(Config.FLIGHT_MANA) : 0.0F);
+                if (!TimeMagic.canAffordCharge(p, cost, 0)) {
+                    orbitOff(p, "star_orbit_drained");
+                    continue;
+                }
+                TimeMagic.spendCharge(p, cost, 0);
+            }
+            for (int i = 0; i < 4; i++) {
+                Star x = o.slots[i];
+                if (x == null) {
+                    if (now >= o.regenAt[i]) {                              // a estrela volta
+                        o.slots[i] = spawnOrbitStar(p, i);
+                        sound(level, o.slots[i].at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 2.0F);
+                    }
+                    continue;
+                }
+                if (x.dim != level.dimension()) {                           // trocou de dimens\u00e3o: recome\u00e7a do zero
+                    orbitOff(p, null);
+                    break;
+                }
+                x.at = orbitPos(p.position(), p.getBbHeight(), i, now);
+            }
+            if (!ORBITS.containsKey(id)) continue;
+            // proj\u00e9teis de outros que chegam perto: a estrela mais perto se joga na frente e quebra
+            Vec3 c = p.position().add(0, p.getBbHeight() * 0.5D, 0);
+            for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, p.getBoundingBox().inflate(2.5D),
+                    e -> e.isAlive() && e.getOwner() != p)) {
+                if (proj.position().distanceToSqr(c) > 2.4D * 2.4D) continue;
+                Star best = null;
+                for (Star x : o.slots) {
+                    if (x != null && (best == null || x.at.distanceToSqr(proj.position()) < best.at.distanceToSqr(proj.position()))) best = x;
+                }
+                if (best == null) break;
+                proj.discard();
+                STARS.remove(best);
+                orbitLost(best, now);
+                fx(level, new Payloads.StarFx(FX_REMOVE, best.id, best.ownerEntity, best.at, best.at, best.color, 1));
+                level.sendParticles(ParticleTypes.END_ROD, best.at.x, best.at.y, best.at.z, 14, 0.2D, 0.2D, 0.2D, 0.1D);
+                sound(level, best.at, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.6F);
+            }
+            setFlight(p, o.alive() == 4);
+            if (o.alive() < 4 && p.getAbilities().flying && now % 20 == 0) bar(p, ChatFormatting.GRAY, "star_orbit_broken", o.alive());
+        }
     }
 
     /** Cria uma estrela em {@code at} (passou do limite: a mais antiga se apaga). */
     private static void spawnStar(ServerPlayer p, Vec3 at) {
         ServerLevel level = (ServerLevel) p.level();
         List<Star> mine = starsOf(p);
+        mine.removeIf(x -> x.slot >= 0);                                    // as da \u00f3rbita n\u00e3o contam no limite
         while (mine.size() >= maxStars(p)) {
             Star old = mine.remove(0);
             remove(level, old, false);
@@ -758,6 +912,7 @@ public final class StarMagic {
                 }
             }
         }
+        if (!ORBITS.isEmpty()) orbitTick(server);
         if (!SHIELDS.isEmpty()) shieldTick(server);
         if (!GARDENS.isEmpty()) gardenTick(server);
         if (!BOUND.isEmpty()) lassoTick(server);
@@ -768,6 +923,7 @@ public final class StarMagic {
             ServerPlayer owner = server.getPlayerList().getPlayer(s.owner);
             if (level == null || owner == null || !starMagic(owner)) {
                 it.remove();
+                if (s.slot >= 0) ORBITS.remove(s.owner);
                 if (level != null) fx(level, new Payloads.StarFx(FX_REMOVE, s.id, s.ownerEntity, s.at, s.at, s.color, 0));
                 continue;
             }
@@ -775,6 +931,10 @@ public final class StarMagic {
             if (now >= s.until) {
                 it.remove();
                 fx(level, new Payloads.StarFx(FX_REMOVE, s.id, s.ownerEntity, s.at, s.at, s.color, 1));
+                continue;
+            }
+            if (s.slot >= 0) {                                               // da \u00f3rbita: s\u00f3 atira (anda com o mago)
+                if (now >= s.nextShot && owner.level() == level) shoot(level, owner, s, now);
                 continue;
             }
             // dentro da Zona do Tempo de outro jogador a estrela fica parada: n\u00e3o atira e n\u00e3o se apaga
@@ -829,6 +989,7 @@ public final class StarMagic {
 
     private static void remove(ServerLevel level, Star s, boolean burst) {
         STARS.remove(s);
+        if (s.slot >= 0) orbitLost(s, level.getGameTime());
         fx(level, new Payloads.StarFx(FX_REMOVE, s.id, s.ownerEntity, s.at, s.at, s.color, burst ? 1 : 0));
     }
 
@@ -906,16 +1067,22 @@ public final class StarMagic {
         }
         for (Star s : STARS) {
             if (s.dim != viewer.level().dimension()) continue;
+            if (s.slot >= 0) {
+                PacketDistributor.sendToPlayer(viewer, new Payloads.StarFx(FX_ORBIT_ADD, s.id, s.ownerEntity, new Vec3(s.slot, 0, 0), s.at, s.color, 0));
+                continue;
+            }
             PacketDistributor.sendToPlayer(viewer, new Payloads.StarFx(FX_ADD, s.id, s.ownerEntity, s.at, s.at, s.color, (int) Math.max(1, s.until - now)));
         }
     }
 
     static void forget(UUID player) {
         READY.remove(player);
+        ORBITS.remove(player);
     }
 
     static void clear() {
         STARS.clear();
+        ORBITS.clear();
         GARDENS.clear();
         SHIELDS.clear();
         BOUND.clear();
