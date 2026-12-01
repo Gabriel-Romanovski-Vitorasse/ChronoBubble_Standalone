@@ -28,11 +28,13 @@ public class MatterGolemRenderer extends IronGolemRenderer {
     private static final Identifier GOLEM = Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
     /** Bloco -> textura pronta (ou null se não deu para montar: fica o golem de ferro normal). */
     private static final Map<String, Identifier> CACHE = new HashMap<>();
+    /** Marca de "n\u00e3o deu para montar" no cache (para n\u00e3o tentar de novo a cada quadro). */
+    private static final Identifier NONE = ChronoBubble.id("matter_golem/none");
     /** Golem (id da entidade) -> bloco, como o servidor avisou. */
     private static final Map<Integer, String> BLOCKS = new HashMap<>();
 
     static void remember(int entityId, String block) {
-        BLOCKS.put(entityId, block);
+        if (!block.equals(BLOCKS.put(entityId, block))) ChronoBubble.LOGGER.info("[golem] cliente recebeu: golem {} feito de {}", entityId, block);
     }
 
     static void forget(int entityId) {
@@ -58,8 +60,13 @@ public class MatterGolemRenderer extends IronGolemRenderer {
     public Identifier getTextureLocation(IronGolemRenderState state) {
         String block = state.getRenderData(BLOCK);
         if (block == null) return super.getTextureLocation(state);
-        Identifier tex = CACHE.computeIfAbsent(block, MatterGolemRenderer::build);
-        return tex != null ? tex : super.getTextureLocation(state);
+        Identifier tex = CACHE.computeIfAbsent(block, b -> {
+            Identifier made = build(b);
+            ChronoBubble.LOGGER.info("[golem] textura de {}: {}", b, made == null ? "falhou (fica a de ferro)" : made);
+            return made == null ? NONE : made;
+        });
+        if (tex == NONE) return super.getTextureLocation(state);
+        return tex;
     }
 
     static void clearCache() {
@@ -76,8 +83,12 @@ public class MatterGolemRenderer extends IronGolemRenderer {
             // a textura do bloco: a mesma que as partículas dele usam (ex.: minecraft:block/stone)
             Identifier sprite = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState()).sprite().contents().name();
             Identifier blockPng = Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
-            try (NativeImage golem = read(mc, GOLEM); NativeImage tile = read(mc, blockPng)) {
-                if (golem == null || tile == null) return null;
+            ChronoBubble.LOGGER.info("[golem] {} usa a textura {}", blockId, blockPng);
+            try (NativeImage golem = read(mc, GOLEM); NativeImage tile = readOrFlat(mc, blockPng, block)) {
+                if (golem == null) {
+                    ChronoBubble.LOGGER.warn("[golem] textura do golem de ferro n\u00e3o encontrada: {}", GOLEM);
+                    return null;
+                }
                 int w = golem.getWidth(), h = golem.getHeight();
                 int tw = tile.getWidth(), th = Math.min(tile.getHeight(), tw);   // blocos animados: só o 1º quadro
                 // brilho médio do golem, para saber o que é luz e o que é sombra
@@ -120,6 +131,22 @@ public class MatterGolemRenderer extends IronGolemRenderer {
             ChronoBubble.LOGGER.warn("Não deu para montar a textura do golem de {}: {}", blockId, e.toString());
             return null;
         }
+    }
+
+    /** A textura do bloco; se n\u00e3o achar, um quadrado da cor do bloco no mapa (sempre d\u00e1 para pintar). */
+    private static NativeImage readOrFlat(Minecraft mc, Identifier png, Block block) throws java.io.IOException {
+        NativeImage img = read(mc, png);
+        if (img != null) return img;
+        ChronoBubble.LOGGER.warn("[golem] textura do bloco n\u00e3o encontrada ({}), usando a cor do mapa", png);
+        int rgb = block.defaultMapColor().col;
+        NativeImage flat = new NativeImage(16, 16, true);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                int v = ((x * 7 + y * 13) % 5) - 2;                              // um granulado leve
+                flat.setPixel(x, y, ARGB.color(255, clamp(((rgb >> 16) & 255) + v * 6), clamp(((rgb >> 8) & 255) + v * 6), clamp((rgb & 255) + v * 6)));
+            }
+        }
+        return flat;
     }
 
     private static NativeImage read(Minecraft mc, Identifier png) throws java.io.IOException {
