@@ -311,7 +311,9 @@ public final class LightMagic {
             return;
         }
         TimeMagic.spendCharge(p, cost, 0);
-        FORMS.put(p.getUUID(), new Form(p.getId()));
+        Form form = new Form(p.getId());
+        if (TimeMagic.star(p)) form.fulgor = 1;                              // Estrela: a forma j\u00e1 liga com 1 de Fulgor
+        FORMS.put(p.getUUID(), form);
         formAura(p, true);
         ServerLevel level = (ServerLevel) p.level();
         // a luz revela quem está por perto (o antigo orbe)
@@ -332,7 +334,8 @@ public final class LightMagic {
         Form f = FORMS.remove(p.getUUID());
         if (f == null) return;
         formAura(p, false);
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(FORM_KEY, p.level().getGameTime() + Config.FORM_COOLDOWN.get());
+        int cooldown = Math.round(Config.FORM_COOLDOWN.get() * (TimeMagic.leggings(p) ? 0.8F : 1.0F));   // Vestes: 20% mais curta
+        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(FORM_KEY, p.level().getGameTime() + cooldown);
         if (burst && p.isAlive()) solarBurst(p, f.fulgor);
     }
 

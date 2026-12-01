@@ -48,12 +48,13 @@ final class ClientAuras {
         if (p == null || !has(p.getId(), 2) || p.onGround() || p.getAbilities().flying || p.isFallFlying() || p.isInWater()
                 || p.isInLava() || p.isPassenger() || p.isSpectator()) return;
         Vec3 v = p.getDeltaMovement();
+        double boost = com.gabriel.chronobubble.TimeMagic.boots(p) ? 1.5D : 1.0D;   // Botas do Rei Mago: voo 50% mais r\u00e1pido
         if (mc.options.keyJump.isDown()) {
-            p.setDeltaMovement(v.x, Math.max(v.y, 0.24D), v.z);                // sobe
+            p.setDeltaMovement(v.x, Math.max(v.y, 0.16D + 0.08D * boost), v.z);  // sobe
         } else if (mc.options.keyShift.isDown()) {                            // plana
             Vec3 look = p.getLookAngle().multiply(1, 0, 1);
             double speed = Math.sqrt(v.x * v.x + v.z * v.z);
-            if (look.lengthSqr() > 1.0E-4D && speed < 0.45D) v = v.add(look.normalize().scale(0.04D));
+            if (look.lengthSqr() > 1.0E-4D && speed < 0.45D * boost) v = v.add(look.normalize().scale(0.04D * boost));
             p.setDeltaMovement(v.x, Math.max(v.y, -0.06D), v.z);
         } else if (v.y < -0.12D) {                                            // as asas seguram a queda
             p.setDeltaMovement(v.x, -0.12D, v.z);

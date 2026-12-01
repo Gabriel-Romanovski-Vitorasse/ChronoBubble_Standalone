@@ -7,7 +7,7 @@
   Cegueira e Escuridão), revela os inimigos perto e junta **Fulgor** a cada magia de luz (+6% de dano e −4% de recarga
   por acúmulo; com 5, o **Ápice** faz a lança segurada sair carregada). Ao desligar, a **Explosão Solar** fere os
   inimigos e cura os aliados, mais forte com o Fulgor. O Sino foi para o Shift 5 e o orbe de luz saiu (a revelação
-  dos inimigos ficou na forma). As magias de luz não acendem mais a forma sozinhas. Rei Mago (Luz): Manto — Explosão
+  dos inimigos ficou na forma). As magias de luz não acendem mais a forma sozinhas. Rei Mago (Luz): Estrela — a forma liga com 1 de Fulgor; Vestes — recarga da forma −20%; Botas — voo 50% mais rápido; Manto — Explosão
   Solar 50% mais forte; conjunto completo — a forma gasta metade da mana. Config: `light_form_*`, `fulgor_*`,
   `solar_*` (saíram `orb_*` e `light_form_seconds`).
 - **Corrigido:** jogador disfarçado de mob (ovelha, porco...) mexia as patas rápido e travado; agora o passo do mob
