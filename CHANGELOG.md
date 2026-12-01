@@ -1,7 +1,8 @@
 # Changelog
 
-## 2.0.0 (não lançado)
+## 2.2.6 (não lançado)
 
+- **Versão automática pelo pull request:** PR 26 → 2.2.6, PR 27 → 2.2.7 (o build lê o número no git).
 - **Katana de Luz (Alt 1):** a espada de luz virou uma katana 3D (lâmina curva dourada com fio branco, tsuba de três
   discos de sol, cabo trançado; tudo brilha no escuro) e cada golpe deixa um rastro de luz curvo no ar. Dano novo:
   6 de base (como a espada de ferro, e a descrição do item mostra isso), mais até 4 com a Radiância e o Fulgor por

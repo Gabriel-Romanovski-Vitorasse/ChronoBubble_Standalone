@@ -277,6 +277,12 @@ Precisa do **Java 25**. Se ele não estiver instalado, o Gradle baixa sozinho na
 
 O `.jar` fica em `build/libs/`.
 
+**Versão automática:** a versão sai do número do pull request — PR 26 → `2.2.6`, PR 27 → `2.2.7`, PR 31 → `2.3.1`.
+O build procura no git o último PR juntado; na `main` logo depois do merge usa o número dele, e num branch com trabalho
+novo usa o do próximo PR. Ela aparece no nome do arquivo (`chrono_bubble-26.3-2.2.6.jar`), na lista de mods do jogo e
+no começo do build (`ChronoBubble: versão 2.2.6`). Sem git (código baixado em .zip) vale o `mod_version` do
+`gradle.properties`.
+
 ## Créditos
 
 Inspirado na magia de Tempo de *Black Clover*. Sem personagens, áudio nem arte da obra. Licença MIT.
