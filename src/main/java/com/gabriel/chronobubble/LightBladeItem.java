@@ -58,8 +58,4 @@ public class LightBladeItem extends Item {
         }
     }
 
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
-    }
 }
