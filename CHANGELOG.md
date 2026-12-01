@@ -5,6 +5,7 @@
 - **Planar como de elytra:** na Forma de Luz, Shift no ar abre as asas e você plana com a física e a pose da elytra
   (sem precisar de uma); segurar Pular planando dá um impulso de luz para onde você olha.
 - **Katana de Luz sem o brilho rosa** do encantamento.
+- **Katana de Luz segurada pelo cabo:** o ponto da mão estava perto da tsuba, então ela era segurada pela lâmina.
 
 ## 2.2.6
 
