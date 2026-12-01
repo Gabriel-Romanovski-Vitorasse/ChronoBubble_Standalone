@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "CHRONO_BUBBLE_SHEATHE",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/gabriel/chronobubble/client/SheathPose",
+        "field": "PROXY"
+      }
+    }
+  ]
+}

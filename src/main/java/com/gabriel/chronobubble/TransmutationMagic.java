@@ -114,6 +114,7 @@ public final class TransmutationMagic {
 
     /** Gasta a mana e come\u00e7a a recarga; false se n\u00e3o tiver mana. */
     static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
+        if (TimeMagic.leggings(p)) mana *= 1.0D - Config.LEGS_TIME_DISCOUNT.get();   // Vestes: magias mais baratas
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
             bar(p, ChatFormatting.RED, "no_mana");
             return false;
@@ -167,7 +168,7 @@ public final class TransmutationMagic {
         if (!pay(p, DISGUISE, Config.DISGUISE_MANA.get(), Config.DISGUISE_COOLDOWN.get())) return;
         if (disguised) p.removeEffect(ChronoBubble.DISGUISE);
         String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
-        int ticks = Config.DISGUISE_SECONDS.get() * 20;
+        int ticks = Config.DISGUISE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1);   // Estrela: dura o dobro
         p.setData(ChronoBubble.DISGUISE_TYPE, type);
         p.addEffect(new MobEffectInstance(ChronoBubble.DISGUISE, ticks, 0, false, false, true));
         // o corpo fica do tamanho do mob copiado (dentro de um limite)
@@ -247,7 +248,7 @@ public final class TransmutationMagic {
                 return;
             }
             if (target instanceof WitherBoss || target instanceof EnderDragon || target instanceof Warden
-                    || target instanceof Player victim && (!Config.HEX_PLAYERS.get() || !p.canHarmPlayer(victim))) {
+                    || target instanceof Player victim && (!Config.HEX_PLAYERS.get() || !p.canHarmPlayer(victim) || robeGuard(victim))) {
                 bar(p, ChatFormatting.GRAY, "frog_immune");
                 return;
             }
@@ -263,7 +264,7 @@ public final class TransmutationMagic {
         boolean giant = mode != Payloads.SHIFT;
         p.removeEffect(giant ? ChronoBubble.TINY : ChronoBubble.GIANT);
         p.removeEffect(ChronoBubble.SHRUNK);
-        p.addEffect(new MobEffectInstance(giant ? ChronoBubble.GIANT : ChronoBubble.TINY, Config.SIZE_SECONDS.get() * 20));
+        p.addEffect(new MobEffectInstance(giant ? ChronoBubble.GIANT : ChronoBubble.TINY, Config.SIZE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1)));
         poof(p);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), giant ? SoundEvents.RAVAGER_ROAR : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM,
                 SoundSource.PLAYERS, giant ? 0.6F : 1.0F, giant ? 0.7F : 1.6F);
@@ -291,10 +292,15 @@ public final class TransmutationMagic {
         if (t instanceof Frog || t.hasEffect(ChronoBubble.FROG_FORM)) return "frog_already";
         if (t instanceof WitherBoss || t instanceof EnderDragon || t instanceof Warden) return "frog_immune";
         if (t instanceof Player victim) {
-            if (!Config.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim)) return "frog_immune";
+            if (!Config.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim) || robeGuard(victim)) return "frog_immune";
             return null;
         }
         return t instanceof Mob ? null : "frog_immune";
+    }
+
+    /** Mago da transmuta\u00e7\u00e3o com o Manto do Rei Mago: imune a virar sapo e a ser encolhido. */
+    static boolean robeGuard(Player p) {
+        return Magic.TRANSMUTATION.equals(TimeMagic.magic(p)) && TimeMagic.robe(p);
     }
 
     /** O feixe do feitiço: bolhas e brilho de bruxa da mão até o alvo, e o som de feitiço. */

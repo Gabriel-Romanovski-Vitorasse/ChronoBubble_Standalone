@@ -89,10 +89,20 @@ public final class Config {
     public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, SPEAR_COUNT, BLADE_SECONDS, BLADE_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
             REFLEX_SECONDS, REFLEX_DODGES;
     public static final ModConfigSpec.DoubleValue SWORDS_MANA, SWORDS_DAMAGE, SWORDS_RANGE, RAIN_MANA, SHIELD_MANA, HEAL_MANA, HEAL_AMOUNT,
-            HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_RADIUS, ORB_MANA, PILLAR_MANA,
+            HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_RADIUS, PILLAR_MANA,
             PILLAR_DAMAGE, PILLAR_RADIUS;
     public static final ModConfigSpec.IntValue SWORDS_COUNT, SWORDS_SECONDS, SWORDS_COOLDOWN, RAIN_COUNT, SHIELD_SECONDS, HEAL_COOLDOWN,
-            PURIFY_COOLDOWN, FLASH_SECONDS, ORB_SECONDS, ORB_COOLDOWN, PILLAR_COOLDOWN, LIGHT_FORM_SECONDS;
+            PURIFY_COOLDOWN, FLASH_SECONDS, PILLAR_COOLDOWN, FORM_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue FORM_START_MANA, FORM_MANA, FULGOR_DAMAGE, FULGOR_COOLDOWN, SOLAR_RADIUS, SOLAR_DAMAGE,
+            SOLAR_DAMAGE_PER_FULGOR, SOLAR_HEAL, SOLAR_HEAL_PER_FULGOR;
+    public static final ModConfigSpec.DoubleValue BRILLIANCE_NIGHT, BRILLIANCE_DAY, BRILLIANCE_HIDDEN, STAR_MANA, STAR_RANGE, STAR_DAMAGE,
+            STAR_SHOT_RANGE, FALLING_MANA, FALLING_RANGE, FALLING_DAMAGE, FALLING_RADIUS, CONJUNCTION_MANA, CONJUNCTION_RANGE;
+    public static final ModConfigSpec.IntValue STAR_COOLDOWN, STAR_SECONDS, STAR_MAX, STAR_SHOT_TICKS, FALLING_COOLDOWN, CONJUNCTION_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue QUARTILE_RANGE, HASTA_MANA, HASTA_DAMAGE, HASTA_RANGE, HASTA_SPLIT_DAMAGE, HASTA_MAJOR_MANA,
+            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP, GARDEN_MANA, GARDEN_RADIUS, CONSTELLATION_MANA,
+            ORBIT_MANA, FLIGHT_MANA;
+    public static final ModConfigSpec.IntValue GARDEN_SECONDS, GARDEN_COOLDOWN, CONSTELLATION_COOLDOWN, ORBIT_REGEN;
+    public static final ModConfigSpec.IntValue HASTA_COOLDOWN, HASTA_MAJOR_COOLDOWN, WHIP_COOLDOWN, LASSO_SECONDS, SCUTUM_SECONDS, SCUTUM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
@@ -104,6 +114,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue SWALLOW_CAPACITY, SWALLOW_TRANSFER, RESURRECTION_MIN_TIME, RESURRECTION_PROTECTION_SECONDS;
     public static final ModConfigSpec.BooleanValue RESURRECTION_ENABLED;
     public static final ModConfigSpec.BooleanValue BOOTS_NO_FALL;
+    public static final ModConfigSpec.DoubleValue ROBE_SHOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue GRIMOIRE_3D;
     public static final ModConfigSpec.ConfigValue<String> HUD_POSITION;
     public static final ModConfigSpec.DoubleValue GRIMOIRE_SIDE, GRIMOIRE_HEIGHT, GRIMOIRE_FRONT, GRIMOIRE_SCALE;
@@ -214,7 +225,8 @@ public final class Config {
         HELD_SPEAR_MIN_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a solta logo de cara").defineInRange("held_spear_min_damage", 5.0, 0.0, 1000.0);
         HELD_SPEAR_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a carregada (segurando 1,5 s)").defineInRange("held_spear_damage", 12.0, 0.0, 1000.0);
         BLADE_MANA = s.comment("Flecha de Luz (Alt): mana da Espada de Luz empunhada").defineInRange("blade_mana", 35.0, 0.0, 100000.0);
-        BLADE_DAMAGE = s.comment("Espada de Luz: dano base de cada golpe (multiplicado pela Radi\u00e2ncia na hora)").defineInRange("blade_damage", 8.0, 0.0, 1000.0);
+        BLADE_DAMAGE = s.comment("Katana de Luz: dano extra na Radi\u00e2ncia m\u00e1xima (a base \u00e9 6, como a espada de ferro; no escuro n\u00e3o soma nada)")
+                .defineInRange("blade_bonus_damage", 4.0, 0.0, 1000.0);
         BLADE_SECONDS = s.comment("Espada de Luz: quanto tempo ela dura na m\u00e3o (s)").defineInRange("blade_seconds", 30, 1, 3600);
         BLADE_COOLDOWN = s.comment("Espada de Luz: recarga (ticks), contada a partir de quando ela aparece").defineInRange("blade_cooldown_ticks", 900, 0, 72000);
         LIGHT_STEP_MANA = s.comment("Passo de Luz (slot 2): mana gasta").defineInRange("step_mana", 10.0, 0.0, 100000.0);
@@ -251,16 +263,70 @@ public final class Config {
         BELL_COOLDOWN = s.comment("Sino de Luz: recarga (ticks)").defineInRange("bell_cooldown_ticks", 400, 0, 72000);
         FLASH_RADIUS = s.comment("Sino de Luz: raio do clar\u00e3o quando ele se parte (blocos)").defineInRange("flash_radius", 8.0, 1.0, 64.0);
         FLASH_SECONDS = s.comment("Sino de Luz: quanto tempo dura a cegueira e a lentid\u00e3o do clar\u00e3o (s)").defineInRange("flash_seconds", 4, 1, 600);
-        ORB_MANA = s.comment("Clar\u00e3o (Shift): mana do orbe de luz").defineInRange("orb_mana", 15.0, 0.0, 100000.0);
-        ORB_SECONDS = s.comment("Clar\u00e3o (Shift): quanto tempo o orbe ilumina (s)").defineInRange("orb_seconds", 60, 1, 3600);
-        ORB_COOLDOWN = s.comment("Clar\u00e3o (Shift): recarga (ticks)").defineInRange("orb_cooldown_ticks", 60, 0, 72000);
         PILLAR_MANA = s.comment("Clar\u00e3o (Alt): mana do pilar de luz").defineInRange("pillar_mana", 80.0, 0.0, 100000.0);
         PILLAR_DAMAGE = s.comment("Clar\u00e3o (Alt): dano do pilar").defineInRange("pillar_damage", 16.0, 0.0, 1000.0);
         PILLAR_RADIUS = s.comment("Clar\u00e3o (Alt): raio do pilar (blocos)").defineInRange("pillar_radius", 3.0, 0.5, 16.0);
         STORED_LIGHT_CAP = s.comment("Luz represada: dano m\u00e1ximo que cai de uma vez quando o Chrono Stasis acaba").defineInRange("stored_light_cap", 30.0, 0.0, 1000.0);
-        LIGHT_FORM_SECONDS = s.comment("Forma de Luz: por quantos segundos as asas e a aur\u00e9ola ficam depois de cada magia de luz (0 = nunca)")
-                .defineInRange("light_form_seconds", 12, 0, 3600);
+        FORM_START_MANA = s.comment("Forma de Luz: mana para ligar").defineInRange("light_form_start_mana", 10.0, 0.0, 100000.0);
+        FORM_MANA = s.comment("Forma de Luz: mana gasta por segundo ligada (conjunto do Rei Mago: metade)").defineInRange("light_form_mana_per_second", 3.0, 0.0, 10000.0);
+        FORM_COOLDOWN = s.comment("Forma de Luz: recarga depois de desligar (ticks)").defineInRange("light_form_cooldown_ticks", 100, 0, 72000);
+        FULGOR_DAMAGE = s.comment("Fulgor: dano de luz extra por acumulo (0.06 = +6%)").defineInRange("fulgor_damage", 0.06, 0.0, 1.0);
+        FULGOR_COOLDOWN = s.comment("Fulgor: recarga menor por acumulo (0.04 = -4%)").defineInRange("fulgor_cooldown", 0.04, 0.0, 0.19);
+        SOLAR_RADIUS = s.comment("Explos\u00e3o Solar: raio (blocos)").defineInRange("solar_radius", 6.0, 1.0, 32.0);
+        SOLAR_DAMAGE = s.comment("Explos\u00e3o Solar: dano base").defineInRange("solar_damage", 4.0, 0.0, 1000.0);
+        SOLAR_DAMAGE_PER_FULGOR = s.comment("Explos\u00e3o Solar: dano extra por Fulgor").defineInRange("solar_damage_per_fulgor", 2.0, 0.0, 1000.0);
+        SOLAR_HEAL = s.comment("Explos\u00e3o Solar: cura base (meios cora\u00e7\u00f5es)").defineInRange("solar_heal", 2.0, 0.0, 1000.0);
+        SOLAR_HEAL_PER_FULGOR = s.comment("Explos\u00e3o Solar: cura extra por Fulgor").defineInRange("solar_heal_per_fulgor", 1.0, 0.0, 1000.0);
         PILLAR_COOLDOWN = s.comment("Clar\u00e3o (Alt): recarga (ticks)").defineInRange("pillar_cooldown_ticks", 600, 0, 72000);
+        s.pop();
+        s.comment("Magia da Estrela. Brilho Estelar: \u00e0 noite a c\u00e9u aberto (e no End) as estrelas batem mais forte e duram mais; sem c\u00e9u ficam mais fracas")
+                .push("star");
+        BRILLIANCE_NIGHT = s.comment("Brilho Estelar \u00e0 noite a c\u00e9u aberto e no End").defineInRange("brilliance_night", 1.5, 0.0, 10.0);
+        BRILLIANCE_DAY = s.comment("Brilho Estelar de dia a c\u00e9u aberto").defineInRange("brilliance_day", 1.0, 0.0, 10.0);
+        BRILLIANCE_HIDDEN = s.comment("Brilho Estelar sem c\u00e9u (cavernas, Nether)").defineInRange("brilliance_hidden", 0.6, 0.0, 10.0);
+        STAR_MANA = s.comment("Estrela: mana de cada estrela").defineInRange("star_mana", 8.0, 0.0, 100000.0);
+        STAR_COOLDOWN = s.comment("Estrela: recarga (ticks)").defineInRange("star_cooldown_ticks", 10, 0, 72000);
+        STAR_RANGE = s.comment("Estrela: alcance da mira (blocos)").defineInRange("star_range", 24.0, 1.0, 128.0);
+        STAR_SECONDS = s.comment("Estrela: quanto tempo cada estrela dura (s; vezes o Brilho Estelar)").defineInRange("star_seconds", 30, 1, 3600);
+        STAR_MAX = s.comment("Estrela: quantas estrelas cada mago pode ter ao mesmo tempo").defineInRange("star_max", 8, 1, 64);
+        STAR_DAMAGE = s.comment("Estrela: dano de cada feixe (vezes o Brilho Estelar)").defineInRange("star_damage", 3.0, 0.0, 1000.0);
+        STAR_SHOT_RANGE = s.comment("Estrela: at\u00e9 que dist\u00e2ncia ela atira nos inimigos (blocos)").defineInRange("star_shot_range", 10.0, 1.0, 64.0);
+        STAR_SHOT_TICKS = s.comment("Estrela: intervalo entre os feixes de cada estrela (ticks)").defineInRange("star_shot_ticks", 20, 1, 1200);
+        CONSTELLATION_MANA = s.comment("Constela\u00e7\u00e3o (Shift 1): mana das 4 estrelas em volta do mago").defineInRange("constellation_mana", 24.0, 0.0, 100000.0);
+        CONSTELLATION_COOLDOWN = s.comment("Constela\u00e7\u00e3o (Shift 1): recarga (ticks)").defineInRange("constellation_cooldown_ticks", 60, 0, 72000);
+        ORBIT_MANA = s.comment("\u00d3rbita (Shift 1): mana por segundo enquanto as estrelas giram").defineInRange("orbit_mana_per_second", 0.5, 0.0, 10000.0);
+        FLIGHT_MANA = s.comment("\u00d3rbita (Shift 1): mana extra por segundo voando").defineInRange("flight_mana_per_second", 1.0, 0.0, 10000.0);
+        ORBIT_REGEN = s.comment("\u00d3rbita (Shift 1): quanto tempo uma estrela quebrada demora para voltar (ticks)").defineInRange("orbit_regen_ticks", 200, 1, 72000);
+        FALLING_MANA = s.comment("Estrela Cadente (Alt): mana").defineInRange("falling_mana", 30.0, 0.0, 100000.0);
+        FALLING_COOLDOWN = s.comment("Estrela Cadente (Alt): recarga (ticks)").defineInRange("falling_cooldown_ticks", 200, 0, 72000);
+        FALLING_RANGE = s.comment("Estrela Cadente (Alt): alcance da mira (blocos)").defineInRange("falling_range", 32.0, 1.0, 128.0);
+        FALLING_DAMAGE = s.comment("Estrela Cadente (Alt): dano (vezes o Brilho Estelar)").defineInRange("falling_damage", 10.0, 0.0, 1000.0);
+        FALLING_RADIUS = s.comment("Estrela Cadente (Alt): raio da explos\u00e3o (blocos)").defineInRange("falling_radius", 3.0, 0.5, 16.0);
+        CONJUNCTION_MANA = s.comment("Conjun\u00e7\u00e3o: mana do teleporte").defineInRange("conjunction_mana", 10.0, 0.0, 100000.0);
+        CONJUNCTION_COOLDOWN = s.comment("Conjun\u00e7\u00e3o: recarga (ticks)").defineInRange("conjunction_cooldown_ticks", 40, 0, 72000);
+        QUARTILE_RANGE = s.comment("Quartis: at\u00e9 que dist\u00e2ncia do mago as estrelas podem ser usadas (blocos)").defineInRange("quartile_range", 32.0, 1.0, 256.0);
+        HASTA_MANA = s.comment("Quartil Hasta: mana").defineInRange("hasta_mana", 25.0, 0.0, 100000.0);
+        HASTA_DAMAGE = s.comment("Quartil Hasta: dano da lan\u00e7a (vezes o Brilho Estelar)").defineInRange("hasta_damage", 14.0, 0.0, 1000.0);
+        HASTA_RANGE = s.comment("Quartil Hasta: alcance da lan\u00e7a (blocos)").defineInRange("hasta_range", 40.0, 1.0, 256.0);
+        HASTA_COOLDOWN = s.comment("Quartil Hasta: recarga (ticks)").defineInRange("hasta_cooldown_ticks", 80, 0, 72000);
+        HASTA_SPLIT_DAMAGE = s.comment("Quartil Hasta (Shift): dano de cada estrela num alvo diferente").defineInRange("hasta_split_damage", 6.0, 0.0, 1000.0);
+        HASTA_MAJOR_MANA = s.comment("Hasta Maior (Alt): mana").defineInRange("hasta_major_mana", 50.0, 0.0, 100000.0);
+        HASTA_MAJOR_COOLDOWN = s.comment("Hasta Maior (Alt): recarga (ticks)").defineInRange("hasta_major_cooldown_ticks", 300, 0, 72000);
+        WHIP_MANA = s.comment("Quartil Flagelo: mana").defineInRange("whip_mana", 20.0, 0.0, 100000.0);
+        WHIP_DAMAGE = s.comment("Quartil Flagelo: dano do chicote (vezes o Brilho Estelar)").defineInRange("whip_damage", 9.0, 0.0, 1000.0);
+        WHIP_RADIUS = s.comment("Quartil Flagelo: alcance do chicote (blocos)").defineInRange("whip_radius", 7.0, 1.0, 32.0);
+        WHIP_COOLDOWN = s.comment("Quartil Flagelo: recarga (ticks)").defineInRange("whip_cooldown_ticks", 60, 0, 72000);
+        LASSO_RANGE = s.comment("Quartil Flagelo (Alt): alcance do la\u00e7o (blocos)").defineInRange("lasso_range", 16.0, 1.0, 64.0);
+        LASSO_SECONDS = s.comment("Quartil Flagelo (Alt): quanto tempo o alvo fica preso (s)").defineInRange("lasso_seconds", 3, 1, 60);
+        SCUTUM_MANA = s.comment("Quartil Escudo: mana").defineInRange("shield_mana", 25.0, 0.0, 100000.0);
+        SCUTUM_HP = s.comment("Quartil Escudo: quanto dano a barreira aguenta (vezes o Brilho Estelar)").defineInRange("shield_hp", 50.0, 1.0, 100000.0);
+        SCUTUM_SECONDS = s.comment("Quartil Escudo: quanto tempo a barreira dura (s)").defineInRange("shield_seconds", 12, 1, 600);
+        SCUTUM_COOLDOWN = s.comment("Quartil Escudo: recarga (ticks)").defineInRange("shield_cooldown_ticks", 300, 0, 72000);
+        GARDEN_MANA = s.comment("Jardim Estelar (Alt 5): mana").defineInRange("garden_mana", 60.0, 0.0, 100000.0);
+        GARDEN_RADIUS = s.comment("Jardim Estelar (Alt 5): raio da c\u00fapula (blocos; vezes o Brilho Estelar, no m\u00ednimo 0,8x)").defineInRange("garden_radius", 10.0, 1.0, 64.0);
+        GARDEN_SECONDS = s.comment("Jardim Estelar (Alt 5): quanto tempo dura (s)").defineInRange("garden_seconds", 15, 1, 600);
+        GARDEN_COOLDOWN = s.comment("Jardim Estelar (Alt 5): recarga (ticks)").defineInRange("garden_cooldown_ticks", 1200, 0, 72000);
+        CONJUNCTION_RANGE = s.comment("Conjun\u00e7\u00e3o: dist\u00e2ncia m\u00e1xima at\u00e9 a estrela (blocos)").defineInRange("conjunction_range", 64.0, 1.0, 512.0);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);
@@ -277,6 +343,7 @@ public final class Config {
         ROBE_REGEN_BONUS = s.comment("Manto: regenera\u00e7\u00e3o de mana a mais (0.5 = +50%)").defineInRange("robe_regen_bonus", 0.5, 0.0, 10.0);
         LEGS_TIME_DISCOUNT = s.comment("Vestes: desconto no Time gasto pelas magias (0.25 = 25% a menos)").defineInRange("legs_time_discount", 0.25, 0.0, 1.0);
         BOOTS_NO_FALL = s.comment("Botas: sem dano de queda").define("boots_no_fall", true);
+        ROBE_SHOCK_DAMAGE = s.comment("Manto (rel\u00e2mpago): choque em quem bate corpo a corpo").defineInRange("robe_shock_damage", 2.0, 0.0, 1000.0);
         s.pop();
         s.comment("Mana e Time (sem o Block Clover, o mod tem os seus próprios)").push("resources");
         MAX_MANA = s.comment("Mana máxima").defineInRange("max_mana", 500.0, 1.0, 100000.0);

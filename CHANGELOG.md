@@ -1,6 +1,116 @@
 # Changelog
 
-## 2.0.0 (não lançado)
+## 2.3.6 (não lançado)
+
+- **Corrigido: água e nuvens cortando o brilho.** As estrelas, os efeitos da Luz (sino, pilar, rastro da katana) e os
+  raios do Relâmpago agora são desenhados na fase das partículas, depois da água, do vidro e das nuvens — sem precisar do
+  modo de gráficos Fabulosa (que pesa muito no FPS). Com a Fabulosa ligada continua funcionando.
+- **Corrigido: estrelas "fantasma".** Estrelas que apareciam na tela mas não existiam mais no servidor (não atiravam e
+  os Quartis não usavam) e o contador do HUD errado. Agora o servidor manda a cada 2 s a lista das estrelas de verdade:
+  o cliente apaga as que sobrarem, e o limite do HUD vem do servidor.
+- **HUD da Estrela:** o número de estrelas (`★` mundo, `✦` órbita) foi para uma linha embaixo da barra do Brilho
+  Estelar (não corta mais na borda da tela).
+- **Órbita na altura dos braços:** as estrelas da Constelação em órbita giram em volta do peito, não mais da cabeça.
+
+## 2.3.5
+
+- **Quartis gastam primeiro as estrelas do mundo:** das mais perto para as mais longe; só se faltar usam as da órbita
+  (antes podiam gastar a órbita e derrubar o voo).
+- **HUD da Estrela:** `★` conta só as estrelas colocadas no mundo, com o limite certo (10 com as Vestes do Rei Mago), e
+  `✦x/4` mostra a órbita.
+- **Corrigido:** as estrelas da Constelação em órbita não apareciam (o cliente as apagava no primeiro quadro: a conta
+  do "fim da estrela" estourava para as que duram até quebrar).
+
+## 2.3.4
+
+- **Constelação em órbita (Shift 1):** 4 estrelas giram em volta da cabeça do mago e o seguem até serem quebradas
+  (cada uma segura um projétil; volta sozinha em 10 s, também depois de gasta num Quartil). Com as 4 inteiras, **voo
+  livre como no criativo**. Gasta mana por segundo (mais voando); apertar de novo desfaz. Config: `constellation_*`,
+  `orbit_*`, `flight_mana_per_second`.
+
+## 2.3.3
+
+- **Magia da Estrela (etapa 3):** **Jardim Estelar** (Alt 5) — cúpula de estrelas girando em três anéis, com fios de
+  constelação e um círculo no chão; dentro dela os aliados ganham Força e Velocidade, os inimigos Fraqueza e Lentidão e
+  as estrelas do mago atiram o dobro. **Tempo:** estrelas dentro da Zona do Tempo de outro jogador ficam paradas
+  (azuladas, sem atirar nem se apagar) e os feixes param na borda da zona. **Rei Mago (Estrela):** Estrela — Brilho
+  Estelar mínimo 1,0x; Manto — estrelas duram o dobro; Vestes — +2 estrelas; Botas — Conjunção 50% mais longe;
+  conjunto completo — Quartis gastam 3 estrelas. Config: `garden_*`.
+- **Magia da Estrela (etapa 2): os Quartis.** Cada um gasta 4 estrelas (as mais perto), que correm por fios de luz
+  até virar o feitiço. **Quartil Hasta** (feixe-lança; Shift: uma estrela por alvo; Alt: Hasta Maior com 8 estrelas),
+  **Quartil Flagelo** (chicote em arco; Shift: puxa; Alt: laço que prende o alvo) e **Quartil Escudo** (barreira que
+  some com projéteis, segura monstros e aguenta dano; Shift: caixa em volta de um aliado; Alt: espelhada, devolve os
+  projéteis). Config: `quartile_range`, `hasta_*`, `whip_*`, `lasso_*`, `scutum`/`shield_*` da seção `star`.
+- **Estrelas mais bonitas:** brilho em degradê suave (sem a borda do polígono), espinhos mais brilhantes que afinam até
+  a ponta com um brilho colorido em volta (não ficam mais acinzentados atrás do halo) e um reflexo em cruz que pisca.
+
+## 2.3.1
+
+- **Magia da Estrela (etapa 1):** Grimório da Estrela (também sai no altar), Brilho Estelar (mais forte à noite a céu
+  aberto e no End, mais fraca sem céu), estrelas coloridas paradas no ar que atiram nos inimigos (até 8, 30 s), Estrela
+  Cadente (Alt 1) e Conjunção (slot 5: teleporta para baixo de uma estrela, escapa do Chrono Stasis). HUD com o Brilho
+  Estelar e as estrelas no ar, ícones, menu e textos. Config: seção `star`.
+
+## 2.3.0
+
+- **Corrigido de vez:** o Golem de Matéria continuava com a textura de ferro porque o desenho do golem que o jogo usava
+  não era o do mod (outro desenho estava no lugar). Agora a pintura é uma camada por cima do desenho do golem que
+  estiver em uso, como as rachaduras do jogo, então funciona junto com outros mods. Mensagens `[golem]` no log ajudam
+  a achar problemas; se a imagem do bloco faltar, o golem sai com a cor do bloco no mapa.
+
+## 2.2.9 (não lançado)
+
+- **Corrigido:** o Golem de Matéria aparecia com a textura normal de ferro. O cliente não recebia de que bloco ele era
+  (a sincronização automática da NeoForge não chegava); agora o servidor avisa com uma mensagem própria quando o golem
+  nasce e quando alguém passa a vê-lo.
+
+## 2.2.8
+
+- **Katana de Luz com o fio para baixo:** o modelo estava espelhado (fio e curva para cima na mão); agora o fio fica
+  para baixo e a ponta sobe, como uma katana de verdade. Na bainha continua com o fio para cima.
+
+## 2.2.7
+
+- **Planar como de elytra:** na Forma de Luz, Shift no ar abre as asas e você plana com a física e a pose da elytra
+  (sem precisar de uma); segurar Pular planando dá um impulso de luz para onde você olha.
+- **Katana de Luz sem o brilho rosa** do encantamento.
+- **Guardar a katana com gesto:** no fim do tempo o braço direito leva a katana até a cintura esquerda, a lâmina
+  entra deslizando na bainha com a mão acompanhando o cabo, clique, e o braço volta (pose de braço nova da NeoForge,
+  sem precisar de outro mod). Em primeira pessoa a mão sai da tela quando chega na bainha.
+- **Katana de Luz segurada pelo cabo:** o ponto da mão estava perto da tsuba, então ela era segurada pela lâmina.
+
+## 2.2.6
+
+- **Versão automática pelo pull request:** PR 26 → 2.2.6, PR 27 → 2.2.7 (o build lê o número no git).
+- **Katana de Luz (Alt 1):** a espada de luz virou uma katana 3D (lâmina curva dourada com fio branco, tsuba de três
+  discos de sol, cabo trançado; tudo brilha no escuro) e cada golpe deixa um rastro de luz curvo no ar. Dano novo:
+  6 de base (como a espada de ferro, e a descrição do item mostra isso), mais até 4 com a Radiância e o Fulgor por
+  cima. Config: `blade_bonus_damage` (substitui `blade_damage`). **Bainha:** enquanto a katana existe, uma bainha de
+  laca escura com boca, braçadeiras e ponteira douradas e um fio de luz fica na cintura esquerda (todos veem); no fim
+  do tempo a katana é guardada nela, com um clique, e as duas somem num brilho.
+- **Forma de Luz nova (tecla do slot 5):** agora liga e desliga gastando mana por segundo, com asas e auréola. Dá
+  **voo de luz** (segurar Pular sobe, Shift plana), **luz própria** (ilumina em volta, Radiância mínima 1,0x, imune a
+  Cegueira e Escuridão), revela os inimigos perto e junta **Fulgor** a cada magia de luz (+6% de dano e −4% de recarga
+  por acúmulo; com 5, o **Ápice** faz a lança segurada sair carregada). Ao desligar, a **Explosão Solar** fere os
+  inimigos e cura os aliados, mais forte com o Fulgor. O Sino foi para o Shift 5 e o orbe de luz saiu (a revelação
+  dos inimigos ficou na forma). As magias de luz não acendem mais a forma sozinhas. Rei Mago (Luz): Estrela — a forma liga com 1 de Fulgor; Vestes — recarga da forma −20%; Botas — voo 50% mais rápido; Manto — Explosão
+  Solar 50% mais forte; conjunto completo — a forma gasta metade da mana. Config: `light_form_*`, `fulgor_*`,
+  `solar_*` (saíram `orb_*` e `light_form_seconds`).
+- **Corrigido:** jogador disfarçado de mob (ovelha, porco...) mexia as patas rápido e travado; agora o passo do mob
+  acompanha o jogador suavemente, como num mob de verdade.
+- **Sino de Luz polido:** volta ao desenho original, mas liso e vivo, como uma barreira de luz: transparente de
+  frente e brilhante nas bordas, ondas de luz subindo, um halo por fora, nervuras finas e runas em linhas e losangos que
+  pulsam (sem os quadradinhos).
+- **Pilar de Luz por dimensão:** no Mundo Normal precisa de dia, Radiância de 1,0x ou mais e céu aberto; no Nether a
+  luz sobe do chão a qualquer hora (laranja, 80% do dano, joga para cima); no End um pilar estelar roxo desce do céu
+  (90% do dano, deixa flutuando).
+- **Conjunto do Rei Mago para todas as magias:** cada peça tem um bônus para cada magia (Tempo como antes; Relâmpago,
+  Luz e Transmutação com bônus próprios), a mana extra do Manto e as Botas sem queda valem para todas, e o conjunto
+  completo dá um bônus extra por magia. A descrição das peças lista tudo. Config: `wizard_king.robe_shock_damage`.
+
+- **Golem de Matéria com a textura do bloco:** o golem pequeno não leva mais o bloco na cabeça; ele sai pintado com a
+  textura do bloco de que foi feito (montada no cliente a partir do golem de ferro, mantendo luz e sombra, olhos e
+  trepadeiras).
 
 - **Masmorra Arcana (etapa 1):** dungeon subterrânea com ruína na superfície e escada em espiral; salas sorteadas
   (cruzamento, curva, armadilhas, monstros, biblioteca, cofre) e caminho principal garantido até a sala de selos e a

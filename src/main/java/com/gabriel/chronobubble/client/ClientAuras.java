@@ -15,11 +15,18 @@ import java.util.Set;
 /** Quem está com o Manto de Raios (0), o Campo Estático (1) ou a Forma de Luz (2) ligados, e as partículas de cada um. */
 final class ClientAuras {
     private static final Map<Integer, Set<Integer>> AURAS = new HashMap<>();
+    /** Quando (tempo do jogo) cada jogador come\u00e7ou a guardar a Katana de Luz (aura 4). */
+    private static final Map<Integer, Long> SHEATH_START = new HashMap<>();
 
     private ClientAuras() {
     }
 
     static void set(int entityId, int kind, boolean on) {
+        if (kind == 4) {
+            var mc = Minecraft.getInstance();
+            if (on && mc.level != null) SHEATH_START.put(entityId, mc.level.getGameTime());
+            else SHEATH_START.remove(entityId);
+        }
         if (on) AURAS.computeIfAbsent(entityId, k -> new HashSet<>()).add(kind);
         else {
             Set<Integer> s = AURAS.get(entityId);
@@ -35,8 +42,49 @@ final class ClientAuras {
         return s != null && s.contains(kind);
     }
 
+    /** Ticks desde que o jogador come\u00e7ou a guardar a katana, ou -1. */
+    static int sheathing(int entityId) {
+        Long start = SHEATH_START.get(entityId);
+        var mc = Minecraft.getInstance();
+        return start == null || mc.level == null ? -1 : (int) Math.max(0, mc.level.getGameTime() - start);
+    }
+
     static void clear() {
         AURAS.clear();
+        SHEATH_START.clear();
+    }
+
+    /**
+     * Voo de luz (s\u00f3 o jogador local, na Forma de Luz): segurar Pular no ar sobe (ou paira, encostado num teto),
+     * Shift no ar plana para a frente. O servidor s\u00f3 tira o dano de queda e n\u00e3o deixa ser chutado por "voar".
+     */
+    private static boolean wasShift;
+
+    static void flight(Minecraft mc) {
+        var p = mc.player;
+        boolean shift = mc.options.keyShift.isDown(), shiftPressed = shift && !wasShift;
+        wasShift = shift;
+        if (p == null || !has(p.getId(), 2) || p.onGround() || p.getAbilities().flying || p.isInWater()
+                || p.isInLava() || p.isPassenger() || p.isSpectator()) return;
+        Vec3 v = p.getDeltaMovement();
+        double boost = com.gabriel.chronobubble.TimeMagic.boots(p) ? 1.5D : 1.0D;   // Botas do Rei Mago: voo 50% mais r\u00e1pido
+        if (p.isFallFlying()) {                                               // planando como de elytra
+            if (mc.options.keyJump.isDown()) {                                // Pular: impulso de luz para onde olha
+                Vec3 look = p.getLookAngle();
+                if (v.length() < 1.1D * boost) p.setDeltaMovement(v.add(look.scale(0.05D * boost)));
+            }
+            return;
+        }
+        if (shiftPressed) {                                                   // Shift no ar: abre as asas e plana
+            p.startFallFlying();
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.gabriel.chronobubble.Payloads.LightGlide(true));
+            return;
+        }
+        if (mc.options.keyJump.isDown()) {
+            p.setDeltaMovement(v.x, Math.max(v.y, 0.16D + 0.08D * boost), v.z);  // sobe
+        } else if (v.y < -0.12D) {                                            // as asas seguram a queda
+            p.setDeltaMovement(v.x, -0.12D, v.z);
+        }
     }
 
     /** A cada tick: faíscas na casca do Campo Estático e, de vez em quando, um arco elétrico pulando pela casca. */

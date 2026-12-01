@@ -73,24 +73,31 @@ public final class TimeMagic {
         set(p, new TimeData(d.mana() - mana, d.time(), d.magic(), d.charge() - charge));
     }
 
-    /** Est\u00e1 vestindo o Manto do Rei Mago (e j\u00e1 despertou a magia)? */
+    // Conjunto do Rei Mago: cada pe\u00e7a vale para qualquer magia, mas o b\u00f4nus depende de qual (veja o README).
+
+    /** Est\u00e1 vestindo o Manto do Rei Mago (e tem alguma magia)? Mana extra para todas as magias. */
     public static boolean robe(Player p) {
-        return awakened(p) && p.getItemBySlot(EquipmentSlot.CHEST).is(ChronoBubble.WIZARD_KING_ROBE.get());
+        return hasMagic(p) && p.getItemBySlot(EquipmentSlot.CHEST).is(ChronoBubble.WIZARD_KING_ROBE.get());
     }
 
-    /** Est\u00e1 vestindo as Vestes do Rei Mago (e j\u00e1 despertou a magia)? */
+    /** Est\u00e1 vestindo as Vestes do Rei Mago (e tem alguma magia)? */
     public static boolean leggings(Player p) {
-        return awakened(p) && p.getItemBySlot(EquipmentSlot.LEGS).is(ChronoBubble.WIZARD_KING_LEGGINGS.get());
+        return hasMagic(p) && p.getItemBySlot(EquipmentSlot.LEGS).is(ChronoBubble.WIZARD_KING_LEGGINGS.get());
     }
 
-    /** Est\u00e1 com a Estrela do Rei Mago (e j\u00e1 despertou a magia)? */
+    /** Est\u00e1 com a Estrela do Rei Mago (e tem alguma magia)? */
     public static boolean star(Player p) {
-        return awakened(p) && p.getItemBySlot(EquipmentSlot.HEAD).is(ChronoBubble.WIZARD_KING_STAR.get());
+        return hasMagic(p) && p.getItemBySlot(EquipmentSlot.HEAD).is(ChronoBubble.WIZARD_KING_STAR.get());
     }
 
-    /** Est\u00e1 com as Botas do Rei Mago (e j\u00e1 despertou a magia)? */
+    /** Est\u00e1 com as Botas do Rei Mago (e tem alguma magia)? Sem dano de queda para todas as magias. */
     public static boolean boots(Player p) {
-        return awakened(p) && p.getItemBySlot(EquipmentSlot.FEET).is(ChronoBubble.WIZARD_KING_BOOTS.get());
+        return hasMagic(p) && p.getItemBySlot(EquipmentSlot.FEET).is(ChronoBubble.WIZARD_KING_BOOTS.get());
+    }
+
+    /** Est\u00e1 com as quatro pe\u00e7as do Rei Mago (b\u00f4nus do conjunto completo da sua magia)? */
+    public static boolean fullSet(Player p) {
+        return star(p) && robe(p) && leggings(p) && boots(p);
     }
 
     /** Mana m\u00e1xima do jogador: a da config, mais o b\u00f4nus do manto. */
@@ -101,6 +108,7 @@ public final class TimeMagic {
     /** Mana recuperada por segundo: a da config, mais o b\u00f4nus do manto. */
     public static float manaRegen(Player p) {
         float regen = Config.f(Config.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(Config.ROBE_REGEN_BONUS) : 0.0F));
+        if (StarMagic.starMagic(p)) return regen * StarMagic.brilliance(p);     // Brilho Estelar
         return light(p) ? regen * LightMagic.radiance(p) : regen;
     }
 

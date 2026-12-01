@@ -94,8 +94,8 @@ A terceira magia (só usa mana), com cinco magias:
   o original (sem farmar); baús e blocos muito duros não mudam.
 - **Golem de Matéria (slot 5):** o bloco na mira vira um aliado por 60 s (50 de mana, recarga de 30 s). Ferro vira
   golem de ferro, neve vira golem de neve, abóbora vira **espantalho** (os monstros em volta largam os jogadores e vão
-  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, com o bloco na cabeça e vida e
-  força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
+  até ele) e qualquer outro bloco sólido vira um **golem pequeno** daquele material, pintado com a textura do bloco (o
+  desenho do golem de ferro com a cor de pedra, terra, obsidiana...), com vida e força conforme a dureza. Os aliados seguem o dono, atacam quem ele atacar e quem o atacar, e nunca atacam jogadores;
   no fim (ou se morrerem) voltam a ser o bloco, sem drops. **Shift:** chama os aliados. **Alt:** desfaz os aliados.
 - O grimório é um livro verde-musgo com detalhes rosa e um selo de olhinhos de sapo, que flutua aberto com brilho verde.
 - Config sincronizada: `transmutation.frog_*`, `disguise_*`, `size_*`, `shrink_*`, `alchemy_*`, `bridge_*`,
@@ -111,8 +111,13 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - **Flecha de Luz (slot 1):** **segure** a tecla: uma **lança de luz** (fina, com espinhos cruzados) aparece no ar ao
   lado do seu ombro, acompanha a sua mira e cresce enquanto carrega; **solte** para disparar, de 5 de dano (solta na
   hora) até 12 (carregada por 1,5 s) (12 de mana; depois de 10 s segurando ela dispara sozinha). **Shift:** rajada de 5 lanças que surgem atrás de você e disparam uma atrás da outra, 3 de dano cada
-  (20 de mana). **Alt:** uma **Espada de Luz** aparece na sua mão por 30 s; cada golpe dá 8 de dano vezes a Radiância
-  do lugar (4 no escuro, 12 na luz forte; 35 de mana, recarga de 45 s). Ela some no fim ou se for jogada no chão.
+  (20 de mana). **Alt:** uma **Katana de Luz** (modelo 3D: lâmina curva dourada,
+  tsuba de três discos de sol, cabo trançado) aparece na sua mão por 30 s; cada golpe dá 6 de dano (como a espada de
+  ferro) e mais até 4 com a Radiância do lugar (6 no escuro, 10 na luz forte; o Fulgor da Forma de Luz soma por cima)
+  e deixa um rastro de luz curvo no ar (35 de mana, recarga de 45 s). Enquanto ela existe, uma **bainha** escura com
+  detalhes dourados fica na cintura esquerda; quando o tempo acaba, o braço leva a katana até a cintura, a lâmina
+  entra deslizando na bainha com a mão acompanhando o cabo, clique, o braço volta e as duas somem num brilho. Se for jogada no chão, some na hora (e a bainha junto).
+  Modelo gerado por `tools/models/make_light_katana.py`.
   Respeita o PvP e não acerta os seus pets.
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
   do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são
@@ -125,16 +130,24 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
   os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
-- **Clarão (slot 5):** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
+- **Forma de Luz (slot 5):** a tecla liga e desliga a forma (10 de mana para ligar e 3 por segundo ligada). Aparecem
+  **asas e uma auréola de luz** em 3D (todos veem) e os inimigos num raio de 16 passam a brilhar. Enquanto ligada:
+  - **Voo de luz:** segure Pular no ar para subir; Shift no ar abre as asas e você plana como de elytra, sem
+    precisar de uma (segure Pular planando para um impulso de luz para onde olha); sem dano de queda;
+  - **Luz própria:** ilumina em volta, a Radiância não fica abaixo de 1,0x e Cegueira e Escuridão não pegam;
+  - **Fulgor:** cada magia de luz lançada dá 1 de Fulgor (máximo 5): +6% de dano de luz e recargas 4% menores por
+    Fulgor. Com 5, o **Ápice**: a lança segurada (tecla 1) já sai carregada no máximo;
+  - ao desligar (ou quando a mana acaba), a **Explosão Solar**: 4 de dano + 2 por Fulgor nos inimigos num raio de 6
+    (empurra e põe fogo em mortos-vivos) e 2 de cura + 1 por Fulgor em você e nos aliados. Recarga de 5 s depois.
+
+  **Shift:** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
   golpes e magias de fora batem nele (aguenta 40 de dano), projéteis de fora somem e monstros são empurrados para fora;
   protege também jogadores e os seus pets lá dentro. No fim (ou se quebrar) ele se parte num clarão: 4 de dano, e os
-  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Shift:** orbe de luz na mira
-  que ilumina por 60 s e faz os mobs em volta brilharem (15 de mana). **Alt:** só de dia e a céu aberto — um círculo de
-  runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai, com anéis de
-  runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s).
-- **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
-  respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
-  `tools/models/make_light_wings.py`.
+  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Alt:** o **Pilar de Luz** —
+  um círculo de runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai,
+  com anéis de runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s). Muda com a
+  dimensão (Mundo Normal: de dia, Radiância 1,0x+ e céu aberto; Nether: sobe do chão; End: pilar estelar roxo).
+  Fora da forma, as magias de luz só deixam um brilho rápido. Asas geradas por `tools/models/make_light_wings.py`.
 - **Luz e tempo:**
   - a **Zona do Tempo** de outro jogador segura a luz: feixes param na borda (o pedaço que entrou fica parado no ar e
     some), as espadas ficam presas como flechas e o Passo de Luz não a atravessa. A **Descarga** do relâmpago também
@@ -144,6 +157,42 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
   - a **purificação** (Alt da Luz Curativa) tira o Congelado e solta os aliados dos sustentados, sem avançar o tempo.
 - O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
 - Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
+
+## Grimório da Estrela
+
+A quinta magia (só usa mana). O mago espalha **estrelas** coloridas paradas no ar — aglomerados pontiagudos de luz
+amarela, ciano, rosa e roxa — que atiram sozinhas nos inimigos; os feitiços de constelação gastam as estrelas.
+Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo, vem com o segundo grimório.
+
+- **Brilho Estelar:** à noite a céu aberto (e no End) vale 1,5x, de dia a céu aberto 1,0x e sem céu (cavernas,
+  Nether) 0,6x. Multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana.
+- **Estrela (slot 1):** uma estrela no ponto da mira (até 24 blocos), por 30 s (vezes o Brilho Estelar), até 8 ao mesmo
+  tempo (a mais antiga se apaga). Cada uma atira um feixe por segundo em monstros (e em quem estiver te atacando) a até
+  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** **Constelação em órbita** — 4 estrelas ficam girando em
+  volta de você, na altura dos braços e seguem você até serem quebradas: cada uma se joga na frente de um projétil e quebra, e volta
+  sozinha em 10 s (também voltam depois de gastas num Quartil). Com as 4 inteiras você **voa como no criativo** (duplo
+  pulo). 24 de mana, mais 0,5 por segundo girando e +1 por segundo voando; aperte de novo para desfazer. **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
+  recarga de 10 s).
+- **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (a até 32 blocos): primeiro as colocadas no mundo, das
+  mais perto para as mais longe, e só se faltar as da órbita; elas se apagam e a luz corre por fios até virar o feitiço.
+  - **Quartil Hasta (slot 2):** a luz converge na sua frente e sai como um feixe-lança para a mira: 14 de dano em tudo
+    no caminho, até 40 blocos (25 de mana, recarga de 4 s). **Shift:** cada estrela atira num inimigo diferente perto da
+    mira (6 de dano cada). **Alt:** **Hasta Maior** — 8 estrelas, lança mais larga e dano em dobro (50 de mana, recarga
+    de 15 s).
+  - **Quartil Flagelo (slot 3):** um chicote de luz varre um arco de 130° na frente, até 7 blocos: 9 de dano e empurra
+    (20 de mana, recarga de 3 s). **Shift:** puxa os atingidos para você. **Alt:** **laço** — prende o alvo da mira
+    (até 16 blocos) por 3 s, sem andar nem pular.
+  - **Quartil Escudo (slot 4):** barreira de luz em pé na frente (4×3) por 12 s: projéteis de fora somem, monstros não
+    passam e golpes e magias que a atravessariam batem nela (aguenta 50 de dano); você atravessa (25 de mana, recarga
+    de 15 s). **Shift:** uma caixa de barreiras em volta do aliado na mira (ou de você). **Alt:** escudo espelhado — os
+    projéteis voltam para quem atirou.
+  - Os danos e a barreira são multiplicados pelo Brilho Estelar.
+- **Conjunção (slot 5):** teleporta para o chão embaixo da estrela para onde você olha (até 64 blocos; 10 de mana,
+  recarga de 2 s); tira você do Chrono Stasis. **Shift:** para a estrela mais longe. **Alt:** **Jardim Estelar** — uma
+  cúpula de estrelas gira em volta de você (raio 10, vezes o Brilho Estelar) por 15 s: você e os aliados ficam com Força
+  e Velocidade, os inimigos com Fraqueza e Lentidão e as suas estrelas atiram o dobro (60 de mana, recarga de 60 s).
+- **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
+  ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
 ## Masmorra Arcana (em construção)
 
@@ -187,14 +236,18 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 ## Conjunto do Rei Mago
 
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
-branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Os bônus só valem para quem já despertou a magia do tempo.
+branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Bônus |
-|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x mais rápido |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima, +50% de regeneração |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela |
+|---|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe |
+
+**Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
+metade da mana; Luz — a Forma de Luz gasta metade da mana; Transmutação — um bloco igual ao lado do
+escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no
@@ -278,6 +331,12 @@ Precisa do **Java 25**. Se ele não estiver instalado, o Gradle baixa sozinho na
 ```
 
 O `.jar` fica em `build/libs/`.
+
+**Versão automática:** a versão sai do número do pull request — PR 26 → `2.2.6`, PR 27 → `2.2.7`, PR 31 → `2.3.1`.
+O build procura no git o último PR juntado; na `main` logo depois do merge usa o número dele, e num branch com trabalho
+novo usa o do próximo PR. Ela aparece no nome do arquivo (`chrono_bubble-26.3-2.2.6.jar`), na lista de mods do jogo e
+no começo do build (`ChronoBubble: versão 2.2.6`). Sem git (código baixado em .zip) vale o `mod_version` do
+`gradle.properties`.
 
 ## Créditos
 

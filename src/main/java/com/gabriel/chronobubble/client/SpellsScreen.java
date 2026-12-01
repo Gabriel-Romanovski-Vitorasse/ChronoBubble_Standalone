@@ -38,7 +38,11 @@ public final class SpellsScreen extends Screen {
         this.bolt = lightningPlayer();
         this.frog = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player));
         this.light = TimeMagic.light(net.minecraft.client.Minecraft.getInstance().player);
+        this.star = com.gabriel.chronobubble.StarMagic.starMagic(net.minecraft.client.Minecraft.getInstance().player);
     }
+
+    /** Magia da Estrela. */
+    private final boolean star;
 
     /** Magia da transmuta\u00e7\u00e3o (por enquanto, s\u00f3 o Feiti\u00e7o do Sapo). */
     private final boolean frog;
@@ -58,6 +62,7 @@ public final class SpellsScreen extends Screen {
     private String spellName(int spell) {
         if (frog) return CombatBar.TRANSMUTATION_NAMES[Math.min(spell, CombatBar.TRANSMUTATION_NAMES.length - 1)];
         if (light) return com.gabriel.chronobubble.LightMagic.NAMES[spell];
+        if (star) return com.gabriel.chronobubble.StarMagic.NAMES[spell];
         return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
     }
 
@@ -123,7 +128,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : frog ? frogEntries(selected) : light ? lightEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
+        for (Entry e : frog ? frogEntries(selected) : light ? lightEntries(selected) : star ? starEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -255,16 +260,55 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(shift, t(k + "shift_n", n(Config.HEAL_RADIUS), n(Config.HEAL_AROUND_AMOUNT), n(Config.HEAL_AROUND_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.HEAL_RADIUS), n(Config.PURIFY_DAMAGE), n(Config.PURIFY_MANA), sec(Config.PURIFY_COOLDOWN))));
         } else {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
+            list.add(new Entry(key, t(k + "normal_n", n(Config.FORM_START_MANA), n(Config.FORM_MANA), n(Config.SOLAR_RADIUS),
+                    n(Config.SOLAR_DAMAGE), n(Config.SOLAR_DAMAGE_PER_FULGOR), n(Config.SOLAR_HEAL), n(Config.SOLAR_HEAL_PER_FULGOR),
+                    sec(Config.FORM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
                     n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.BELL_MANA), sec(Config.BELL_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_SECONDS), n(Config.ORB_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
         }
-        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", n(Config.LIGHT_FORM_SECONDS))));
+        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", pct(Config.FULGOR_DAMAGE), pct(Config.FULGOR_COOLDOWN))));
         list.add(new Entry(t("menu.chrono_bubble.light_time"), t("menu.chrono_bubble.light_time_text", n(Config.STORED_LIGHT_CAP))));
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_light",
                 fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.RADIANCE_DARK), n(Config.RADIANCE_BRIGHT))));
+        return list;
+    }
+
+    /** Magias da Estrela: descri\u00e7\u00e3o, como usar e o Brilho Estelar. */
+    private static List<Entry> starEntries(int spell) {
+        String k = "spell.chrono_bubble." + com.gabriel.chronobubble.StarMagic.NAMES[spell] + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        if (spell == com.gabriel.chronobubble.StarMagic.STAR) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.STAR_RANGE), n(Config.STAR_SECONDS), n(Config.STAR_MAX), n(Config.STAR_SHOT_RANGE),
+                    n(Config.STAR_DAMAGE), sec(Config.STAR_SHOT_TICKS), n(Config.STAR_MANA))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.CONSTELLATION_MANA), n(Config.ORBIT_MANA), sec(Config.ORBIT_REGEN), n(Config.FLIGHT_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.FALLING_DAMAGE), n(Config.FALLING_RADIUS), n(Config.FALLING_MANA), sec(Config.FALLING_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.StarMagic.CONJUNCTION) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.CONJUNCTION_RANGE), n(Config.CONJUNCTION_MANA), sec(Config.CONJUNCTION_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n")));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.GARDEN_RADIUS), n(Config.GARDEN_SECONDS), n(Config.GARDEN_MANA), sec(Config.GARDEN_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.StarMagic.HASTA) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.HASTA_DAMAGE), n(Config.HASTA_RANGE), n(Config.HASTA_MANA), sec(Config.HASTA_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.HASTA_SPLIT_DAMAGE))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.HASTA_MAJOR_MANA), sec(Config.HASTA_MAJOR_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.StarMagic.FLAGELLUM) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.WHIP_RADIUS), n(Config.WHIP_DAMAGE), n(Config.WHIP_MANA), sec(Config.WHIP_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n")));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.LASSO_RANGE), n(Config.LASSO_SECONDS))));
+        } else {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.SCUTUM_HP), n(Config.SCUTUM_SECONDS), n(Config.SCUTUM_MANA), sec(Config.SCUTUM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n")));
+            list.add(new Entry(alt, t(k + "alt_n")));
+        }
+        if (spell >= com.gabriel.chronobubble.StarMagic.HASTA && spell <= com.gabriel.chronobubble.StarMagic.SCUTUM) {
+            list.add(new Entry(t("menu.chrono_bubble.quartile"), t("menu.chrono_bubble.quartile_text", n(Config.QUARTILE_RANGE))));
+        }
+        var p = minecraftPlayer();
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_star",
+                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.BRILLIANCE_NIGHT), n(Config.BRILLIANCE_DAY), n(Config.BRILLIANCE_HIDDEN))));
         return list;
     }
 

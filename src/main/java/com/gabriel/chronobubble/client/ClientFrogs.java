@@ -105,7 +105,16 @@ final class ClientFrogs {
      * pulo (a queda lenta vem do servidor).
      */
     static void tick(Minecraft mc) {
-        if (mc.player == null) return;
+        if (mc.player == null || mc.level == null) return;
+        // o passo do mob de mentira anda junto com o jogador, um tick por vez (igual o jogo faz com os mobs). Antes s\u00f3 a
+        // velocidade era copiada a cada quadro, sem a passada andar: as patas pulavam entre duas posi\u00e7\u00f5es e tremiam.
+        for (Map.Entry<Integer, Entity> e : DUMMIES.entrySet()) {
+            Entity player = mc.level.getEntity(e.getKey());
+            if (player == null || !(e.getValue() instanceof LivingEntity d)) continue;
+            double dx = player.getX() - player.xo, dz = player.getZ() - player.zo;
+            float target = Math.min((float) Math.sqrt(dx * dx + dz * dz) * 4.0F, 1.0F);
+            d.walkAnimation.update(target, 0.4F, d.isBaby() ? 3.0F : 1.0F);
+        }
         String type = disguiseOf(mc.player.getId());
         if (type == null) return;
         Vec3 v = mc.player.getDeltaMovement();
@@ -138,8 +147,7 @@ final class ClientFrogs {
             dummy.setId(-1_000_000 - id);
             DUMMIES.put(id, dummy);
         }
-        // copia posição, direção e o "andar" do jogador
-        dummy.setOldPosAndRot();
+        // copia posição e direção do jogador (o passo anda no tick, em {@link #tick})
         dummy.setPos(player.getX(), player.getY(), player.getZ());
         dummy.xo = player.xo;
         dummy.yo = player.yo;
@@ -154,7 +162,6 @@ final class ClientFrogs {
             d.yBodyRotO = living.yBodyRotO;
             d.yHeadRot = living.yHeadRot;
             d.yHeadRotO = living.yHeadRotO;
-            d.walkAnimation.setSpeed(living.walkAnimation.speed());
         }
         try {
             EntityRenderState mobState = mc.getEntityRenderDispatcher().extractEntity(dummy, event.getPartialTick());

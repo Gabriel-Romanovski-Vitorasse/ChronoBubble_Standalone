@@ -4,7 +4,35 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.149'
 }
 
-version = mod_version
+// Versão automática pelo número do pull request: PR 26 -> 2.2.6, PR 27 -> 2.2.7, PR 31 -> 2.3.1.
+// Procura no histórico do git (todos os branches) o maior PR já juntado ("Merge pull request #N"). Se o commit atual é esse merge (a main
+// logo depois do merge), a versão é a dele; se tem trabalho novo por cima (um branch ainda sem merge), é a do próximo PR.
+// Sem git (código baixado em .zip), usa o mod_version do gradle.properties.
+def prVersion = {
+    try {
+        // todos os branches (inclusive a main do GitHub): o merge do último PR pode não estar no branch atual
+        def proc = ['git', 'log', '--all', '--format=%s'].execute(null, projectDir)
+        def lines = proc.text.readLines()
+        if (proc.waitFor() != 0 || lines.isEmpty()) return null
+        def head = ['git', 'log', '-1', '--format=%s'].execute(null, projectDir).text.trim()
+        def number = { String s ->
+            def m = (s =~ /Merge pull request #(\d+)/)
+            if (m.find()) return m.group(1) as int
+            m = (s =~ /\(#(\d+)\)\s*$/)
+            return m.find() ? (m.group(1) as int) : null
+        }
+        def merged = lines.collect { number(it) }.findAll { it != null }
+        if (merged.isEmpty()) return null
+        int last = merged.max()
+        int pr = number(head) == last ? last : last + 1
+        return "2.${pr.intdiv(10)}.${pr % 10}"
+    } catch (Exception ignored) {
+        return null
+    }
+}
+ext.mod_version = prVersion() ?: mod_version
+version = ext.mod_version
+logger.lifecycle("ChronoBubble: versão ${version}")
 group = mod_group_id
 
 base {
@@ -54,7 +82,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
-            mod_version            : mod_version,
+            mod_version            : project.ext.mod_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

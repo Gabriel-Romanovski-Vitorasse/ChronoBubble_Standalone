@@ -88,6 +88,7 @@ public final class LightningMagic {
             bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
             return false;
         }
+        if (TimeMagic.leggings(p)) charge = Math.round(charge * (1.0F - Config.f(Config.LEGS_TIME_DISCOUNT)));   // Vestes: menos Carga
         if (!TimeMagic.canAffordCharge(p, (float) mana, charge)) {
             bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return false;
@@ -228,7 +229,7 @@ public final class LightningMagic {
             int cooldown = pierce ? Config.PIERCE_COOLDOWN.get() : Config.DASH_COOLDOWN.get();
             if (!pay(p, LightningSpells.FLASH_STEP, mana, charge, cooldown)) return;
         }
-        Vec3 dest = destination(p, Config.DASH_DISTANCE.get());
+        Vec3 dest = destination(p, Config.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));   // Botas: dash mais longo
         if (dest == null) {
             bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
@@ -461,7 +462,8 @@ public final class LightningMagic {
 
     /** Uma vez por segundo: o Manto e o Campo cobram mana e Carga; sem o suficiente, desligam. */
     private static void drainToggles(ServerPlayer p) {
-        float mana = (mantleOn(p) ? Config.f(Config.MANTLE_MANA) : 0) + (FIELD.containsKey(p.getUUID()) ? Config.f(Config.FIELD_MANA) : 0);
+        float mana = (mantleOn(p) ? Config.f(Config.MANTLE_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F) : 0)   // conjunto: Manto pela metade
+                + (FIELD.containsKey(p.getUUID()) ? Config.f(Config.FIELD_MANA) : 0);
         int charge = (mantleOn(p) ? Config.MANTLE_CHARGE.get() : 0) + (FIELD.containsKey(p.getUUID()) ? Config.FIELD_CHARGE.get() : 0);
         if (charge == 0 && mana == 0) return;
         if (!TimeMagic.canAffordCharge(p, mana, charge)) {

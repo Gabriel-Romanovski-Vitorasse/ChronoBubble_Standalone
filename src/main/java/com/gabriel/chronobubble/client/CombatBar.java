@@ -115,6 +115,9 @@ public final class CombatBar {
         if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) {
             return ChronoBubble.id("textures/gui/spell_" + TRANSMUTATION_NAMES[Math.min(spell, TRANSMUTATION_NAMES.length - 1)] + ".png");
         }
+        if (mc.player != null && com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {
+            return ChronoBubble.id("textures/gui/spell_" + com.gabriel.chronobubble.StarMagic.NAMES[Math.min(spell, 4)] + ".png");
+        }
         if (mc.player != null && TimeMagic.light(mc.player)) {
             return ChronoBubble.id("textures/gui/spell_" + com.gabriel.chronobubble.LightMagic.NAMES[Math.min(spell, LIGHT_READY - 1)] + ".png");
         }
@@ -125,6 +128,7 @@ public final class CombatBar {
     static int[] slots(Minecraft mc) {
         if (mc.player != null && com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return IN_ORDER;
         if (mc.player != null && TimeMagic.light(mc.player)) return LIGHT_SLOTS;
+        if (mc.player != null && com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) return IN_ORDER;
         return mc.player != null && TimeMagic.lightning(mc.player) ? IN_ORDER : CombatSlots.resolve(Config.COMBAT_SLOTS.get());
     }
 

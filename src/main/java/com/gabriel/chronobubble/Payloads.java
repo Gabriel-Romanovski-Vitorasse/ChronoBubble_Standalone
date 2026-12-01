@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "13";
+    public static final String VERSION = "17";
 
     private Payloads() {
     }
@@ -109,6 +109,18 @@ public final class Payloads {
     }
 
     /** Servidor -> cliente: Manto de Raios ({@code kind} 0) ou Campo Est\u00e1tico (1) de uma entidade ligou ou desligou. */
+    /** De que bloco \u00e9 feito um Golem de Mat\u00e9ria (o cliente pinta o golem com a textura dele). */
+    public record MatterBlock(int entityId, String block) implements CustomPacketPayload {
+        public static final Type<MatterBlock> TYPE = new Type<>(ChronoBubble.id("matter_block"));
+        public static final StreamCodec<ByteBuf, MatterBlock> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MatterBlock::entityId, ByteBufCodecs.STRING_UTF8, MatterBlock::block, MatterBlock::new);
+
+        @Override
+        public Type<MatterBlock> type() {
+            return TYPE;
+        }
+    }
+
     public record Aura(int entityId, int kind, boolean on) implements CustomPacketPayload {
         public static final Type<Aura> TYPE = new Type<>(ChronoBubble.id("aura"));
         public static final StreamCodec<ByteBuf, Aura> CODEC = StreamCodec.composite(
@@ -146,6 +158,17 @@ public final class Payloads {
 
     /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
     /** Cliente -> servidor: a tecla de uma magia foi solta (magias de "segurar e soltar", como a lan\u00e7a de luz). */
+    /** Shift no ar na Forma de Luz: come\u00e7a a planar como de elytra (cliente -> servidor). */
+    public record LightGlide(boolean on) implements CustomPacketPayload {
+        public static final Type<LightGlide> TYPE = new Type<>(ChronoBubble.id("light_glide"));
+        public static final StreamCodec<ByteBuf, LightGlide> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, LightGlide::on, LightGlide::new);
+
+        @Override
+        public Type<LightGlide> type() {
+            return TYPE;
+        }
+    }
+
     public record KeyUp(int spell) implements CustomPacketPayload {
         public static final Type<KeyUp> TYPE = new Type<>(ChronoBubble.id("key_up"));
         public static final StreamCodec<ByteBuf, KeyUp> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, KeyUp::spell, KeyUp::new);
@@ -157,6 +180,34 @@ public final class Payloads {
     }
 
     /** Efeito grande da magia da luz (Sino de Luz, aviso e impacto do Pilar). Sino com {@code ticks} 0 = quebrar. */
+    /** Efeito da magia da Estrela no cliente: estrela nova, estrela apagada, feixe, Estrela Cadente ou limpar tudo. */
+    /** A cada 2 s: as estrelas que existem de verdade na dimens\u00e3o (o cliente apaga as que sobrarem) e os n\u00fameros do HUD. */
+    public record StarSync(java.util.List<Integer> ids, int placed, int max, int orbit) implements CustomPacketPayload {
+        public static final Type<StarSync> TYPE = new Type<>(ChronoBubble.id("star_sync"));
+        public static final StreamCodec<ByteBuf, StarSync> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), StarSync::ids, ByteBufCodecs.VAR_INT, StarSync::placed,
+                ByteBufCodecs.VAR_INT, StarSync::max, ByteBufCodecs.INT, StarSync::orbit, StarSync::new);
+
+        @Override
+        public Type<StarSync> type() {
+            return TYPE;
+        }
+    }
+
+    public record StarFx(int kind, int id, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int color, int ticks)
+            implements CustomPacketPayload {
+        public static final Type<StarFx> TYPE = new Type<>(ChronoBubble.id("star_fx"));
+        public static final StreamCodec<ByteBuf, StarFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, StarFx::kind, ByteBufCodecs.VAR_INT, StarFx::id, ByteBufCodecs.VAR_INT, StarFx::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, StarFx::a, net.minecraft.world.phys.Vec3.STREAM_CODEC, StarFx::b,
+                ByteBufCodecs.INT, StarFx::color, ByteBufCodecs.VAR_INT, StarFx::ticks, StarFx::new);
+
+        @Override
+        public Type<StarFx> type() {
+            return TYPE;
+        }
+    }
+
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
         public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
@@ -206,6 +257,9 @@ public final class Payloads {
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
         }));
+        r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
+        }));
         r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());
         }));
@@ -215,6 +269,9 @@ public final class Payloads {
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
+        r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
+        r.playToClient(StarFx.TYPE, StarFx.CODEC);
+        r.playToClient(StarSync.TYPE, StarSync.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
@@ -238,6 +295,10 @@ public final class Payloads {
             }
             if (TimeMagic.light(p)) {
                 LightMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
+            if (StarMagic.starMagic(p)) {
+                StarMagic.onCast(p, cast.spell(), cast.mode());
                 return;
             }
             if (!TimeMagic.awakened(p)) {

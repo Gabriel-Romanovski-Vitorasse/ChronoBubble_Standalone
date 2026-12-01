@@ -52,6 +52,7 @@ public final class ServerEvents {
             Sustain.tick(e.getServer());
             LightningMagic.tick(e.getServer());
             LightMagic.tick(e.getServer());
+            StarMagic.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
@@ -60,6 +61,7 @@ public final class ServerEvents {
             Sustain.clear();
             LightningMagic.clear();
             LightMagic.clear();
+            StarMagic.clear();
         });
     }
 
@@ -98,7 +100,8 @@ public final class ServerEvents {
         int every = Config.CHARGE_REGEN_TICKS.get();
         if (every <= 0) return 0;
         boolean rain = p.level().isRainingAt(p.blockPosition()) || p.level().isRainingAt(p.blockPosition().above());
-        float perHalfSecond = 10.0F / every * (rain ? Config.CHARGE_RAIN_MULTIPLIER.get() : 1);
+        float perHalfSecond = 10.0F / every * (rain ? Config.CHARGE_RAIN_MULTIPLIER.get() : 1)
+                * (TimeMagic.star(p) ? 2.0F : 1.0F);                              // Estrela do Rei Mago: Carga 2x
         int whole = (int) perHalfSecond;
         return whole + (p.getRandom().nextFloat() < perHalfSecond - whole ? 1 : 0);
     }
@@ -225,6 +228,7 @@ public final class ServerEvents {
             ChronoZone.sendState(v, event.getTarget());
             LightningMagic.sendState(v, event.getTarget());
             LightMagic.sendState(v, event.getTarget());
+            MatterGolem.sendBlock(event.getTarget(), v);
         }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
         MobEffectInstance inst = target.getEffect(ChronoBubble.STASIS);
@@ -235,6 +239,15 @@ public final class ServerEvents {
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
         // Botas do Rei Mago: sem dano de queda
+        // Manto do Rei Mago (rel\u00e2mpago): quem bate corpo a corpo leva um choque
+        if (target instanceof ServerPlayer sp && TimeMagic.lightning(sp) && TimeMagic.robe(sp) && !target.level().isClientSide()
+                && (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK))
+                && event.getSource().getEntity() instanceof LivingEntity attacker && attacker != sp) {
+            attacker.hurtServer((net.minecraft.server.level.ServerLevel) sp.level(), sp.damageSources().indirectMagic(sp, sp), Config.f(Config.ROBE_SHOCK_DAMAGE));
+            ((net.minecraft.server.level.ServerLevel) sp.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.5D, attacker.getZ(), 12, 0.3D, 0.4D, 0.3D, 0.2D);
+        }
         if (target instanceof ServerPlayer sp && Config.BOOTS_NO_FALL.get() && TimeMagic.boots(sp)
                 && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
             event.setCanceled(true);
@@ -271,6 +284,7 @@ public final class ServerEvents {
         LightningMagic.forget(event.getEntity().getUUID());
         TransmutationMagic.forget(event.getEntity().getUUID());
         LightMagic.forget(event.getEntity().getUUID());
+        StarMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

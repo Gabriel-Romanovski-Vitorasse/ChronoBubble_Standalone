@@ -7,6 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="Gabriel"
+enumExtensions="META-INF/enumextensions.json"
 description='''
 Magia de Tempo independente: Chrono Stasis com a bolha de numerais romanos, mana e Time próprios.
 '''

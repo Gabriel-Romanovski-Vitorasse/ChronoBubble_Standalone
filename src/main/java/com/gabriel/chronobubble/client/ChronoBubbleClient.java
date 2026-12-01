@@ -85,14 +85,34 @@ public final class ChronoBubbleClient {
         });
         // Manto de Raios: uma camada a mais no desenho do jogador, e a marca de "ligado" no estado de desenho dele
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            // golem de ferro (o do jogo ou o de outro mod): uma camada pinta o Golem de Mat\u00e9ria com a textura do bloco
+            if (e.getRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> golem) {
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                net.minecraft.client.renderer.entity.LivingEntityRenderer raw = golem;
+                raw.addLayer(new MatterGolemLayer(raw));
+                ChronoBubble.LOGGER.info("[golem] camada adicionada ao desenho do golem de ferro ({})", golem.getClass().getName());
+            } else {
+                ChronoBubble.LOGGER.warn("[golem] o desenho do golem de ferro n\u00e3o \u00e9 de entidade viva: {}",
+                        e.getRenderer(net.minecraft.world.entity.EntityTypes.IRON_GOLEM));
+            }
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
                 if (r != null) {
                     r.addLayer(new MantleLayer(r));
                     r.addLayer(new LightWingsLayer(r));
+                    r.addLayer(new SheathLayer(r));
                 }
             }
         });
+        // Golem de Mat\u00e9ria: de que bloco ele \u00e9 (vale para qualquer desenho de entidade viva, inclusive o de outro mod)
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerEntityModifier(new com.google.common.reflect.TypeToken<net.minecraft.client.renderer.entity.LivingEntityRenderer<
+                        net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, ?>>() {
+                }, (entity, state) -> {
+                    if (entity instanceof net.minecraft.world.entity.animal.golem.IronGolem golem) {
+                        state.setRenderData(MatterGolemLayer.BLOCK, MatterGolemLayer.blockOf(golem));
+                    }
+                }));
         modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
                 e.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
                     @Override
@@ -102,6 +122,15 @@ public final class ChronoBubbleClient {
                         boolean wings = ClientAuras.has(avatar.getId(), 2);
                         state.setRenderData(LightWingsLayer.ON, wings);
                         state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
+                        state.setRenderData(SheathLayer.SCABBARD, ClientAuras.has(avatar.getId(), 3));
+                        state.setRenderData(SheathLayer.SHEATHING, ClientAuras.has(avatar.getId(), 4) ? ClientAuras.sheathing(avatar.getId()) : -1);
+                        float sheath = SheathPose.progress(state);
+                        if (sheath >= 0 && state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) {   // gesto de guardar a katana
+                            state.rightArmPose = SheathPose.PROXY.getValue();
+                            if (sheath >= SheathPose.GRAB && state.rightHandItemStack.is(ChronoBubble.LIGHT_BLADE.get())) {
+                                state.rightHandItemState.clear();                     // agora ela est\u00e1 na bainha
+                            }
+                        }
                         state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));
@@ -122,6 +151,15 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
+            e.register(Payloads.StarFx.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientStarFx.handle(p.kind(), p.id(), p.owner(), p.a(), p.b(), p.color(), p.ticks(), mc.level.getGameTime());
+            });
+            e.register(Payloads.StarSync.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientStarFx.sync(p.ids(), p.placed(), p.max(), p.orbit(), mc.level.getGameTime());
+            });
+            e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemLayer.remember(p.entityId(), p.block()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
@@ -140,6 +178,18 @@ public final class ChronoBubbleClient {
 
         IEventBus game = NeoForge.EVENT_BUS;
         // antes do jogo: o modo de combate "pega" as teclas 1 a 5 para as magias
+        // primeira pessoa: quando a m\u00e3o chega na bainha, a katana (e a m\u00e3o) saem da tela
+        game.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+            int since = ClientAuras.has(mc.player.getId(), 4) ? ClientAuras.sheathing(mc.player.getId()) : -1;
+            if (since >= 0 && (since + e.getPartialTick()) / SheathLayer.SHEATH_TICKS >= SheathPose.GRAB
+                    && mc.player.getMainHandItem().is(ChronoBubble.LIGHT_BLADE.get())) e.setCanceled(true);
+        });
+        // um golem que saiu da tela: esquece de que bloco ele era (o n\u00famero dele pode ir para outro golem)
+        game.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+            if (e.getLevel().isClientSide()) MatterGolemLayer.forget(e.getEntity().getId());
+        });
         game.addListener((ClientTickEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
@@ -148,6 +198,8 @@ public final class ChronoBubbleClient {
             CombatBar.beforeTick(mc, castMode(mc));
             GrimoireRenderer.tick(mc);
             ClientAuras.tick(mc);
+            ClientAuras.flight(mc);
+            ClientLightFx.slashTick(mc);
             ClientFrogs.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {
@@ -168,7 +220,9 @@ public final class ChronoBubbleClient {
             GrimoireRenderer.reset();
             ClientBolts.clear();
             ClientLightFx.clear();
+            ClientStarFx.clear();
             ClientAuras.clear();
+            MatterGolemLayer.forgetAll();
             ClientFrogs.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
@@ -257,6 +311,7 @@ public final class ChronoBubbleClient {
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientStarFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
@@ -280,6 +335,22 @@ public final class ChronoBubbleClient {
             float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
             g.text(font, Component.translatable("hud.chrono_bubble.radiance", String.format(java.util.Locale.ROOT, "%.1f", r)), x, y + 18, 0xFFFFE9A8, true);
             bar(g, x, y + 28, w, hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A);
+            return;
+        }
+        if (com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {      // Brilho Estelar e estrelas no ar, em lil\u00e1s
+            float b = com.gabriel.chronobubble.StarMagic.brilliance(mc.player);
+            float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
+            // os n\u00fameros v\u00eam do servidor (sincronizados a cada 2 s); antes do primeiro aviso, a conta local
+            int max = ClientStarFx.hudMax > 0 ? ClientStarFx.hudMax : Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);
+            // a contagem \u00e9 a local (na hora), j\u00e1 limpa das estrelas fantasma pela sincroniza\u00e7\u00e3o
+            int orbit = ClientStarFx.orbitOf(mc.player.getId());
+            int placed = ClientStarFx.countOf(mc.player.getId());
+            g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b)), x, y + 18, 0xFFD9C8FF, true);
+            bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
+            // embaixo da barra: estrelas no mundo e, com a \u00f3rbita ligada, as da \u00f3rbita
+            Component stars = Component.translatable("hud.chrono_bubble.stars", placed, max);
+            if (orbit >= 0) stars = Component.empty().append(stars).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
+            g.text(font, stars, x, y + 34, 0xFFD9C8FF, true);
             return;
         }
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano

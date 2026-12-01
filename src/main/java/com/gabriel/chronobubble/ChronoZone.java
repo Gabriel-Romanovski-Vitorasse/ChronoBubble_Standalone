@@ -160,6 +160,19 @@ public final class ChronoZone {
         return best;
     }
 
+    /** O ponto est\u00e1 dentro da Zona do Tempo de outro jogador (n\u00e3o de {@code caster})? */
+    public static boolean insideOtherZone(net.minecraft.world.level.Level level, Vec3 at, java.util.UUID caster) {
+        if (ACTIVE.isEmpty() || !(level instanceof ServerLevel sl)) return false;
+        double r = Config.ZONE_RADIUS.get();
+        for (UUID id : ACTIVE) {
+            if (id.equals(caster)) continue;
+            ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(id);
+            if (owner == null || owner.level() != level) continue;
+            if (owner.position().add(0.0D, owner.getBbHeight() * 0.5D, 0.0D).distanceToSqr(at) <= r * r) return true;
+        }
+        return false;
+    }
+
     /** O peda\u00e7o de luz que bateu na zona fica parado no ar um instante e some. */
     public static void frozenLight(ServerLevel level, Vec3 at, Vec3 dir) {
         Vec3 u = dir.lengthSqr() < 1.0E-6D ? Vec3.ZERO : dir.normalize();
