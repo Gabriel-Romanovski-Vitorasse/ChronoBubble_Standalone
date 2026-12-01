@@ -158,6 +158,23 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - O grimório é um livro branco-marfim com moldura dourada e um selo de sol, com brilho dourado.
 - Config sincronizada: seção `light`. Teste (operador): `/chronobubble awaken light`.
 
+## Grimório da Estrela
+
+A quinta magia (só usa mana). O mago espalha **estrelas** coloridas paradas no ar — aglomerados pontiagudos de luz
+amarela, ciano, rosa e roxa — que atiram sozinhas nos inimigos; os feitiços de constelação gastam as estrelas.
+Em construção por etapas (etapa 1 pronta: Estrela e Conjunção).
+
+- **Brilho Estelar:** à noite a céu aberto (e no End) vale 1,5x, de dia a céu aberto 1,0x e sem céu (cavernas,
+  Nether) 0,6x. Multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana.
+- **Estrela (slot 1):** uma estrela no ponto da mira (até 24 blocos), por 30 s (vezes o Brilho Estelar), até 8 ao mesmo
+  tempo (a mais antiga se apaga). Cada uma atira um feixe por segundo em monstros (e em quem estiver te atacando) a até
+  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** a estrela aparece logo acima de você (marca para
+  voltar depois). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
+  recarga de 10 s).
+- **Quartil Hasta, Quartil Flagelo e Quartil Escudo (slots 2 a 4):** etapa 2.
+- **Conjunção (slot 5):** teleporta para o chão embaixo da estrela para onde você olha (até 64 blocos; 10 de mana,
+  recarga de 2 s); tira você do Chrono Stasis. **Shift:** para a estrela mais longe. **Alt:** Jardim Estelar (etapa 3).
+
 ## Swallowtail e Ressurreição do Tempo
 
 A **Swallowtail** guarda Time (até 5000): clique direito guarda 100, Shift + clique direito devolve 100. A barra do item

@@ -52,6 +52,7 @@ public final class ServerEvents {
             Sustain.tick(e.getServer());
             LightningMagic.tick(e.getServer());
             LightMagic.tick(e.getServer());
+            StarMagic.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
@@ -60,6 +61,7 @@ public final class ServerEvents {
             Sustain.clear();
             LightningMagic.clear();
             LightMagic.clear();
+            StarMagic.clear();
         });
     }
 
@@ -282,6 +284,7 @@ public final class ServerEvents {
         LightningMagic.forget(event.getEntity().getUUID());
         TransmutationMagic.forget(event.getEntity().getUUID());
         LightMagic.forget(event.getEntity().getUUID());
+        StarMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

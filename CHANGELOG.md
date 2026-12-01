@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.3.0 (não lançado)
+## 2.3.1 (não lançado)
+
+- **Magia da Estrela (etapa 1):** Grimório da Estrela (também sai no altar), Brilho Estelar (mais forte à noite a céu
+  aberto e no End, mais fraca sem céu), estrelas coloridas paradas no ar que atiram nos inimigos (até 8, 30 s), Estrela
+  Cadente (Alt 1) e Conjunção (slot 5: teleporta para baixo de uma estrela, escapa do Chrono Stasis). HUD com o Brilho
+  Estelar e as estrelas no ar, ícones, menu e textos. Config: seção `star`.
+
+## 2.3.0
 
 - **Corrigido de vez:** o Golem de Matéria continuava com a textura de ferro porque o desenho do golem que o jogo usava
   não era o do mod (outro desenho estava no lugar). Agora a pintura é uma camada por cima do desenho do golem que
