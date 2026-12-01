@@ -2,6 +2,9 @@
 
 ## 2.3.6 (não lançado)
 
+- **Corrigido: água e nuvens cortando o brilho.** As estrelas, os efeitos da Luz (sino, pilar, rastro da katana) e os
+  raios do Relâmpago agora são desenhados na fase das partículas, depois da água, do vidro e das nuvens — sem precisar do
+  modo de gráficos Fabulosa (que pesa muito no FPS). Com a Fabulosa ligada continua funcionando.
 - **Corrigido: estrelas "fantasma".** Estrelas que apareciam na tela mas não existiam mais no servidor (não atiravam e
   os Quartis não usavam) e o contador do HUD errado. Agora o servidor manda a cada 2 s a lista das estrelas de verdade:
   o cliente apaga as que sobrarem, e o limite do HUD vem do servidor.

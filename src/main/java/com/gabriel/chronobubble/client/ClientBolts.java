@@ -51,7 +51,7 @@ final class ClientBolts {
             float fade = 1.0F - age / LIFE;
             List<Vec3> pts = path(b, (int) (age / 2.0F));
             stack.pushPose();
-            out.submitCustomGeometry(stack, TYPE, (pose, buf) -> {
+            AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
                 ribbon(pose, buf, pts, cam, b.width * 3.2F, 70, 230, 255, (int) (110 * fade));   // brilho
                 ribbon(pose, buf, pts, cam, b.width, 235, 252, 255, (int) (255 * fade));         // miolo
                 // um galho pequeno saindo do meio

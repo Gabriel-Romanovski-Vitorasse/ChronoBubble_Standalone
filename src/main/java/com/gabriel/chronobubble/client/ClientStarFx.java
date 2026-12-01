@@ -290,7 +290,7 @@ final class ClientStarFx {
         }
         if (quads.isEmpty()) return;
         quads.sort((a, b) -> Double.compare(b.dist, a.dist));
-        out.submitCustomGeometry(stack, TYPE, (pose, buf) -> {
+        AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
             for (Quad q : quads) {
                 v(buf, pose, q.a.subtract(cam), q.argb);
                 v(buf, pose, q.b.subtract(cam), q.argb);
