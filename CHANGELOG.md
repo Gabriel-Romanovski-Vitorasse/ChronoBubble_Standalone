@@ -1,7 +1,30 @@
 # Changelog
 
-## 2.0.0 (não lançado)
+## 2.2.6 (não lançado)
 
+- **Versão automática pelo pull request:** PR 26 → 2.2.6, PR 27 → 2.2.7 (o build lê o número no git).
+- **Katana de Luz (Alt 1):** a espada de luz virou uma katana 3D (lâmina curva dourada com fio branco, tsuba de três
+  discos de sol, cabo trançado; tudo brilha no escuro) e cada golpe deixa um rastro de luz curvo no ar. Dano novo:
+  6 de base (como a espada de ferro, e a descrição do item mostra isso), mais até 4 com a Radiância e o Fulgor por
+  cima. Config: `blade_bonus_damage` (substitui `blade_damage`). **Bainha:** enquanto a katana existe, uma bainha de
+  laca escura com boca, braçadeiras e ponteira douradas e um fio de luz fica na cintura esquerda (todos veem); no fim
+  do tempo a katana é guardada nela, com um clique, e as duas somem num brilho.
+- **Forma de Luz nova (tecla do slot 5):** agora liga e desliga gastando mana por segundo, com asas e auréola. Dá
+  **voo de luz** (segurar Pular sobe, Shift plana), **luz própria** (ilumina em volta, Radiância mínima 1,0x, imune a
+  Cegueira e Escuridão), revela os inimigos perto e junta **Fulgor** a cada magia de luz (+6% de dano e −4% de recarga
+  por acúmulo; com 5, o **Ápice** faz a lança segurada sair carregada). Ao desligar, a **Explosão Solar** fere os
+  inimigos e cura os aliados, mais forte com o Fulgor. O Sino foi para o Shift 5 e o orbe de luz saiu (a revelação
+  dos inimigos ficou na forma). As magias de luz não acendem mais a forma sozinhas. Rei Mago (Luz): Estrela — a forma liga com 1 de Fulgor; Vestes — recarga da forma −20%; Botas — voo 50% mais rápido; Manto — Explosão
+  Solar 50% mais forte; conjunto completo — a forma gasta metade da mana. Config: `light_form_*`, `fulgor_*`,
+  `solar_*` (saíram `orb_*` e `light_form_seconds`).
+- **Corrigido:** jogador disfarçado de mob (ovelha, porco...) mexia as patas rápido e travado; agora o passo do mob
+  acompanha o jogador suavemente, como num mob de verdade.
+- **Sino de Luz polido:** volta ao desenho original, mas liso e vivo, como uma barreira de luz: transparente de
+  frente e brilhante nas bordas, ondas de luz subindo, um halo por fora, nervuras finas e runas em linhas e losangos que
+  pulsam (sem os quadradinhos).
+- **Pilar de Luz por dimensão:** no Mundo Normal precisa de dia, Radiância de 1,0x ou mais e céu aberto; no Nether a
+  luz sobe do chão a qualquer hora (laranja, 80% do dano, joga para cima); no End um pilar estelar roxo desce do céu
+  (90% do dano, deixa flutuando).
 - **Conjunto do Rei Mago para todas as magias:** cada peça tem um bônus para cada magia (Tempo como antes; Relâmpago,
   Luz e Transmutação com bônus próprios), a mana extra do Manto e as Botas sem queda valem para todas, e o conjunto
   completo dá um bônus extra por magia. A descrição das peças lista tudo. Config: `wizard_king.robe_shock_damage`.

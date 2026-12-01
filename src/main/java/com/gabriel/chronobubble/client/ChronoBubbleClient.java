@@ -92,6 +92,7 @@ public final class ChronoBubbleClient {
                 if (r != null) {
                     r.addLayer(new MantleLayer(r));
                     r.addLayer(new LightWingsLayer(r));
+                    r.addLayer(new SheathLayer(r));
                 }
             }
         });
@@ -104,6 +105,8 @@ public final class ChronoBubbleClient {
                         boolean wings = ClientAuras.has(avatar.getId(), 2);
                         state.setRenderData(LightWingsLayer.ON, wings);
                         state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
+                        state.setRenderData(SheathLayer.SCABBARD, ClientAuras.has(avatar.getId(), 3));
+                        state.setRenderData(SheathLayer.SHEATHING, ClientAuras.has(avatar.getId(), 4) ? ClientAuras.sheathing(avatar.getId()) : -1);
                         state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));
@@ -150,6 +153,8 @@ public final class ChronoBubbleClient {
             CombatBar.beforeTick(mc, castMode(mc));
             GrimoireRenderer.tick(mc);
             ClientAuras.tick(mc);
+            ClientAuras.flight(mc);
+            ClientLightFx.slashTick(mc);
             ClientFrogs.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {

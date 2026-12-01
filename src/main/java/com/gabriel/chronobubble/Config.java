@@ -89,10 +89,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue LIGHT_ARROW_COOLDOWN, SPEAR_COUNT, BLADE_SECONDS, BLADE_COOLDOWN, LIGHT_STEP_COOLDOWN, REFLEX_COOLDOWN,
             REFLEX_SECONDS, REFLEX_DODGES;
     public static final ModConfigSpec.DoubleValue SWORDS_MANA, SWORDS_DAMAGE, SWORDS_RANGE, RAIN_MANA, SHIELD_MANA, HEAL_MANA, HEAL_AMOUNT,
-            HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_RADIUS, ORB_MANA, PILLAR_MANA,
+            HEAL_AROUND_MANA, HEAL_AROUND_AMOUNT, HEAL_RADIUS, PURIFY_MANA, PURIFY_DAMAGE, FLASH_RADIUS, PILLAR_MANA,
             PILLAR_DAMAGE, PILLAR_RADIUS;
     public static final ModConfigSpec.IntValue SWORDS_COUNT, SWORDS_SECONDS, SWORDS_COOLDOWN, RAIN_COUNT, SHIELD_SECONDS, HEAL_COOLDOWN,
-            PURIFY_COOLDOWN, FLASH_SECONDS, ORB_SECONDS, ORB_COOLDOWN, PILLAR_COOLDOWN, LIGHT_FORM_SECONDS;
+            PURIFY_COOLDOWN, FLASH_SECONDS, PILLAR_COOLDOWN, FORM_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue FORM_START_MANA, FORM_MANA, FULGOR_DAMAGE, FULGOR_COOLDOWN, SOLAR_RADIUS, SOLAR_DAMAGE,
+            SOLAR_DAMAGE_PER_FULGOR, SOLAR_HEAL, SOLAR_HEAL_PER_FULGOR;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
@@ -215,7 +217,8 @@ public final class Config {
         HELD_SPEAR_MIN_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a solta logo de cara").defineInRange("held_spear_min_damage", 5.0, 0.0, 1000.0);
         HELD_SPEAR_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a carregada (segurando 1,5 s)").defineInRange("held_spear_damage", 12.0, 0.0, 1000.0);
         BLADE_MANA = s.comment("Flecha de Luz (Alt): mana da Espada de Luz empunhada").defineInRange("blade_mana", 35.0, 0.0, 100000.0);
-        BLADE_DAMAGE = s.comment("Espada de Luz: dano base de cada golpe (multiplicado pela Radi\u00e2ncia na hora)").defineInRange("blade_damage", 8.0, 0.0, 1000.0);
+        BLADE_DAMAGE = s.comment("Katana de Luz: dano extra na Radi\u00e2ncia m\u00e1xima (a base \u00e9 6, como a espada de ferro; no escuro n\u00e3o soma nada)")
+                .defineInRange("blade_bonus_damage", 4.0, 0.0, 1000.0);
         BLADE_SECONDS = s.comment("Espada de Luz: quanto tempo ela dura na m\u00e3o (s)").defineInRange("blade_seconds", 30, 1, 3600);
         BLADE_COOLDOWN = s.comment("Espada de Luz: recarga (ticks), contada a partir de quando ela aparece").defineInRange("blade_cooldown_ticks", 900, 0, 72000);
         LIGHT_STEP_MANA = s.comment("Passo de Luz (slot 2): mana gasta").defineInRange("step_mana", 10.0, 0.0, 100000.0);
@@ -252,15 +255,20 @@ public final class Config {
         BELL_COOLDOWN = s.comment("Sino de Luz: recarga (ticks)").defineInRange("bell_cooldown_ticks", 400, 0, 72000);
         FLASH_RADIUS = s.comment("Sino de Luz: raio do clar\u00e3o quando ele se parte (blocos)").defineInRange("flash_radius", 8.0, 1.0, 64.0);
         FLASH_SECONDS = s.comment("Sino de Luz: quanto tempo dura a cegueira e a lentid\u00e3o do clar\u00e3o (s)").defineInRange("flash_seconds", 4, 1, 600);
-        ORB_MANA = s.comment("Clar\u00e3o (Shift): mana do orbe de luz").defineInRange("orb_mana", 15.0, 0.0, 100000.0);
-        ORB_SECONDS = s.comment("Clar\u00e3o (Shift): quanto tempo o orbe ilumina (s)").defineInRange("orb_seconds", 60, 1, 3600);
-        ORB_COOLDOWN = s.comment("Clar\u00e3o (Shift): recarga (ticks)").defineInRange("orb_cooldown_ticks", 60, 0, 72000);
         PILLAR_MANA = s.comment("Clar\u00e3o (Alt): mana do pilar de luz").defineInRange("pillar_mana", 80.0, 0.0, 100000.0);
         PILLAR_DAMAGE = s.comment("Clar\u00e3o (Alt): dano do pilar").defineInRange("pillar_damage", 16.0, 0.0, 1000.0);
         PILLAR_RADIUS = s.comment("Clar\u00e3o (Alt): raio do pilar (blocos)").defineInRange("pillar_radius", 3.0, 0.5, 16.0);
         STORED_LIGHT_CAP = s.comment("Luz represada: dano m\u00e1ximo que cai de uma vez quando o Chrono Stasis acaba").defineInRange("stored_light_cap", 30.0, 0.0, 1000.0);
-        LIGHT_FORM_SECONDS = s.comment("Forma de Luz: por quantos segundos as asas e a aur\u00e9ola ficam depois de cada magia de luz (0 = nunca)")
-                .defineInRange("light_form_seconds", 12, 0, 3600);
+        FORM_START_MANA = s.comment("Forma de Luz: mana para ligar").defineInRange("light_form_start_mana", 10.0, 0.0, 100000.0);
+        FORM_MANA = s.comment("Forma de Luz: mana gasta por segundo ligada (conjunto do Rei Mago: metade)").defineInRange("light_form_mana_per_second", 3.0, 0.0, 10000.0);
+        FORM_COOLDOWN = s.comment("Forma de Luz: recarga depois de desligar (ticks)").defineInRange("light_form_cooldown_ticks", 100, 0, 72000);
+        FULGOR_DAMAGE = s.comment("Fulgor: dano de luz extra por acumulo (0.06 = +6%)").defineInRange("fulgor_damage", 0.06, 0.0, 1.0);
+        FULGOR_COOLDOWN = s.comment("Fulgor: recarga menor por acumulo (0.04 = -4%)").defineInRange("fulgor_cooldown", 0.04, 0.0, 0.19);
+        SOLAR_RADIUS = s.comment("Explos\u00e3o Solar: raio (blocos)").defineInRange("solar_radius", 6.0, 1.0, 32.0);
+        SOLAR_DAMAGE = s.comment("Explos\u00e3o Solar: dano base").defineInRange("solar_damage", 4.0, 0.0, 1000.0);
+        SOLAR_DAMAGE_PER_FULGOR = s.comment("Explos\u00e3o Solar: dano extra por Fulgor").defineInRange("solar_damage_per_fulgor", 2.0, 0.0, 1000.0);
+        SOLAR_HEAL = s.comment("Explos\u00e3o Solar: cura base (meios cora\u00e7\u00f5es)").defineInRange("solar_heal", 2.0, 0.0, 1000.0);
+        SOLAR_HEAL_PER_FULGOR = s.comment("Explos\u00e3o Solar: cura extra por Fulgor").defineInRange("solar_heal_per_fulgor", 1.0, 0.0, 1000.0);
         PILLAR_COOLDOWN = s.comment("Clar\u00e3o (Alt): recarga (ticks)").defineInRange("pillar_cooldown_ticks", 600, 0, 72000);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
