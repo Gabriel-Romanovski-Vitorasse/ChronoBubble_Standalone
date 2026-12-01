@@ -251,7 +251,7 @@
   "msg.chrono_bubble.light_swords": "%s espadas de luz giram à sua volta.",
   "msg.chrono_bubble.light_shield": "As espadas viram um escudo giratório!",
   "msg.chrono_bubble.light_healed": "A luz curou %s.",
-  "msg.chrono_bubble.light_pillar_night": "O pilar de luz só pode ser chamado de dia.",
+  "msg.chrono_bubble.light_pillar_night": "No Mundo Normal, o pilar de luz só pode ser chamado de dia.",
   "msg.chrono_bubble.light_pillar_sky": "O pilar de luz precisa de céu aberto na mira.",
   "item.chrono_bubble.light_sword": "Espada de Luz",
   "entity.chrono_bubble.light_sword": "Espada de Luz",
@@ -266,7 +266,7 @@
   "spell.chrono_bubble.flash.desc": "Um sino de luz que protege, e um clarão quando ele se parte.",
   "spell.chrono_bubble.flash.normal_n": "O Sino de Luz desce sobre você por %s s: golpes e magias de fora batem nele (aguenta %s de dano), projéteis de fora somem e monstros são empurrados para fora; protege também os jogadores e os seus pets lá dentro. No fim (ou se quebrar), ele se parte num clarão: %s de dano num raio de %s blocos, e os inimigos ficam cegos ou lentos e fracos por %s s. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.flash.shift_n": "Um orbe de luz no ponto da mira, que ilumina o lugar por %s s e faz os mobs em volta brilharem (dá para vê-los através das paredes). Custo: %s de mana.",
-  "spell.chrono_bubble.flash.alt_n": "Só de dia e a céu aberto: depois de 1 s, um pilar de luz desce no ponto da mira, %s de dano num raio de %s blocos (mortos-vivos pegam fogo). Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.flash.alt_n": "Depois de 1 s, um pilar de luz cai no ponto da mira: %s de dano num raio de %s blocos. Muda com o lugar — Mundo Normal: só de dia, com Radiância de 1,0x ou mais e céu aberto; desce do céu e põe fogo nos mortos-vivos. Nether: a luz sobe do chão a qualquer hora (80%% do dano) e joga os inimigos para cima. End: um pilar estelar roxo desce do céu (90%% do dano) e deixa os inimigos flutuando. Custo: %s de mana. Recarga: %s s.",
   "msg.chrono_bubble.light_zone_blocked": "Uma Zona do Tempo segura a sua luz.",
   "menu.chrono_bubble.light_form": "Forma de Luz",
   "menu.chrono_bubble.light_form_text": "Cada magia de luz acende asas e uma auréola de luz por %s s (todos veem). As asas batem quando você está no ar e seguram a queda, como Queda Lenta.",
@@ -299,5 +299,6 @@
   "item.chrono_bubble.wizard_king.set_time": "  Tempo: o Grigora pega 2 blocos a mais de raio",
   "item.chrono_bubble.wizard_king.set_lightning": "  Relâmpago: o Manto de Raios gasta metade da mana",
   "item.chrono_bubble.wizard_king.set_light": "  Luz: as asas e a auréola de luz ficam sempre visíveis",
-  "item.chrono_bubble.wizard_king.set_transmutation": "  Transmutação: um bloco igual ao lado também vira golem"
+  "item.chrono_bubble.wizard_king.set_transmutation": "  Transmutação: um bloco igual ao lado também vira golem",
+  "msg.chrono_bubble.light_pillar_dim": "Pouca luz: a Radiância precisa estar em pelo menos 1,0x (agora %sx)."
 }

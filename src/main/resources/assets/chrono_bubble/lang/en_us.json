@@ -251,7 +251,7 @@
   "msg.chrono_bubble.light_swords": "%s light swords circle around you.",
   "msg.chrono_bubble.light_shield": "The swords become a spinning shield!",
   "msg.chrono_bubble.light_healed": "The light healed %s.",
-  "msg.chrono_bubble.light_pillar_night": "The pillar of light can only be called during the day.",
+  "msg.chrono_bubble.light_pillar_night": "In the Overworld, the pillar of light can only be called during the day.",
   "msg.chrono_bubble.light_pillar_sky": "The pillar of light needs open sky at the aimed spot.",
   "item.chrono_bubble.light_sword": "Light Sword",
   "entity.chrono_bubble.light_sword": "Light Sword",
@@ -266,7 +266,7 @@
   "spell.chrono_bubble.flash.desc": "A bell of light that protects you, and a flash when it breaks.",
   "spell.chrono_bubble.flash.normal_n": "The Bell of Light comes down over you for %s s: hits and spells from outside strike the bell (it takes %s damage), projectiles from outside vanish and monsters are pushed out; it also protects players and your pets inside. At the end (or if it breaks) it shatters in a flash: %s damage within %s blocks, and enemies are blinded or slowed and weakened for %s s. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.flash.shift_n": "An orb of light at the aimed spot that lights the area for %s s and makes nearby mobs glow (visible through walls). Cost: %s mana.",
-  "spell.chrono_bubble.flash.alt_n": "Daytime and open sky only: after 1 s, a pillar of light comes down at the aimed spot, %s damage within %s blocks (undead catch fire). Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.flash.alt_n": "After 1 s, a pillar of light strikes the aimed spot: %s damage within %s blocks. It changes with the place — Overworld: daytime only, with Radiance of 1.0x or more and open sky; it comes down from the sky and sets undead on fire. Nether: the light bursts up from the ground at any time (80%% damage) and throws enemies upward. End: a purple star pillar comes down from the sky (90%% damage) and leaves enemies floating. Cost: %s mana. Cooldown: %s s.",
   "msg.chrono_bubble.light_zone_blocked": "A Time Zone holds your light.",
   "menu.chrono_bubble.light_form": "Light Form",
   "menu.chrono_bubble.light_form_text": "Every light spell lights up wings and a halo of light for %s s (everyone sees them). The wings flap while you're in the air and slow your fall, like Slow Falling.",
@@ -299,5 +299,6 @@
   "item.chrono_bubble.wizard_king.set_time": "  Time: Grigora reaches 2 more blocks",
   "item.chrono_bubble.wizard_king.set_lightning": "  Lightning: Lightning Mantle costs half the mana",
   "item.chrono_bubble.wizard_king.set_light": "  Light: the wings and halo of light are always visible",
-  "item.chrono_bubble.wizard_king.set_transmutation": "  Transmutation: a matching block next to it also becomes a golem"
+  "item.chrono_bubble.wizard_king.set_transmutation": "  Transmutation: a matching block next to it also becomes a golem",
+  "msg.chrono_bubble.light_pillar_dim": "Too dark: Radiance must be at least 1.0x (now %sx)."
 }

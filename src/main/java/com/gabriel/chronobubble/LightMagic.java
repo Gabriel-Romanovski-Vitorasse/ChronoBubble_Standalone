@@ -78,7 +78,7 @@ public final class LightMagic {
     private record Orb(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 at, long until) {
     }
 
-    private record Pillar(UUID owner, Vec3 at, long fireAt) {
+    private record Pillar(UUID owner, Vec3 at, long fireAt, int variant) {
     }
 
     private static final List<Orb> ORBS = new ArrayList<>();
@@ -987,10 +987,33 @@ public final class LightMagic {
     }
 
     /** Alt (s\u00f3 de dia, a c\u00e9u aberto): um pilar de luz desce do c\u00e9u no ponto da mira depois de 1 s. */
+    /** Pilar no Mundo Normal (0), no Nether (1) ou no End (2). Outras dimens\u00f5es: com c\u00e9u = 0, sem c\u00e9u = 1. */
+    private static int pillarVariant(ServerLevel level) {
+        if (level.dimension() == net.minecraft.world.level.Level.NETHER) return 1;
+        if (level.dimension() == net.minecraft.world.level.Level.END) return 2;
+        return level.dimensionType().hasSkyLight() ? 0 : 1;
+    }
+
+    /**
+     * Alt: pilar de luz no ponto da mira, depois de 1 s. Muda com a dimens\u00e3o:
+     * <ul>
+     *   <li>Mundo Normal: s\u00f3 de dia, com a Radi\u00e2ncia em pelo menos 1,0x e c\u00e9u aberto na mira; o pilar dourado desce do c\u00e9u
+     *   (dano cheio; mortos-vivos pegam fogo);</li>
+     *   <li>Nether: n\u00e3o tem dia nem c\u00e9u, ent\u00e3o a luz <b>sobe do ch\u00e3o</b> numa erup\u00e7\u00e3o laranja (80% do dano) e
+     *   arremessa os inimigos para cima; funciona a qualquer hora;</li>
+     *   <li>End: o <b>pilar estelar</b> roxo desce do c\u00e9u escuro (90% do dano) e deixa os inimigos flutuando por 2 s; precisa de
+     *   c\u00e9u aberto, mas n\u00e3o de dia.</li>
+     * </ul>
+     */
     private static void pillar(ServerPlayer p) {
         ServerLevel level = (ServerLevel) p.level();
-        if (!level.isBrightOutside()) {
+        int variant = pillarVariant(level);
+        if (variant == 0 && !level.isBrightOutside()) {
             bar(p, ChatFormatting.GRAY, "light_pillar_night");
+            return;
+        }
+        if (variant == 0 && radiance(p) < 1.0F) {
+            bar(p, ChatFormatting.GRAY, "light_pillar_dim", String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
             return;
         }
         LivingEntity t = TimeRot.targetInSight(p, 32.0D);
@@ -1002,29 +1025,37 @@ public final class LightMagic {
             at = level.clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(32.0D)), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, p)).getLocation();
         }
-        if (!level.canSeeSky(BlockPos.containing(at).above())) {
+        if (variant != 1 && !level.canSeeSky(BlockPos.containing(at).above())) {
             bar(p, ChatFormatting.GRAY, "light_pillar_sky");
             return;
         }
         if (!pay(p, FLASH, Config.PILLAR_MANA.get(), Config.PILLAR_COOLDOWN.get())) return;
-        PILLARS.add(new Pillar(p.getUUID(), at, level.getGameTime() + 20));
-        fx(level, new Payloads.LightFx(1, 0, at, Config.PILLAR_RADIUS.get().floatValue(), 20));
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.8F);
+        PILLARS.add(new Pillar(p.getUUID(), at, level.getGameTime() + 20, variant));
+        fx(level, new Payloads.LightFx(1, variant, at, Config.PILLAR_RADIUS.get().floatValue(), 20));
+        level.playSound(null, at.x, at.y, at.z, variant == 1 ? SoundEvents.BLAZE_SHOOT : SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.8F);
     }
 
-    private static void firePillar(ServerPlayer p, Vec3 at) {
+    private static void firePillar(ServerPlayer p, Vec3 at, int variant) {
         ServerLevel level = (ServerLevel) p.level();
         double r = Config.PILLAR_RADIUS.get();
+        float damage = Config.PILLAR_DAMAGE.get().floatValue() * (variant == 1 ? 0.8F : variant == 2 ? 0.9F : 1.0F);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 4.0D, r), e -> e != p && e.isAlive())) {
             if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
-            lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PILLAR_DAMAGE.get().floatValue(), p);
-            if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
+            lightDamage(e, p.damageSources().indirectMagic(p, p), damage, p);
+            if (variant == 0 && e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
+            if (variant == 1) {                                               // erup\u00e7\u00e3o: joga para cima
+                e.push(0.0D, 0.9D, 0.0D);
+                e.needsSync = true;
+            }
+            if (variant == 2) e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 40, 0), p);
         }
-        fx(level, new Payloads.LightFx(2, 0, at, (float) r, 34));                // a coluna 3D (cliente)
-        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.5D, at.z, 60, r * 0.6D, 0.3D, r * 0.6D, 0.25D);
+        fx(level, new Payloads.LightFx(2, variant, at, (float) r, 34));          // a coluna 3D (cliente)
+        level.sendParticles(variant == 1 ? ParticleTypes.FLAME : variant == 2 ? ParticleTypes.PORTAL : ParticleTypes.END_ROD,
+                at.x, at.y + 0.5D, at.z, 60, r * 0.6D, 0.3D, r * 0.6D, 0.25D);
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), at.x, at.y + 1.0D, at.z, 2, 0.5D, 0.5D, 0.5D, 0);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.2F);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.6F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, variant == 2 ? 0.8F : 1.2F);
+        level.playSound(null, at.x, at.y, at.z, variant == 1 ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.LIGHTNING_BOLT_IMPACT,
+                SoundSource.PLAYERS, 1.0F, 1.6F);
     }
 
     // ---------- tick, limpeza ----------
@@ -1066,7 +1097,7 @@ public final class LightMagic {
                 if (p == null) return true;
                 ServerLevel level = (ServerLevel) p.level();
                 if (level.getGameTime() >= pl.fireAt()) {
-                    firePillar(p, pl.at());
+                    firePillar(p, pl.at(), pl.variant());
                     return true;
                 }
                 for (int i = 0; i < 8; i++) {                                 // aviso: um c\u00edrculo dourado no ch\u00e3o
