@@ -126,7 +126,12 @@ public final class LightMagic {
     private static final int FORM_KEY = 100;
 
     private static final Map<UUID, Form> FORMS = new HashMap<>();
-    public static final int AURA_LIGHT_FORM = 2;
+    public static final int AURA_LIGHT_FORM = 2, AURA_SCABBARD = 3, AURA_SHEATHING = 4;
+    /** Quanto dura a animação de guardar a Katana de Luz na bainha (ticks; o cliente usa o mesmo número). */
+    public static final int SHEATH_TICKS = 24;
+    /** Quem está com a bainha na cintura, e quem está guardando a katana (até quando). */
+    private static final java.util.Set<UUID> SCABBARD = new java.util.HashSet<>();
+    private static final Map<UUID, Long> SHEATHING = new HashMap<>();
     /** Reflexo de Luz: quantos desvios ainda restam. */
     private static final Map<UUID, Integer> DODGES = new HashMap<>();
 
@@ -442,10 +447,75 @@ public final class LightMagic {
         }
     }
 
-    /** Quem passa a ver um jogador fica sabendo se ele está na Forma de Luz. */
+    /** Quem passa a ver um jogador fica sabendo se ele está na Forma de Luz e se tem a bainha na cintura. */
     static void sendState(ServerPlayer viewer, Entity target) {
-        if (target instanceof ServerPlayer t && FORMS.containsKey(t.getUUID())) {
-            PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_LIGHT_FORM, true));
+        if (!(target instanceof ServerPlayer t)) return;
+        if (FORMS.containsKey(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_LIGHT_FORM, true));
+        if (SCABBARD.contains(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_SCABBARD, true));
+    }
+
+    // ---------- bainha da Katana de Luz ----------
+
+    private static void scabbardAura(ServerPlayer p, int kind, boolean on) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), kind, on));
+    }
+
+    /** Chamado pela katana a cada tick no inventário: no fim do tempo ela não some na mão, é guardada na bainha. */
+    public static boolean bladeTick(Player owner, ItemStack stack, long now) {
+        if (!(owner instanceof ServerPlayer p) || SHEATHING.containsKey(p.getUUID())) return false;
+        Long until = stack.get(ChronoBubble.LIGHT_BLADE_UNTIL.get());
+        if (until == null || until - now > SHEATH_TICKS || !p.isAlive() || !TimeMagic.light(p)) return false;
+        stack.setCount(0);                                                    // sai da mão e vai para a bainha
+        SHEATHING.put(p.getUUID(), now + SHEATH_TICKS);
+        if (SCABBARD.add(p.getUUID())) scabbardAura(p, AURA_SCABBARD, true);
+        scabbardAura(p, AURA_SHEATHING, true);
+        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F, 1.7F);
+        return true;
+    }
+
+    /** A katana se foi sem ser guardada (jogada fora, perdeu a magia): a bainha some junto. */
+    public static void scabbardGone(Player owner) {
+        if (owner instanceof ServerPlayer p && !SHEATHING.containsKey(p.getUUID()) && SCABBARD.remove(p.getUUID())) {
+            scabbardAura(p, AURA_SCABBARD, false);
+        }
+    }
+
+    private static boolean hasBlade(ServerPlayer p) {
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(ChronoBubble.LIGHT_BLADE.get())) return true;
+        }
+        return p.containerMenu.getCarried().is(ChronoBubble.LIGHT_BLADE.get());
+    }
+
+    private static void scabbardTick(MinecraftServer server) {
+        for (var it = SHEATHING.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null) {
+                it.remove();
+                SCABBARD.remove(e.getKey());
+                continue;
+            }
+            if (p.level().getGameTime() < e.getValue()) continue;
+            it.remove();
+            SCABBARD.remove(p.getUUID());
+            scabbardAura(p, AURA_SHEATHING, false);
+            scabbardAura(p, AURA_SCABBARD, false);
+            ServerLevel level = (ServerLevel) p.level();
+            level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 0.8D, p.getZ(), 18, 0.25D, 0.2D, 0.25D, 0.04D);
+            level.sendParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 0.8D, p.getZ(), 10, 0.3D, 0.2D, 0.3D, 0.0D);
+            sound(p, SoundEvents.ARMOR_EQUIP_IRON.value(), 1.0F, 1.8F);                       // o "clique" da bainha
+            sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.4F);
+            bar(p, ChatFormatting.GOLD, "light_blade_sheathed");
+        }
+        if (server.getTickCount() % 10 == 0 && !SCABBARD.isEmpty()) {          // jogou a katana fora: a bainha vai junto
+            for (UUID id : new ArrayList<>(SCABBARD)) {
+                if (SHEATHING.containsKey(id)) continue;
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p == null) SCABBARD.remove(id);
+                else if (!hasBlade(p)) scabbardGone(p);
+            }
         }
     }
 
@@ -645,6 +715,8 @@ public final class LightMagic {
         ItemStack blade = LightBladeItem.make(p.level().getGameTime(), Config.BLADE_SECONDS.get() * 20);
         if (!held.isEmpty() && !refresh) inv.add(held.copyAndClear());           // o que estava na m\u00e3o vai para a mochila
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, blade);
+        if (SHEATHING.remove(p.getUUID()) != null) scabbardAura(p, AURA_SHEATHING, false);   // sacou de novo no meio
+        if (SCABBARD.add(p.getUUID())) scabbardAura(p, AURA_SCABBARD, true);
         ServerLevel level = (ServerLevel) p.level();
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 30, 0.4D, 0.6D, 0.4D, 0.08D);
         sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
@@ -658,8 +730,12 @@ public final class LightMagic {
         ItemStack held = p.getMainHandItem();
         if (!held.is(ChronoBubble.LIGHT_BLADE.get()) || LightBladeItem.expired(held, p.level().getGameTime())) return;
         if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) return;
-        // o golpe chega aqui com o dano de m\u00e3o vazia (1) j\u00e1 ajustado pela recarga e pelo cr\u00edtico: multiplica
-        event.setAmount(event.getAmount() * (float) (Config.BLADE_DAMAGE.get() * radiance(p)));
+        // o golpe chega com o dano base (6, como a espada de ferro) j\u00e1 ajustado pela recarga e pelo cr\u00edtico; a Radi\u00e2ncia
+        // soma at\u00e9 BLADE_DAMAGE a mais (nada no escuro, tudo na luz m\u00e1xima) e o Fulgor soma por cima
+        float dark = Config.f(Config.RADIANCE_DARK), bright = Config.f(Config.RADIANCE_BRIGHT);
+        float lit = bright > dark ? Mth.clamp((radiance(p) - dark) / (bright - dark), 0.0F, 1.0F) : 1.0F;
+        float mult = (1.0F + Config.f(Config.BLADE_DAMAGE) / 6.0F * lit) * (1.0F + Config.f(Config.FULGOR_DAMAGE) * fulgor(p));
+        event.setAmount(event.getAmount() * mult);
         LivingEntity t = event.getEntity();
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.08D);
     }
@@ -1187,6 +1263,7 @@ public final class LightMagic {
     static void tick(MinecraftServer server) {
         if (!FORMS.isEmpty()) formTick(server);
         if (!HELD.isEmpty()) heldTick(server);
+        if (!SCABBARD.isEmpty() || !SHEATHING.isEmpty()) scabbardTick(server);
         if (!BELLS.isEmpty()) bellTick(server);
         if (!ORBITS.isEmpty()) {
             for (UUID id : new ArrayList<>(ORBITS.keySet())) {
@@ -1227,6 +1304,8 @@ public final class LightMagic {
         LightSword held = HELD.remove(player);
         if (held != null) held.discard();
         FORMS.remove(player);
+        SCABBARD.remove(player);
+        SHEATHING.remove(player);
     }
 
     static void clear() {
@@ -1235,6 +1314,8 @@ public final class LightMagic {
         for (UUID id : new ArrayList<>(ORBITS.keySet())) endOrbit(id);
         HELD.clear();
         FORMS.clear();
+        SCABBARD.clear();
+        SHEATHING.clear();
         STORED.clear();
         PILLARS.clear();
         BELLS.clear();

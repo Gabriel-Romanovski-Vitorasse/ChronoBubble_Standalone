@@ -22,6 +22,8 @@ import java.util.Random;
  *   tools/models/preview_light_bell.py.</li>
  *   <li><b>Pilar de Luz</b>: primeiro o aviso (círculo de runas girando e crescendo, um fio de luz descendo do céu);
  *   depois a coluna (miolo branco e duas camadas douradas), três anéis de runas descendo e uma onda no chão.</li>
+ *   <li><b>Rastro da Katana de Luz</b>: cada golpe com ela deixa uma fita de luz curva no ar (o cliente v\u00ea o golpe
+ *   sozinho, sem pacote).</li>
  * </ul>
  * As faces translúcidas são ordenadas de trás para frente a cada quadro (senão umas escondem as outras).
  */
@@ -53,6 +55,16 @@ final class ClientLightFx {
 
     private static final List<Fx> FX = new ArrayList<>();
 
+    /** Rastro de um golpe da Katana de Luz: de onde saiu, para onde o jogador olhava e para que lado cortou. */
+    private record Slash(Vec3 eye, Vec3 fwd, Vec3 right, Vec3 up, long born, boolean flip) {
+    }
+
+    private static final List<Slash> SLASHES = new ArrayList<>();
+    /** \u00daltimo progresso do golpe visto de cada jogador (-1 = n\u00e3o estava golpeando), para pegar o come\u00e7o de cada golpe. */
+    private static final java.util.Map<Integer, Float> SWING = new java.util.HashMap<>();
+    private static boolean flip;
+    private static final float SLASH_TICKS = 9.0F, SLASH_DRAW = 2.5F;
+
     private ClientLightFx() {
     }
 
@@ -69,15 +81,80 @@ final class ClientLightFx {
 
     static void clear() {
         FX.clear();
+        SLASHES.clear();
+        SWING.clear();
+    }
+
+    /** A cada tick: quem come\u00e7ou um golpe com a Katana de Luz na m\u00e3o deixa um rastro de luz curvo no ar. */
+    static void slashTick(net.minecraft.client.Minecraft mc) {
+        if (mc.level == null || mc.player == null) return;
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (var p : mc.level.players()) {
+            if (p.distanceToSqr(mc.player) > 64 * 64) continue;
+            seen.add(p.getId());
+            boolean swinging = p.isSwinging() && p.getCurrentSwing() != null
+                    && p.getCurrentSwing().hand() == net.minecraft.world.InteractionHand.MAIN_HAND;
+            float now = swinging ? p.getSwingAnimation(1.0F) : -1.0F;
+            Float before = SWING.put(p.getId(), now);
+            boolean started = swinging && (before == null || before < 0 || now < before);
+            if (!started || !p.getMainHandItem().is(ChronoBubble.LIGHT_BLADE.get())) continue;
+            float yaw = (float) Math.toRadians(p.getYRot()), pitch = (float) Math.toRadians(p.getXRot());
+            Vec3 fwd = new Vec3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+            Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+            Vec3 up = right.cross(fwd).normalize();
+            flip = !flip;
+            SLASHES.add(new Slash(p.getEyePosition(), fwd, right, up, mc.level.getGameTime(), flip));
+        }
+        SWING.keySet().retainAll(seen);
+    }
+
+    /** Uma fita de luz em arco na frente do jogador, grossa no meio e fina nas pontas; aparece r\u00e1pido e se apaga. */
+    private static void slash(List<Quad> quads, Slash s, float age, Vec3 cam) {
+        float shown = Math.min(1.0F, age / SLASH_DRAW);                       // quanto do arco j\u00e1 foi desenhado
+        float fade = 1.0F - Math.max(0.0F, (age - SLASH_DRAW) / (SLASH_TICKS - SLASH_DRAW));
+        double tilt = Math.toRadians(s.flip() ? 28 : -28);                    // golpes alternam a diagonal
+        Vec3 r = s.right().scale(Math.cos(tilt)).add(s.up().scale(Math.sin(tilt)));
+        Vec3 u = s.up().scale(Math.cos(tilt)).subtract(s.right().scale(Math.sin(tilt)));
+        int n = 28;
+        Vec3[] mid = new Vec3[n + 1], out = new Vec3[n + 1];
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            double a = Math.toRadians(s.flip() ? 160 - 190 * t : 20 + 190 * t);
+            Vec3 radial = r.scale(Math.cos(a)).add(u.scale(Math.sin(a) * 0.55D));
+            mid[i] = s.eye().add(s.fwd().scale(0.8D + 0.6D * Math.sin(Math.PI * t))).add(radial.scale(1.7D));
+            out[i] = radial.normalize();
+        }
+        for (int layer = 0; layer < 2; layer++) {                            // 0 = brilho largo, 1 = miolo
+            double wMul = layer == 0 ? 2.6D : 1.0D;
+            int rgb = layer == 0 ? 0xFFD070 : 0xFFF6D8;
+            for (int i = 0; i < n; i++) {
+                double t0 = i / (double) n, t1 = (i + 1) / (double) n;
+                if (t0 > shown) break;
+                double w0 = 0.16D * wMul * Math.sin(Math.PI * t0) * (0.45D + 0.55D * t0);
+                double w1 = 0.16D * wMul * Math.sin(Math.PI * t1) * (0.45D + 0.55D * t1);
+                int alpha = (int) ((layer == 0 ? 70 : 225) * fade * (0.35D + 0.65D * t0));
+                add(quads, mid[i].add(out[i].scale(w0)), mid[i + 1].add(out[i + 1].scale(w1)),
+                        mid[i + 1].subtract(out[i + 1].scale(w1)), mid[i].subtract(out[i].scale(w0)), argb(alpha, rgb), cam);
+            }
+        }
     }
 
     private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FX.isEmpty()) return;
+        if (FX.isEmpty() && SLASHES.isEmpty()) return;
         float t = now + partial;
         List<Quad> quads = new ArrayList<>();
+        for (Iterator<Slash> it = SLASHES.iterator(); it.hasNext(); ) {
+            Slash s = it.next();
+            float age = t - s.born();
+            if (age > SLASH_TICKS || age < -1) {
+                it.remove();
+                continue;
+            }
+            slash(quads, s, Math.max(0.0F, age), cam);
+        }
         for (Iterator<Fx> it = FX.iterator(); it.hasNext(); ) {
             Fx f = it.next();
             float age = t - f.born;

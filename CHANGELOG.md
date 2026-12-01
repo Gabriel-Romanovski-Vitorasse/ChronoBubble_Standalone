@@ -2,6 +2,12 @@
 
 ## 2.0.0 (não lançado)
 
+- **Katana de Luz (Alt 1):** a espada de luz virou uma katana 3D (lâmina curva dourada com fio branco, tsuba de três
+  discos de sol, cabo trançado; tudo brilha no escuro) e cada golpe deixa um rastro de luz curvo no ar. Dano novo:
+  6 de base (como a espada de ferro, e a descrição do item mostra isso), mais até 4 com a Radiância e o Fulgor por
+  cima. Config: `blade_bonus_damage` (substitui `blade_damage`). **Bainha:** enquanto a katana existe, uma bainha de
+  laca escura com boca, braçadeiras e ponteira douradas e um fio de luz fica na cintura esquerda (todos veem); no fim
+  do tempo a katana é guardada nela, com um clique, e as duas somem num brilho.
 - **Forma de Luz nova (tecla do slot 5):** agora liga e desliga gastando mana por segundo, com asas e auréola. Dá
   **voo de luz** (segurar Pular sobe, Shift plana), **luz própria** (ilumina em volta, Radiância mínima 1,0x, imune a
   Cegueira e Escuridão), revela os inimigos perto e junta **Fulgor** a cada magia de luz (+6% de dano e −4% de recarga

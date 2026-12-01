@@ -111,8 +111,13 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - **Flecha de Luz (slot 1):** **segure** a tecla: uma **lança de luz** (fina, com espinhos cruzados) aparece no ar ao
   lado do seu ombro, acompanha a sua mira e cresce enquanto carrega; **solte** para disparar, de 5 de dano (solta na
   hora) até 12 (carregada por 1,5 s) (12 de mana; depois de 10 s segurando ela dispara sozinha). **Shift:** rajada de 5 lanças que surgem atrás de você e disparam uma atrás da outra, 3 de dano cada
-  (20 de mana). **Alt:** uma **Espada de Luz** aparece na sua mão por 30 s; cada golpe dá 8 de dano vezes a Radiância
-  do lugar (4 no escuro, 12 na luz forte; 35 de mana, recarga de 45 s). Ela some no fim ou se for jogada no chão.
+  (20 de mana). **Alt:** uma **Katana de Luz** (modelo 3D: lâmina curva dourada,
+  tsuba de três discos de sol, cabo trançado) aparece na sua mão por 30 s; cada golpe dá 6 de dano (como a espada de
+  ferro) e mais até 4 com a Radiância do lugar (6 no escuro, 10 na luz forte; o Fulgor da Forma de Luz soma por cima)
+  e deixa um rastro de luz curvo no ar (35 de mana, recarga de 45 s). Enquanto ela existe, uma **bainha** escura com
+  detalhes dourados fica na cintura esquerda; quando o tempo acaba, a katana sai da mão, entra deslizando na bainha
+  (com um clique) e as duas somem num brilho. Se for jogada no chão, some na hora (e a bainha junto).
+  Modelo gerado por `tools/models/make_light_katana.py`.
   Respeita o PvP e não acerta os seus pets.
 - **Passo de Luz (slot 2):** teleporte até o ponto da mira, até 24 blocos (10 de mana). **Shift:** aparece nas costas
   do alvo na mira, já virado para ele (15 de mana). **Alt:** **Reflexo de Luz** — por 5 s, os próximos 3 golpes são

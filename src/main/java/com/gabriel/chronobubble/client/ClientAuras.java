@@ -15,11 +15,18 @@ import java.util.Set;
 /** Quem está com o Manto de Raios (0), o Campo Estático (1) ou a Forma de Luz (2) ligados, e as partículas de cada um. */
 final class ClientAuras {
     private static final Map<Integer, Set<Integer>> AURAS = new HashMap<>();
+    /** Quando (tempo do jogo) cada jogador come\u00e7ou a guardar a Katana de Luz (aura 4). */
+    private static final Map<Integer, Long> SHEATH_START = new HashMap<>();
 
     private ClientAuras() {
     }
 
     static void set(int entityId, int kind, boolean on) {
+        if (kind == 4) {
+            var mc = Minecraft.getInstance();
+            if (on && mc.level != null) SHEATH_START.put(entityId, mc.level.getGameTime());
+            else SHEATH_START.remove(entityId);
+        }
         if (on) AURAS.computeIfAbsent(entityId, k -> new HashSet<>()).add(kind);
         else {
             Set<Integer> s = AURAS.get(entityId);
@@ -35,8 +42,16 @@ final class ClientAuras {
         return s != null && s.contains(kind);
     }
 
+    /** Ticks desde que o jogador come\u00e7ou a guardar a katana, ou -1. */
+    static int sheathing(int entityId) {
+        Long start = SHEATH_START.get(entityId);
+        var mc = Minecraft.getInstance();
+        return start == null || mc.level == null ? -1 : (int) Math.max(0, mc.level.getGameTime() - start);
+    }
+
     static void clear() {
         AURAS.clear();
+        SHEATH_START.clear();
     }
 
     /**

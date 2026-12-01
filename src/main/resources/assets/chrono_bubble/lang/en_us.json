@@ -239,7 +239,7 @@
   "spell.chrono_bubble.light_arrow.desc": "Spears of light: hold to aim one, or call a volley.",
   "spell.chrono_bubble.light_arrow.normal_n": "Hold the key: a spear of light appears in the air beside your shoulder and follows your aim, growing as it charges. Release to fire: from %s damage (released right away) up to %s (charged for 1.5 s), up to %s blocks. After 10 s of holding it fires on its own. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.light_arrow.shift_n": "%s spears of light appear in the air behind you, pointing at your aim, and fire one after another (%s damage each). Cost: %s mana.",
-  "spell.chrono_bubble.light_arrow.alt_n": "A Light Blade appears in your hand for %s s. Each hit deals %s damage times the local Radiance (from %sx in darkness to %sx in bright light). It fades at the end or if thrown away. Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.light_arrow.alt_n": "A Light Katana appears in your hand for %s s. Each hit deals 6 damage (like an iron sword) plus up to %s more with the local Radiance (none at %sx in darkness, all at %sx in bright light); in the Light Form, Fulgor adds too. Each swing leaves a trail of light in the air. It fades at the end or if thrown away. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.light_step.name": "Light Step",
   "spell.chrono_bubble.light_step.desc": "Travel at the speed of light.",
   "spell.chrono_bubble.light_step.normal_n": "Teleport to the aimed spot (up to %s blocks), leaving a trail of light. Cost: %s mana. Cooldown: %s s.",
@@ -272,10 +272,10 @@
   "menu.chrono_bubble.light_form_text": "In the Light Form, each light spell cast gives 1 Fulgor (max 5): +%s light damage and %s shorter cooldowns per Fulgor. At 5 you reach the Apex: the held spear (key 1) fires fully charged. The Solar Burst grows with Fulgor. Outside the form spells only leave a glow.",
   "menu.chrono_bubble.light_time": "Light and time",
   "menu.chrono_bubble.light_time_text": "Another player's Time Zone holds light: beams stop at its edge, swords get stuck and Light Step can't cross it (lightning's Discharge stops there too). On a target frozen by Chrono Stasis, light damage is stored and lands all at once when the freeze ends on its own (up to %s; bosses at most 20%% of their health). Purification (Healing Light's Alt) removes Frozen and frees allies from sustained spells, without advancing time.",
-  "item.chrono_bubble.light_blade": "Light Blade",
-  "msg.chrono_bubble.light_blade_on": "Light Blade for %s s (Radiance now: %sx).",
-  "msg.chrono_bubble.light_blade_gone": "The Light Blade faded away.",
-  "msg.chrono_bubble.light_blade_hands_full": "No room: free your hand or inventory for the Light Blade.",
+  "item.chrono_bubble.light_blade": "Light Katana",
+  "msg.chrono_bubble.light_blade_on": "Light Katana for %s s (Radiance now: %sx).",
+  "msg.chrono_bubble.light_blade_gone": "The Light Katana faded away.",
+  "msg.chrono_bubble.light_blade_hands_full": "No room: free your hand or inventory for the Light Katana.",
   "msg.chrono_bubble.light_bell_on": "The Bell of Light comes down over you (%s s).",
   "item.chrono_bubble.wizard_king_star.time": "Time: Time regenerates %sx faster",
   "item.chrono_bubble.wizard_king_star.lightning": "Lightning: Charge regenerates 2x faster",
@@ -304,5 +304,6 @@
   "msg.chrono_bubble.light_form_on": "Light Form! (%s mana/s)",
   "msg.chrono_bubble.light_form_burst": "Solar Burst! (Fulgor %s)",
   "msg.chrono_bubble.light_form_fulgor": "Fulgor %s/%s",
-  "msg.chrono_bubble.light_form_apex": "Apex! The next spear fires fully charged."
+  "msg.chrono_bubble.light_form_apex": "Apex! The next spear fires fully charged.",
+  "msg.chrono_bubble.light_blade_sheathed": "You sheathed the Light Katana."
 }

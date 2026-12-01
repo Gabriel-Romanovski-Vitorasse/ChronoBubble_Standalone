@@ -217,7 +217,8 @@ public final class Config {
         HELD_SPEAR_MIN_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a solta logo de cara").defineInRange("held_spear_min_damage", 5.0, 0.0, 1000.0);
         HELD_SPEAR_DAMAGE = s.comment("Flecha de Luz (tecla): dano da lan\u00e7a carregada (segurando 1,5 s)").defineInRange("held_spear_damage", 12.0, 0.0, 1000.0);
         BLADE_MANA = s.comment("Flecha de Luz (Alt): mana da Espada de Luz empunhada").defineInRange("blade_mana", 35.0, 0.0, 100000.0);
-        BLADE_DAMAGE = s.comment("Espada de Luz: dano base de cada golpe (multiplicado pela Radi\u00e2ncia na hora)").defineInRange("blade_damage", 8.0, 0.0, 1000.0);
+        BLADE_DAMAGE = s.comment("Katana de Luz: dano extra na Radi\u00e2ncia m\u00e1xima (a base \u00e9 6, como a espada de ferro; no escuro n\u00e3o soma nada)")
+                .defineInRange("blade_bonus_damage", 4.0, 0.0, 1000.0);
         BLADE_SECONDS = s.comment("Espada de Luz: quanto tempo ela dura na m\u00e3o (s)").defineInRange("blade_seconds", 30, 1, 3600);
         BLADE_COOLDOWN = s.comment("Espada de Luz: recarga (ticks), contada a partir de quando ela aparece").defineInRange("blade_cooldown_ticks", 900, 0, 72000);
         LIGHT_STEP_MANA = s.comment("Passo de Luz (slot 2): mana gasta").defineInRange("step_mana", 10.0, 0.0, 100000.0);

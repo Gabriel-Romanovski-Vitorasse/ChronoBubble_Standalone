@@ -200,31 +200,52 @@ FACES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (
 
 
 def render(els, yaw, pitch, roll, px, size, title, center=(8, 8, 8)):
-    img = Image.new("RGB", size, (24, 22, 30))
-    glow = Image.new("RGB", size, (0, 0, 0))
+    """Desenho com z-buffer (numpy): cada face vira dois triângulos; só as peças que brilham ganham o halo."""
+    import numpy as np
+    W, H = size
+    color = np.zeros((H, W, 3), np.float32)
+    color[:] = (24, 22, 30)
+    zbuf = np.full((H, W), -1e9, np.float32)
+    emit = np.zeros((H, W), np.float32)
     view = mat_mul(mat_mul(rx(pitch), ry(yaw)), rz(roll))
-    polys = []
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     for e in els:
         pts = [apply(view, [p[i] - center[i] for i in range(3)]) for p in corners(e)]
-        col = e.get("__color") or UV[e["__part"]][1]
+        col = np.array(e.get("__color") or UV[e["__part"]][1], np.float32)
+        glows = 1.0 if e.get("__emit", 1) else 0.0
         for f in FACES:
             q = [pts[i] for i in f]
-            # normal para sombrear
             ax = [q[1][i] - q[0][i] for i in range(3)]
             bx = [q[3][i] - q[0][i] for i in range(3)]
-            nz = ax[0] * bx[1] - ax[1] * bx[0]
-            nl = math.sqrt(sum(c * c for c in (ax[1] * bx[2] - ax[2] * bx[1], ax[2] * bx[0] - ax[0] * bx[2], nz))) or 1
-            shade = 0.72 + 0.28 * abs(nz / nl)
-            depth = sum(p[2] for p in q) / 4
-            polys.append((depth, [(size[0] / 2 + p[0] * px, size[1] / 2 - p[1] * px) for p in q],
-                          tuple(int(c * shade) for c in col)))
-    polys.sort(key=lambda t: t[0])
-    d, g = ImageDraw.Draw(img), ImageDraw.Draw(glow)
-    for _, poly, c in polys:
-        g.polygon(poly, fill=(255, 210, 110))
-        d.polygon(poly, fill=c)
-    glow = glow.filter(ImageFilter.GaussianBlur(px * 1.6))
-    img = _add(img, Image.eval(glow, lambda v: int(v * 0.45)))
+            n = (ax[1] * bx[2] - ax[2] * bx[1], ax[2] * bx[0] - ax[0] * bx[2], ax[0] * bx[1] - ax[1] * bx[0])
+            nl = math.sqrt(sum(c * c for c in n)) or 1
+            shade = 0.62 + 0.38 * abs(n[2] / nl) if not glows else 0.85 + 0.15 * abs(n[2] / nl)
+            sp = [(W / 2 + p[0] * px, H / 2 - p[1] * px, p[2]) for p in q]
+            for tri in ((sp[0], sp[1], sp[2]), (sp[0], sp[2], sp[3])):
+                (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = tri
+                den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+                if abs(den) < 1e-9:
+                    continue
+                bx0, bx1 = int(max(0, min(x0, x1, x2))), int(min(W - 1, max(x0, x1, x2)) + 1)
+                by0, by1 = int(max(0, min(y0, y1, y2))), int(min(H - 1, max(y0, y1, y2)) + 1)
+                if bx0 >= bx1 or by0 >= by1:
+                    continue
+                X, Y = xx[by0:by1, bx0:bx1] + 0.5, yy[by0:by1, bx0:bx1] + 0.5
+                l0 = ((y1 - y2) * (X - x2) + (x2 - x1) * (Y - y2)) / den
+                l1 = ((y2 - y0) * (X - x2) + (x0 - x2) * (Y - y2)) / den
+                l2 = 1 - l0 - l1
+                inside = (l0 >= -1e-4) & (l1 >= -1e-4) & (l2 >= -1e-4)
+                z = l0 * z0 + l1 * z1 + l2 * z2
+                zb = zbuf[by0:by1, bx0:bx1]
+                win = inside & (z > zb)
+                zb[win] = z[win]
+                color[by0:by1, bx0:bx1][win] = col * shade
+                emit[by0:by1, bx0:bx1][win] = glows
+    img = Image.fromarray(np.clip(color, 0, 255).astype(np.uint8))
+    glow = Image.fromarray((emit * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(px * 1.4))
+    halo = Image.merge("RGB", [glow.point(lambda v: int(v * 0.55)), glow.point(lambda v: int(v * 0.45)),
+                               glow.point(lambda v: int(v * 0.22))])
+    img = _add(img, halo)
     ImageDraw.Draw(img).text((10, 8), title, fill=(230, 230, 230))
     return img
 
@@ -259,8 +280,96 @@ def trail(size, title):
     return img
 
 
+# ---------- bainha (saya) ----------
+SAYA_DARK, SAYA_GOLD, SAYA_LINE = (34, 30, 44), (230, 180, 64), (255, 222, 140)
+
+
+def build_saya():
+    """A bainha acompanha a curva da lâmina, um pouco mais larga e grossa (esconde a lâmina guardada): laca escura,
+    boca, duas braçadeiras e ponteira douradas, e um fio de luz dourado no dorso."""
+    out = []
+    n, length, total = 9, 3.3, 11.0
+    x, y = CX, 0.4
+    for i in range(n):
+        a = total * (i + 0.5) / n
+        w = 2.9 - 0.9 * i / (n - 1) + 1.0
+        seg = length * (0.7 if i == n - 1 else 1.0) + (1.4 if i == n - 1 else 0.0)
+        rot = {"origin": [round(x, 3), round(y, 3), CZ], "axis": "z", "angle": round(a, 2)}
+        out.append(dict(element((x - w * 0.58, y, CZ - 0.85), (x + w * 0.42, y + seg + 0.15, CZ + 0.85), "core", rot, 0),
+                        __color=SAYA_DARK, __emit=0))
+        out.append(dict(element((x - w * 0.58 - 0.12, y, CZ - 0.2), (x - w * 0.58 + 0.25, y + seg + 0.15, CZ + 0.2), "core", rot),
+                        __color=SAYA_LINE, __emit=1))                              # fio de luz no dorso
+        if i in (0, 2, 4) or i == n - 1:                                         # boca, braçadeiras, ponteira
+            y0, y1 = (y, y + 1.0) if i == 0 else ((y + seg - 1.2, y + seg + 0.2) if i == n - 1 else (y + 1.0, y + 1.7))
+            out.append(dict(element((x - w * 0.58 - 0.18, y0, CZ - 1.0), (x + w * 0.42 + 0.18, y1, CZ + 1.0), "gold", rot, 0),
+                            __color=SAYA_GOLD, __emit=0))
+        r = math.radians(a)
+        x, y = x - seg * math.sin(r), y + seg * math.cos(r)
+    return out
+
+
+# Onde a bainha fica no corpo (pixels do modelo do jogador, y para baixo, frente = -z): na cintura esquerda, cabo para a
+# frente e para cima, ponta para trás e para baixo. O Java (SheathLayer) usa exatamente estas contas.
+HIP = (4.9, 9.0, -3.0)
+SHEATH_DIR = (0.0, 0.42, 1.0)          # +Y do modelo (a lâmina) aponta para trás e para baixo
+SHEATH_SCALE = 0.53                     # pixels do jogador por unidade do modelo (o mesmo tamanho da mão)
+BLADE_BASE = 0.4                        # y do modelo na boca da bainha
+
+
+def norm(v):
+    l = math.sqrt(sum(c * c for c in v))
+    return [c / l for c in v]
+
+
+def hip_map(p, slide=0.0):
+    """Ponto do modelo (unidades da katana) -> ponto no corpo; slide desloca ao longo da lâmina (negativo = para fora)."""
+    d = norm(SHEATH_DIR)
+    e = norm([0.0, -d[2], d[1]])                                       # fio para cima (perpendicular à lâmina)
+    nrm = [1.0, 0.0, 0.0]                                              # lado chato da lâmina para fora
+    q = [(p[0] - CX), (p[1] - BLADE_BASE + slide), (p[2] - CZ)]
+    return tuple(HIP[i] + SHEATH_SCALE * (q[0] * e[i] + q[1] * d[i] + q[2] * nrm[i]) for i in range(3))
+
+
+def write_java(katana, saya):
+    """Exporta as caixas para o Java: x0 y0 z0 x1 y1 z1 eixo(-1/0/1/2) ângulo ox oy oz cor brilho."""
+    def rows(els):
+        out = []
+        for e in els:
+            r = e.get("rotation")
+            axis = {"x": 0, "y": 1, "z": 2}[r["axis"]] if r else -1
+            ang, o = (r["angle"], r["origin"]) if r else (0, [0, 0, 0])
+            c = e.get("__color") or UV[e["__part"]][1]
+            emit = e.get("__emit", 1)
+            vals = list(e["from"]) + list(e["to"]) + [axis, ang] + list(o) + [(c[0] << 16) | (c[1] << 8) | c[2], emit]
+            out.append("            {" + ", ".join(f"{float(v)}F" for v in vals) + "},")
+        return "\n".join(out)
+    d = norm(SHEATH_DIR)
+    java = f"""package com.gabriel.chronobubble.client;
+
+/** Gerado por tools/models/make_light_katana.py: caixas da Katana de Luz e da bainha (n\u00e3o editar \u00e0 m\u00e3o). */
+final class KatanaGeometry {{
+    static final float[] HIP = {{{HIP[0]}F, {HIP[1]}F, {HIP[2]}F}};
+    static final float[] DIR = {{{d[0]}F, {d[1]}F, {d[2]}F}};
+    static final float SCALE = {SHEATH_SCALE}F, CX = {CX}F, CZ = {CZ}F, BASE = {BLADE_BASE}F;
+    static final float[][] KATANA = {{
+{rows(katana)}
+    }};
+    static final float[][] SAYA = {{
+{rows(saya)}
+    }};
+
+    private KatanaGeometry() {{
+    }}
+}}
+"""
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "java", "com", "gabriel", "chronobubble", "client",
+                        "KatanaGeometry.java")
+    with open(path, "w") as f:
+        f.write(java)
+
+
 def box(x0, y0, z0, x1, y1, z1, color, rot=None):
-    e = {"from": [x0, y0, z0], "to": [x1, y1, z1], "__part": "gold", "__color": color}
+    e = {"from": [x0, y0, z0], "to": [x1, y1, z1], "__part": "gold", "__color": color, "__emit": 0}
     if rot:
         e["rotation"] = rot
     return e
@@ -268,20 +377,26 @@ def box(x0, y0, z0, x1, y1, z1, color, rot=None):
 
 def moved(e, fn):
     """Uma cópia do elemento já com os cantos transformados (vira uma 'caixa' de 8 pontos livres)."""
-    return {"__pts": [fn(p) for p in corners(e)], "__part": e["__part"], "__color": e.get("__color")}
+    return {"__pts": [fn(p) for p in corners(e)], "__part": e["__part"], "__color": e.get("__color"), "__emit": e.get("__emit", 1)}
 
 
-def steve_scene(els, sword):
+def steve_scene(els, sword, saya=None, slide=None, arm=-70):
     """Steve padrão (2 blocos = 32 px) segurando a espada: braço direito para a frente, espada inclinada para cima."""
     skin, shirt, pants, hair = (200, 150, 110), (60, 170, 190), (60, 60, 150), (70, 45, 30)
     out = [box(-4, 0, -2, 0, 12, 2, pants), box(0, 0, -2, 4, 12, 2, (50, 50, 130)), box(-4, 12, -2, 4, 24, 2, shirt),
            box(-4, 24, -4, 4, 32, 4, skin), box(-4.1, 30, -4.1, 4.1, 32.2, 4.1, hair),
            box(-8, 12, -2, -4, 24, 2, shirt)]
     shoulder = (6.0, 22.0, 0.0)
-    arm = box(4, 12, -2, 8, 24, 2, shirt, {"origin": list(shoulder), "axis": "x", "angle": -70})
-    out.append(arm)
-    hand = apply(rx(-70), [0, -10.0, 0])
+    out.append(box(4, 12, -2, 8, 24, 2, shirt, {"origin": list(shoulder), "axis": "x", "angle": arm}))
+    hand = apply(rx(arm), [0, -10.0, 0])
     hand = [shoulder[i] + hand[i] for i in range(3)]
+    def to_world(p):                                       # corpo (y para baixo, frente -z) -> cena (y para cima, frente +z)
+        return (-p[0], 24.0 - p[1], -p[2])
+    for e in (saya or []):
+        out.append(moved(e, lambda p: to_world(hip_map(p))))
+    if slide is not None:
+        for e in els:
+            out.append(moved(e, lambda p: to_world(hip_map(p, slide))))
     for e in sword:
         def fn(p, e=e):
             q = [(p[0] - e["__grip"][0]) * e["__s"], (p[1] - e["__grip"][1]) * e["__s"], (p[2] - e["__grip"][2]) * e["__s"]]
@@ -295,7 +410,9 @@ if __name__ == "__main__":
     els = build()
     write_model(els)
     write_texture()
-    print("elementos:", len(els))
+    saya = build_saya()
+    write_java(els, saya)
+    print("elementos:", len(els), "bainha:", len(saya))
     if len(sys.argv) > 1:
         views = [
             render(els, 0, 0, 0, 13, (520, 640), "de lado"),
@@ -324,3 +441,12 @@ if __name__ == "__main__":
         scale.paste(a, (0, 0))
         scale.paste(b, (620, 0))
         scale.save(sys.argv[1].replace(".png", "_steve.png"))
+        # bainha na cintura e a katana sendo guardada
+        frames = [(None, "bainha na cintura (com a katana na mao)"), (-26.0, "guardando: saindo da boca"),
+                  (-12.0, "guardando: entrando"), (0.0, "guardada (e some num brilho)")]
+        sheet2 = Image.new("RGB", (4 * 460, 560), (24, 22, 30))
+        for i, (sl, title) in enumerate(frames):
+            sword = kat if sl is None else []
+            img = render(steve_scene(els, sword, saya, sl, -70 if sl is None else -10), 125, -14, 0, 10, (460, 560), title, (0, 18, 2))
+            sheet2.paste(img, (i * 460, 0))
+        sheet2.save(sys.argv[1].replace(".png", "_bainha.png"))
