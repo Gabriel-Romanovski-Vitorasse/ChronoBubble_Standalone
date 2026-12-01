@@ -99,7 +99,8 @@ public final class Config {
             STAR_SHOT_RANGE, FALLING_MANA, FALLING_RANGE, FALLING_DAMAGE, FALLING_RADIUS, CONJUNCTION_MANA, CONJUNCTION_RANGE;
     public static final ModConfigSpec.IntValue STAR_COOLDOWN, STAR_SECONDS, STAR_MAX, STAR_SHOT_TICKS, FALLING_COOLDOWN, CONJUNCTION_COOLDOWN;
     public static final ModConfigSpec.DoubleValue QUARTILE_RANGE, HASTA_MANA, HASTA_DAMAGE, HASTA_RANGE, HASTA_SPLIT_DAMAGE, HASTA_MAJOR_MANA,
-            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP;
+            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP, GARDEN_MANA, GARDEN_RADIUS, CONSTELLATION_MANA;
+    public static final ModConfigSpec.IntValue GARDEN_SECONDS, GARDEN_COOLDOWN, CONSTELLATION_COOLDOWN;
     public static final ModConfigSpec.IntValue HASTA_COOLDOWN, HASTA_MAJOR_COOLDOWN, WHIP_COOLDOWN, LASSO_SECONDS, SCUTUM_SECONDS, SCUTUM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
@@ -290,6 +291,8 @@ public final class Config {
         STAR_DAMAGE = s.comment("Estrela: dano de cada feixe (vezes o Brilho Estelar)").defineInRange("star_damage", 3.0, 0.0, 1000.0);
         STAR_SHOT_RANGE = s.comment("Estrela: at\u00e9 que dist\u00e2ncia ela atira nos inimigos (blocos)").defineInRange("star_shot_range", 10.0, 1.0, 64.0);
         STAR_SHOT_TICKS = s.comment("Estrela: intervalo entre os feixes de cada estrela (ticks)").defineInRange("star_shot_ticks", 20, 1, 1200);
+        CONSTELLATION_MANA = s.comment("Constela\u00e7\u00e3o (Shift 1): mana das 4 estrelas em volta do mago").defineInRange("constellation_mana", 24.0, 0.0, 100000.0);
+        CONSTELLATION_COOLDOWN = s.comment("Constela\u00e7\u00e3o (Shift 1): recarga (ticks)").defineInRange("constellation_cooldown_ticks", 60, 0, 72000);
         FALLING_MANA = s.comment("Estrela Cadente (Alt): mana").defineInRange("falling_mana", 30.0, 0.0, 100000.0);
         FALLING_COOLDOWN = s.comment("Estrela Cadente (Alt): recarga (ticks)").defineInRange("falling_cooldown_ticks", 200, 0, 72000);
         FALLING_RANGE = s.comment("Estrela Cadente (Alt): alcance da mira (blocos)").defineInRange("falling_range", 32.0, 1.0, 128.0);
@@ -315,6 +318,10 @@ public final class Config {
         SCUTUM_HP = s.comment("Quartil Escudo: quanto dano a barreira aguenta (vezes o Brilho Estelar)").defineInRange("shield_hp", 50.0, 1.0, 100000.0);
         SCUTUM_SECONDS = s.comment("Quartil Escudo: quanto tempo a barreira dura (s)").defineInRange("shield_seconds", 12, 1, 600);
         SCUTUM_COOLDOWN = s.comment("Quartil Escudo: recarga (ticks)").defineInRange("shield_cooldown_ticks", 300, 0, 72000);
+        GARDEN_MANA = s.comment("Jardim Estelar (Alt 5): mana").defineInRange("garden_mana", 60.0, 0.0, 100000.0);
+        GARDEN_RADIUS = s.comment("Jardim Estelar (Alt 5): raio da c\u00fapula (blocos; vezes o Brilho Estelar, no m\u00ednimo 0,8x)").defineInRange("garden_radius", 10.0, 1.0, 64.0);
+        GARDEN_SECONDS = s.comment("Jardim Estelar (Alt 5): quanto tempo dura (s)").defineInRange("garden_seconds", 15, 1, 600);
+        GARDEN_COOLDOWN = s.comment("Jardim Estelar (Alt 5): recarga (ticks)").defineInRange("garden_cooldown_ticks", 1200, 0, 72000);
         CONJUNCTION_RANGE = s.comment("Conjun\u00e7\u00e3o: dist\u00e2ncia m\u00e1xima at\u00e9 a estrela (blocos)").defineInRange("conjunction_range", 64.0, 1.0, 512.0);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");

@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Estrela",
   "spell.chrono_bubble.star.desc": "Espalhe estrelas no ar: cada uma atira feixes de luz estelar nos inimigos perto.",
   "spell.chrono_bubble.star.normal_n": "Uma estrela aparece no ponto da mira (até %s blocos) e fica parada no ar por %s s (vezes o Brilho Estelar). Dá para ter até %s ao mesmo tempo: a mais antiga se apaga. Cada estrela atira sozinha em monstros (e em quem estiver te atacando) a até %s blocos: %s de dano por feixe (vezes o Brilho Estelar), um a cada %s s. Os Quartis e a Conjunção usam as estrelas. Custo: %s de mana.",
-  "spell.chrono_bubble.star.shift_n": "A estrela aparece logo acima de você: uma marca para voltar depois com a Conjunção. Custo: %s de mana.",
+  "spell.chrono_bubble.star.shift_n": "Constelação: 4 estrelas aparecem num quadrado em volta de você, na altura da cabeça — já prontas para um Quartil, e marcas para voltar com a Conjunção. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star.alt_n": "Estrela Cadente: uma estrela cai do céu no ponto da mira e explode: %s de dano (vezes o Brilho Estelar) num raio de %s blocos, jogando os inimigos para longe. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartil Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Quatro estrelas juntam a luz numa lança.",
@@ -350,5 +350,12 @@
   "spell.chrono_bubble.star_flagellum.alt_n": "Laço: o chicote prende o alvo da mira (até %s blocos) por %s s; ele não anda nem pula, com um anel de estrelas em volta.",
   "spell.chrono_bubble.star_scutum.normal_n": "Uma barreira de luz em pé na sua frente (4 de largura, 3 de altura): projéteis de fora somem, monstros não passam e golpes e magias que a atravessariam batem nela (aguenta %s de dano, vezes o Brilho Estelar). Dura %s s. Você atravessa. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star_scutum.shift_n": "Uma caixa de barreiras em volta do aliado na mira (ou de você, se não mirar em ninguém).",
-  "spell.chrono_bubble.star_scutum.alt_n": "Escudo espelhado: em vez de sumir, os projéteis voltam para quem atirou."
+  "spell.chrono_bubble.star_scutum.alt_n": "Escudo espelhado: em vez de sumir, os projéteis voltam para quem atirou.",
+  "msg.chrono_bubble.star_garden": "Jardim Estelar por %s s.",
+  "spell.chrono_bubble.conjunction.alt_n": "Jardim Estelar: uma cúpula de estrelas gira em volta de você (raio %s, vezes o Brilho Estelar) por %s s. Lá dentro, você e os aliados ficam com Força e Velocidade; os inimigos, com Fraqueza e Lentidão; e as suas estrelas atiram o dobro. Custo: %s de mana. Recarga: %s s.",
+  "item.chrono_bubble.wizard_king_star.star": "Estrela: o Brilho Estelar nunca fica abaixo de 1,0x",
+  "item.chrono_bubble.wizard_king_robe.star": "Estrela: as estrelas duram o dobro",
+  "item.chrono_bubble.wizard_king_leggings.star": "Estrela: +2 estrelas no limite",
+  "item.chrono_bubble.wizard_king_boots.star": "Estrela: a Conjunção alcança 50%% mais longe",
+  "item.chrono_bubble.wizard_king.set_star": "  Estrela: os Quartis gastam só 3 estrelas"
 }

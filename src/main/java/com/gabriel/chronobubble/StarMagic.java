@@ -45,7 +45,7 @@ public final class StarMagic {
     public static final int[] COLORS = { 0xFFE873, 0x7AF2FF, 0xFF8FD6, 0xB98CFF };
     /** Tipos de efeito no cliente ({@link Payloads.StarFx}). */
     public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4, FX_LANCE = 5, FX_LINK = 6, FX_WHIP = 7,
-            FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10;
+            FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10, FX_FREEZE = 11, FX_GARDEN = 12, FX_GARDEN_OFF = 13;
 
     private static final class Star {
         final int id;
@@ -53,9 +53,11 @@ public final class StarMagic {
         final int ownerEntity;
         final ResourceKey<Level> dim;
         final Vec3 at;
-        final long until;
+        long until;
         final int color;
         long nextShot;
+        /** Parada dentro da Zona do Tempo de outro jogador: n\u00e3o atira e n\u00e3o se apaga. */
+        boolean frozen;
 
         Star(int id, UUID owner, int ownerEntity, ResourceKey<Level> dim, Vec3 at, long until, int color, long nextShot) {
             this.id = id;
@@ -101,6 +103,11 @@ public final class StarMagic {
 
     /** Multiplicador do Brilho Estelar onde o jogador está (vale no servidor e no cliente, para o HUD). */
     public static float brilliance(Player p) {
+        float b = rawBrilliance(p);
+        return TimeMagic.star(p) ? Math.max(1.0F, b) : b;                     // Estrela do Rei Mago: nunca abaixo de 1,0x
+    }
+
+    private static float rawBrilliance(Player p) {
         Level level = p.level();
         if (level.dimension() == Level.END) return Config.f(Config.BRILLIANCE_NIGHT);           // o céu do End é só estrelas
         if (!level.dimensionType().hasSkyLight()) return Config.f(Config.BRILLIANCE_HIDDEN);    // Nether
@@ -114,7 +121,8 @@ public final class StarMagic {
         switch (spell) {
             case STAR -> {
                 if (mode == Payloads.ALT) fallingStar(p);
-                else placeStar(p, mode == Payloads.SHIFT);
+                else if (mode == Payloads.SHIFT) constellation(p);
+                else placeStar(p);
             }
             case HASTA -> {
                 if (mode == Payloads.SHIFT) hastaSplit(p);
@@ -129,7 +137,7 @@ public final class StarMagic {
                 else shield(p, mode == Payloads.ALT);
             }
             case CONJUNCTION -> {
-                if (mode == Payloads.ALT) bar(p, ChatFormatting.GRAY, "star_soon");
+                if (mode == Payloads.ALT) garden(p);
                 else conjunction(p, mode == Payloads.SHIFT);
             }
             default -> bar(p, ChatFormatting.GRAY, "star_soon");
@@ -192,32 +200,52 @@ public final class StarMagic {
 
     /** Quantas estrelas o jogador pode ter ao mesmo tempo. */
     static int maxStars(ServerPlayer p) {
-        return Config.STAR_MAX.get();
+        return Config.STAR_MAX.get() + (TimeMagic.leggings(p) ? 2 : 0);       // Vestes: +2 estrelas
     }
 
     // ---------- Estrela (slot 1) ----------
 
-    /** Tecla: uma estrela no ponto da mira. Shift: uma estrela logo acima de você (marca para voltar com a Conjunção). */
-    private static void placeStar(ServerPlayer p, boolean here) {
+    /** Tecla: uma estrela no ponto da mira. */
+    private static void placeStar(ServerPlayer p) {
         if (!pay(p, STAR, Config.STAR_MANA.get(), Config.STAR_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 at = here ? p.position().add(0, p.getBbHeight() + 0.8D, 0) : aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
-        // passou do limite: a estrela mais antiga se apaga
+        Vec3 at = aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
+        spawnStar(p, at);
+        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
+        sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+    }
+
+    /** Shift: Constela\u00e7\u00e3o — 4 estrelas aparecem num quadrado em volta de voc\u00ea (prontas para um Quartil). */
+    private static void constellation(ServerPlayer p) {
+        if (!pay(p, STAR + 30, STAR, Config.CONSTELLATION_MANA.get(), Config.CONSTELLATION_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        double r = 2.0D, y = p.getBbHeight() + 0.3D;
+        double yaw = Math.toRadians(p.getYRot());
+        for (int i = 0; i < 4; i++) {                                         // cantos do quadrado, virado para onde voc\u00ea olha
+            double a = yaw + Math.PI / 4 + i * Math.PI / 2;
+            spawnStar(p, p.position().add(-Math.sin(a) * r, y, Math.cos(a) * r));
+        }
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + y, p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
+        sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+    }
+
+    /** Cria uma estrela em {@code at} (passou do limite: a mais antiga se apaga). */
+    private static void spawnStar(ServerPlayer p, Vec3 at) {
+        ServerLevel level = (ServerLevel) p.level();
         List<Star> mine = starsOf(p);
         while (mine.size() >= maxStars(p)) {
             Star old = mine.remove(0);
             remove(level, old, false);
         }
-        float glow = brilliance(p);
         long now = level.getGameTime();
-        long life = Math.round(Config.STAR_SECONDS.get() * 20.0D * glow);
+        long life = Math.round(Config.STAR_SECONDS.get() * 20.0D * brilliance(p) * (TimeMagic.robe(p) ? 2.0D : 1.0D));   // Manto: o dobro
         int color = COLORS[nextColor++ % COLORS.length];
         Star s = new Star(nextId++, p.getUUID(), p.getId(), level.dimension(), at, now + life, color, now + 10);
         STARS.add(s);
         fx(level, new Payloads.StarFx(FX_ADD, s.id, p.getId(), at, at, color, (int) life));
-        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
-        sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", glow));
     }
 
     /** Alt: Estrela Cadente — uma estrela cai do céu no ponto da mira e explode. */
@@ -258,7 +286,7 @@ public final class StarMagic {
 
     /** Quantas estrelas um Quartil gasta (conjunto do Rei Mago: uma a menos — etapa 3). */
     static int quartileCost(ServerPlayer p) {
-        return 4;
+        return TimeMagic.fullSet(p) ? 3 : 4;                                  // conjunto do Rei Mago: uma a menos
     }
 
     /**
@@ -641,7 +669,7 @@ public final class StarMagic {
             return;
         }
         Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
-        double range = Config.CONJUNCTION_RANGE.get();
+        double range = Config.CONJUNCTION_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);   // Botas: +50%
         Star target = null;
         double best = farthest ? -1 : Math.cos(Math.toRadians(14.0D));
         for (Star s : mine) {
@@ -731,6 +759,7 @@ public final class StarMagic {
             }
         }
         if (!SHIELDS.isEmpty()) shieldTick(server);
+        if (!GARDENS.isEmpty()) gardenTick(server);
         if (!BOUND.isEmpty()) lassoTick(server);
         if (STARS.isEmpty()) return;
         for (Iterator<Star> it = STARS.iterator(); it.hasNext(); ) {
@@ -747,6 +776,19 @@ public final class StarMagic {
                 it.remove();
                 fx(level, new Payloads.StarFx(FX_REMOVE, s.id, s.ownerEntity, s.at, s.at, s.color, 1));
                 continue;
+            }
+            // dentro da Zona do Tempo de outro jogador a estrela fica parada: n\u00e3o atira e n\u00e3o se apaga
+            if (ChronoZone.insideOtherZone(level, s.at, s.owner)) {
+                s.until++;
+                if (!s.frozen) {
+                    s.frozen = true;
+                    fx(level, new Payloads.StarFx(FX_FREEZE, s.id, s.ownerEntity, s.at, s.at, 1, (int) (s.until - now)));
+                }
+                continue;
+            }
+            if (s.frozen) {
+                s.frozen = false;
+                fx(level, new Payloads.StarFx(FX_FREEZE, s.id, s.ownerEntity, s.at, s.at, 0, (int) (s.until - now)));
             }
             if (now >= s.nextShot && owner.level() == level) shoot(level, owner, s, now);
         }
@@ -770,8 +812,15 @@ public final class StarMagic {
             s.nextShot = now + 5;                                              // ninguém: olha de novo logo
             return;
         }
-        s.nextShot = now + Config.STAR_SHOT_TICKS.get();
+        int every = Config.STAR_SHOT_TICKS.get();
+        s.nextShot = now + (inGarden(owner, s.at) ? Math.max(1, every / 2) : every);   // no Jardim Estelar: o dobro de feixes
         Vec3 to = best.position().add(0, best.getBbHeight() * 0.5D, 0);
+        Vec3 zone = ChronoZone.clipLight(level, s.at, to, owner);                // a Zona do Tempo de outro segura o feixe
+        if (zone != null) {
+            ChronoZone.frozenLight(level, zone, to.subtract(s.at));
+            fx(level, new Payloads.StarFx(FX_BEAM, s.id, s.ownerEntity, s.at, zone, s.color, 6));
+            return;
+        }
         best.hurtServer(level, owner.damageSources().indirectMagic(owner, owner), Config.f(Config.STAR_DAMAGE) * brilliance(owner));
         fx(level, new Payloads.StarFx(FX_BEAM, s.id, s.ownerEntity, s.at, to, s.color, 6));
         level.sendParticles(ParticleTypes.END_ROD, to.x, to.y, to.z, 4, 0.15D, 0.15D, 0.15D, 0.03D);
@@ -783,10 +832,78 @@ public final class StarMagic {
         fx(level, new Payloads.StarFx(FX_REMOVE, s.id, s.ownerEntity, s.at, s.at, s.color, burst ? 1 : 0));
     }
 
+    // ---------- Jardim Estelar (Alt 5) ----------
+
+    /** C\u00fapula de estrelas girando: dono, onde, raio e at\u00e9 quando. */
+    private record Garden(int id, UUID owner, ResourceKey<Level> dim, Vec3 center, double radius, long until) {
+    }
+
+    private static final List<Garden> GARDENS = new ArrayList<>();
+
+    private static boolean inGarden(ServerPlayer owner, Vec3 at) {
+        for (Garden g : GARDENS) {
+            if (g.owner().equals(owner.getUUID()) && g.dim() == owner.level().dimension() && g.center().distanceToSqr(at) <= g.radius() * g.radius()) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Alt: Jardim Estelar — uma c\u00fapula de estrelas gira em volta de voc\u00ea. L\u00e1 dentro os aliados ficam mais fortes e
+     * r\u00e1pidos, os inimigos mais fracos e lentos, e as suas estrelas atiram o dobro. (A vers\u00e3o de uni\u00e3o, que tamb\u00e9m para
+     * a magia do Tempo, vem com o segundo grim\u00f3rio.)
+     */
+    private static void garden(ServerPlayer p) {
+        if (!pay(p, CONJUNCTION + 20, CONJUNCTION, Config.GARDEN_MANA.get(), Config.GARDEN_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        double r = Config.GARDEN_RADIUS.get() * Math.max(0.8F, brilliance(p));
+        long ticks = Config.GARDEN_SECONDS.get() * 20L;
+        GARDENS.removeIf(g -> {                                              // um jardim por mago
+            if (!g.owner().equals(p.getUUID())) return false;
+            fx(level, new Payloads.StarFx(FX_GARDEN_OFF, g.id(), p.getId(), g.center(), g.center(), 0, 0));
+            return true;
+        });
+        Garden g = new Garden(nextId++, p.getUUID(), level.dimension(), p.position(), r, level.getGameTime() + ticks);
+        GARDENS.add(g);
+        fx(level, new Payloads.StarFx(FX_GARDEN, g.id(), (int) Math.round(r * 100), g.center(), g.center(), 0, (int) ticks));
+        sound(level, g.center(), SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
+        sound(level, g.center(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.6F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_garden", Config.GARDEN_SECONDS.get());
+    }
+
+    private static void gardenTick(MinecraftServer server) {
+        for (Iterator<Garden> it = GARDENS.iterator(); it.hasNext(); ) {
+            Garden g = it.next();
+            ServerLevel level = server.getLevel(g.dim());
+            ServerPlayer owner = server.getPlayerList().getPlayer(g.owner());
+            if (level == null || owner == null || level.getGameTime() >= g.until()) {
+                it.remove();
+                if (level != null) fx(level, new Payloads.StarFx(FX_GARDEN_OFF, g.id(), 0, g.center(), g.center(), 0, 0));
+                continue;
+            }
+            if (level.getGameTime() % 20 != 0) continue;
+            double r = g.radius();
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g.center(), g.center()).inflate(r),
+                    e -> e.isAlive() && e.distanceToSqr(g.center()) <= r * r)) {
+                if (e == owner || ally(owner, e)) {
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 40, 0, true, true), owner);
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 40, 0, true, true), owner);
+                } else if (canHurt(owner, e)) {
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 40, 0, true, true), owner);
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 0, true, true), owner);
+                }
+            }
+        }
+    }
+
     /** Quem entra no mundo ou troca de dimensão recebe as estrelas que já existem ali. */
     private static void sendAll(ServerPlayer viewer) {
         PacketDistributor.sendToPlayer(viewer, new Payloads.StarFx(FX_CLEAR, 0, 0, Vec3.ZERO, Vec3.ZERO, 0, 0));
         long now = viewer.level().getGameTime();
+        for (Garden g : GARDENS) {
+            if (g.dim() != viewer.level().dimension()) continue;
+            PacketDistributor.sendToPlayer(viewer, new Payloads.StarFx(FX_GARDEN, g.id(), (int) Math.round(g.radius() * 100), g.center(), g.center(), 0,
+                    (int) Math.max(1, g.until() - now)));
+        }
         for (Star s : STARS) {
             if (s.dim != viewer.level().dimension()) continue;
             PacketDistributor.sendToPlayer(viewer, new Payloads.StarFx(FX_ADD, s.id, s.ownerEntity, s.at, s.at, s.color, (int) Math.max(1, s.until - now)));
@@ -799,6 +916,7 @@ public final class StarMagic {
 
     static void clear() {
         STARS.clear();
+        GARDENS.clear();
         SHIELDS.clear();
         BOUND.clear();
         FALLS.clear();

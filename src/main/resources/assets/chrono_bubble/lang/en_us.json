@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Star",
   "spell.chrono_bubble.star.desc": "Scatter stars in the air: each one fires starlight beams at nearby enemies.",
   "spell.chrono_bubble.star.normal_n": "A star appears at the aimed spot (up to %s blocks) and floats there for %s s (times Starlight). You can have up to %s at once: the oldest fades. Each star fires on its own at monsters (and whoever is attacking you) up to %s blocks away: %s damage per beam (times Starlight), one every %s s. The Quartiles and Conjunction use the stars. Cost: %s mana.",
-  "spell.chrono_bubble.star.shift_n": "The star appears right above you: a mark to come back to later with Conjunction. Cost: %s mana.",
+  "spell.chrono_bubble.star.shift_n": "Constellation: 4 stars appear in a square around you, at head height — ready for a Quartile, and marks to come back to with Conjunction. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star.alt_n": "Falling Star: a star falls from the sky on the aimed spot and explodes: %s damage (times Starlight) within %s blocks, knocking enemies away. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartile Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Four stars gather their light into a spear.",
@@ -350,5 +350,12 @@
   "spell.chrono_bubble.star_flagellum.alt_n": "Lasso: the whip binds the aimed target (up to %s blocks) for %s s; it can't walk or jump, with a ring of stars around it.",
   "spell.chrono_bubble.star_scutum.normal_n": "A standing barrier of light in front of you (4 wide, 3 tall): projectiles from outside vanish, monsters can't pass, and hits and spells that would go through it strike it instead (it takes %s damage, times Starlight). Lasts %s s. You can walk through. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star_scutum.shift_n": "A box of barriers around the ally you aim at (or around you, if you aim at no one).",
-  "spell.chrono_bubble.star_scutum.alt_n": "Mirrored shield: instead of vanishing, projectiles fly back at whoever shot them."
+  "spell.chrono_bubble.star_scutum.alt_n": "Mirrored shield: instead of vanishing, projectiles fly back at whoever shot them.",
+  "msg.chrono_bubble.star_garden": "Star Garden for %s s.",
+  "spell.chrono_bubble.conjunction.alt_n": "Star Garden: a dome of stars spins around you (radius %s, times Starlight) for %s s. Inside it, you and your allies get Strength and Speed; enemies get Weakness and Slowness; and your stars fire twice as often. Cost: %s mana. Cooldown: %s s.",
+  "item.chrono_bubble.wizard_king_star.star": "Star: Starlight never drops below 1.0x",
+  "item.chrono_bubble.wizard_king_robe.star": "Star: stars last twice as long",
+  "item.chrono_bubble.wizard_king_leggings.star": "Star: +2 to the star limit",
+  "item.chrono_bubble.wizard_king_boots.star": "Star: Conjunction reaches 50%% farther",
+  "item.chrono_bubble.wizard_king.set_star": "  Star: Quartiles spend only 3 stars"
 }

@@ -162,14 +162,14 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 
 A quinta magia (só usa mana). O mago espalha **estrelas** coloridas paradas no ar — aglomerados pontiagudos de luz
 amarela, ciano, rosa e roxa — que atiram sozinhas nos inimigos; os feitiços de constelação gastam as estrelas.
-Em construção por etapas (etapas 1 e 2 prontas: Estrela, Quartis e Conjunção).
+Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo, vem com o segundo grimório.
 
 - **Brilho Estelar:** à noite a céu aberto (e no End) vale 1,5x, de dia a céu aberto 1,0x e sem céu (cavernas,
   Nether) 0,6x. Multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana.
 - **Estrela (slot 1):** uma estrela no ponto da mira (até 24 blocos), por 30 s (vezes o Brilho Estelar), até 8 ao mesmo
   tempo (a mais antiga se apaga). Cada uma atira um feixe por segundo em monstros (e em quem estiver te atacando) a até
-  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** a estrela aparece logo acima de você (marca para
-  voltar depois). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
+  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** **Constelação** — 4 estrelas num quadrado em volta
+  de você, na altura da cabeça, já prontas para um Quartil (24 de mana, recarga de 3 s). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
   recarga de 10 s).
 - **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (as mais perto, a até 32 blocos); elas se apagam e a luz
   corre por fios até virar o feitiço.
@@ -186,7 +186,11 @@ Em construção por etapas (etapas 1 e 2 prontas: Estrela, Quartis e Conjunção
     projéteis voltam para quem atirou.
   - Os danos e a barreira são multiplicados pelo Brilho Estelar.
 - **Conjunção (slot 5):** teleporta para o chão embaixo da estrela para onde você olha (até 64 blocos; 10 de mana,
-  recarga de 2 s); tira você do Chrono Stasis. **Shift:** para a estrela mais longe. **Alt:** Jardim Estelar (etapa 3).
+  recarga de 2 s); tira você do Chrono Stasis. **Shift:** para a estrela mais longe. **Alt:** **Jardim Estelar** — uma
+  cúpula de estrelas gira em volta de você (raio 10, vezes o Brilho Estelar) por 15 s: você e os aliados ficam com Força
+  e Velocidade, os inimigos com Fraqueza e Lentidão e as suas estrelas atiram o dobro (60 de mana, recarga de 60 s).
+- **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
+  ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
 ## Swallowtail e Ressurreição do Tempo
 
@@ -214,16 +218,16 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
 branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação |
-|---|---|---|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela |
+|---|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe |
 
 **Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
 metade da mana; Luz — a Forma de Luz gasta metade da mana; Transmutação — um bloco igual ao lado do
-escolhido também vira golem. A descrição de cada peça lista o bônus de cada magia.
+escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no
