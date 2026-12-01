@@ -337,6 +337,7 @@ public final class LightMagic {
     /** Desliga a forma; com {@code burst} (desligou pela tecla ou a mana acabou) vem a Explosão Solar. */
     private static void formOff(ServerPlayer p, boolean burst) {
         Form f = FORMS.remove(p.getUUID());
+        glideCheck(p, false);
         if (f == null) return;
         formAura(p, false);
         int cooldown = Math.round(Config.FORM_COOLDOWN.get() * (TimeMagic.leggings(p) ? 0.8F : 1.0F));   // Vestes: 20% mais curta
@@ -427,6 +428,7 @@ public final class LightMagic {
                 }
                 TimeMagic.spendCharge(p, cost, 0);
             }
+            glideCheck(p, true);
             // voo de luz: o cliente sobe e plana; aqui só não deixa cair nem ser chutado por "voar"
             p.fallDistance = 0;
             p.connection.resetFlyingTicks();
@@ -452,6 +454,31 @@ public final class LightMagic {
         if (!(target instanceof ServerPlayer t)) return;
         if (FORMS.containsKey(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_LIGHT_FORM, true));
         if (SCABBARD.contains(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_SCABBARD, true));
+    }
+
+    // ---------- planar (Shift no ar na Forma de Luz) ----------
+
+    private static final net.minecraft.resources.Identifier GLIDE_ID = ChronoBubble.id("light_glide");
+
+    /** O cliente apertou Shift no ar: libera o voo de elytra (sem elytra) enquanto estiver planando na forma. */
+    static void startGlide(ServerPlayer p) {
+        if (!formOn(p) || p.onGround() || p.isPassenger() || p.isFallFlying() || p.isInWater()) return;
+        var inst = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.GLIDING_FLIGHT);
+        if (inst == null) return;
+        if (!inst.hasModifier(GLIDE_ID)) {
+            inst.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(GLIDE_ID, 1.0D,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        }
+        p.startFallFlying();
+        sound(p, SoundEvents.ELYTRA_FLYING, 0.25F, 1.6F);
+    }
+
+    /** Pousou, saiu da forma ou parou de planar: tira o voo de elytra. */
+    private static void glideCheck(ServerPlayer p, boolean keep) {
+        var inst = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.GLIDING_FLIGHT);
+        if (inst == null || !inst.hasModifier(GLIDE_ID)) return;
+        if (keep && (p.isFallFlying() || !p.onGround())) return;
+        inst.removeModifier(GLIDE_ID);
     }
 
     // ---------- bainha da Katana de Luz ----------

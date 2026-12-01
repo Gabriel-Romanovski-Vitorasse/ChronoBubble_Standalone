@@ -132,7 +132,8 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
 - **Forma de Luz (slot 5):** a tecla liga e desliga a forma (10 de mana para ligar e 3 por segundo ligada). Aparecem
   **asas e uma auréola de luz** em 3D (todos veem) e os inimigos num raio de 16 passam a brilhar. Enquanto ligada:
-  - **Voo de luz:** segure Pular no ar para subir e Shift no ar para planar; sem dano de queda;
+  - **Voo de luz:** segure Pular no ar para subir; Shift no ar abre as asas e você plana como de elytra, sem
+    precisar de uma (segure Pular planando para um impulso de luz para onde olha); sem dano de queda;
   - **Luz própria:** ilumina em volta, a Radiância não fica abaixo de 1,0x e Cegueira e Escuridão não pegam;
   - **Fulgor:** cada magia de luz lançada dá 1 de Fulgor (máximo 5): +6% de dano de luz e recargas 4% menores por
     Fulgor. Com 5, o **Ápice**: a lança segurada (tecla 1) já sai carregada no máximo;

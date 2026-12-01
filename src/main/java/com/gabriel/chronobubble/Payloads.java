@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "13";
+    public static final String VERSION = "14";
 
     private Payloads() {
     }
@@ -146,6 +146,17 @@ public final class Payloads {
 
     /** Servidor -> cliente: um raio desenhado de {@code from} at\u00e9 {@code to} (Descarga, cadeia, rastro do dash). */
     /** Cliente -> servidor: a tecla de uma magia foi solta (magias de "segurar e soltar", como a lan\u00e7a de luz). */
+    /** Shift no ar na Forma de Luz: come\u00e7a a planar como de elytra (cliente -> servidor). */
+    public record LightGlide(boolean on) implements CustomPacketPayload {
+        public static final Type<LightGlide> TYPE = new Type<>(ChronoBubble.id("light_glide"));
+        public static final StreamCodec<ByteBuf, LightGlide> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, LightGlide::on, LightGlide::new);
+
+        @Override
+        public Type<LightGlide> type() {
+            return TYPE;
+        }
+    }
+
     public record KeyUp(int spell) implements CustomPacketPayload {
         public static final Type<KeyUp> TYPE = new Type<>(ChronoBubble.id("key_up"));
         public static final StreamCodec<ByteBuf, KeyUp> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, KeyUp::spell, KeyUp::new);
@@ -205,6 +216,9 @@ public final class Payloads {
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
+        }));
+        r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
         }));
         r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());
