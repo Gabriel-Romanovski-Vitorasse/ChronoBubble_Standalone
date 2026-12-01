@@ -95,6 +95,9 @@ public final class Config {
             PURIFY_COOLDOWN, FLASH_SECONDS, PILLAR_COOLDOWN, FORM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue FORM_START_MANA, FORM_MANA, FULGOR_DAMAGE, FULGOR_COOLDOWN, SOLAR_RADIUS, SOLAR_DAMAGE,
             SOLAR_DAMAGE_PER_FULGOR, SOLAR_HEAL, SOLAR_HEAL_PER_FULGOR;
+    public static final ModConfigSpec.DoubleValue BRILLIANCE_NIGHT, BRILLIANCE_DAY, BRILLIANCE_HIDDEN, STAR_MANA, STAR_RANGE, STAR_DAMAGE,
+            STAR_SHOT_RANGE, FALLING_MANA, FALLING_RANGE, FALLING_DAMAGE, FALLING_RADIUS, CONJUNCTION_MANA, CONJUNCTION_RANGE;
+    public static final ModConfigSpec.IntValue STAR_COOLDOWN, STAR_SECONDS, STAR_MAX, STAR_SHOT_TICKS, FALLING_COOLDOWN, CONJUNCTION_COOLDOWN;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
@@ -270,6 +273,28 @@ public final class Config {
         SOLAR_HEAL = s.comment("Explos\u00e3o Solar: cura base (meios cora\u00e7\u00f5es)").defineInRange("solar_heal", 2.0, 0.0, 1000.0);
         SOLAR_HEAL_PER_FULGOR = s.comment("Explos\u00e3o Solar: cura extra por Fulgor").defineInRange("solar_heal_per_fulgor", 1.0, 0.0, 1000.0);
         PILLAR_COOLDOWN = s.comment("Clar\u00e3o (Alt): recarga (ticks)").defineInRange("pillar_cooldown_ticks", 600, 0, 72000);
+        s.pop();
+        s.comment("Magia da Estrela. Brilho Estelar: \u00e0 noite a c\u00e9u aberto (e no End) as estrelas batem mais forte e duram mais; sem c\u00e9u ficam mais fracas")
+                .push("star");
+        BRILLIANCE_NIGHT = s.comment("Brilho Estelar \u00e0 noite a c\u00e9u aberto e no End").defineInRange("brilliance_night", 1.5, 0.0, 10.0);
+        BRILLIANCE_DAY = s.comment("Brilho Estelar de dia a c\u00e9u aberto").defineInRange("brilliance_day", 1.0, 0.0, 10.0);
+        BRILLIANCE_HIDDEN = s.comment("Brilho Estelar sem c\u00e9u (cavernas, Nether)").defineInRange("brilliance_hidden", 0.6, 0.0, 10.0);
+        STAR_MANA = s.comment("Estrela: mana de cada estrela").defineInRange("star_mana", 8.0, 0.0, 100000.0);
+        STAR_COOLDOWN = s.comment("Estrela: recarga (ticks)").defineInRange("star_cooldown_ticks", 10, 0, 72000);
+        STAR_RANGE = s.comment("Estrela: alcance da mira (blocos)").defineInRange("star_range", 24.0, 1.0, 128.0);
+        STAR_SECONDS = s.comment("Estrela: quanto tempo cada estrela dura (s; vezes o Brilho Estelar)").defineInRange("star_seconds", 30, 1, 3600);
+        STAR_MAX = s.comment("Estrela: quantas estrelas cada mago pode ter ao mesmo tempo").defineInRange("star_max", 8, 1, 64);
+        STAR_DAMAGE = s.comment("Estrela: dano de cada feixe (vezes o Brilho Estelar)").defineInRange("star_damage", 3.0, 0.0, 1000.0);
+        STAR_SHOT_RANGE = s.comment("Estrela: at\u00e9 que dist\u00e2ncia ela atira nos inimigos (blocos)").defineInRange("star_shot_range", 10.0, 1.0, 64.0);
+        STAR_SHOT_TICKS = s.comment("Estrela: intervalo entre os feixes de cada estrela (ticks)").defineInRange("star_shot_ticks", 20, 1, 1200);
+        FALLING_MANA = s.comment("Estrela Cadente (Alt): mana").defineInRange("falling_mana", 30.0, 0.0, 100000.0);
+        FALLING_COOLDOWN = s.comment("Estrela Cadente (Alt): recarga (ticks)").defineInRange("falling_cooldown_ticks", 200, 0, 72000);
+        FALLING_RANGE = s.comment("Estrela Cadente (Alt): alcance da mira (blocos)").defineInRange("falling_range", 32.0, 1.0, 128.0);
+        FALLING_DAMAGE = s.comment("Estrela Cadente (Alt): dano (vezes o Brilho Estelar)").defineInRange("falling_damage", 10.0, 0.0, 1000.0);
+        FALLING_RADIUS = s.comment("Estrela Cadente (Alt): raio da explos\u00e3o (blocos)").defineInRange("falling_radius", 3.0, 0.5, 16.0);
+        CONJUNCTION_MANA = s.comment("Conjun\u00e7\u00e3o: mana do teleporte").defineInRange("conjunction_mana", 10.0, 0.0, 100000.0);
+        CONJUNCTION_COOLDOWN = s.comment("Conjun\u00e7\u00e3o: recarga (ticks)").defineInRange("conjunction_cooldown_ticks", 40, 0, 72000);
+        CONJUNCTION_RANGE = s.comment("Conjun\u00e7\u00e3o: dist\u00e2ncia m\u00e1xima at\u00e9 a estrela (blocos)").defineInRange("conjunction_range", 64.0, 1.0, 512.0);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
         SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);

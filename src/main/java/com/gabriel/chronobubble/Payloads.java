@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "15";
+    public static final String VERSION = "16";
 
     private Payloads() {
     }
@@ -180,6 +180,21 @@ public final class Payloads {
     }
 
     /** Efeito grande da magia da luz (Sino de Luz, aviso e impacto do Pilar). Sino com {@code ticks} 0 = quebrar. */
+    /** Efeito da magia da Estrela no cliente: estrela nova, estrela apagada, feixe, Estrela Cadente ou limpar tudo. */
+    public record StarFx(int kind, int id, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int color, int ticks)
+            implements CustomPacketPayload {
+        public static final Type<StarFx> TYPE = new Type<>(ChronoBubble.id("star_fx"));
+        public static final StreamCodec<ByteBuf, StarFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, StarFx::kind, ByteBufCodecs.VAR_INT, StarFx::id, ByteBufCodecs.VAR_INT, StarFx::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, StarFx::a, net.minecraft.world.phys.Vec3.STREAM_CODEC, StarFx::b,
+                ByteBufCodecs.INT, StarFx::color, ByteBufCodecs.VAR_INT, StarFx::ticks, StarFx::new);
+
+        @Override
+        public Type<StarFx> type() {
+            return TYPE;
+        }
+    }
+
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
         public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
@@ -242,6 +257,7 @@ public final class Payloads {
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
+        r.playToClient(StarFx.TYPE, StarFx.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
@@ -265,6 +281,10 @@ public final class Payloads {
             }
             if (TimeMagic.light(p)) {
                 LightMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
+            if (StarMagic.starMagic(p)) {
+                StarMagic.onCast(p, cast.spell(), cast.mode());
                 return;
             }
             if (!TimeMagic.awakened(p)) {

@@ -151,6 +151,10 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
+            e.register(Payloads.StarFx.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientStarFx.handle(p.kind(), p.id(), p.owner(), p.a(), p.b(), p.color(), p.ticks(), mc.level.getGameTime());
+            });
             e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemLayer.remember(p.entityId(), p.block()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
@@ -212,6 +216,7 @@ public final class ChronoBubbleClient {
             GrimoireRenderer.reset();
             ClientBolts.clear();
             ClientLightFx.clear();
+            ClientStarFx.clear();
             ClientAuras.clear();
             MatterGolemLayer.forgetAll();
             ClientFrogs.clear();
@@ -302,6 +307,7 @@ public final class ChronoBubbleClient {
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientStarFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
     }
 
     /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
@@ -325,6 +331,14 @@ public final class ChronoBubbleClient {
             float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
             g.text(font, Component.translatable("hud.chrono_bubble.radiance", String.format(java.util.Locale.ROOT, "%.1f", r)), x, y + 18, 0xFFFFE9A8, true);
             bar(g, x, y + 28, w, hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A);
+            return;
+        }
+        if (com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {      // Brilho Estelar e estrelas no ar, em lil\u00e1s
+            float b = com.gabriel.chronobubble.StarMagic.brilliance(mc.player);
+            float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
+            g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b),
+                    ClientStarFx.countOf(mc.player.getId()), Config.STAR_MAX.get()), x, y + 18, 0xFFD9C8FF, true);
+            bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
             return;
         }
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano

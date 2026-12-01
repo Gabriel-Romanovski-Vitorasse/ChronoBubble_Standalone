@@ -94,6 +94,10 @@ public class ChronoBubble {
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    /** Grim\u00f3rio da Estrela: estrelas no mundo, constela\u00e7\u00f5es e teleporte (recurso: Brilho Estelar). */
+    public static final DeferredItem<TimeGrimoire> STAR_GRIMOIRE = ITEMS.registerItem("star_grimoire",
+            props -> new TimeGrimoire(props, Magic.STAR), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     /** Conjunto do Rei Mago: estrela, manto, vestes e botas (visual tirado da skin do Rei Mago feita pelo Gabriel). */
     public static final ArmorMaterial WIZARD_KING = new ArmorMaterial(20,
             java.util.Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 5, ArmorType.CHESTPLATE, 6, ArmorType.HELMET, 2, ArmorType.BODY, 5),
@@ -160,12 +164,14 @@ public class ChronoBubble {
         TimeResurrection.register(NeoForge.EVENT_BUS);
         TransmutationMagic.register(NeoForge.EVENT_BUS);
         LightMagic.register(NeoForge.EVENT_BUS);
+        StarMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
                 e.accept(LIGHTNING_GRIMOIRE.get());
                 e.accept(TRANSMUTATION_GRIMOIRE.get());
                 e.accept(LIGHT_GRIMOIRE.get());
+                e.accept(STAR_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }
