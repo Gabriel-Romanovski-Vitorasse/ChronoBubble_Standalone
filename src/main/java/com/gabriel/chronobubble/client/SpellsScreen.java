@@ -377,11 +377,19 @@ public final class SpellsScreen extends Screen {
                 list.add(new Entry(shift, t(k + "shift", pct(Config.STEAL_THROW_FRACTION), n(Config.STEAL_THROW_CAP), n(Config.STEAL_TIME_PER_HP), n(Config.STEAL_THROW_MANA), sec(Config.THROW_COOLDOWN_TICKS))));
                 list.add(new Entry(alt, t(k + "alt", n(Config.ROT_REACH), n(Config.ROT_DAMAGE), n(Config.ROT_SECONDS), n(Config.ROT_TIME), n(Config.ROT_MANA), sec(Config.ROT_COOLDOWN_TICKS))));
             }
-            case Payloads.HOP -> list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
-            case Payloads.ZONE -> list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
+            case Payloads.HOP -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.ACCEL_SECONDS), n(Config.ACCEL_LEVEL), n(Config.ACCEL_MANA), n(Config.ACCEL_TIME), sec(Config.ACCEL_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.DECAY_REACH), n(Config.DECAY_DAMAGE), n(Config.DECAY_SECONDS), n(Config.DECAY_GROW_RADIUS), n(Config.DECAY_MANA), n(Config.DECAY_TIME), sec(Config.DECAY_COOLDOWN_TICKS))));
+            }
+            case Payloads.ZONE -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.REVERSAL_REACH), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.REVERSAL_MANA), n(Config.REVERSAL_TIME), sec(Config.REVERSAL_COOLDOWN_TICKS))));
+            }
             case Payloads.GRIGORA -> {
                 list.add(new Entry(key, t(k + "normal", n(Config.GRIGORA_RADIUS), n(Config.STASIS_SECONDS), n(Config.GRIGORA_MANA), n(Config.GRIGORA_TIME), sec(Config.GRIGORA_COOLDOWN_TICKS))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.SUSTAIN_MANA_PER_SECOND))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.SUSTAIN_MANA_PER_SECOND))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.ANASTASIS_RADIUS), n(Config.ANASTASIS_MEMORY_SECONDS), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.ANASTASIS_MANA), n(Config.ANASTASIS_TIME), sec(Config.ANASTASIS_COOLDOWN_TICKS))));
             }
             default -> {
             }

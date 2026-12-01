@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "17";
+    public static final String VERSION = "18";
 
     private Payloads() {
     }
@@ -91,6 +91,19 @@ public final class Payloads {
 
         @Override
         public Type<Zone> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: a cúpula dourada da Chrono Anastasis (centro, raio e duração em ticks). */
+    public record Anastasis(double x, double y, double z, float radius, int ticks) implements CustomPacketPayload {
+        public static final Type<Anastasis> TYPE = new Type<>(ChronoBubble.id("anastasis"));
+        public static final StreamCodec<ByteBuf, Anastasis> CODEC = StreamCodec.composite(
+                ByteBufCodecs.DOUBLE, Anastasis::x, ByteBufCodecs.DOUBLE, Anastasis::y, ByteBufCodecs.DOUBLE, Anastasis::z,
+                ByteBufCodecs.FLOAT, Anastasis::radius, ByteBufCodecs.VAR_INT, Anastasis::ticks, Anastasis::new);
+
+        @Override
+        public Type<Anastasis> type() {
             return TYPE;
         }
     }
@@ -267,6 +280,7 @@ public final class Payloads {
         r.playToClient(Sustaining.TYPE, Sustaining.CODEC);
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
+        r.playToClient(Anastasis.TYPE, Anastasis.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
@@ -307,8 +321,9 @@ public final class Payloads {
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
                 return;
             }
-            // lan\u00e7ar de novo com Alt um sustentado que j\u00e1 est\u00e1 ativo solta ele
-            if (cast.mode() == ALT && (cast.spell() == STASIS || cast.spell() == GRIGORA) && Sustain.active(p, cast.spell())) {
+            // lan\u00e7ar de novo um sustentado que j\u00e1 est\u00e1 ativo solta ele (Alt no Stasis, Shift no Grigora)
+            if ((cast.spell() == STASIS && cast.mode() == ALT || cast.spell() == GRIGORA && cast.mode() == SHIFT)
+                    && Sustain.active(p, cast.spell())) {
                 Sustain.stop(p, cast.spell());
                 return;
             }
@@ -317,11 +332,15 @@ public final class Payloads {
                 else if (cast.mode() == ALT) ServerEvents.throwOrb(p, true);
                 else ServerEvents.armPunch(p);
             } else if (cast.spell() == HOP) {
-                TimeHop.cast(p);
+                if (cast.mode() == SHIFT) TimeArts.accelerate(p);
+                else if (cast.mode() == ALT) TimeArts.decay(p);
+                else TimeHop.cast(p);
             } else if (cast.spell() == ZONE) {
-                ChronoZone.toggle(p);
+                if (cast.mode() == SHIFT) TimeArts.reversal(p);
+                else ChronoZone.toggle(p);
             } else if (cast.spell() == GRIGORA) {
-                Sustain.grigora(p, cast.mode() == ALT);
+                if (cast.mode() == ALT) TimeArts.anastasis(p);
+                else Sustain.grigora(p, cast.mode() == SHIFT);
             } else if (cast.spell() == STEAL) {
                 if (cast.mode() == SHIFT) TimeSteal.throwOrb(p);
                 else if (cast.mode() == ALT) TimeRot.cast(p);
