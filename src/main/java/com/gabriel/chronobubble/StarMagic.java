@@ -455,7 +455,8 @@ public final class StarMagic {
             bar(p, ChatFormatting.GRAY, "star_need", n, mine.size());
             return null;
         }
-        mine.sort(java.util.Comparator.comparingDouble(s -> s.at.distanceToSqr(p.position())));
+        // primeiro as estrelas colocadas no mundo (das mais perto para as mais longe); s\u00f3 se faltar, as da \u00f3rbita
+        mine.sort(java.util.Comparator.<Star>comparingInt(s -> s.slot >= 0 ? 1 : 0).thenComparingDouble(s -> s.at.distanceToSqr(p.position())));
         List<Star> used = new ArrayList<>(mine.subList(0, n));
         ServerLevel level = (ServerLevel) p.level();
         for (Star s : used) {

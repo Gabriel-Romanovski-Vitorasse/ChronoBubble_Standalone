@@ -173,7 +173,16 @@ final class ClientStarFx {
     /** Quantas estrelas deste jogador estão no ar (para o HUD). */
     static int countOf(int owner) {
         int n = 0;
-        for (Star s : STARS.values()) if (s.owner == owner && s.dyingAt < 0) n++;
+        for (Star s : STARS.values()) if (s.owner == owner && s.dyingAt < 0 && s.slot < 0) n++;
+        return n;
+    }
+
+    /** Quantas estrelas da \u00f3rbita deste jogador est\u00e3o inteiras (-1 se ele n\u00e3o tem \u00f3rbita). */
+    static int orbitOf(int owner) {
+        int n = -1;
+        for (Star s : STARS.values()) {
+            if (s.owner == owner && s.slot >= 0) n = Math.max(n, 0) + (s.dyingAt < 0 ? 1 : 0);
+        }
         return n;
     }
 
@@ -211,10 +220,10 @@ final class ClientStarFx {
                 }
                 alpha = 1.0F - k;
                 scale *= s.burst ? 1.0F + 1.4F * k : 1.0F - k;              // estoura para fora ou some encolhendo
-            } else if (t > s.until + 20) {
+            } else if (s.slot < 0 && t > s.until + 20) {                 // (as da órbita não acabam: until é "para sempre")
                 it.remove();                                               // o servidor não avisou: some sozinha
                 continue;
-            } else if (s.until - t < 60) {
+            } else if (s.slot < 0 && s.until - t < 60) {
                 alpha = 0.55F + 0.45F * (float) Math.abs(Math.cos((s.until - t) * 0.35D));   // pisca no fim
             }
             Vec3 pos = s.at;

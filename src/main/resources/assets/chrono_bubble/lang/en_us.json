@@ -335,7 +335,7 @@
   "spell.chrono_bubble.conjunction.normal_n": "Teleports you to the ground below the star you're looking at (up to %s blocks). If you're frozen by Chrono Stasis, Conjunction pulls you out of stopped time. The star stays in place. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.conjunction.shift_n": "Teleports to your farthest star (good for escaping).",
   "menu.chrono_bubble.quartile": "Quartiles",
-  "menu.chrono_bubble.quartile_text": "Each Quartile spends 4 of your stars (the closest ones, up to %s blocks away): they fade and their light runs along threads into the spear, the whip or the shield. Without enough stars, nothing is spent.",
+  "menu.chrono_bubble.quartile_text": "Each Quartile spends 4 of your stars (up to %s blocks away): first the ones you placed in the world, closest first; only if that's not enough, the orbiting ones. They fade and their light runs along threads into the spear, the whip or the shield. Without enough stars, nothing is spent.",
   "msg.chrono_bubble.star_need": "You need %s stars nearby (you have %s).",
   "msg.chrono_bubble.star_no_target": "No target in sight.",
   "msg.chrono_bubble.star_lasso": "%s is lassoed for %s s.",
@@ -361,5 +361,6 @@
   "msg.chrono_bubble.star_orbit_on": "Orbiting Constellation (%s mana/s). With all 4 stars, double jump to fly.",
   "msg.chrono_bubble.star_orbit_off": "The constellation faded.",
   "msg.chrono_bubble.star_orbit_drained": "Out of mana: the constellation faded.",
-  "msg.chrono_bubble.star_orbit_broken": "Orbit incomplete (%s/4): no flight until the star comes back."
+  "msg.chrono_bubble.star_orbit_broken": "Orbit incomplete (%s/4): no flight until the star comes back.",
+  "hud.chrono_bubble.orbit": "  ✦%s/4"
 }

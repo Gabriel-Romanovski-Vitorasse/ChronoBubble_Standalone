@@ -173,8 +173,8 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
   sozinha em 10 s (também voltam depois de gastas num Quartil). Com as 4 inteiras você **voa como no criativo** (duplo
   pulo). 24 de mana, mais 0,5 por segundo girando e +1 por segundo voando; aperte de novo para desfazer. **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
   recarga de 10 s).
-- **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (as mais perto, a até 32 blocos); elas se apagam e a luz
-  corre por fios até virar o feitiço.
+- **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (a até 32 blocos): primeiro as colocadas no mundo, das
+  mais perto para as mais longe, e só se faltar as da órbita; elas se apagam e a luz corre por fios até virar o feitiço.
   - **Quartil Hasta (slot 2):** a luz converge na sua frente e sai como um feixe-lança para a mira: 14 de dano em tudo
     no caminho, até 40 blocos (25 de mana, recarga de 4 s). **Shift:** cada estrela atira num inimigo diferente perto da
     mira (6 de dano cada). **Alt:** **Hasta Maior** — 8 estrelas, lança mais larga e dano em dobro (50 de mana, recarga

@@ -1,6 +1,15 @@
 # Changelog
 
-## 2.3.4 (não lançado)
+## 2.3.5 (não lançado)
+
+- **Quartis gastam primeiro as estrelas do mundo:** das mais perto para as mais longe; só se faltar usam as da órbita
+  (antes podiam gastar a órbita e derrubar o voo).
+- **HUD da Estrela:** `★` conta só as estrelas colocadas no mundo, com o limite certo (10 com as Vestes do Rei Mago), e
+  `✦x/4` mostra a órbita.
+- **Corrigido:** as estrelas da Constelação em órbita não apareciam (o cliente as apagava no primeiro quadro: a conta
+  do "fim da estrela" estourava para as que duram até quebrar).
+
+## 2.3.4
 
 - **Constelação em órbita (Shift 1):** 4 estrelas giram em volta da cabeça do mago e o seguem até serem quebradas
   (cada uma segura um projétil; volta sozinha em 10 s, também depois de gasta num Quartil). Com as 4 inteiras, **voo

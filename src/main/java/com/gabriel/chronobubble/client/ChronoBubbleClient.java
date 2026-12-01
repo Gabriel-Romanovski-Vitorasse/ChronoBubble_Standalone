@@ -336,8 +336,12 @@ public final class ChronoBubbleClient {
         if (com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {      // Brilho Estelar e estrelas no ar, em lil\u00e1s
             float b = com.gabriel.chronobubble.StarMagic.brilliance(mc.player);
             float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
-            g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b),
-                    ClientStarFx.countOf(mc.player.getId()), Config.STAR_MAX.get()), x, y + 18, 0xFFD9C8FF, true);
+            int max = Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);   // Vestes do Rei Mago: +2
+            int orbit = ClientStarFx.orbitOf(mc.player.getId());
+            Component line = Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b),
+                    ClientStarFx.countOf(mc.player.getId()), max);
+            if (orbit >= 0) line = Component.empty().append(line).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
+            g.text(font, line, x, y + 18, 0xFFD9C8FF, true);
             bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
             return;
         }
