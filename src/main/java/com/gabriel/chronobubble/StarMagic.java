@@ -44,7 +44,8 @@ public final class StarMagic {
     /** Cores das estrelas: amarela, ciano, rosa e roxa (uma por estrela, em rodízio). */
     public static final int[] COLORS = { 0xFFE873, 0x7AF2FF, 0xFF8FD6, 0xB98CFF };
     /** Tipos de efeito no cliente ({@link Payloads.StarFx}). */
-    public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4;
+    public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4, FX_LANCE = 5, FX_LINK = 6, FX_WHIP = 7,
+            FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10;
 
     private static final class Star {
         final int id;
@@ -83,6 +84,7 @@ public final class StarMagic {
     }
 
     static void register(IEventBus bus) {
+        bus.addListener(StarMagic::onIncomingDamage);
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) sendAll(p);
         });
@@ -114,6 +116,18 @@ public final class StarMagic {
                 if (mode == Payloads.ALT) fallingStar(p);
                 else placeStar(p, mode == Payloads.SHIFT);
             }
+            case HASTA -> {
+                if (mode == Payloads.SHIFT) hastaSplit(p);
+                else hasta(p, mode == Payloads.ALT);
+            }
+            case FLAGELLUM -> {
+                if (mode == Payloads.ALT) lasso(p);
+                else whip(p, mode == Payloads.SHIFT);
+            }
+            case SCUTUM -> {
+                if (mode == Payloads.SHIFT) shieldAlly(p);
+                else shield(p, mode == Payloads.ALT);
+            }
             case CONJUNCTION -> {
                 if (mode == Payloads.ALT) bar(p, ChatFormatting.GRAY, "star_soon");
                 else conjunction(p, mode == Payloads.SHIFT);
@@ -138,6 +152,12 @@ public final class StarMagic {
 
     /** Recarga pronta e mana suficiente? Se sim, gasta e começa a recarga. */
     private static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
+        return pay(p, spell, spell, mana, cooldown);
+    }
+
+    /** Igual, mas com a recarga guardada em {@code key} (cada variação tem a sua) e mostrada no slot {@code slot}. */
+    private static boolean pay(ServerPlayer p, int key, int slot, double mana, int cooldown) {
+        int spell = key;
         if (!ready(p, spell)) return false;
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
             bar(p, ChatFormatting.RED, "no_mana");
@@ -145,7 +165,7 @@ public final class StarMagic {
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
         READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
-        Payloads.cooldown(p, spell, cooldown);
+        Payloads.cooldown(p, slot, cooldown);
         return true;
     }
 
@@ -233,6 +253,383 @@ public final class StarMagic {
         sound(level, f.at(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.4F, 0.8F);
         sound(level, f.at(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 0.7F);
     }
+
+    // ---------- Quartis (slots 2 a 4): gastam estrelas ----------
+
+    /** Quantas estrelas um Quartil gasta (conjunto do Rei Mago: uma a menos — etapa 3). */
+    static int quartileCost(ServerPlayer p) {
+        return 4;
+    }
+
+    /**
+     * Pega as {@code n} estrelas do jogador mais perto dele (no alcance dos Quartis) e as apaga, desenhando um fio de luz
+     * de cada uma até {@code to}. Sem estrelas suficientes, avisa e devolve null (nada é gasto).
+     */
+    private static List<Star> takeStars(ServerPlayer p, int n, Vec3 to) {
+        double r = Config.QUARTILE_RANGE.get();
+        List<Star> mine = starsOf(p);
+        mine.removeIf(s -> s.at.distanceToSqr(p.position()) > r * r);
+        if (mine.size() < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, mine.size());
+            return null;
+        }
+        mine.sort(java.util.Comparator.comparingDouble(s -> s.at.distanceToSqr(p.position())));
+        List<Star> used = new ArrayList<>(mine.subList(0, n));
+        ServerLevel level = (ServerLevel) p.level();
+        for (Star s : used) {
+            remove(level, s, true);
+            if (to != null) fx(level, new Payloads.StarFx(FX_LINK, s.id, p.getId(), s.at, to, s.color, 10));
+        }
+        return used;
+    }
+
+    /** O que a mira acerta: a entidade (se houver) ou o bloco, até {@code range}. */
+    private static Vec3 aimTarget(ServerPlayer p, double range) {
+        Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F), end = eye.add(dir.scale(range));
+        HitResult block = p.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, end,
+                p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D), e -> e instanceof LivingEntity && e != p && e.isAlive(), range * range);
+        return hit != null ? hit.getLocation() : end;
+    }
+
+    /** Dano em tudo que estiver no feixe de {@code from} a {@code to} (largura {@code width}). */
+    private static int beamDamage(ServerPlayer p, Vec3 from, Vec3 to, double width, float damage) {
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        if (len < 1.0E-3D) return 0;
+        Vec3 dir = d.scale(1.0D / len);
+        int hits = 0;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1.0D),
+                e -> e != p && e.isAlive() && canHurt(p, e))) {
+            Vec3 c = e.position().add(0, e.getBbHeight() * 0.5D, 0);
+            double along = c.subtract(from).dot(dir);
+            if (along < 0 || along > len) continue;
+            if (c.subtract(from.add(dir.scale(along))).length() > width + e.getBbWidth() * 0.5D) continue;
+            e.hurtServer(level, p.damageSources().indirectMagic(p, p), damage);
+            level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 6, 0.2D, 0.3D, 0.2D, 0.05D);
+            hits++;
+        }
+        return hits;
+    }
+
+    /** Quartil Hasta: 4 estrelas juntam a luz num feixe-lança na mira (Alt: Hasta Maior, 8 estrelas, dano em dobro). */
+    private static void hasta(ServerPlayer p, boolean major) {
+        int n = major ? quartileCost(p) * 2 : quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        if (!pay(p, major ? HASTA + 20 : HASTA, HASTA, major ? Config.HASTA_MAJOR_MANA.get() : Config.HASTA_MANA.get(),
+                major ? Config.HASTA_MAJOR_COOLDOWN.get() : Config.HASTA_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        // a luz das estrelas converge num ponto na frente do mago e sai como uma lança para a mira
+        Vec3 origin = p.getEyePosition().add(p.getViewVector(1.0F).scale(1.6D)).add(0, 0.3D, 0);
+        takeStars(p, n, origin);
+        Vec3 target = aimTarget(p, Config.HASTA_RANGE.get());
+        Vec3 end = origin.add(target.subtract(origin).normalize().scale(Config.HASTA_RANGE.get()));
+        HitResult wall = level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        if (wall.getType() != HitResult.Type.MISS) end = wall.getLocation();
+        float damage = Config.f(Config.HASTA_DAMAGE) * brilliance(p) * (major ? 2.0F : 1.0F);
+        beamDamage(p, origin, end, major ? 1.2D : 0.7D, damage);
+        fx(level, new Payloads.StarFx(FX_LANCE, major ? 1 : 0, p.getId(), origin, end, major ? 0xFFFFFF : COLORS[nextColor % COLORS.length], major ? 16 : 12));
+        level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, major ? 50 : 25, 0.4D, 0.4D, 0.4D, 0.15D);
+        sound(level, origin, SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.8F);
+        sound(level, origin, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.8F, 1.6F);
+        if (major) sound(level, end, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, 0.7F);
+    }
+
+    /** Shift: cada uma das 4 estrelas atira num inimigo diferente perto da mira. */
+    private static void hastaSplit(ServerPlayer p) {
+        int n = quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 aim = aimTarget(p, Config.HASTA_RANGE.get());
+        List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, new AABB(aim, aim).inflate(8.0D),
+                e -> e != p && e.isAlive() && canHurt(p, e) && !(e instanceof Player)));
+        if (targets.isEmpty()) {
+            bar(p, ChatFormatting.GRAY, "star_no_target");
+            return;
+        }
+        if (!pay(p, HASTA + 10, HASTA, Config.HASTA_MANA.get(), Config.HASTA_COOLDOWN.get())) return;
+        targets.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(aim)));
+        List<Star> used = takeStars(p, n, null);
+        float damage = Config.f(Config.HASTA_SPLIT_DAMAGE) * brilliance(p);
+        for (int i = 0; i < used.size(); i++) {
+            Star s = used.get(i);
+            LivingEntity e = targets.get(i % targets.size());
+            Vec3 c = e.position().add(0, e.getBbHeight() * 0.5D, 0);
+            e.hurtServer(level, p.damageSources().indirectMagic(p, p), damage);
+            fx(level, new Payloads.StarFx(FX_LANCE, 2, p.getId(), s.at, c, s.color, 10));
+            level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 8, 0.2D, 0.3D, 0.2D, 0.06D);
+        }
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.8F);
+    }
+
+    private static int starsInReach(ServerPlayer p) {
+        double r = Config.QUARTILE_RANGE.get();
+        int n = 0;
+        for (Star s : starsOf(p)) if (s.at.distanceToSqr(p.position()) <= r * r) n++;
+        return n;
+    }
+
+    /** Quartil Flagelo: um chicote de luz varre um arco na frente (Shift: puxa quem acertar para você). */
+    private static void whip(ServerPlayer p, boolean pull) {
+        int n = quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        if (!pay(p, pull ? FLAGELLUM + 10 : FLAGELLUM, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 hand = p.getEyePosition().subtract(0, 0.35D, 0);
+        takeStars(p, n, hand);
+        double r = Config.WHIP_RADIUS.get();
+        Vec3 look = p.getViewVector(1.0F).multiply(1, 0, 1);
+        if (look.lengthSqr() < 1.0E-4D) look = new Vec3(0, 0, 1);
+        look = look.normalize();
+        float damage = Config.f(Config.WHIP_DAMAGE) * brilliance(p);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 2.5D, r),
+                e -> e != p && e.isAlive() && canHurt(p, e))) {
+            Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
+            double dist = d.length();
+            if (dist > r + e.getBbWidth() * 0.5D || dist < 1.0E-3D) continue;
+            if (d.normalize().dot(look) < Math.cos(Math.toRadians(65.0D))) continue;   // arco de 130° na frente
+            e.hurtServer(level, p.damageSources().indirectMagic(p, p), damage);
+            Vec3 knock = pull ? d.normalize().scale(-0.9D).add(0, 0.25D, 0) : d.normalize().scale(0.6D).add(0, 0.2D, 0);
+            e.push(knock);
+            e.needsSync = true;
+            level.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.2D);
+        }
+        int sweep = level.getRandom().nextBoolean() ? 1 : -1;
+        fx(level, new Payloads.StarFx(FX_WHIP, sweep, p.getId(), hand, look.scale(r), COLORS[nextColor % COLORS.length], 8));
+        sound(level, hand, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
+        sound(level, hand, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 2.0F);
+    }
+
+    /** Alt: o chicote laça o alvo da mira e o prende por alguns segundos. */
+    private static final Map<UUID, Bound> BOUND = new HashMap<>();
+
+    private record Bound(UUID owner, ResourceKey<Level> dim, long until) {
+    }
+
+    private static void lasso(ServerPlayer p) {
+        int n = quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
+        double range = Config.LASSO_RANGE.get();
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, eye.add(dir.scale(range)),
+                p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
+                e -> e instanceof LivingEntity le && le != p && le.isAlive() && canHurt(p, le), range * range);
+        if (hit == null || !(hit.getEntity() instanceof LivingEntity target)) {
+            bar(p, ChatFormatting.GRAY, "star_no_target");
+            return;
+        }
+        if (!pay(p, FLAGELLUM + 20, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 c = target.position().add(0, target.getBbHeight() * 0.5D, 0);
+        takeStars(p, n, c);
+        int ticks = Config.LASSO_SECONDS.get() * 20;
+        BOUND.put(target.getUUID(), new Bound(p.getUUID(), level.dimension(), level.getGameTime() + ticks));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 9, false, false), p);
+        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        target.needsSync = true;
+        fx(level, new Payloads.StarFx(FX_LASSO, target.getId(), p.getId(), c, c, COLORS[nextColor % COLORS.length], ticks));
+        sound(level, c, SoundEvents.CHAIN_PLACE, 1.0F, 1.4F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_lasso", target.getDisplayName(), Config.LASSO_SECONDS.get());
+    }
+
+    /** Laçados: ficam parados (sem andar nem pular) e um anel de estrelas gira em volta deles. */
+    private static void lassoTick(MinecraftServer server) {
+        for (var it = BOUND.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            ServerLevel level = server.getLevel(e.getValue().dim());
+            var ent = level == null ? null : level.getEntity(e.getKey());
+            if (!(ent instanceof LivingEntity le) || !le.isAlive() || level.getGameTime() >= e.getValue().until()) {
+                it.remove();
+                continue;
+            }
+            Vec3 v = le.getDeltaMovement();
+            le.setDeltaMovement(0, Math.min(0, v.y), 0);
+            le.needsSync = true;
+            if (le instanceof Mob mob) mob.getNavigation().stop();
+            if (level.getGameTime() % 3 == 0) {
+                double a = level.getGameTime() * 0.4D;
+                for (int i = 0; i < 4; i++) {
+                    double b = a + i * Math.PI / 2;
+                    level.sendParticles(ParticleTypes.END_ROD, le.getX() + Math.cos(b) * 0.8D, le.getY() + le.getBbHeight() * 0.5D,
+                            le.getZ() + Math.sin(b) * 0.8D, 1, 0, 0, 0, 0);
+                }
+            }
+        }
+    }
+
+    // ---------- Quartil Escudo (slot 4) ----------
+
+    /** Uma barreira retangular de luz (4 estrelas nos cantos), em pé: centro, normal (para fora), meia largura e altura. */
+    private static final class Shield {
+        final int id;
+        final UUID owner;
+        final ResourceKey<Level> dim;
+        final Vec3 center, normal, right;
+        final double half, height;
+        final long until;
+        final boolean reflect;
+        float hp;
+
+        Shield(int id, UUID owner, ResourceKey<Level> dim, Vec3 center, Vec3 normal, double half, double height, long until, boolean reflect, float hp) {
+            this.id = id;
+            this.owner = owner;
+            this.dim = dim;
+            this.center = center;
+            this.normal = normal;
+            this.right = new Vec3(-normal.z, 0, normal.x);
+            this.half = half;
+            this.height = height;
+            this.until = until;
+            this.reflect = reflect;
+            this.hp = hp;
+        }
+
+        /** O segmento de {@code a} a {@code b} atravessa o retângulo? Devolve o ponto, ou null. */
+        Vec3 cross(Vec3 a, Vec3 b) {
+            double da = a.subtract(center).dot(normal), db = b.subtract(center).dot(normal);
+            if (da * db > 0 || da == db) return null;
+            Vec3 hit = a.add(b.subtract(a).scale(da / (da - db)));
+            Vec3 d = hit.subtract(center);
+            if (Math.abs(d.dot(right)) > half) return null;
+            double y = hit.y - center.y;
+            return y < 0 || y > height ? null : hit;
+        }
+    }
+
+    private static final List<Shield> SHIELDS = new ArrayList<>();
+
+    /** Quartil Escudo: barreira na frente do mago (Alt: a barreira devolve os projéteis). */
+    private static void shield(ServerPlayer p, boolean reflect) {
+        int n = quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        if (!pay(p, reflect ? SCUTUM + 20 : SCUTUM, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
+        Vec3 look = p.getViewVector(1.0F).multiply(1, 0, 1);
+        if (look.lengthSqr() < 1.0E-4D) look = new Vec3(0, 0, 1);
+        look = look.normalize();
+        Vec3 center = p.position().add(look.scale(1.6D));
+        takeStars(p, n, center.add(0, 1.4D, 0));
+        addShield(p, center, look, 2.0D, 3.0D, reflect);
+        bar(p, ChatFormatting.LIGHT_PURPLE, reflect ? "star_shield_reflect" : "star_shield", Config.SCUTUM_SECONDS.get());
+    }
+
+    /** Shift: uma caixa de barreiras em volta do aliado da mira (ou de você, se não mirar em ninguém). */
+    private static void shieldAlly(ServerPlayer p) {
+        int n = quartileCost(p);
+        if (starsInReach(p) < n) {
+            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            return;
+        }
+        Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
+        double range = 24.0D;
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, eye.add(dir.scale(range)),
+                p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
+                e -> e instanceof LivingEntity le && le != p && le.isAlive() && ally(p, le), range * range);
+        LivingEntity who = hit != null && hit.getEntity() instanceof LivingEntity le ? le : p;
+        if (!pay(p, SCUTUM + 10, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
+        Vec3 c = who.position();
+        takeStars(p, n, c.add(0, 1.4D, 0));
+        double h = Math.max(1.2D, who.getBbWidth() * 0.5D + 0.8D);
+        Vec3[] dirs = { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 0, 1), new Vec3(0, 0, -1) };
+        for (Vec3 d : dirs) addShield(p, c.add(d.scale(h)), d, h, who.getBbHeight() + 0.8D, false);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_shield_ally", who.getDisplayName(), Config.SCUTUM_SECONDS.get());
+    }
+
+    private static boolean ally(ServerPlayer p, LivingEntity e) {
+        return e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner());
+    }
+
+    private static void addShield(ServerPlayer p, Vec3 center, Vec3 normal, double half, double height, boolean reflect) {
+        ServerLevel level = (ServerLevel) p.level();
+        long until = level.getGameTime() + Config.SCUTUM_SECONDS.get() * 20L;
+        Shield s = new Shield(nextId++, p.getUUID(), level.dimension(), center, normal, half, height, until, reflect,
+                Config.f(Config.SCUTUM_HP) * brilliance(p));
+        SHIELDS.add(s);
+        int color = reflect ? 0xFFFFFF : COLORS[nextColor++ % COLORS.length];
+        fx(level, new Payloads.StarFx(FX_SHIELD, s.id, (int) Math.round(half * 100) * 1000 + (int) Math.round(height * 100), center,
+                normal, color, Config.SCUTUM_SECONDS.get() * 20));
+        sound(level, center, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
+    }
+
+    private static void breakShield(ServerLevel level, Shield s) {
+        SHIELDS.remove(s);
+        fx(level, new Payloads.StarFx(FX_SHIELD_OFF, s.id, 1, s.center, s.normal, 0, 0));
+        sound(level, s.center, SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 1.2F);
+        level.sendParticles(ParticleTypes.END_ROD, s.center.x, s.center.y + s.height * 0.5D, s.center.z, 30, s.half * 0.5D, s.height * 0.3D, s.half * 0.5D, 0.1D);
+    }
+
+    /** A cada tick: projéteis que atravessariam a barreira somem (ou voltam) e monstros não passam. */
+    private static void shieldTick(MinecraftServer server) {
+        for (Shield s : new ArrayList<>(SHIELDS)) {
+            ServerLevel level = server.getLevel(s.dim);
+            if (level == null || level.getGameTime() >= s.until) {
+                SHIELDS.remove(s);
+                if (level != null) fx(level, new Payloads.StarFx(FX_SHIELD_OFF, s.id, 0, s.center, s.normal, 0, 0));
+                continue;
+            }
+            AABB box = new AABB(s.center, s.center).inflate(s.half + 3.0D, 0, s.half + 3.0D).expandTowards(0, s.height, 0).inflate(0, 1.0D, 0);
+            ServerPlayer owner = server.getPlayerList().getPlayer(s.owner);
+            for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box)) {
+                if (proj.getOwner() == owner && owner != null) continue;               // os do próprio mago passam
+                Vec3 a = proj.position(), b = a.add(proj.getDeltaMovement());
+                Vec3 hit = s.cross(a, b);
+                if (hit == null) continue;
+                if (s.reflect) {
+                    Vec3 v = proj.getDeltaMovement();
+                    proj.setDeltaMovement(v.subtract(s.normal.scale(2.0D * v.dot(s.normal))));
+                    if (owner != null) proj.setOwner(owner);
+                    proj.needsSync = true;
+                } else {
+                    proj.discard();
+                }
+                level.sendParticles(ParticleTypes.END_ROD, hit.x, hit.y, hit.z, 6, 0.1D, 0.1D, 0.1D, 0.05D);
+                sound(level, hit, SoundEvents.AMETHYST_CLUSTER_HIT, 1.0F, 1.6F);
+            }
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy)) {
+                Vec3 d = e.position().subtract(s.center);
+                double depth = d.dot(s.normal), side = Math.abs(d.dot(s.right)), y = e.getY() - s.center.y;
+                if (Math.abs(depth) > 0.8D + e.getBbWidth() * 0.5D || side > s.half || y < -1.0D || y > s.height) continue;
+                Vec3 push = s.normal.scale(Math.signum(depth == 0 ? 1 : depth) * 0.35D);
+                e.push(push.x, 0.05D, push.z);
+                e.needsSync = true;
+            }
+        }
+    }
+
+    /** Golpes e magias que atravessariam uma barreira batem nela (ela aguenta um tanto de dano e depois se parte). */
+    private static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (SHIELDS.isEmpty()) return;
+        LivingEntity victim = event.getEntity();
+        var src = event.getSource().getEntity() != null ? event.getSource().getEntity() : event.getSource().getDirectEntity();
+        if (src == null || !(victim.level() instanceof ServerLevel level)) return;
+        Vec3 a = src.position().add(0, src.getBbHeight() * 0.5D, 0), b = victim.position().add(0, victim.getBbHeight() * 0.5D, 0);
+        for (Shield s : new ArrayList<>(SHIELDS)) {
+            if (s.dim != level.dimension() || s.cross(a, b) == null) continue;
+            if (src instanceof ServerPlayer sp && sp.getUUID().equals(s.owner)) continue;          // o dono atravessa
+            event.setCanceled(true);
+            s.hp -= event.getAmount();
+            sound(level, b, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 1.4F);
+            if (s.hp <= 0) breakShield(level, s);
+            return;
+        }
+    }
+
 
     // ---------- Conjunção (slot 5) ----------
 
@@ -333,6 +730,8 @@ public final class StarMagic {
                 }
             }
         }
+        if (!SHIELDS.isEmpty()) shieldTick(server);
+        if (!BOUND.isEmpty()) lassoTick(server);
         if (STARS.isEmpty()) return;
         for (Iterator<Star> it = STARS.iterator(); it.hasNext(); ) {
             Star s = it.next();
@@ -400,6 +799,8 @@ public final class StarMagic {
 
     static void clear() {
         STARS.clear();
+        SHIELDS.clear();
+        BOUND.clear();
         FALLS.clear();
         READY.clear();
     }

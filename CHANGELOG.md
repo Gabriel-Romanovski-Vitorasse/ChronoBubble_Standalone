@@ -2,6 +2,11 @@
 
 ## 2.3.2 (não lançado)
 
+- **Magia da Estrela (etapa 2): os Quartis.** Cada um gasta 4 estrelas (as mais perto), que correm por fios de luz
+  até virar o feitiço. **Quartil Hasta** (feixe-lança; Shift: uma estrela por alvo; Alt: Hasta Maior com 8 estrelas),
+  **Quartil Flagelo** (chicote em arco; Shift: puxa; Alt: laço que prende o alvo) e **Quartil Escudo** (barreira que
+  some com projéteis, segura monstros e aguenta dano; Shift: caixa em volta de um aliado; Alt: espelhada, devolve os
+  projéteis). Config: `quartile_range`, `hasta_*`, `whip_*`, `lasso_*`, `scutum`/`shield_*` da seção `star`.
 - **Estrelas mais bonitas:** brilho em degradê suave (sem a borda do polígono), espinhos mais brilhantes que afinam até
   a ponta com um brilho colorido em volta (não ficam mais acinzentados atrás do halo) e um reflexo em cruz que pisca.
 

@@ -290,8 +290,21 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(key, t(k + "normal_n", n(Config.CONJUNCTION_RANGE), n(Config.CONJUNCTION_MANA), sec(Config.CONJUNCTION_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n")));
             list.add(new Entry(alt, t("menu.chrono_bubble.star_soon_text")));
+        } else if (spell == com.gabriel.chronobubble.StarMagic.HASTA) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.HASTA_DAMAGE), n(Config.HASTA_RANGE), n(Config.HASTA_MANA), sec(Config.HASTA_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.HASTA_SPLIT_DAMAGE))));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.HASTA_MAJOR_MANA), sec(Config.HASTA_MAJOR_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.StarMagic.FLAGELLUM) {
+            list.add(new Entry(key, t(k + "normal_n", n(Config.WHIP_RADIUS), n(Config.WHIP_DAMAGE), n(Config.WHIP_MANA), sec(Config.WHIP_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n")));
+            list.add(new Entry(alt, t(k + "alt_n", n(Config.LASSO_RANGE), n(Config.LASSO_SECONDS))));
         } else {
-            list.add(new Entry(key, t("menu.chrono_bubble.star_soon_text")));
+            list.add(new Entry(key, t(k + "normal_n", n(Config.SCUTUM_HP), n(Config.SCUTUM_SECONDS), n(Config.SCUTUM_MANA), sec(Config.SCUTUM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n")));
+            list.add(new Entry(alt, t(k + "alt_n")));
+        }
+        if (spell >= com.gabriel.chronobubble.StarMagic.HASTA && spell <= com.gabriel.chronobubble.StarMagic.SCUTUM) {
+            list.add(new Entry(t("menu.chrono_bubble.quartile"), t("menu.chrono_bubble.quartile_text", n(Config.QUARTILE_RANGE))));
         }
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_star",
