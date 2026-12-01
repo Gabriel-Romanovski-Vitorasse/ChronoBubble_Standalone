@@ -165,52 +165,81 @@ final class ClientStarFx {
         });
     }
 
-    /** Uma estrela: halos coloridos, miolo branco e espinhos finos girando (sem espinhos dados: usa um conjunto fixo). */
+    /**
+     * Uma estrela: brilho em degrad\u00ea (v\u00e1rios c\u00edrculos cada vez mais transparentes), miolo branco, espinhos que afinam
+     * at\u00e9 a ponta (com um brilho colorido em volta) e um reflexo em cruz que pisca devagar. Os espinhos e a cruz s\u00e3o
+     * desenhados depois do brilho da pr\u00f3pria estrela (sen\u00e3o o brilho por cima deixava os espinhos acinzentados).
+     */
     private static void star(List<Quad> quads, Vec3 c, Vec3[] spikes, float[] lengths, int color, float t, float scale, float alpha, Vec3 cam) {
         if (scale <= 0.01F || alpha <= 0.01F) return;
-        float twinkle = 0.85F + 0.15F * (float) Math.sin(t * 0.3D + c.x * 3.1D + c.z);
-        disc(quads, c, 1.05F * scale * twinkle, argb((int) (34 * alpha), color), cam);
-        disc(quads, c, 0.55F * scale, argb((int) (80 * alpha), color), cam);
-        disc(quads, c, 0.2F * scale, argb((int) (245 * alpha), 0xFFFFFF), cam);
+        double base = c.distanceToSqr(cam);
+        float twinkle = 0.88F + 0.12F * (float) Math.sin(t * 0.3D + c.x * 3.1D + c.z);
+        // brilho em degrad\u00ea: do mais largo e fraco ao mais estreito e forte
+        float[] radii = { 1.25F, 0.95F, 0.72F, 0.52F, 0.36F };
+        int[] alphas = { 10, 14, 20, 30, 46 };
+        for (int i = 0; i < radii.length; i++) {
+            disc(quads, c, radii[i] * scale * twinkle, argb((int) (alphas[i] * alpha), color), cam, base + 0.004D * (radii.length - i));
+        }
+        disc(quads, c, 0.24F * scale, argb((int) (170 * alpha), mix(color, 0xFFFFFF, 0.6F)), cam, base - 0.001D);
+        disc(quads, c, 0.14F * scale, argb((int) (255 * alpha), 0xFFFFFF), cam, base - 0.002D);
         if (spikes == null) {
             spikes = DEFAULT_SPIKES;
             lengths = DEFAULT_LENGTHS;
         }
         double spin = t * 0.02D, cs = Math.cos(spin), sn = Math.sin(spin);
-        int tint = mix(color, 0xFFFFFF, 0.55F);
+        int bright = mix(color, 0xFFFFFF, 0.7F);
         for (int i = 0; i < spikes.length; i++) {
             Vec3 d = spikes[i];
             Vec3 dir = new Vec3(d.x * cs - d.z * sn, d.y, d.x * sn + d.z * cs);
             float len = lengths[i] * scale * (0.8F + 0.2F * (float) Math.sin(t * 0.4D + i * 1.7D));
-            spike(quads, c, dir, len, 0.05F * scale, argb((int) (220 * alpha), tint), cam);
+            spike(quads, c, dir, len * 1.08F, 0.13F * scale, argb((int) (60 * alpha), color), cam, base - 0.003D);    // brilho do espinho
+            spike(quads, c, dir, len, 0.06F * scale, argb((int) (255 * alpha), bright), cam, base - 0.004D);            // o espinho
         }
+        // reflexo em cruz: quatro raios longos na tela (horizontal e vertical), pulsando devagar
+        float pulse = 0.6F + 0.4F * (float) Math.sin(t * 0.12D + c.y * 2.0D);
+        Vec3 view = c.subtract(cam).normalize();
+        Vec3 right = view.cross(new Vec3(0, 1, 0));
+        if (right.lengthSqr() < 1.0E-6D) right = new Vec3(1, 0, 0);
+        right = right.normalize();
+        Vec3 up = right.cross(view).normalize();
+        float flare = 1.7F * scale * pulse;
+        int fc = argb((int) (130 * alpha * pulse), mix(color, 0xFFFFFF, 0.5F));
+        spike(quads, c, right, flare, 0.035F * scale, fc, cam, base - 0.005D);
+        spike(quads, c, right.scale(-1), flare, 0.035F * scale, fc, cam, base - 0.005D);
+        spike(quads, c, up, flare * 0.8F, 0.035F * scale, fc, cam, base - 0.005D);
+        spike(quads, c, up.scale(-1), flare * 0.8F, 0.035F * scale, fc, cam, base - 0.005D);
     }
 
     private static final Vec3[] DEFAULT_SPIKES = new Star(1, 0, Vec3.ZERO, 0, 0, 0).spikes;
     private static final float[] DEFAULT_LENGTHS = new Star(1, 0, Vec3.ZERO, 0, 0, 0).lengths;
 
-    /** Um espinho: triângulo fino da base (no miolo) até a ponta, virado para a câmera. */
-    private static void spike(List<Quad> quads, Vec3 c, Vec3 dir, float len, float width, int argb, Vec3 cam) {
+    /** Um espinho: tri\u00e2ngulo da base (larga, no miolo) at\u00e9 a ponta fina, virado para a c\u00e2mera. */
+    private static void spike(List<Quad> quads, Vec3 c, Vec3 dir, float len, float width, int argb, Vec3 cam, double dist) {
+        if ((argb >>> 24) < 3) return;
         Vec3 tip = c.add(dir.scale(len));
         Vec3 view = c.subtract(cam);
         Vec3 side = dir.cross(view);
         if (side.lengthSqr() < 1.0E-6D) return;
         side = side.normalize().scale(width);
-        add(quads, c.add(side), tip, tip, c.subtract(side), argb, cam);
+        add(quads, c.add(side), tip, tip, c.subtract(side), argb, dist);
     }
 
-    /** Disco (polígono de 12 lados) virado para a câmera. */
+    /** Disco (pol\u00edgono de 20 lados) virado para a c\u00e2mera. */
     private static void disc(List<Quad> quads, Vec3 c, float r, int argb, Vec3 cam) {
+        disc(quads, c, r, argb, cam, c.distanceToSqr(cam));
+    }
+
+    private static void disc(List<Quad> quads, Vec3 c, float r, int argb, Vec3 cam, double dist) {
         if ((argb >>> 24) < 3) return;
         Vec3 view = c.subtract(cam).normalize();
         Vec3 right = view.cross(new Vec3(0, 1, 0));
         if (right.lengthSqr() < 1.0E-6D) right = new Vec3(1, 0, 0);
         right = right.normalize();
         Vec3 up = right.cross(view).normalize();
-        int n = 12;
+        int n = 20;
         for (int i = 0; i < n; i += 2) {                                   // cada quad cobre duas fatias
             double a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n, a2 = 2 * Math.PI * (i + 2) / n;
-            add(quads, c, ring(c, right, up, r, a0), ring(c, right, up, r, a1), ring(c, right, up, r, a2), argb, cam);
+            add(quads, c, ring(c, right, up, r, a0), ring(c, right, up, r, a1), ring(c, right, up, r, a2), argb, dist);
         }
     }
 
@@ -230,6 +259,11 @@ final class ClientStarFx {
 
     private static void add(List<Quad> quads, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, Vec3 cam) {
         double dist = a.add(b).add(c).add(d).scale(0.25D).distanceToSqr(cam);
+        quads.add(new Quad(a, b, c, d, argb, dist));
+        quads.add(new Quad(d, c, b, a, argb, dist));
+    }
+
+    private static void add(List<Quad> quads, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
         quads.add(new Quad(a, b, c, d, argb, dist));
         quads.add(new Quad(d, c, b, a, argb, dist));
     }
