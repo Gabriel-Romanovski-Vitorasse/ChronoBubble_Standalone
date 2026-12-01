@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Estrela",
   "spell.chrono_bubble.star.desc": "Espalhe estrelas no ar: cada uma atira feixes de luz estelar nos inimigos perto.",
   "spell.chrono_bubble.star.normal_n": "Uma estrela aparece no ponto da mira (até %s blocos) e fica parada no ar por %s s (vezes o Brilho Estelar). Dá para ter até %s ao mesmo tempo: a mais antiga se apaga. Cada estrela atira sozinha em monstros (e em quem estiver te atacando) a até %s blocos: %s de dano por feixe (vezes o Brilho Estelar), um a cada %s s. Os Quartis e a Conjunção usam as estrelas. Custo: %s de mana.",
-  "spell.chrono_bubble.star.shift_n": "A estrela aparece logo acima de você: uma marca para voltar depois com a Conjunção. Custo: %s de mana.",
+  "spell.chrono_bubble.star.shift_n": "Constelação: 4 estrelas aparecem num quadrado em volta de você, na altura da cabeça — já prontas para um Quartil, e marcas para voltar com a Conjunção. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star.alt_n": "Estrela Cadente: uma estrela cai do céu no ponto da mira e explode: %s de dano (vezes o Brilho Estelar) num raio de %s blocos, jogando os inimigos para longe. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartil Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Quatro estrelas juntam a luz numa lança.",

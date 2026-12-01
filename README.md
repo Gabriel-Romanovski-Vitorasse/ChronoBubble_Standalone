@@ -168,8 +168,8 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
   Nether) 0,6x. Multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana.
 - **Estrela (slot 1):** uma estrela no ponto da mira (até 24 blocos), por 30 s (vezes o Brilho Estelar), até 8 ao mesmo
   tempo (a mais antiga se apaga). Cada uma atira um feixe por segundo em monstros (e em quem estiver te atacando) a até
-  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** a estrela aparece logo acima de você (marca para
-  voltar depois). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
+  10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** **Constelação** — 4 estrelas num quadrado em volta
+  de você, na altura da cabeça, já prontas para um Quartil (24 de mana, recarga de 3 s). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
   recarga de 10 s).
 - **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (as mais perto, a até 32 blocos); elas se apagam e a luz
   corre por fios até virar o feitiço.

@@ -121,7 +121,8 @@ public final class StarMagic {
         switch (spell) {
             case STAR -> {
                 if (mode == Payloads.ALT) fallingStar(p);
-                else placeStar(p, mode == Payloads.SHIFT);
+                else if (mode == Payloads.SHIFT) constellation(p);
+                else placeStar(p);
             }
             case HASTA -> {
                 if (mode == Payloads.SHIFT) hastaSplit(p);
@@ -204,27 +205,47 @@ public final class StarMagic {
 
     // ---------- Estrela (slot 1) ----------
 
-    /** Tecla: uma estrela no ponto da mira. Shift: uma estrela logo acima de você (marca para voltar com a Conjunção). */
-    private static void placeStar(ServerPlayer p, boolean here) {
+    /** Tecla: uma estrela no ponto da mira. */
+    private static void placeStar(ServerPlayer p) {
         if (!pay(p, STAR, Config.STAR_MANA.get(), Config.STAR_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 at = here ? p.position().add(0, p.getBbHeight() + 0.8D, 0) : aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
-        // passou do limite: a estrela mais antiga se apaga
+        Vec3 at = aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
+        spawnStar(p, at);
+        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
+        sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+    }
+
+    /** Shift: Constela\u00e7\u00e3o — 4 estrelas aparecem num quadrado em volta de voc\u00ea (prontas para um Quartil). */
+    private static void constellation(ServerPlayer p) {
+        if (!pay(p, STAR + 30, STAR, Config.CONSTELLATION_MANA.get(), Config.CONSTELLATION_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        double r = 2.0D, y = p.getBbHeight() + 0.3D;
+        double yaw = Math.toRadians(p.getYRot());
+        for (int i = 0; i < 4; i++) {                                         // cantos do quadrado, virado para onde voc\u00ea olha
+            double a = yaw + Math.PI / 4 + i * Math.PI / 2;
+            spawnStar(p, p.position().add(-Math.sin(a) * r, y, Math.cos(a) * r));
+        }
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + y, p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
+        sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
+        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+    }
+
+    /** Cria uma estrela em {@code at} (passou do limite: a mais antiga se apaga). */
+    private static void spawnStar(ServerPlayer p, Vec3 at) {
+        ServerLevel level = (ServerLevel) p.level();
         List<Star> mine = starsOf(p);
         while (mine.size() >= maxStars(p)) {
             Star old = mine.remove(0);
             remove(level, old, false);
         }
-        float glow = brilliance(p);
         long now = level.getGameTime();
-        long life = Math.round(Config.STAR_SECONDS.get() * 20.0D * glow * (TimeMagic.robe(p) ? 2.0D : 1.0D));   // Manto: o dobro
+        long life = Math.round(Config.STAR_SECONDS.get() * 20.0D * brilliance(p) * (TimeMagic.robe(p) ? 2.0D : 1.0D));   // Manto: o dobro
         int color = COLORS[nextColor++ % COLORS.length];
         Star s = new Star(nextId++, p.getUUID(), p.getId(), level.dimension(), at, now + life, color, now + 10);
         STARS.add(s);
         fx(level, new Payloads.StarFx(FX_ADD, s.id, p.getId(), at, at, color, (int) life));
-        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
-        sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", glow));
     }
 
     /** Alt: Estrela Cadente — uma estrela cai do céu no ponto da mira e explode. */

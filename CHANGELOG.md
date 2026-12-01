@@ -2,6 +2,8 @@
 
 ## 2.3.2 (não lançado)
 
+- **Constelação (Shift 1):** 4 estrelas aparecem num quadrado em volta do mago, já prontas para um Quartil (no lugar
+  da estrela acima do mago). Config: `constellation_*`.
 - **Magia da Estrela (etapa 3):** **Jardim Estelar** (Alt 5) — cúpula de estrelas girando em três anéis, com fios de
   constelação e um círculo no chão; dentro dela os aliados ganham Força e Velocidade, os inimigos Fraqueza e Lentidão e
   as estrelas do mago atiram o dobro. **Tempo:** estrelas dentro da Zona do Tempo de outro jogador ficam paradas

@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Star",
   "spell.chrono_bubble.star.desc": "Scatter stars in the air: each one fires starlight beams at nearby enemies.",
   "spell.chrono_bubble.star.normal_n": "A star appears at the aimed spot (up to %s blocks) and floats there for %s s (times Starlight). You can have up to %s at once: the oldest fades. Each star fires on its own at monsters (and whoever is attacking you) up to %s blocks away: %s damage per beam (times Starlight), one every %s s. The Quartiles and Conjunction use the stars. Cost: %s mana.",
-  "spell.chrono_bubble.star.shift_n": "The star appears right above you: a mark to come back to later with Conjunction. Cost: %s mana.",
+  "spell.chrono_bubble.star.shift_n": "Constellation: 4 stars appear in a square around you, at head height — ready for a Quartile, and marks to come back to with Conjunction. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star.alt_n": "Falling Star: a star falls from the sky on the aimed spot and explodes: %s damage (times Starlight) within %s blocks, knocking enemies away. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartile Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Four stars gather their light into a spear.",
