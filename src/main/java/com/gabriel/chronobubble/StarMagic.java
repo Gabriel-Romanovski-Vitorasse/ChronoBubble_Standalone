@@ -47,7 +47,7 @@ public final class StarMagic {
     public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4, FX_LANCE = 5, FX_LINK = 6, FX_WHIP = 7,
             FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10, FX_FREEZE = 11, FX_GARDEN = 12, FX_GARDEN_OFF = 13, FX_ORBIT_ADD = 14;
     /** \u00d3rbita: raio, altura acima da cabe\u00e7a e velocidade (rad/tick). O cliente usa as mesmas contas. */
-    public static final double ORBIT_RADIUS = 1.6D, ORBIT_HEIGHT = 0.3D, ORBIT_SPEED = 0.08D;
+    public static final double ORBIT_RADIUS = 1.6D, ORBIT_HEIGHT = -0.5D, ORBIT_SPEED = 0.08D;   // na altura dos bra\u00e7os
 
     /** Onde est\u00e1 a estrela orbital {@code slot} do jogador no tempo {@code t} (em volta da cabe\u00e7a, girando). */
     public static Vec3 orbitPos(Vec3 feet, double height, int slot, double t) {

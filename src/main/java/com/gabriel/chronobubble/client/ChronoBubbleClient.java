@@ -338,11 +338,12 @@ public final class ChronoBubbleClient {
             float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
             int max = Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);   // Vestes do Rei Mago: +2
             int orbit = ClientStarFx.orbitOf(mc.player.getId());
-            Component line = Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b),
-                    ClientStarFx.countOf(mc.player.getId()), max);
-            if (orbit >= 0) line = Component.empty().append(line).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
-            g.text(font, line, x, y + 18, 0xFFD9C8FF, true);
+            g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b)), x, y + 18, 0xFFD9C8FF, true);
             bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
+            // embaixo da barra: estrelas no mundo e, com a \u00f3rbita ligada, as da \u00f3rbita
+            Component stars = Component.translatable("hud.chrono_bubble.stars", ClientStarFx.countOf(mc.player.getId()), max);
+            if (orbit >= 0) stars = Component.empty().append(stars).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
+            g.text(font, stars, x, y + 34, 0xFFD9C8FF, true);
             return;
         }
         if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano

@@ -169,7 +169,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 - **Estrela (slot 1):** uma estrela no ponto da mira (até 24 blocos), por 30 s (vezes o Brilho Estelar), até 8 ao mesmo
   tempo (a mais antiga se apaga). Cada uma atira um feixe por segundo em monstros (e em quem estiver te atacando) a até
   10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** **Constelação em órbita** — 4 estrelas ficam girando em
-  volta da sua cabeça e seguem você até serem quebradas: cada uma se joga na frente de um projétil e quebra, e volta
+  volta de você, na altura dos braços e seguem você até serem quebradas: cada uma se joga na frente de um projétil e quebra, e volta
   sozinha em 10 s (também voltam depois de gastas num Quartil). Com as 4 inteiras você **voa como no criativo** (duplo
   pulo). 24 de mana, mais 0,5 por segundo girando e +1 por segundo voando; aperte de novo para desfazer. **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
   recarga de 10 s).

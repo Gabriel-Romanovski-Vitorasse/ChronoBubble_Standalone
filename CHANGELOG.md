@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.3.5 (não lançado)
+## 2.3.6 (não lançado)
+
+- **HUD da Estrela:** o número de estrelas (`★` mundo, `✦` órbita) foi para uma linha embaixo da barra do Brilho
+  Estelar (não corta mais na borda da tela).
+- **Órbita na altura dos braços:** as estrelas da Constelação em órbita giram em volta do peito, não mais da cabeça.
+
+## 2.3.5
 
 - **Quartis gastam primeiro as estrelas do mundo:** das mais perto para as mais longe; só se faltar usam as da órbita
   (antes podiam gastar a órbita e derrubar o voo).
