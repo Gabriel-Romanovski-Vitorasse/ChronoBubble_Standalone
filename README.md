@@ -162,7 +162,7 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 
 A quinta magia (só usa mana). O mago espalha **estrelas** coloridas paradas no ar — aglomerados pontiagudos de luz
 amarela, ciano, rosa e roxa — que atiram sozinhas nos inimigos; os feitiços de constelação gastam as estrelas.
-Em construção por etapas (etapa 1 pronta: Estrela e Conjunção).
+Em construção por etapas (etapas 1 e 2 prontas: Estrela, Quartis e Conjunção).
 
 - **Brilho Estelar:** à noite a céu aberto (e no End) vale 1,5x, de dia a céu aberto 1,0x e sem céu (cavernas,
   Nether) 0,6x. Multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana.
@@ -171,7 +171,20 @@ Em construção por etapas (etapa 1 pronta: Estrela e Conjunção).
   10 blocos: 3 de dano (vezes o Brilho Estelar). 8 de mana. **Shift:** a estrela aparece logo acima de você (marca para
   voltar depois). **Alt:** **Estrela Cadente** — cai do céu na mira e explode: 10 de dano num raio de 3 (30 de mana,
   recarga de 10 s).
-- **Quartil Hasta, Quartil Flagelo e Quartil Escudo (slots 2 a 4):** etapa 2.
+- **Quartis (slots 2 a 4):** cada um gasta 4 das suas estrelas (as mais perto, a até 32 blocos); elas se apagam e a luz
+  corre por fios até virar o feitiço.
+  - **Quartil Hasta (slot 2):** a luz converge na sua frente e sai como um feixe-lança para a mira: 14 de dano em tudo
+    no caminho, até 40 blocos (25 de mana, recarga de 4 s). **Shift:** cada estrela atira num inimigo diferente perto da
+    mira (6 de dano cada). **Alt:** **Hasta Maior** — 8 estrelas, lança mais larga e dano em dobro (50 de mana, recarga
+    de 15 s).
+  - **Quartil Flagelo (slot 3):** um chicote de luz varre um arco de 130° na frente, até 7 blocos: 9 de dano e empurra
+    (20 de mana, recarga de 3 s). **Shift:** puxa os atingidos para você. **Alt:** **laço** — prende o alvo da mira
+    (até 16 blocos) por 3 s, sem andar nem pular.
+  - **Quartil Escudo (slot 4):** barreira de luz em pé na frente (4×3) por 12 s: projéteis de fora somem, monstros não
+    passam e golpes e magias que a atravessariam batem nela (aguenta 50 de dano); você atravessa (25 de mana, recarga
+    de 15 s). **Shift:** uma caixa de barreiras em volta do aliado na mira (ou de você). **Alt:** escudo espelhado — os
+    projéteis voltam para quem atirou.
+  - Os danos e a barreira são multiplicados pelo Brilho Estelar.
 - **Conjunção (slot 5):** teleporta para o chão embaixo da estrela para onde você olha (até 64 blocos; 10 de mana,
   recarga de 2 s); tira você do Chrono Stasis. **Shift:** para a estrela mais longe. **Alt:** Jardim Estelar (etapa 3).
 

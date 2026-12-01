@@ -98,6 +98,9 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue BRILLIANCE_NIGHT, BRILLIANCE_DAY, BRILLIANCE_HIDDEN, STAR_MANA, STAR_RANGE, STAR_DAMAGE,
             STAR_SHOT_RANGE, FALLING_MANA, FALLING_RANGE, FALLING_DAMAGE, FALLING_RADIUS, CONJUNCTION_MANA, CONJUNCTION_RANGE;
     public static final ModConfigSpec.IntValue STAR_COOLDOWN, STAR_SECONDS, STAR_MAX, STAR_SHOT_TICKS, FALLING_COOLDOWN, CONJUNCTION_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue QUARTILE_RANGE, HASTA_MANA, HASTA_DAMAGE, HASTA_RANGE, HASTA_SPLIT_DAMAGE, HASTA_MAJOR_MANA,
+            WHIP_MANA, WHIP_DAMAGE, WHIP_RADIUS, LASSO_RANGE, SCUTUM_MANA, SCUTUM_HP;
+    public static final ModConfigSpec.IntValue HASTA_COOLDOWN, HASTA_MAJOR_COOLDOWN, WHIP_COOLDOWN, LASSO_SECONDS, SCUTUM_SECONDS, SCUTUM_COOLDOWN;
     public static final ModConfigSpec.DoubleValue STORED_LIGHT_CAP, BELL_MANA, BELL_HP, BELL_BURST_DAMAGE;
     public static final ModConfigSpec.IntValue BELL_SECONDS, BELL_COOLDOWN;
     public static final ModConfigSpec.DoubleValue ALCHEMY_MANA, BRIDGE_MANA, WALL_MANA, GOLEM_MANA;
@@ -294,6 +297,24 @@ public final class Config {
         FALLING_RADIUS = s.comment("Estrela Cadente (Alt): raio da explos\u00e3o (blocos)").defineInRange("falling_radius", 3.0, 0.5, 16.0);
         CONJUNCTION_MANA = s.comment("Conjun\u00e7\u00e3o: mana do teleporte").defineInRange("conjunction_mana", 10.0, 0.0, 100000.0);
         CONJUNCTION_COOLDOWN = s.comment("Conjun\u00e7\u00e3o: recarga (ticks)").defineInRange("conjunction_cooldown_ticks", 40, 0, 72000);
+        QUARTILE_RANGE = s.comment("Quartis: at\u00e9 que dist\u00e2ncia do mago as estrelas podem ser usadas (blocos)").defineInRange("quartile_range", 32.0, 1.0, 256.0);
+        HASTA_MANA = s.comment("Quartil Hasta: mana").defineInRange("hasta_mana", 25.0, 0.0, 100000.0);
+        HASTA_DAMAGE = s.comment("Quartil Hasta: dano da lan\u00e7a (vezes o Brilho Estelar)").defineInRange("hasta_damage", 14.0, 0.0, 1000.0);
+        HASTA_RANGE = s.comment("Quartil Hasta: alcance da lan\u00e7a (blocos)").defineInRange("hasta_range", 40.0, 1.0, 256.0);
+        HASTA_COOLDOWN = s.comment("Quartil Hasta: recarga (ticks)").defineInRange("hasta_cooldown_ticks", 80, 0, 72000);
+        HASTA_SPLIT_DAMAGE = s.comment("Quartil Hasta (Shift): dano de cada estrela num alvo diferente").defineInRange("hasta_split_damage", 6.0, 0.0, 1000.0);
+        HASTA_MAJOR_MANA = s.comment("Hasta Maior (Alt): mana").defineInRange("hasta_major_mana", 50.0, 0.0, 100000.0);
+        HASTA_MAJOR_COOLDOWN = s.comment("Hasta Maior (Alt): recarga (ticks)").defineInRange("hasta_major_cooldown_ticks", 300, 0, 72000);
+        WHIP_MANA = s.comment("Quartil Flagelo: mana").defineInRange("whip_mana", 20.0, 0.0, 100000.0);
+        WHIP_DAMAGE = s.comment("Quartil Flagelo: dano do chicote (vezes o Brilho Estelar)").defineInRange("whip_damage", 9.0, 0.0, 1000.0);
+        WHIP_RADIUS = s.comment("Quartil Flagelo: alcance do chicote (blocos)").defineInRange("whip_radius", 7.0, 1.0, 32.0);
+        WHIP_COOLDOWN = s.comment("Quartil Flagelo: recarga (ticks)").defineInRange("whip_cooldown_ticks", 60, 0, 72000);
+        LASSO_RANGE = s.comment("Quartil Flagelo (Alt): alcance do la\u00e7o (blocos)").defineInRange("lasso_range", 16.0, 1.0, 64.0);
+        LASSO_SECONDS = s.comment("Quartil Flagelo (Alt): quanto tempo o alvo fica preso (s)").defineInRange("lasso_seconds", 3, 1, 60);
+        SCUTUM_MANA = s.comment("Quartil Escudo: mana").defineInRange("shield_mana", 25.0, 0.0, 100000.0);
+        SCUTUM_HP = s.comment("Quartil Escudo: quanto dano a barreira aguenta (vezes o Brilho Estelar)").defineInRange("shield_hp", 50.0, 1.0, 100000.0);
+        SCUTUM_SECONDS = s.comment("Quartil Escudo: quanto tempo a barreira dura (s)").defineInRange("shield_seconds", 12, 1, 600);
+        SCUTUM_COOLDOWN = s.comment("Quartil Escudo: recarga (ticks)").defineInRange("shield_cooldown_ticks", 300, 0, 72000);
         CONJUNCTION_RANGE = s.comment("Conjun\u00e7\u00e3o: dist\u00e2ncia m\u00e1xima at\u00e9 a estrela (blocos)").defineInRange("conjunction_range", 64.0, 1.0, 512.0);
         s.pop();
         s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
