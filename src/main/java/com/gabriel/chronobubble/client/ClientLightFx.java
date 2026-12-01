@@ -146,34 +146,43 @@ final class ClientLightFx {
         };
     }
 
+    /** Faixa fina do meio do sino (além das de baixo e de cima). */
+    private static final float BAND_MID0 = 1.85F, BAND_MID1 = 2.05F;
+
     private static void bell(List<Quad> quads, Fx f, float age, float shatter, Vec3 cam) {
         float s = f.radius / 2.75F;
         float drop = Math.max(0.0F, 1.0F - age / DROP_TICKS);
         drop = drop * drop * 4.0F;                                            // desce do céu, freando no fim
         float fade = shatter > 0 ? 1.0F - shatter : 1.0F;
-        float pulse = 0.85F + 0.15F * (float) Math.sin(age * 0.2D);
         Random rnd = new Random(f.id * 31L);
         float[] hs = new float[31];
         for (int i = 0; i < hs.length; i++) hs[i] = i * 0.15F;
         for (int a = 0; a < SEG; a++) {
             double t0 = a * Math.PI * 2 / SEG, t1 = (a + 1) * Math.PI * 2 / SEG;
+            // as runas acendem numa onda que dá a volta no sino
+            float wave = 0.65F + 0.35F * (float) Math.sin(age * 0.25D - a * 0.35D);
             for (int j = 0; j + 1 < hs.length; j++) {
                 float h0 = hs[j], h1 = hs[j + 1];
                 if (h1 > 4.5F) break;
                 float hm = (h0 + h1) * 0.5F;
-                int rgb = 0xFFC850, alpha = 50;                              // vidro dourado
-                if (hm >= BAND_LOW0 && hm <= BAND_LOW1) {
-                    boolean lit = rune(a, (hm - BAND_LOW0) / (BAND_LOW1 - BAND_LOW0));
-                    rgb = lit ? 0xFFE28C : 0xFFC850;
-                    alpha = lit ? 215 : 85;
-                } else if (hm >= BAND_HIGH0 && hm <= BAND_HIGH1) {
-                    boolean lit = rune(a, (hm - BAND_HIGH0) / (BAND_HIGH1 - BAND_HIGH0));
-                    rgb = lit ? 0xFFE28C : 0xFFC850;
-                    alpha = lit ? 215 : 85;
+                int rgb = 0xFFC850, alpha = 42;                              // vidro dourado
+                boolean band = false;
+                for (float[] bd : new float[][] { { BAND_LOW0, BAND_LOW1 }, { BAND_HIGH0, BAND_HIGH1 } }) {
+                    if (hm >= bd[0] && hm <= bd[1]) {
+                        boolean lit = rune(a, (hm - bd[0]) / (bd[1] - bd[0]));
+                        rgb = lit ? 0xFFE89A : 0xFFC850;
+                        alpha = lit ? (int) (225 * wave) : 85;
+                        band = true;
+                    }
                 }
-                if (a % 8 == 4) {
+                if (hm >= BAND_MID0 && hm <= BAND_MID1) {                    // faixa fina do meio: pontinhos
                     rgb = 0xFFE28C;
-                    alpha = 150;                                             // nervuras
+                    alpha = a % 2 == 0 ? (int) (200 * wave) : 70;
+                    band = true;
+                }
+                if (!band && a % 8 == 4) {
+                    rgb = 0xFFE28C;
+                    alpha = 160;                                             // nervuras
                 }
                 float r0 = radius(h0) * s, r1 = radius(h1) * s;
                 Vec3 off = Vec3.ZERO;
@@ -183,22 +192,103 @@ final class ClientLightFx {
                     float out = shatter * (1.5F + rnd.nextFloat() * 3.0F) * s;
                     off = new Vec3(Math.cos(ang) * out, shatter * rnd.nextFloat() * 2.0F, Math.sin(ang) * out);
                 }
-                Vec3 base = f.at.add(off).add(0, (drop + 0) * s, 0);
+                Vec3 base = f.at.add(off).add(0, drop * s, 0);
                 add(quads,
                         base.add(Math.cos(t0) * r0, h0 * s, Math.sin(t0) * r0), base.add(Math.cos(t1) * r0, h0 * s, Math.sin(t1) * r0),
                         base.add(Math.cos(t1) * r1, h1 * s, Math.sin(t1) * r1), base.add(Math.cos(t0) * r1, h1 * s, Math.sin(t0) * r1),
-                        argb((int) (alpha * fade * (alpha > 100 ? pulse : 1.0F)), rgb), cam);
+                        argb((int) (alpha * fade), rgb), cam);
             }
         }
-        if (shatter <= 0) {                                                  // alça em arco no topo
-            Vec3 top = f.at.add(0, (drop + 4.5F) * s, 0);
+        if (shatter <= 0) {
+            Vec3 base = f.at.add(0, drop * s, 0);
+            // filigrana: espirais finas subindo para os dois lados, que se cruzam em losangos entre as faixas
+            for (int k = 0; k < 16; k++) {
+                for (int dir = -1; dir <= 1; dir += 2) {
+                    for (float hh = BAND_LOW1; hh < BAND_HIGH0 - 0.01F; hh += 0.12F) {
+                        float hb = Math.min(hh + 0.12F, BAND_HIGH0);
+                        if (hh < BAND_MID1 && hb > BAND_MID0) continue;       // pula a faixa do meio
+                        double ta = k * Math.PI / 8 + dir * (hh - BAND_LOW1) * 0.55D;
+                        double tb = k * Math.PI / 8 + dir * (hb - BAND_LOW1) * 0.55D;
+                        float ra = radius(hh) * s + 0.01F, rb = radius(hb) * s + 0.01F;
+                        Vec3 pa = base.add(Math.cos(ta) * ra, hh * s, Math.sin(ta) * ra), pb = base.add(Math.cos(tb) * rb, hb * s, Math.sin(tb) * rb);
+                        Vec3 wa = new Vec3(-Math.sin(ta), 0, Math.cos(ta)).scale(0.025D * s), wb = new Vec3(-Math.sin(tb), 0, Math.cos(tb)).scale(0.025D * s);
+                        add(quads, pa.subtract(wa), pa.add(wa), pb.add(wb), pb.subtract(wb), argb(150, 0xFFDC78), cam);
+                    }
+                }
+            }
+            // borda rendada: pequenos arcos pendurados embaixo da boca do sino
+            float rim = radius(0.0F) * s;
+            for (int a = 0; a < SEG; a += 2) {
+                double t0 = a * Math.PI * 2 / SEG, tm = (a + 1) * Math.PI * 2 / SEG, t1 = (a + 2) * Math.PI * 2 / SEG;
+                Vec3 p0 = base.add(Math.cos(t0) * rim, 0, Math.sin(t0) * rim), p1 = base.add(Math.cos(t1) * rim, 0, Math.sin(t1) * rim);
+                Vec3 tip = base.add(Math.cos(tm) * (rim + 0.05F * s), -0.22F * s, Math.sin(tm) * (rim + 0.05F * s));
+                add(quads, p0, p1, tip, tip, argb(190, 0xFFE28C), cam);
+            }
+            // coroa: 8 pontas em volta do topo, inclinadas para fora
+            Vec3 top = base.add(0, 4.3F * s, 0);
+            float cr = radius(4.3F) * s;
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4 + age * 0.01D;
+                Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a)), side = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.09D * s);
+                Vec3 foot = top.add(dir.scale(cr));
+                Vec3 tip = foot.add(dir.scale(0.25D * s)).add(0, 0.55D * s, 0);
+                add(quads, foot.subtract(side), foot.add(side), tip, tip, argb(230, 0xFFE89A), cam);
+            }
+            // alça em arco no topo (mais grossa)
+            Vec3 h = base.add(0, 4.5F * s, 0);
             for (int i = 0; i < 16; i++) {
                 double a0 = Math.PI * i / 16, a1 = Math.PI * (i + 1) / 16;
-                Vec3 p0 = top.add(Math.cos(a0) * 0.45D * s, Math.sin(a0) * 0.55D * s, 0), p1 = top.add(Math.cos(a1) * 0.45D * s, Math.sin(a1) * 0.55D * s, 0);
-                add(quads, p0.add(0, 0, -0.1D * s), p1.add(0, 0, -0.1D * s), p1.add(0, 0, 0.1D * s), p0.add(0, 0, 0.1D * s), argb(220, 0xFFE28C), cam);
+                Vec3 p0 = h.add(Math.cos(a0) * 0.45D * s, Math.sin(a0) * 0.6D * s, 0), p1 = h.add(Math.cos(a1) * 0.45D * s, Math.sin(a1) * 0.6D * s, 0);
+                add(quads, p0.add(0, 0, -0.13D * s), p1.add(0, 0, -0.13D * s), p1.add(0, 0, 0.13D * s), p0.add(0, 0, 0.13D * s), argb(230, 0xFFE28C), cam);
+            }
+            // páginas de grimório flutuando em volta, subindo e descendo devagar
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4 + age * 0.03D;
+                double y = 1.2D + 0.5D * Math.sin(age * 0.06D + i * 1.3D) + (i % 2) * 1.2D;
+                double pr = radius(2.0F) * 1.35D * s;
+                Vec3 c = base.add(Math.cos(a) * pr, y * s, Math.sin(a) * pr);
+                Vec3 side = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.2D * s);
+                Vec3 up = new Vec3(0, 0.28D * s, 0);
+                add(quads, c.subtract(side).subtract(up), c.add(side).subtract(up), c.add(side).add(up), c.subtract(side).add(up),
+                        argb(200, 0xFFF6DC), cam);
+                Vec3 out = new Vec3(Math.cos(a) * 0.01D, 0, Math.sin(a) * 0.01D);   // uma linha de runa na página
+                Vec3 line = new Vec3(0, 0.05D * s, 0), half = side.scale(0.7D);
+                add(quads, c.subtract(half).subtract(line).add(out), c.add(half).subtract(line).add(out),
+                        c.add(half).add(line).add(out), c.subtract(half).add(line).add(out), argb(230, 0xE0A030), cam);
             }
         }
-        groundCircle(quads, f.at, f.radius * 1.12F, age * 0.6F, (int) (200 * fade), cam);
+        magicCircle(quads, f.at, f.radius * 1.15F, age, (int) (210 * fade), cam);
+    }
+
+    /**
+     * Círculo mágico do sino no chão: quatro anéis (marcas de fora e estrela de dentro girando em sentidos opostos),
+     * uma estrela de seis pontas, marcas de runa entre os anéis de fora e um miolo aceso.
+     */
+    private static void magicCircle(List<Quad> quads, Vec3 c, float r, float age, int alpha, Vec3 cam) {
+        Vec3 o = c.add(0, 0.03D, 0);
+        float w = 0.05F * r / 3;
+        ring(quads, o, r, r - 2 * w, alpha, 0xFFE28C, cam);
+        ring(quads, o, r * 0.9F, r * 0.9F - w, alpha, 0xFFE28C, cam);
+        ring(quads, o, r * 0.62F, r * 0.62F - w, alpha, 0xFFE28C, cam);
+        ring(quads, o, r * 0.25F, r * 0.25F - w, alpha, 0xFFE28C, cam);
+        double spinOut = Math.toRadians(age * 0.6F), spinIn = -Math.toRadians(age * 1.1F);
+        for (int i = 0; i < 24; i++) {                                         // marcas de runa entre os anéis de fora
+            double a = spinOut + i * Math.PI / 12;
+            float len = i % 3 == 0 ? 0.08F : 0.04F;
+            Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a)), side = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(len * r * 0.5F);
+            Vec3 p0 = o.add(dir.scale(r * 0.91F)), p1 = o.add(dir.scale(r * (i % 3 == 0 ? 0.99F : 0.96F)));
+            add(quads, p0.subtract(side), p1.subtract(side), p1.add(side), p0.add(side), argb((int) (alpha * 0.9F), 0xFFE28C), cam);
+        }
+        for (int t = 0; t < 2; t++) {                                          // estrela de seis pontas (dois triângulos)
+            for (int k = 0; k < 3; k++) {
+                double a0 = spinIn + t * Math.PI / 3 + k * 2 * Math.PI / 3, a1 = a0 + 2 * Math.PI / 3;
+                Vec3 p0 = o.add(Math.cos(a0) * r * 0.61F, 0, Math.sin(a0) * r * 0.61F), p1 = o.add(Math.cos(a1) * r * 0.61F, 0, Math.sin(a1) * r * 0.61F);
+                Vec3 d = p1.subtract(p0).normalize();
+                Vec3 side = new Vec3(-d.z, 0, d.x).scale(w);
+                add(quads, p0.subtract(side), p1.subtract(side), p1.add(side), p0.add(side), argb(alpha, 0xFFE28C), cam);
+            }
+        }
+        ring(quads, o, r * 0.18F, 0.0F, (int) (alpha * 0.5F), 0xFFF4C8, cam);  // miolo aceso
     }
 
     /** Círculo de luz no chão: dois anéis e 12 marcas entre eles, girando devagar. */

@@ -2,6 +2,12 @@
 
 ## 2.0.0 (não lançado)
 
+- **Corrigido:** jogador disfarçado de mob (ovelha, porco...) mexia as patas rápido e travado; agora o passo do mob
+  acompanha o jogador suavemente, como num mob de verdade.
+- **Sino de Luz mais detalhado:** filigrana de losangos, faixa de runas no meio, runas acendendo numa onda, borda
+  rendada, coroa de pontas, alça mais grossa, páginas de grimório flutuando em volta e um círculo mágico no chão com
+  quatro anéis, estrela de seis pontas e marcas girando.
+
 - **Conjunto do Rei Mago para todas as magias:** cada peça tem um bônus para cada magia (Tempo como antes; Relâmpago,
   Luz e Transmutação com bônus próprios), a mana extra do Manto e as Botas sem queda valem para todas, e o conjunto
   completo dá um bônus extra por magia. A descrição das peças lista tudo. Config: `wizard_king.robe_shock_damage`.
