@@ -335,7 +335,7 @@
   "spell.chrono_bubble.conjunction.normal_n": "Teleporta você para o chão embaixo da estrela para onde está olhando (até %s blocos). Se estiver congelado pelo Chrono Stasis, a Conjunção te tira do tempo parado. A estrela continua no lugar. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.conjunction.shift_n": "Teleporta para a sua estrela mais longe (bom para fugir).",
   "menu.chrono_bubble.quartile": "Quartis",
-  "menu.chrono_bubble.quartile_text": "Cada Quartil gasta 4 das suas estrelas (as mais perto de você, a até %s blocos): elas se apagam e a luz delas corre por fios até virar a lança, o chicote ou o escudo. Sem estrelas suficientes, nada é gasto.",
+  "menu.chrono_bubble.quartile_text": "Cada Quartil gasta 4 das suas estrelas (a até %s blocos): primeiro as que você colocou no mundo, das mais perto para as mais longe; só se faltar, as da órbita. Elas se apagam e a luz delas corre por fios até virar a lança, o chicote ou o escudo. Sem estrelas suficientes, nada é gasto.",
   "msg.chrono_bubble.star_need": "Precisa de %s estrelas por perto (você tem %s).",
   "msg.chrono_bubble.star_no_target": "Nenhum alvo na mira.",
   "msg.chrono_bubble.star_lasso": "%s está laçado por %s s.",
@@ -361,5 +361,6 @@
   "msg.chrono_bubble.star_orbit_on": "Constelação em órbita (%s de mana/s). Com as 4 estrelas, duplo pulo para voar.",
   "msg.chrono_bubble.star_orbit_off": "A constelação se desfez.",
   "msg.chrono_bubble.star_orbit_drained": "Sem mana: a constelação se desfez.",
-  "msg.chrono_bubble.star_orbit_broken": "Órbita incompleta (%s/4): sem voo até a estrela voltar."
+  "msg.chrono_bubble.star_orbit_broken": "Órbita incompleta (%s/4): sem voo até a estrela voltar.",
+  "hud.chrono_bubble.orbit": "  ✦%s/4"
 }

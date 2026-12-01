@@ -173,7 +173,16 @@ final class ClientStarFx {
     /** Quantas estrelas deste jogador estão no ar (para o HUD). */
     static int countOf(int owner) {
         int n = 0;
-        for (Star s : STARS.values()) if (s.owner == owner && s.dyingAt < 0) n++;
+        for (Star s : STARS.values()) if (s.owner == owner && s.dyingAt < 0 && s.slot < 0) n++;
+        return n;
+    }
+
+    /** Quantas estrelas da \u00f3rbita deste jogador est\u00e3o inteiras (-1 se ele n\u00e3o tem \u00f3rbita). */
+    static int orbitOf(int owner) {
+        int n = -1;
+        for (Star s : STARS.values()) {
+            if (s.owner == owner && s.slot >= 0) n = Math.max(n, 0) + (s.dyingAt < 0 ? 1 : 0);
+        }
         return n;
     }
 
