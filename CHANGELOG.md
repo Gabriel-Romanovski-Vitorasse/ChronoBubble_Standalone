@@ -2,6 +2,9 @@
 
 ## 2.3.6 (não lançado)
 
+- **Corrigido: estrelas "fantasma".** Estrelas que apareciam na tela mas não existiam mais no servidor (não atiravam e
+  os Quartis não usavam) e o contador do HUD errado. Agora o servidor manda a cada 2 s a lista das estrelas de verdade:
+  o cliente apaga as que sobrarem, e o limite do HUD vem do servidor.
 - **HUD da Estrela:** o número de estrelas (`★` mundo, `✦` órbita) foi para uma linha embaixo da barra do Brilho
   Estelar (não corta mais na borda da tela).
 - **Órbita na altura dos braços:** as estrelas da Constelação em órbita giram em volta do peito, não mais da cabeça.

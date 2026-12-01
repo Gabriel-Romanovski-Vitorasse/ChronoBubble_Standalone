@@ -899,6 +899,7 @@ public final class StarMagic {
     // ---------- tick ----------
 
     static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 40 == 0) syncAll(server);
         if (!FALLS.isEmpty()) {
             for (Iterator<Fall> it = FALLS.iterator(); it.hasNext(); ) {
                 Fall f = it.next();
@@ -1054,6 +1055,25 @@ public final class StarMagic {
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 0, true, true), owner);
                 }
             }
+        }
+    }
+
+    /**
+     * A cada 2 s cada jogador recebe a lista das estrelas que existem de verdade na dimens\u00e3o dele (o cliente apaga as que
+     * n\u00e3o est\u00e3o nela: nada de estrela "fantasma") e, para o HUD, quantas estrelas ele tem no mundo, o limite e a \u00f3rbita.
+     */
+    private static void syncAll(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            List<Integer> ids = new ArrayList<>();
+            int placed = 0;
+            for (Star s : STARS) {
+                if (s.dim != p.level().dimension()) continue;
+                ids.add(s.id);
+                if (s.owner.equals(p.getUUID()) && s.slot < 0) placed++;
+            }
+            if (ids.isEmpty() && !starMagic(p)) continue;                       // nada para contar nem apagar
+            Orbit o = ORBITS.get(p.getUUID());
+            PacketDistributor.sendToPlayer(p, new Payloads.StarSync(ids, placed, starMagic(p) ? maxStars(p) : 0, o == null ? -1 : o.alive()));
         }
     }
 

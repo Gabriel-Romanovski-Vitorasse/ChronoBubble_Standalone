@@ -155,6 +155,10 @@ public final class ChronoBubbleClient {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientStarFx.handle(p.kind(), p.id(), p.owner(), p.a(), p.b(), p.color(), p.ticks(), mc.level.getGameTime());
             });
+            e.register(Payloads.StarSync.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientStarFx.sync(p.ids(), p.placed(), p.max(), p.orbit(), mc.level.getGameTime());
+            });
             e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemLayer.remember(p.entityId(), p.block()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
@@ -336,12 +340,15 @@ public final class ChronoBubbleClient {
         if (com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {      // Brilho Estelar e estrelas no ar, em lil\u00e1s
             float b = com.gabriel.chronobubble.StarMagic.brilliance(mc.player);
             float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
-            int max = Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);   // Vestes do Rei Mago: +2
+            // os n\u00fameros v\u00eam do servidor (sincronizados a cada 2 s); antes do primeiro aviso, a conta local
+            int max = ClientStarFx.hudMax > 0 ? ClientStarFx.hudMax : Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);
+            // a contagem \u00e9 a local (na hora), j\u00e1 limpa das estrelas fantasma pela sincroniza\u00e7\u00e3o
             int orbit = ClientStarFx.orbitOf(mc.player.getId());
+            int placed = ClientStarFx.countOf(mc.player.getId());
             g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b)), x, y + 18, 0xFFD9C8FF, true);
             bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
             // embaixo da barra: estrelas no mundo e, com a \u00f3rbita ligada, as da \u00f3rbita
-            Component stars = Component.translatable("hud.chrono_bubble.stars", ClientStarFx.countOf(mc.player.getId()), max);
+            Component stars = Component.translatable("hud.chrono_bubble.stars", placed, max);
             if (orbit >= 0) stars = Component.empty().append(stars).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
             g.text(font, stars, x, y + 34, 0xFFD9C8FF, true);
             return;

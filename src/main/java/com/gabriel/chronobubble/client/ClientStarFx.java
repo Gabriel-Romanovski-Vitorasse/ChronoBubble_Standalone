@@ -170,6 +170,21 @@ final class ClientStarFx {
         }
     }
 
+    /** N\u00fameros do HUD como o servidor contou (estrelas no mundo, limite, \u00f3rbita; -1 = ainda n\u00e3o chegou). */
+    static int hudPlaced = -1, hudMax = -1, hudOrbit = -1;
+
+    /** Sincroniza\u00e7\u00e3o do servidor: some com toda estrela que n\u00e3o existe mais l\u00e1 e guarda os n\u00fameros do HUD. */
+    static void sync(java.util.List<Integer> ids, int placed, int max, int orbit, long now) {
+        java.util.Set<Integer> alive = new java.util.HashSet<>(ids);
+        for (var e : STARS.entrySet()) {
+            Star s = e.getValue();
+            if (!alive.contains(e.getKey()) && s.dyingAt < 0 && now - s.born > 20) s.dyingAt = now;   // fantasma: apaga
+        }
+        hudPlaced = placed;
+        hudMax = max;
+        hudOrbit = orbit;
+    }
+
     /** Quantas estrelas deste jogador estão no ar (para o HUD). */
     static int countOf(int owner) {
         int n = 0;
@@ -188,6 +203,7 @@ final class ClientStarFx {
 
     static void clear() {
         STARS.clear();
+        hudPlaced = hudMax = hudOrbit = -1;
         BEAMS.clear();
         FALLS.clear();
         LANCES.clear();
