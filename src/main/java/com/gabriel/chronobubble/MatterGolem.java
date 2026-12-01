@@ -167,7 +167,7 @@ public final class MatterGolem {
         String block = e.getData(ChronoBubble.MATTER_BLOCK);
         if (block.isEmpty()) return;
         var payload = new Payloads.MatterBlock(e.getId(), block);
-        ChronoBubble.LOGGER.info("[golem] servidor avisa: golem {} feito de {} ({})", e.getId(), block, viewer == null ? "quem est\u00e1 perto" : viewer.getPlainTextName());
+        ChronoBubble.LOGGER.debug("[golem] servidor avisa: golem {} feito de {} ({})", e.getId(), block, viewer == null ? "quem est\u00e1 perto" : viewer.getPlainTextName());
         if (viewer != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, payload);
         else net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(e, payload);
     }

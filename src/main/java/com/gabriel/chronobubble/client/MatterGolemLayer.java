@@ -38,7 +38,7 @@ public class MatterGolemLayer extends RenderLayer<LivingEntityRenderState, Entit
     private static final Map<Integer, String> BLOCKS = new HashMap<>();
 
     static void remember(int entityId, String block) {
-        if (!block.equals(BLOCKS.put(entityId, block))) ChronoBubble.LOGGER.info("[golem] cliente recebeu: golem {} feito de {}", entityId, block);
+        if (!block.equals(BLOCKS.put(entityId, block))) ChronoBubble.LOGGER.debug("[golem] cliente recebeu: golem {} feito de {}", entityId, block);
     }
 
     static void forget(int entityId) {
@@ -65,7 +65,7 @@ public class MatterGolemLayer extends RenderLayer<LivingEntityRenderState, Entit
         if (block == null || state.isInvisible) return;
         Identifier tex = CACHE.computeIfAbsent(block, b -> {
             Identifier made = build(b);
-            ChronoBubble.LOGGER.info("[golem] textura de {}: {}", b, made == null ? "falhou (fica a de ferro)" : made);
+            ChronoBubble.LOGGER.debug("[golem] textura de {}: {}", b, made == null ? "falhou (fica a de ferro)" : made);
             return made == null ? NONE : made;
         });
         if (tex == NONE) return;
@@ -86,7 +86,7 @@ public class MatterGolemLayer extends RenderLayer<LivingEntityRenderState, Entit
             // a textura do bloco: a mesma que as partículas dele usam (ex.: minecraft:block/stone)
             Identifier sprite = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState()).sprite().contents().name();
             Identifier blockPng = Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
-            ChronoBubble.LOGGER.info("[golem] {} usa a textura {}", blockId, blockPng);
+            ChronoBubble.LOGGER.debug("[golem] {} usa a textura {}", blockId, blockPng);
             try (NativeImage golem = read(mc, GOLEM); NativeImage tile = readOrFlat(mc, blockPng, block)) {
                 if (golem == null) {
                     ChronoBubble.LOGGER.warn("[golem] textura do golem de ferro n\u00e3o encontrada: {}", GOLEM);
