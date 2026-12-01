@@ -134,11 +134,11 @@
   "msg.chrono_bubble.no_target_block": "Mire num bloco para chamar o raio.",
   "msg.chrono_bubble.dash_blocked": "Sem espaço para o Passo Relâmpago nessa direção.",
   "spell.chrono_bubble.discharge.normal_n": "Raio em linha reta até %s blocos: %s de dano no primeiro alvo da mira. Custo: %s de mana e %s de Carga. Recarga: %s s.",
-  "spell.chrono_bubble.discharge.shift_n": "Raio em cadeia: acerta o alvo na mira e salta até %s alvos no total, a até %s blocos de cada um (1,5x na chuva), %s de dano em cada. Custo: %s de mana e %s de Carga. Recarga: %s s.",
-  "spell.chrono_bubble.discharge.alt_n": "Raio do céu no bloco da mira (até %s blocos): %s de dano em quem estiver a até %s blocos. Não põe fogo. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.discharge.shift_n": "Tenjolia: um raio rápido sai da palma da mão e persegue o alvo da mira (ou o inimigo mais perto à frente), mudando de direção atrás dele: %s de dano, escolhendo o alvo a até %s blocos. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.discharge.alt_n": "Astrauza Celeste: um círculo mágico se abre no céu sobre o bloco da mira e as nuvens de tempestade se juntam em volta; depois de %s s cai o raio gigante (até %s blocos de alcance): %s de dano em quem estiver a até %s blocos. Não põe fogo. Custo: %s de mana e %s de Carga. Recarga: %s s.",
   "spell.chrono_bubble.flash_step.normal_n": "Dash de até %s blocos na direção da mira (inclusive para cima), deixando um rastro de raio. Sem dano de queda ao chegar. Custo: %s de mana e %s de Carga. Recarga: %s s.",
   "spell.chrono_bubble.flash_step.shift_n": "Dash duplo: depois do primeiro, você tem %s s para um segundo dash sem custo nem recarga, para outra direção.",
-  "spell.chrono_bubble.flash_step.alt_n": "Atravessa os inimigos: %s de dano em quem estiver no caminho. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.flash_step.alt_n": "Atravessa os inimigos: %s de dano em quem estiver no caminho. Custo: %s de mana e %s de Carga. Recarga: %s s. Com o Manto de Raios ligado vira Keraunos: cinco anéis de runa sob os pés, você vira relâmpago e atravessa um caminho bem mais longo, com %s de dano e empurrando tudo (%s de Carga).",
   "menu.chrono_bubble.wet": "Água e chuva",
   "menu.chrono_bubble.wet_text": "Alvos molhados (na água ou na chuva) levam %sx o dano. Cada alvo atingido devolve %s de Carga.",
   "msg.chrono_bubble.mantle_on": "Manto de Raios ligado.",
@@ -363,5 +363,10 @@
   "msg.chrono_bubble.star_orbit_drained": "Sem mana: a constelação se desfez.",
   "msg.chrono_bubble.star_orbit_broken": "Órbita incompleta (%s/4): sem voo até a estrela voltar.",
   "hud.chrono_bubble.orbit": "  ✦%s/4",
-  "hud.chrono_bubble.stars": "★%s/%s"
+  "hud.chrono_bubble.stars": "★%s/%s",
+  "spell.chrono_bubble.mantle.shift_n": "Esfera Derrubadora (só com o Manto ligado): um orbe de raios concentrado sai da ponta dos dedos; ao acertar, ele colapsa: %s de dano e puxa quem estiver a até %s blocos para o centro. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.mantle.alt_n": "Rajada (só com o Manto ligado): %s Esferas Derrubadoras seguidas, uma de cada mão. Custo: o dobro da mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.static_field.alt_n": "Salim do Trovão: segure a tecla e uma grande bola de raios cresce na frente da mão (carga máxima em %s s); ao soltar ela voa devagar para a mira e explode: de %s a %s de dano, até %s blocos de raio, jogando os inimigos para longe. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "spell.chrono_bubble.storm.shift_n": "Nadaras Relâmpago: %s círculos mágicos aparecem em volta de você, girando; cada um atira raios três vezes no inimigo mais perto (%s de dano cada). Bom para limpar um caminho cheio de inimigos. Custo: %s de mana e %s de Carga. Recarga: %s s.",
+  "msg.chrono_bubble.mantle_needed": "Precisa do Manto de Raios ligado."
 }

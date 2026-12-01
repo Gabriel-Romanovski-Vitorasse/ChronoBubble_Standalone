@@ -58,17 +58,28 @@ public final class LightningMagic {
     static void onCast(ServerPlayer p, int spell, int mode) {
         switch (spell) {
             case LightningSpells.DISCHARGE -> {
-                if (mode == Payloads.SHIFT) chain(p);
-                else if (mode == Payloads.ALT) skyBolt(p);
+                if (mode == Payloads.SHIFT) LightningArts.tenjolia(p);
+                else if (mode == Payloads.ALT) LightningArts.astrauza(p);
                 else bolt(p);
             }
             case LightningSpells.FLASH_STEP -> {
-                if (mode == Payloads.ALT) dash(p, true, false);
+                if (mode == Payloads.ALT && mantleOn(p)) LightningArts.keraunos(p);     // com o Manto: Keraunos
+                else if (mode == Payloads.ALT) dash(p, true, false);
                 else dash(p, false, mode == Payloads.SHIFT);
             }
-            case LightningSpells.MANTLE -> toggleMantle(p);
-            case LightningSpells.STATIC_FIELD -> toggleField(p, mode == Payloads.SHIFT);
-            case LightningSpells.STORM -> storm(p, mode == Payloads.ALT);
+            case LightningSpells.MANTLE -> {
+                if (mode == Payloads.SHIFT) LightningArts.downOrb(p);
+                else if (mode == Payloads.ALT) LightningArts.barrage(p);
+                else toggleMantle(p);
+            }
+            case LightningSpells.STATIC_FIELD -> {
+                if (mode == Payloads.ALT) LightningArts.salimStart(p);
+                else toggleField(p, mode == Payloads.SHIFT);
+            }
+            case LightningSpells.STORM -> {
+                if (mode == Payloads.SHIFT) LightningArts.nadaras(p);
+                else storm(p, mode == Payloads.ALT);
+            }
             default -> {
             }
         }
@@ -76,12 +87,12 @@ public final class LightningMagic {
 
     // ---------- custo, recarga e mensagens ----------
 
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
+    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
         p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
     }
 
     /** Confere a recarga e o custo; se der, gasta e começa a recarga. A recarga é por magia (slot), não por modo. */
-    private static boolean pay(ServerPlayer p, int spell, double mana, int charge, int cooldown) {
+    static boolean pay(ServerPlayer p, int spell, double mana, int charge, int cooldown) {
         long now = p.level().getGameTime();
         Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
         if (ready != null && now < ready) {
@@ -104,12 +115,12 @@ public final class LightningMagic {
     }
 
     /** Dano elétrico: mais forte em alvos molhados; cada acerto devolve um pouco de Carga. */
-    private static void shock(ServerPlayer p, LivingEntity target, double damage) {
+    static void shock(ServerPlayer p, LivingEntity target, double damage) {
         shock(p, target, damage, true);
     }
 
     /** {@code refund}: devolve Carga (os choques que se repetem sozinhos, como o do Campo, n\u00e3o devolvem). */
-    private static void shock(ServerPlayer p, LivingEntity target, double damage, boolean refund) {
+    static void shock(ServerPlayer p, LivingEntity target, double damage, boolean refund) {
         float dmg = (float) (damage * (target.isInWaterOrRain() ? Config.WET_MULTIPLIER.get() : 1.0D));
         target.hurtServer((ServerLevel) p.level(), p.damageSources().indirectMagic(p, p), dmg);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
@@ -122,12 +133,17 @@ public final class LightningMagic {
     }
 
     /** Desenha um raio para quem está perto. */
-    private static void drawBolt(ServerPlayer p, Vec3 from, Vec3 to, float width) {
+    static void drawBolt(ServerPlayer p, Vec3 from, Vec3 to, float width) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Bolt(from, to, p.getRandom().nextInt(), width));
     }
 
+    /** Desenha um raio para quem est\u00e1 perto de um ponto (sem precisar de jogador). */
+    static void drawBoltAt(ServerLevel level, Vec3 from, Vec3 to, float width) {
+        PacketDistributor.sendToPlayersNear(level, null, to.x, to.y, to.z, 96.0D, new Payloads.Bolt(from, to, level.getRandom().nextInt(), width));
+    }
+
     /** De onde o raio sai: a mão de quem lança, um pouco à frente dos olhos. */
-    private static Vec3 hand(ServerPlayer p) {
+    static Vec3 hand(ServerPlayer p) {
         Vec3 look = p.getViewVector(1.0F);
         Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
         return p.getEyePosition().add(look.scale(0.5D)).add(right.scale(0.35D)).add(0, -0.3D, 0);
@@ -157,60 +173,6 @@ public final class LightningMagic {
         }
         drawBolt(p, hand(p), end, 0.09F);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, 1.8F);
-    }
-
-    /** Raio em cadeia: acerta o alvo na mira e salta para os mais próximos (mais longe na chuva). */
-    private static void chain(ServerPlayer p) {
-        LivingEntity first = TimeRot.targetInSight(p, Config.BOLT_RANGE.get());
-        if (first == null) {
-            bar(p, ChatFormatting.GRAY, "no_target");
-            return;
-        }
-        if (!pay(p, LightningSpells.DISCHARGE, Config.CHAIN_MANA.get(), Config.CHAIN_CHARGE.get(), Config.CHAIN_COOLDOWN.get())) return;
-        double radius = Config.CHAIN_RADIUS.get() * (p.level().isRainingAt(p.blockPosition()) ? 1.5D : 1.0D);
-        List<LivingEntity> hit = new ArrayList<>();
-        Vec3 from = hand(p);
-        LivingEntity current = first;
-        while (current != null && hit.size() < Config.CHAIN_TARGETS.get()) {
-            Vec3 at = current.position().add(0, current.getBbHeight() * 0.55D, 0);
-            drawBolt(p, from, at, hit.isEmpty() ? 0.09F : 0.06F);
-            shock(p, current, Config.CHAIN_DAMAGE.get());
-            hit.add(current);
-            from = at;
-            LivingEntity last = current;
-            current = p.level().getEntitiesOfClass(LivingEntity.class, last.getBoundingBox().inflate(radius),
-                            e -> e != p && e.isAlive() && !e.isSpectator() && !hit.contains(e) && e.distanceTo(last) <= radius
-                                    && last.hasLineOfSight(e))
-                    .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(last))).orElse(null);
-        }
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.4F);
-        bar(p, ChatFormatting.AQUA, "chain_hit", hit.size());
-    }
-
-    /** Raio do céu: cai no bloco da mira (o raio do jogo, só visual) e fere quem estiver em volta. */
-    private static void skyBolt(ServerPlayer p) {
-        Vec3 eye = p.getEyePosition();
-        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(Config.SKY_RANGE.get())),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() == HitResult.Type.MISS) {
-            bar(p, ChatFormatting.GRAY, "no_target_block");
-            return;
-        }
-        if (!pay(p, LightningSpells.DISCHARGE, Config.SKY_MANA.get(), Config.SKY_CHARGE.get(), Config.SKY_COOLDOWN.get())) return;
-        ServerLevel level = (ServerLevel) p.level();
-        Vec3 at = hit.getLocation();
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-        if (bolt != null) {
-            bolt.snapTo(at.x, at.y, at.z);
-            bolt.setVisualOnly(!Config.SKY_FIRE.get());
-            bolt.setCause(p);
-            level.addFreshEntity(bolt);
-        }
-        double r = Config.SKY_RADIUS.get();
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(r),
-                e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= r + e.getBbWidth())) {
-            shock(p, e, Config.SKY_DAMAGE.get());
-        }
     }
 
     // ---------- Passo Relâmpago ----------
@@ -253,7 +215,7 @@ public final class LightningMagic {
     }
 
     /** Onde o dash termina: na direção da mira (inclusive para cima, no ar), antes de bater numa parede, onde caiba. */
-    private static Vec3 destination(ServerPlayer p, double distance) {
+    static Vec3 destination(ServerPlayer p, double distance) {
         Vec3 look = p.getViewVector(1.0F);
         if (look.lengthSqr() < 1.0E-4D) return null;
         Vec3 eyeOff = new Vec3(0, p.getEyeHeight() * 0.5D, 0);
@@ -421,6 +383,7 @@ public final class LightningMagic {
     // ---------- a cada tick ----------
 
     static void tick(net.minecraft.server.MinecraftServer server) {
+        LightningArts.tick(server);
         if (MANTLE.isEmpty() && FIELD.isEmpty() && STORM.isEmpty()) return;
         java.util.Set<UUID> all = new java.util.HashSet<>(MANTLE);
         all.addAll(FIELD.keySet());
@@ -516,6 +479,7 @@ public final class LightningMagic {
         MANTLE.remove(player);
         FIELD.remove(player);
         STORM.remove(player);
+        LightningArts.forget(player);
     }
 
     static void clear() {
@@ -525,5 +489,6 @@ public final class LightningMagic {
         FIELD.clear();
         STORM.clear();
         DEFLECTED.clear();
+        LightningArts.clear();
     }
 }

@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.3.6 (não lançado)
+## 2.3.7 (não lançado)
+
+- **Relâmpago com os feitiços da obra** (nomes parecidos, não iguais): **Tenjolia** (Shift 1, raio que persegue o alvo;
+  substitui o raio em cadeia), **Astrauza Celeste** (Alt 1 agora abre um círculo mágico no céu e junta nuvens antes do
+  raio gigante), **Keraunos** (Alt 2 com o Manto ligado), **Esfera Derrubadora** e rajada (Shift/Alt 3 com o Manto),
+  **Salim do Trovão** (Alt 4, segurar para carregar) e **Nadaras Relâmpago** (Shift 5). Config: `lightning.arts.*`,
+  `discharge.tenjolia_*` e `sky_warn_ticks` (saíram os `chain_*`).
+
+## 2.3.6
 
 - **Corrigido: água e nuvens cortando o brilho.** As estrelas, os efeitos da Luz (sino, pilar, rastro da katana) e os
   raios do Relâmpago agora são desenhados na fase das partículas, depois da água, do vidro e das nuvens — sem precisar do

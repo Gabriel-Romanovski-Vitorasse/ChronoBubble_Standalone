@@ -74,9 +74,14 @@ public final class Config {
     public static final ModConfigSpec.IntValue STAR_TIME_REGEN;
     public static final ModConfigSpec.IntValue MAX_CHARGE, CHARGE_REGEN_TICKS, CHARGE_RAIN_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue CHARGE_FROM_LIGHTNING;
-    public static final ModConfigSpec.DoubleValue BOLT_RANGE, BOLT_DAMAGE, BOLT_MANA, CHAIN_DAMAGE, CHAIN_RADIUS, CHAIN_MANA, SKY_RANGE,
+    public static final ModConfigSpec.DoubleValue TENJOLIA_RANGE, TENJOLIA_DAMAGE, TENJOLIA_MANA, KERAUNOS_DAMAGE, KERAUNOS_DISTANCE,
+            ORB_MANA, ORB_DAMAGE, ORB_PULL_RADIUS, SALIM_MANA, SALIM_MIN_DAMAGE, SALIM_MAX_DAMAGE, SALIM_RADIUS, NADARAS_MANA, NADARAS_DAMAGE;
+    public static final ModConfigSpec.IntValue TENJOLIA_CHARGE, TENJOLIA_COOLDOWN, SKY_WARN_TICKS, KERAUNOS_CHARGE, ORB_CHARGE, ORB_COOLDOWN,
+            BARRAGE_COUNT, BARRAGE_CHARGE, BARRAGE_COOLDOWN, SALIM_CHARGE, SALIM_COOLDOWN, SALIM_CHARGE_TICKS, NADARAS_CHARGE, NADARAS_COOLDOWN,
+            NADARAS_CIRCLES;
+    public static final ModConfigSpec.DoubleValue BOLT_RANGE, BOLT_DAMAGE, BOLT_MANA, SKY_RANGE,
             SKY_DAMAGE, SKY_RADIUS, SKY_MANA, WET_MULTIPLIER, DASH_DISTANCE, DASH_MANA, PIERCE_DAMAGE, PIERCE_MANA;
-    public static final ModConfigSpec.IntValue BOLT_CHARGE, BOLT_COOLDOWN, CHAIN_TARGETS, CHAIN_CHARGE, CHAIN_COOLDOWN, SKY_CHARGE,
+    public static final ModConfigSpec.IntValue BOLT_CHARGE, BOLT_COOLDOWN, SKY_CHARGE,
             SKY_COOLDOWN, CHARGE_PER_HIT, DASH_CHARGE, DASH_COOLDOWN, DOUBLE_DASH_WINDOW, PIERCE_CHARGE, PIERCE_COOLDOWN;
     public static final ModConfigSpec.BooleanValue SKY_FIRE;
     public static final ModConfigSpec.DoubleValue HEX_RANGE, HEX_MANA;
@@ -131,18 +136,18 @@ public final class Config {
         CHARGE_FROM_LIGHTNING = s.comment("Ser atingido por um raio enche a Carga e n\u00e3o machuca quem tem a magia do rel\u00e2mpago").define("struck_refill", true);
         CHARGE_PER_HIT = s.comment("Carga ganha por alvo atingido pelas magias do rel\u00e2mpago").defineInRange("charge_per_hit", 4, 0, 1000);
         WET_MULTIPLIER = s.comment("Dano extra em alvos molhados (na \u00e1gua ou na chuva)").defineInRange("wet_multiplier", 1.5, 1.0, 10.0);
-        s.comment("Descarga (slot 1): raio em linha reta; Shift: raio em cadeia; Alt: raio do c\u00e9u na mira").push("discharge");
+        s.comment("Descarga (slot 1): raio em linha reta; Shift: Tenjolia (raio que persegue); Alt: Astrauza Celeste (raio do c\u00e9u)").push("discharge");
+        TENJOLIA_RANGE = s.comment("Tenjolia: alcance para escolher o alvo (blocos)").defineInRange("tenjolia_range", 32.0, 1.0, 128.0);
+        TENJOLIA_DAMAGE = s.comment("Tenjolia: dano").defineInRange("tenjolia_damage", 7.0, 0.0, 1000.0);
+        TENJOLIA_MANA = s.comment("Tenjolia: mana gasta").defineInRange("tenjolia_mana", 12.0, 0.0, 100000.0);
+        TENJOLIA_CHARGE = s.comment("Tenjolia: Carga gasta").defineInRange("tenjolia_charge", 15, 0, 1000000);
+        TENJOLIA_COOLDOWN = s.comment("Tenjolia: recarga (ticks)").defineInRange("tenjolia_cooldown_ticks", 40, 0, 6000);
+        SKY_WARN_TICKS = s.comment("Astrauza Celeste: quanto tempo o c\u00edrculo e as nuvens ficam no c\u00e9u antes do raio (ticks)").defineInRange("sky_warn_ticks", 30, 0, 200);
         BOLT_RANGE = s.comment("Alcance do raio (blocos)").defineInRange("range", 24.0, 2.0, 128.0);
         BOLT_DAMAGE = s.comment("Dano do raio").defineInRange("damage", 6.0, 0.0, 1000.0);
         BOLT_MANA = s.comment("Mana gasta").defineInRange("mana", 10.0, 0.0, 100000.0);
         BOLT_CHARGE = s.comment("Carga gasta").defineInRange("charge", 10, 0, 1000000);
         BOLT_COOLDOWN = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 15, 0, 6000);
-        CHAIN_TARGETS = s.comment("Raio em cadeia: alvos no total").defineInRange("chain_targets", 4, 1, 32);
-        CHAIN_RADIUS = s.comment("Raio em cadeia: dist\u00e2ncia do salto (blocos; 1,5x na chuva)").defineInRange("chain_radius", 6.0, 1.0, 32.0);
-        CHAIN_DAMAGE = s.comment("Raio em cadeia: dano em cada alvo").defineInRange("chain_damage", 5.0, 0.0, 1000.0);
-        CHAIN_MANA = s.comment("Raio em cadeia: mana gasta").defineInRange("chain_mana", 20.0, 0.0, 100000.0);
-        CHAIN_CHARGE = s.comment("Raio em cadeia: Carga gasta").defineInRange("chain_charge", 30, 0, 1000000);
-        CHAIN_COOLDOWN = s.comment("Raio em cadeia: recarga (ticks)").defineInRange("chain_cooldown_ticks", 40, 0, 6000);
         SKY_RANGE = s.comment("Raio do c\u00e9u: alcance da mira (blocos)").defineInRange("sky_range", 40.0, 2.0, 256.0);
         SKY_DAMAGE = s.comment("Raio do c\u00e9u: dano").defineInRange("sky_damage", 10.0, 0.0, 1000.0);
         SKY_RADIUS = s.comment("Raio do c\u00e9u: \u00e1rea do dano (blocos)").defineInRange("sky_radius", 2.5, 0.5, 16.0);
@@ -174,6 +179,31 @@ public final class Config {
         FIELD_DAMAGE = s.comment("Dano do choque (uma vez por segundo)").defineInRange("damage", 1.5, 0.0, 1000.0);
         FIELD_CHARGE = s.comment("Carga gasta por segundo ligado").defineInRange("charge_per_second", 2, 0, 100000);
         FIELD_MANA = s.comment("Mana gasta por segundo ligado").defineInRange("mana_per_second", 1.0, 0.0, 10000.0);
+        s.pop();
+        s.comment("Feiti\u00e7os da obra: Keraunos (Alt 2 com o Manto), Esfera Derrubadora (Shift/Alt 3 com o Manto), Salim do Trov\u00e3o (Alt 4) e Nadaras (Shift 5)").push("arts");
+        KERAUNOS_DAMAGE = s.comment("Keraunos: dano em quem estiver no caminho").defineInRange("keraunos_damage", 12.0, 0.0, 1000.0);
+        KERAUNOS_DISTANCE = s.comment("Keraunos: alcance em vezes o do Passo Rel\u00e2mpago").defineInRange("keraunos_distance", 1.6, 1.0, 10.0);
+        KERAUNOS_CHARGE = s.comment("Keraunos: Carga gasta").defineInRange("keraunos_charge", 45, 0, 1000000);
+        ORB_MANA = s.comment("Esfera Derrubadora: mana de cada orbe").defineInRange("orb_mana", 8.0, 0.0, 100000.0);
+        ORB_CHARGE = s.comment("Esfera Derrubadora: Carga gasta").defineInRange("orb_charge", 10, 0, 1000000);
+        ORB_COOLDOWN = s.comment("Esfera Derrubadora: recarga (ticks)").defineInRange("orb_cooldown_ticks", 20, 0, 6000);
+        ORB_DAMAGE = s.comment("Esfera Derrubadora: dano de cada orbe").defineInRange("orb_damage", 5.0, 0.0, 1000.0);
+        ORB_PULL_RADIUS = s.comment("Esfera Derrubadora: raio do colapso que puxa (blocos)").defineInRange("orb_pull_radius", 5.0, 0.5, 32.0);
+        BARRAGE_COUNT = s.comment("Esfera Derrubadora (Alt): orbes da rajada").defineInRange("barrage_count", 5, 1, 32);
+        BARRAGE_CHARGE = s.comment("Esfera Derrubadora (Alt): Carga da rajada").defineInRange("barrage_charge", 35, 0, 1000000);
+        BARRAGE_COOLDOWN = s.comment("Esfera Derrubadora (Alt): recarga da rajada (ticks)").defineInRange("barrage_cooldown_ticks", 100, 0, 6000);
+        SALIM_MANA = s.comment("Salim do Trov\u00e3o: mana").defineInRange("salim_mana", 25.0, 0.0, 100000.0);
+        SALIM_CHARGE = s.comment("Salim do Trov\u00e3o: Carga").defineInRange("salim_charge", 30, 0, 1000000);
+        SALIM_COOLDOWN = s.comment("Salim do Trov\u00e3o: recarga (ticks)").defineInRange("salim_cooldown_ticks", 160, 0, 6000);
+        SALIM_CHARGE_TICKS = s.comment("Salim do Trov\u00e3o: quanto tempo segurando at\u00e9 a carga m\u00e1xima (ticks)").defineInRange("salim_charge_ticks", 40, 1, 400);
+        SALIM_MIN_DAMAGE = s.comment("Salim do Trov\u00e3o: dano sem carregar").defineInRange("salim_min_damage", 6.0, 0.0, 1000.0);
+        SALIM_MAX_DAMAGE = s.comment("Salim do Trov\u00e3o: dano carregado").defineInRange("salim_max_damage", 18.0, 0.0, 1000.0);
+        SALIM_RADIUS = s.comment("Salim do Trov\u00e3o: raio da explos\u00e3o carregada (blocos)").defineInRange("salim_radius", 6.0, 2.5, 32.0);
+        NADARAS_CIRCLES = s.comment("Nadaras Rel\u00e2mpago: c\u00edrculos m\u00e1gicos").defineInRange("nadaras_circles", 5, 1, 16);
+        NADARAS_DAMAGE = s.comment("Nadaras Rel\u00e2mpago: dano de cada raio").defineInRange("nadaras_damage", 5.0, 0.0, 1000.0);
+        NADARAS_MANA = s.comment("Nadaras Rel\u00e2mpago: mana").defineInRange("nadaras_mana", 30.0, 0.0, 100000.0);
+        NADARAS_CHARGE = s.comment("Nadaras Rel\u00e2mpago: Carga").defineInRange("nadaras_charge", 40, 0, 1000000);
+        NADARAS_COOLDOWN = s.comment("Nadaras Rel\u00e2mpago: recarga (ticks)").defineInRange("nadaras_cooldown_ticks", 300, 0, 6000);
         s.pop();
         s.comment("Tempestade (slot 5): v\u00e1rios raios em volta; Alt: sustentada enquanto houver Carga").push("storm");
         STORM_RADIUS = s.comment("Raio da tempestade (blocos)").defineInRange("radius", 8.0, 2.0, 48.0);

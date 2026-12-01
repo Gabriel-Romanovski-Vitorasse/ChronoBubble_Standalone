@@ -41,16 +41,22 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
 
 | Slot | Magia | Tecla | Shift | Alt |
 |---|---|---|---|---|
-| 1 | Descarga | raio em linha reta | raio em cadeia (até 4 alvos) | raio do céu na mira |
-| 2 | Passo Relâmpago | dash de ~10 blocos | dash duplo | atravessa e fere inimigos |
-| 3 | Manto de Raios (liga/desliga) | garras e grevas de energia: velocidade e ataque rápido | — | gasta Carga por segundo |
-| 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | — |
-| 5 | Tempestade | vários raios em volta | — | sustentada enquanto houver Carga |
+| 1 | Descarga | raio em linha reta | **Tenjolia**: raio que persegue o alvo | **Astrauza Celeste**: círculo no céu, nuvens e raio gigante |
+| 2 | Passo Relâmpago | dash de ~10 blocos | dash duplo | atravessa e fere; com o Manto vira **Keraunos** |
+| 3 | Manto de Raios (liga/desliga) | garras e grevas de energia: velocidade e ataque rápido | **Esfera Derrubadora** (com o Manto): orbe que puxa | rajada de orbes (com o Manto) |
+| 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | **Salim do Trovão**: segure para carregar a bola de raios |
+| 5 | Tempestade | vários raios em volta | **Nadaras Relâmpago**: círculos mágicos atirando | sustentada enquanto houver Carga |
 
 **Todas as 5 magias prontas**, além da Carga, do grimório no altar, da combat bar e do menu (M).
 
-- **Descarga:** raio reto até 24 blocos (6 de dano). Shift: raio em cadeia por até 4 alvos (5 de dano cada, salta até
-  6 blocos, 9 na chuva). Alt: o raio do céu cai no bloco da mira (10 de dano em volta, sem pôr fogo).
+- **Descarga:** raio reto até 24 blocos (6 de dano). Shift: **Tenjolia** — raio rápido que sai da palma e persegue o
+  alvo da mira, mudando de direção atrás dele (7 de dano). Alt: **Astrauza Celeste** — um círculo mágico se abre no
+  céu sobre a mira, as nuvens se juntam e 1,5 s depois cai o raio gigante (10 de dano em volta, sem pôr fogo).
+- **Feitiços da obra nos outros slots:** **Keraunos** (Alt 2 com o Manto ligado: cinco anéis de runa sob os pés, vira
+  relâmpago e atravessa um caminho 1,6x mais longo com 12 de dano); **Esfera Derrubadora** (Shift 3 com o Manto: orbe
+  que colapsa e puxa quem estiver a 5 blocos, 5 de dano; Alt 3: rajada de 5); **Salim do Trovão** (Alt 4: segure para
+  a bola de raios crescer na mão e solte — voa devagar e explode, 6 a 18 de dano em até 6 blocos); **Nadaras
+  Relâmpago** (Shift 5: 5 círculos mágicos em volta atiram raios três vezes cada nos inimigos mais perto, 5 de dano).
 - **Passo Relâmpago:** dash de até 10 blocos na direção da mira (dá para subir), com rastro de raio. Shift: abre 2 s
   para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
 - **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
