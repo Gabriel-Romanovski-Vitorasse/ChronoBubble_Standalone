@@ -255,12 +255,14 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(shift, t(k + "shift_n", n(Config.HEAL_RADIUS), n(Config.HEAL_AROUND_AMOUNT), n(Config.HEAL_AROUND_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.HEAL_RADIUS), n(Config.PURIFY_DAMAGE), n(Config.PURIFY_MANA), sec(Config.PURIFY_COOLDOWN))));
         } else {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
+            list.add(new Entry(key, t(k + "normal_n", n(Config.FORM_START_MANA), n(Config.FORM_MANA), n(Config.SOLAR_RADIUS),
+                    n(Config.SOLAR_DAMAGE), n(Config.SOLAR_DAMAGE_PER_FULGOR), n(Config.SOLAR_HEAL), n(Config.SOLAR_HEAL_PER_FULGOR),
+                    sec(Config.FORM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
                     n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.BELL_MANA), sec(Config.BELL_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_SECONDS), n(Config.ORB_MANA))));
             list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
         }
-        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", n(Config.LIGHT_FORM_SECONDS))));
+        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", pct(Config.FULGOR_DAMAGE), pct(Config.FULGOR_COOLDOWN))));
         list.add(new Entry(t("menu.chrono_bubble.light_time"), t("menu.chrono_bubble.light_time_text", n(Config.STORED_LIGHT_CAP))));
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_light",

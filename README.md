@@ -125,16 +125,23 @@ A quarta magia (só usa mana), com cinco magias, a Forma de Luz e interações c
 - **Luz Curativa (slot 4):** cura 8 de vida em você e dá Regeneração (30 de mana, recarga de 10 s). **Shift:** cura
   os jogadores e os seus pets num raio de 8 (45 de mana). **Alt:** purifica — tira os efeitos ruins seus e dos
   aliados em volta; mortos-vivos perto levam 6 de dano e pegam fogo (35 de mana, recarga de 15 s).
-- **Clarão (slot 5):** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
+- **Forma de Luz (slot 5):** a tecla liga e desliga a forma (10 de mana para ligar e 3 por segundo ligada). Aparecem
+  **asas e uma auréola de luz** em 3D (todos veem) e os inimigos num raio de 16 passam a brilhar. Enquanto ligada:
+  - **Voo de luz:** segure Pular no ar para subir e Shift no ar para planar; sem dano de queda;
+  - **Luz própria:** ilumina em volta, a Radiância não fica abaixo de 1,0x e Cegueira e Escuridão não pegam;
+  - **Fulgor:** cada magia de luz lançada dá 1 de Fulgor (máximo 5): +6% de dano de luz e recargas 4% menores por
+    Fulgor. Com 5, o **Ápice**: a lança segurada (tecla 1) já sai carregada no máximo;
+  - ao desligar (ou quando a mana acaba), a **Explosão Solar**: 4 de dano + 2 por Fulgor nos inimigos num raio de 6
+    (empurra e põe fogo em mortos-vivos) e 2 de cura + 1 por Fulgor em você e nos aliados. Recarga de 5 s depois.
+
+  **Shift:** o **Sino de Luz** — um sino dourado translúcido, com faixas de runas, desce sobre você por 8 s:
   golpes e magias de fora batem nele (aguenta 40 de dano), projéteis de fora somem e monstros são empurrados para fora;
   protege também jogadores e os seus pets lá dentro. No fim (ou se quebrar) ele se parte num clarão: 4 de dano, e os
-  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Shift:** orbe de luz na mira
-  que ilumina por 60 s e faz os mobs em volta brilharem (15 de mana). **Alt:** só de dia e a céu aberto — um círculo de
-  runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai, com anéis de
-  runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s).
-- **Forma de Luz:** toda magia de luz acende **asas e uma auréola de luz** em 3D por 12 s (todos veem). As asas
-  respiram devagar no chão e batem no ar, segurando a queda; a auréola gira e flutua. Modelo gerado por
-  `tools/models/make_light_wings.py`.
+  inimigos num raio de 8 ficam cegos ou lentos e fracos (40 de mana, recarga de 20 s). **Alt:** o **Pilar de Luz** —
+  um círculo de runas gira e cresce no chão enquanto um fio de luz desce, e 1 s depois uma **coluna de luz** enorme cai,
+  com anéis de runas descendo e uma onda no chão: 16 de dano num raio de 3 (80 de mana, recarga de 30 s). Muda com a
+  dimensão (Mundo Normal: de dia, Radiância 1,0x+ e céu aberto; Nether: sobe do chão; End: pilar estelar roxo).
+  Fora da forma, as magias de luz só deixam um brilho rápido. Asas geradas por `tools/models/make_light_wings.py`.
 - **Luz e tempo:**
   - a **Zona do Tempo** de outro jogador segura a luz: feixes param na borda (o pedaço que entrou fica parado no ar e
     some), as espadas ficam presas como flechas e o Passo de Luz não a atravessa. A **Descarga** do relâmpago também
@@ -174,12 +181,12 @@ branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça
 | Peça | Receita | Tempo | Relâmpago | Luz | Transmutação |
 |---|---|---|---|---|---|
 | Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x | Disfarce e Tamanho duram o dobro |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Forma de Luz dura o dobro | + imune a virar sapo e a ser encolhido |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido |
 | Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas | magias gastam 25% menos mana |
 | Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe | + golens duram 50% mais |
 
 **Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
-metade da mana; Luz — as asas e a auréola de luz ficam sempre visíveis; Transmutação — um bloco igual ao lado do
+metade da mana; Luz — a Forma de Luz gasta metade da mana; Transmutação — um bloco igual ao lado do
 escolhido também vira golem. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e

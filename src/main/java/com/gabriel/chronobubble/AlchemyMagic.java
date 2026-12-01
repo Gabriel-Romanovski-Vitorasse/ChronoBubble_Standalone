@@ -208,6 +208,24 @@ public final class AlchemyMagic {
         return true;
     }
 
+    /** Luz invis\u00edvel tempor\u00e1ria (Forma de Luz), sem part\u00edculas: s\u00f3 em ar ou onde j\u00e1 h\u00e1 uma luz nossa. */
+    static void placeLight(ServerLevel level, BlockPos pos, int ticks) {
+        if (!level.isInWorldBounds(pos) || !level.getBlockState(pos).isAir()) {
+            String k = key(level, pos);
+            Change c = CHANGES.get(k);
+            if (c != null && c.placed().is(net.minecraft.world.level.block.Blocks.LIGHT)) {   // renova o tempo
+                CHANGES.put(k, new Change(c.dim(), c.original(), c.placed(), level.getGameTime() + ticks));
+            }
+            return;
+        }
+        if (tracked(level, pos)) return;
+        String k = key(level, pos);
+        CHANGES.put(k, new Change(level.dimension(), level.getBlockState(pos),
+                net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), level.getGameTime() + ticks));
+        POSITIONS.put(k, pos);
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
     private static void place(ServerLevel level, BlockPos pos, BlockState block, int ticks) {
         BlockState original = level.getBlockState(pos);
         String k = key(level, pos);

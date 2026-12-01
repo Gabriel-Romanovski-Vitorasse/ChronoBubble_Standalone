@@ -74,14 +74,10 @@ public final class LightMagic {
 
     private static final Map<UUID, Orbit> ORBITS = new HashMap<>();
 
-    /** Orbes de luz (Shift do Clar\u00e3o) e pilares de luz carregando (Alt). */
-    private record Orb(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 at, long until) {
-    }
-
+    /** Pilares de luz carregando (Alt do slot 5). */
     private record Pillar(UUID owner, Vec3 at, long fireAt, int variant) {
     }
 
-    private static final List<Orb> ORBS = new ArrayList<>();
     private static final List<Pillar> PILLARS = new ArrayList<>();
 
     /** Sino de Luz: dono, onde est\u00e1, at\u00e9 quando, quanto dano ainda aguenta e o id do efeito no cliente. */
@@ -114,9 +110,20 @@ public final class LightMagic {
     private static int nextBellId = 1;
     /** Raio do Sino de Luz (blocos); o desenho tem o mesmo tamanho. */
     static final double BELL_RADIUS = 2.75D;
-    /** Forma de Luz (asas e aur\u00e9ola): at\u00e9 quando e com qual id de entidade o jogador foi anunciado. */
-    private record Form(long until, int entityId) {
+    /** Forma de Luz ligada: com qual id de entidade o jogador foi anunciado e quanto Fulgor juntou (0 a {@link #MAX_FULGOR}). */
+    private static final class Form {
+        int entityId;
+        int fulgor;
+
+        Form(int entityId) {
+            this.entityId = entityId;
+        }
     }
+
+    /** Fulgor m\u00e1ximo; com ele cheio a forma est\u00e1 no \u00c1pice. */
+    static final int MAX_FULGOR = 5;
+    /** Chave da recarga da Forma de Luz (separada do Sino e do Pilar, que usam o slot 5). */
+    private static final int FORM_KEY = 100;
 
     private static final Map<UUID, Form> FORMS = new HashMap<>();
     public static final int AURA_LIGHT_FORM = 2;
@@ -152,6 +159,7 @@ public final class LightMagic {
     public static void lightDamage(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float damage,
                                    @org.jspecify.annotations.Nullable ServerPlayer owner) {
         if (!(target.level() instanceof ServerLevel level)) return;
+        if (owner != null) damage *= 1.0F + Config.f(Config.FULGOR_DAMAGE) * fulgor(owner);   // Fulgor: luz mais forte
         if (target.hasEffect(ChronoBubble.STASIS) && owner != null) {
             STORED.merge(target.getUUID(), new Stored(damage, owner.getUUID()), (a, b) -> new Stored(a.damage() + b.damage(), b.owner()));
             level.sendParticles(ParticleTypes.WAX_ON, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
@@ -192,7 +200,8 @@ public final class LightMagic {
         int light = p.level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
         float min = Config.f(Config.RADIANCE_DARK), max = Config.f(Config.RADIANCE_BRIGHT);
         float r = min + (max - min) * light / 15.0F;
-        return TimeMagic.star(p) ? Math.max(1.0F, r) : r;                       // Estrela: o escuro n\u00e3o atrapalha
+        boolean lit = TimeMagic.star(p) || FORMS.containsKey(p.getUUID());     // Estrela ou Forma de Luz: o escuro n\u00e3o atrapalha
+        return lit ? Math.max(1.0F, r) : r;
     }
 
     static void onCast(ServerPlayer p, int spell, int mode) {
@@ -217,9 +226,9 @@ public final class LightMagic {
                 else healSelf(p);
             }
             case FLASH -> {
-                if (mode == Payloads.SHIFT) orb(p);
+                if (mode == Payloads.SHIFT) bell(p);
                 else if (mode == Payloads.ALT) pillar(p);
-                else bell(p);
+                else toggleForm(p);
             }
             default -> bar(p, ChatFormatting.GRAY, "light_soon");
         }
@@ -250,27 +259,140 @@ public final class LightMagic {
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
         if (TimeMagic.leggings(p)) cooldown = Math.round(cooldown * 0.8F);    // Vestes: recargas 20% mais curtas
+        cooldown = Math.round(cooldown * (1.0F - Config.f(Config.FULGOR_COOLDOWN) * fulgor(p)));   // Fulgor: recargas mais curtas
         READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
         Payloads.cooldown(p, spell, cooldown);
-        lightForm(p);
+        gainFulgor(p);
         return true;
     }
 
     // ---------- Forma de Luz ----------
 
-    /** Toda magia de luz acende as asas e a aur\u00e9ola por alguns segundos (ou renova o tempo). */
-    private static void lightForm(ServerPlayer p) {
-        int seconds = Config.LIGHT_FORM_SECONDS.get() * (TimeMagic.robe(p) ? 2 : 1);   // Manto: Forma de Luz em dobro
-        if (seconds <= 0) return;
-        Form old = FORMS.put(p.getUUID(), new Form(p.level().getGameTime() + seconds * 20L, p.getId()));
-        if (old == null || old.entityId() != p.getId()) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, true));
-            sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.4F);
+    static boolean formOn(Player p) {
+        return FORMS.containsKey(p.getUUID());
+    }
+
+    /** Fulgor atual (0 fora da forma). */
+    static int fulgor(Player p) {
+        Form f = FORMS.get(p.getUUID());
+        return f == null ? 0 : f.fulgor;
+    }
+
+    /** Ápice: Fulgor cheio. */
+    static boolean apex(Player p) {
+        return fulgor(p) >= MAX_FULGOR;
+    }
+
+    /** Mana por segundo da forma ligada (conjunto do Rei Mago: metade). */
+    private static float formMana(ServerPlayer p) {
+        return Config.f(Config.FORM_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F);
+    }
+
+    private static void formAura(ServerPlayer p, boolean on) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, on));
+        PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(FLASH, on));      // acende o slot 5 na combat bar
+    }
+
+    /** Tecla do slot 5: liga ou desliga a Forma de Luz. */
+    private static void toggleForm(ServerPlayer p) {
+        if (formOn(p)) {
+            formOff(p, true);
+            return;
+        }
+        long now = p.level().getGameTime();
+        Long readyAt = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(FORM_KEY);
+        if (readyAt != null && now < readyAt) {
+            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (readyAt - now) / 20.0D));
+            return;
+        }
+        float cost = Config.f(Config.FORM_START_MANA);
+        if (!TimeMagic.canAffordCharge(p, cost, 0)) {
+            bar(p, ChatFormatting.RED, "no_mana");
+            return;
+        }
+        TimeMagic.spendCharge(p, cost, 0);
+        FORMS.put(p.getUUID(), new Form(p.getId()));
+        formAura(p, true);
+        ServerLevel level = (ServerLevel) p.level();
+        // a luz revela quem está por perto (o antigo orbe)
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16.0D),
+                e -> e != p && e.isAlive() && !ally(p, e))) {
+            e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0), p);
+        }
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8),
+                p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.15D);
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.2F);
+        sound(p, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.6F);
+        bar(p, ChatFormatting.GOLD, "light_form_on", String.format(java.util.Locale.ROOT, "%.1f", formMana(p)));
+    }
+
+    /** Desliga a forma; com {@code burst} (desligou pela tecla ou a mana acabou) vem a Explosão Solar. */
+    private static void formOff(ServerPlayer p, boolean burst) {
+        Form f = FORMS.remove(p.getUUID());
+        if (f == null) return;
+        formAura(p, false);
+        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(FORM_KEY, p.level().getGameTime() + Config.FORM_COOLDOWN.get());
+        if (burst && p.isAlive()) solarBurst(p, f.fulgor);
+    }
+
+    /** Explosão Solar: fere os inimigos e cura os aliados em volta; cresce com o Fulgor (Manto do Rei Mago: +50%). */
+    private static void solarBurst(ServerPlayer p, int fulgor) {
+        ServerLevel level = (ServerLevel) p.level();
+        float mult = TimeMagic.robe(p) ? 1.5F : 1.0F;
+        double r = Config.SOLAR_RADIUS.get();
+        float damage = (Config.f(Config.SOLAR_DAMAGE) + Config.f(Config.SOLAR_DAMAGE_PER_FULGOR) * fulgor) * mult;
+        float healing = (Config.f(Config.SOLAR_HEAL) + Config.f(Config.SOLAR_HEAL_PER_FULGOR) * fulgor) * mult;
+        Vec3 c = p.position().add(0, 1.0D, 0);
+        heal(p, healing);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
+                e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(c) <= r * r)) {
+            if (ally(p, e)) {
+                heal(e, healing);
+            } else if (canHurt(p, e)) {
+                lightDamage(e, p.damageSources().indirectMagic(p, p), damage, p);
+                Vec3 push = e.position().subtract(p.position()).multiply(1, 0, 1);
+                if (push.lengthSqr() > 1.0E-4D) e.push(push.normalize().scale(0.6D + 0.1D * fulgor).add(0, 0.3D, 0));
+                if (e.isInvertedHealAndHarm()) e.igniteForSeconds(3 + fulgor);
+            }
+        }
+        // anel de luz se abrindo e um clarão
+        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFE9A0),
+                c.x, c.y, c.z, 2, 0.2D, 0.2D, 0.2D, 0);
+        int n = 48;
+        for (int i = 0; i < n; i++) {
+            double a = i * Math.PI * 2 / n;
+            level.sendParticles(ParticleTypes.END_ROD, c.x, c.y - 0.5D, c.z, 0, Math.cos(a), 0.05D, Math.sin(a), 0.5D + 0.06D * r);
+        }
+        level.sendParticles(ParticleTypes.WAX_OFF, c.x, c.y, c.z, 30 + fulgor * 10, r * 0.4D, 1.0D, r * 0.4D, 0.0D);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.2F, 1.5F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 0.8F);
+        bar(p, ChatFormatting.GOLD, "light_form_burst", fulgor);
+    }
+
+    /** Magia de luz lançada: na forma, junta Fulgor; fora dela, só um brilho rápido. */
+    private static void gainFulgor(ServerPlayer p) {
+        ServerLevel level = (ServerLevel) p.level();
+        Form f = FORMS.get(p.getUUID());
+        if (f == null) {
+            level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.2D, p.getZ(), 5, 0.3D, 0.4D, 0.3D, 0.02D);
+            return;
+        }
+        if (f.fulgor >= MAX_FULGOR) return;
+        f.fulgor++;
+        level.sendParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 1.0D, p.getZ(), 6 + 3 * f.fulgor, 0.4D, 0.6D, 0.4D, 0.0D);
+        if (f.fulgor == MAX_FULGOR) {
+            sound(p, SoundEvents.BEACON_POWER_SELECT, 0.9F, 1.8F);
+            bar(p, ChatFormatting.YELLOW, "light_form_apex");
+        } else {
+            sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.15F * f.fulgor);
+            bar(p, ChatFormatting.GOLD, "light_form_fulgor", f.fulgor, MAX_FULGOR);
         }
     }
 
     private static void formTick(MinecraftServer server) {
         var it = FORMS.entrySet().iterator();
+        List<ServerPlayer> drained = new ArrayList<>();
         while (it.hasNext()) {
             var e = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
@@ -279,24 +401,45 @@ public final class LightMagic {
                 continue;
             }
             Form f = e.getValue();
-            if (p.getId() != f.entityId()) {                                   // renasceu: anuncia o novo corpo
-                f = new Form(f.until(), p.getId());
-                e.setValue(f);
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, true));
+            if (p.getId() != f.entityId) {                                     // renasceu: anuncia o novo corpo
+                f.entityId = p.getId();
+                formAura(p, true);
             }
-            if (p.level().getGameTime() >= f.until() || !TimeMagic.light(p)) {
-                it.remove();
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_LIGHT_FORM, false));
+            if (!TimeMagic.light(p) || !p.isAlive()) {
+                drained.add(p);
                 continue;
             }
-            // as asas seguram a queda
-            if (!p.onGround() && !p.isFallFlying() && p.getDeltaMovement().y < -0.08D) {
-                p.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 10, 0, false, false, false));
+            ServerLevel level = (ServerLevel) p.level();
+            long now = level.getGameTime();
+            if (now % 20 == 0) {                                               // mana por segundo
+                float cost = formMana(p);
+                if (!TimeMagic.canAffordCharge(p, cost, 0)) {
+                    drained.add(p);
+                    continue;
+                }
+                TimeMagic.spendCharge(p, cost, 0);
             }
+            // voo de luz: o cliente sobe e plana; aqui só não deixa cair nem ser chutado por "voar"
+            p.fallDistance = 0;
+            p.connection.resetFlyingTicks();
+            // luz própria: ilumina em volta e não deixa cegar
+            p.removeEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+            p.removeEffect(net.minecraft.world.effect.MobEffects.DARKNESS);
+            if (now % 4 == 0) {
+                BlockPos head = BlockPos.containing(p.getEyePosition());
+                AlchemyMagic.placeLight(level, head, 12);
+            }
+            if (f.fulgor >= MAX_FULGOR && now % 3 == 0) {                      // Ápice: fagulhas douradas
+                level.sendParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 1.0D, p.getZ(), 2, 0.4D, 0.7D, 0.4D, 0.0D);
+            }
+        }
+        for (ServerPlayer p : drained) {
+            boolean burst = p.isAlive() && TimeMagic.light(p);
+            formOff(p, burst);
         }
     }
 
-    /** Quem passa a ver um jogador fica sabendo se ele est\u00e1 na Forma de Luz. */
+    /** Quem passa a ver um jogador fica sabendo se ele está na Forma de Luz. */
     static void sendState(ServerPlayer viewer, Entity target) {
         if (target instanceof ServerPlayer t && FORMS.containsKey(t.getUUID())) {
             PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_LIGHT_FORM, true));
@@ -448,7 +591,9 @@ public final class LightMagic {
     private static void fireHeld(ServerPlayer p) {
         LightSword spear = HELD.remove(p.getUUID());
         if (spear == null || !spear.isAlive()) return;
-        spear.launch(spearAim(p), 2.8F, (float) chargedDamage(spear.tickCount));
+        boolean apex = apex(p);                                               // \u00c1pice: a lan\u00e7a j\u00e1 sai carregada no m\u00e1ximo
+        spear.launch(spearAim(p), 2.8F, (float) chargedDamage(apex ? SPEAR_CHARGE : spear.tickCount));
+        if (apex) ((ServerLevel) p.level()).sendParticles(ParticleTypes.WAX_OFF, spear.getX(), spear.getY(), spear.getZ(), 12, 0.2D, 0.2D, 0.2D, 0.0D);
         sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
         sound(p, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.6F);
     }
@@ -471,7 +616,7 @@ public final class LightMagic {
                 return;                                                     // o mapa mudou: continua no pr\u00f3ximo tick
             }
             spear.aimFrom(spearAnchor(p), spearAim(p));
-            float charge = Math.min(1.0F, spear.tickCount / (float) SPEAR_CHARGE);
+            float charge = apex(p) ? 1.0F : Math.min(1.0F, spear.tickCount / (float) SPEAR_CHARGE);
             spear.setScale(0.7F + 0.6F * charge);                              // cresce enquanto carrega
             if (spear.tickCount == SPEAR_CHARGE) {                              // carregada: um brilho e um som
                 ServerLevel lv = (ServerLevel) p.level();
@@ -962,30 +1107,6 @@ public final class LightMagic {
         }
     }
 
-    /** Shift: um orbe de luz no ponto da mira, que ilumina o lugar e faz os mobs em volta brilharem. */
-    private static void orb(ServerPlayer p) {
-        Vec3 eye = p.getEyePosition();
-        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(24.0D)), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, p));
-        BlockPos pos = hit instanceof net.minecraft.world.phys.BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK
-                ? bh.getBlockPos().relative(bh.getDirection()) : BlockPos.containing(hit.getLocation());
-        ServerLevel level = (ServerLevel) p.level();
-        if (!level.getBlockState(pos).isAir() || !p.mayInteract(level, pos)) {
-            bar(p, ChatFormatting.GRAY, "alchemy_blocked");
-            return;
-        }
-        if (!pay(p, FLASH, Config.ORB_MANA.get(), Config.ORB_COOLDOWN.get())) return;
-        int ticks = Config.ORB_SECONDS.get() * 20;
-        AlchemyMagic.placeTemporary(level, pos, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), ticks);
-        Vec3 at = Vec3.atCenterOf(pos);
-        ORBS.add(new Orb(level.dimension(), at, level.getGameTime() + ticks));
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(16.0D), e -> e != p && !(e instanceof Player))) {
-            e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0), p);
-        }
-        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 30, 0.3D, 0.3D, 0.3D, 0.1D);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.8F);
-    }
-
     /** Alt (s\u00f3 de dia, a c\u00e9u aberto): um pilar de luz desce do c\u00e9u no ponto da mira depois de 1 s. */
     /** Pilar no Mundo Normal (0), no Nether (1) ou no End (2). Outras dimens\u00f5es: com c\u00e9u = 0, sem c\u00e9u = 1. */
     private static int pillarVariant(ServerLevel level) {
@@ -1061,11 +1182,6 @@ public final class LightMagic {
     // ---------- tick, limpeza ----------
 
     static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 20 == 0) {                               // conjunto do Rei Mago: asas sempre vis\u00edveis
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                if (TimeMagic.light(p) && TimeMagic.fullSet(p)) lightForm(p);
-            }
-        }
         if (!FORMS.isEmpty()) formTick(server);
         if (!HELD.isEmpty()) heldTick(server);
         if (!BELLS.isEmpty()) bellTick(server);
@@ -1082,14 +1198,6 @@ public final class LightMagic {
                 }
                 orbitTick(p, o, now);
             }
-        }
-        if (!ORBS.isEmpty()) {
-            ORBS.removeIf(o -> {
-                ServerLevel level = server.getLevel(o.dim());
-                if (level == null || level.getGameTime() >= o.until()) return true;
-                if (level.getGameTime() % 5 == 0) level.sendParticles(ParticleTypes.END_ROD, o.at().x, o.at().y, o.at().z, 2, 0.15D, 0.15D, 0.15D, 0.01D);
-                return false;
-            });
         }
         if (!PILLARS.isEmpty()) {
             PILLARS.removeIf(pl -> {
@@ -1125,7 +1233,6 @@ public final class LightMagic {
         HELD.clear();
         FORMS.clear();
         STORED.clear();
-        ORBS.clear();
         PILLARS.clear();
         BELLS.clear();
     }

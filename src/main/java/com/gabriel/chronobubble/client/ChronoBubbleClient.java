@@ -150,6 +150,7 @@ public final class ChronoBubbleClient {
             CombatBar.beforeTick(mc, castMode(mc));
             GrimoireRenderer.tick(mc);
             ClientAuras.tick(mc);
+            ClientAuras.flight(mc);
             ClientFrogs.tick(mc);
         });
         game.addListener((ClientTickEvent.Post e) -> {

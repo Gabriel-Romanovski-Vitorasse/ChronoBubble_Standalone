@@ -39,6 +39,27 @@ final class ClientAuras {
         AURAS.clear();
     }
 
+    /**
+     * Voo de luz (s\u00f3 o jogador local, na Forma de Luz): segurar Pular no ar sobe (ou paira, encostado num teto),
+     * Shift no ar plana para a frente. O servidor s\u00f3 tira o dano de queda e n\u00e3o deixa ser chutado por "voar".
+     */
+    static void flight(Minecraft mc) {
+        var p = mc.player;
+        if (p == null || !has(p.getId(), 2) || p.onGround() || p.getAbilities().flying || p.isFallFlying() || p.isInWater()
+                || p.isInLava() || p.isPassenger() || p.isSpectator()) return;
+        Vec3 v = p.getDeltaMovement();
+        if (mc.options.keyJump.isDown()) {
+            p.setDeltaMovement(v.x, Math.max(v.y, 0.24D), v.z);                // sobe
+        } else if (mc.options.keyShift.isDown()) {                            // plana
+            Vec3 look = p.getLookAngle().multiply(1, 0, 1);
+            double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+            if (look.lengthSqr() > 1.0E-4D && speed < 0.45D) v = v.add(look.normalize().scale(0.04D));
+            p.setDeltaMovement(v.x, Math.max(v.y, -0.06D), v.z);
+        } else if (v.y < -0.12D) {                                            // as asas seguram a queda
+            p.setDeltaMovement(v.x, -0.12D, v.z);
+        }
+    }
+
     /** A cada tick: faíscas na casca do Campo Estático e, de vez em quando, um arco elétrico pulando pela casca. */
     static void tick(Minecraft mc) {
         if (mc.level == null || AURAS.isEmpty()) return;
