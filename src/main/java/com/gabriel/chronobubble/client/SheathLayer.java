@@ -35,22 +35,12 @@ final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector out, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible || !Boolean.TRUE.equals(state.getRenderData(SCABBARD))) return;
-        Integer since = state.getRenderData(SHEATHING);
-        float k = -1.0F;
-        if (since != null && since >= 0) {
-            float frac = state.ageInTicks - (float) Math.floor(state.ageInTicks);
-            k = Math.min(1.0F, (since + frac) / SHEATH_TICKS);
-        }
-        // a katana: aparece com a ponta na boca da bainha, desliza para dentro e fica guardada; no fim tudo encolhe
-        float slide = 0.0F;
-        boolean showKatana = k >= 0.0F;
-        if (showKatana) {
-            float t = Math.max(0.0F, Math.min(1.0F, (k - 0.12F) / 0.58F));
-            float ease = t < 0.5F ? 4 * t * t * t : 1 - (float) Math.pow(-2 * t + 2, 3) / 2;
-            slide = -29.0F * (1.0F - ease);
-        }
-        float shrink = k > 0.82F ? Math.max(0.0F, 1.0F - (k - 0.82F) / 0.18F) : 1.0F;
-        float katanaSlide = slide;
+        float k = SheathPose.progress(state);
+        // a katana da bainha s\u00f3 aparece quando a m\u00e3o chega na boca (a da m\u00e3o some no mesmo instante, veja
+        // ChronoBubbleClient); ela entra deslizando junto com a m\u00e3o e no fim tudo encolhe num brilho
+        boolean showKatana = k >= SheathPose.GRAB;
+        float katanaSlide = showKatana ? SheathPose.slide(k) : 0.0F;
+        float shrink = k > SheathPose.SHRINK ? Math.max(0.0F, 1.0F - (k - SheathPose.SHRINK) / (1.0F - SheathPose.SHRINK)) : 1.0F;
         poseStack.pushPose();
         getParentModel().body.translateAndRotate(poseStack);
         out.submitCustomGeometry(poseStack, TYPE, (pose, buf) -> {
@@ -120,6 +110,12 @@ final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         p[0] = (float) (nx + ox);
         p[1] = (float) (ny + oy);
         p[2] = (float) (nz + oz);
+    }
+
+    /** Onde fica o meio do cabo da katana no corpo (pixels), com a l\u00e2mina {@code slide} para fora da bainha. */
+    static float[] gripInBody(float slide) {
+        float[] b = toBody(new float[] { KatanaGeometry.CX, -6.0F, KatanaGeometry.CZ }, slide, 1.0F);
+        return new float[] { b[0] * 16.0F, b[1] * 16.0F, b[2] * 16.0F };
     }
 
     /** Unidades da katana -> corpo do jogador (blocos, y para baixo), igual ao hip_map do gerador. */

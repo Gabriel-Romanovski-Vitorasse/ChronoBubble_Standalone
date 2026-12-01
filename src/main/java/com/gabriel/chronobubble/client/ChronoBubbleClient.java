@@ -107,6 +107,13 @@ public final class ChronoBubbleClient {
                         state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(SheathLayer.SCABBARD, ClientAuras.has(avatar.getId(), 3));
                         state.setRenderData(SheathLayer.SHEATHING, ClientAuras.has(avatar.getId(), 4) ? ClientAuras.sheathing(avatar.getId()) : -1);
+                        float sheath = SheathPose.progress(state);
+                        if (sheath >= 0 && state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) {   // gesto de guardar a katana
+                            state.rightArmPose = SheathPose.PROXY.getValue();
+                            if (sheath >= SheathPose.GRAB && state.rightHandItemStack.is(ChronoBubble.LIGHT_BLADE.get())) {
+                                state.rightHandItemState.clear();                     // agora ela est\u00e1 na bainha
+                            }
+                        }
                         state.setRenderData(ClientFrogs.FROG, ClientFrogs.isFrog(avatar.getId()) ? avatar.getId() : null);
                     }
                 }));
@@ -145,6 +152,14 @@ public final class ChronoBubbleClient {
 
         IEventBus game = NeoForge.EVENT_BUS;
         // antes do jogo: o modo de combate "pega" as teclas 1 a 5 para as magias
+        // primeira pessoa: quando a m\u00e3o chega na bainha, a katana (e a m\u00e3o) saem da tela
+        game.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+            int since = ClientAuras.has(mc.player.getId(), 4) ? ClientAuras.sheathing(mc.player.getId()) : -1;
+            if (since >= 0 && (since + e.getPartialTick()) / SheathLayer.SHEATH_TICKS >= SheathPose.GRAB
+                    && mc.player.getMainHandItem().is(ChronoBubble.LIGHT_BLADE.get())) e.setCanceled(true);
+        });
         game.addListener((ClientTickEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;

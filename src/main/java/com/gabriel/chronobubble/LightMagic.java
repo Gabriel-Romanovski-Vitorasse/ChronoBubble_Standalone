@@ -128,7 +128,7 @@ public final class LightMagic {
     private static final Map<UUID, Form> FORMS = new HashMap<>();
     public static final int AURA_LIGHT_FORM = 2, AURA_SCABBARD = 3, AURA_SHEATHING = 4;
     /** Quanto dura a animação de guardar a Katana de Luz na bainha (ticks; o cliente usa o mesmo número). */
-    public static final int SHEATH_TICKS = 24;
+    public static final int SHEATH_TICKS = 30;
     /** Quem está com a bainha na cintura, e quem está guardando a katana (até quando). */
     private static final java.util.Set<UUID> SCABBARD = new java.util.HashSet<>();
     private static final Map<UUID, Long> SHEATHING = new HashMap<>();
@@ -489,10 +489,10 @@ public final class LightMagic {
 
     /** Chamado pela katana a cada tick no inventário: no fim do tempo ela não some na mão, é guardada na bainha. */
     public static boolean bladeTick(Player owner, ItemStack stack, long now) {
-        if (!(owner instanceof ServerPlayer p) || SHEATHING.containsKey(p.getUUID())) return false;
+        if (!(owner instanceof ServerPlayer p)) return false;
+        if (SHEATHING.containsKey(p.getUUID())) return true;                 // guardando: a katana fica até o fim do gesto
         Long until = stack.get(ChronoBubble.LIGHT_BLADE_UNTIL.get());
         if (until == null || until - now > SHEATH_TICKS || !p.isAlive() || !TimeMagic.light(p)) return false;
-        stack.setCount(0);                                                    // sai da mão e vai para a bainha
         SHEATHING.put(p.getUUID(), now + SHEATH_TICKS);
         if (SCABBARD.add(p.getUUID())) scabbardAura(p, AURA_SCABBARD, true);
         scabbardAura(p, AURA_SHEATHING, true);
@@ -527,6 +527,11 @@ public final class LightMagic {
             if (p.level().getGameTime() < e.getValue()) continue;
             it.remove();
             SCABBARD.remove(p.getUUID());
+            var inv = p.getInventory();                                       // a katana fica guardada: sai do inventário
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (inv.getItem(i).is(ChronoBubble.LIGHT_BLADE.get())) inv.setItem(i, ItemStack.EMPTY);
+            }
+            if (p.containerMenu.getCarried().is(ChronoBubble.LIGHT_BLADE.get())) p.containerMenu.setCarried(ItemStack.EMPTY);
             scabbardAura(p, AURA_SHEATHING, false);
             scabbardAura(p, AURA_SCABBARD, false);
             ServerLevel level = (ServerLevel) p.level();
