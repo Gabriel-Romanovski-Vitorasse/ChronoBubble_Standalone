@@ -134,6 +134,7 @@ public final class ChronoBubbleClient {
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
             e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
+            e.register(Payloads.MatterBlock.TYPE, (p, ctx) -> MatterGolemRenderer.remember(p.entityId(), p.block()));
             e.register(Payloads.FrogForm.TYPE, (p, ctx) -> ClientFrogs.set(p.entityId(), p.ticks()));
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
@@ -159,6 +160,10 @@ public final class ChronoBubbleClient {
             int since = ClientAuras.has(mc.player.getId(), 4) ? ClientAuras.sheathing(mc.player.getId()) : -1;
             if (since >= 0 && (since + e.getPartialTick()) / SheathLayer.SHEATH_TICKS >= SheathPose.GRAB
                     && mc.player.getMainHandItem().is(ChronoBubble.LIGHT_BLADE.get())) e.setCanceled(true);
+        });
+        // um golem que saiu da tela: esquece de que bloco ele era (o n\u00famero dele pode ir para outro golem)
+        game.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+            if (e.getLevel().isClientSide()) MatterGolemRenderer.forget(e.getEntity().getId());
         });
         game.addListener((ClientTickEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -191,6 +196,7 @@ public final class ChronoBubbleClient {
             ClientBolts.clear();
             ClientLightFx.clear();
             ClientAuras.clear();
+            MatterGolemRenderer.forgetAll();
             ClientFrogs.clear();
         });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());

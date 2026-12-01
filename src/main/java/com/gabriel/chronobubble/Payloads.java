@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "14";
+    public static final String VERSION = "15";
 
     private Payloads() {
     }
@@ -109,6 +109,18 @@ public final class Payloads {
     }
 
     /** Servidor -> cliente: Manto de Raios ({@code kind} 0) ou Campo Est\u00e1tico (1) de uma entidade ligou ou desligou. */
+    /** De que bloco \u00e9 feito um Golem de Mat\u00e9ria (o cliente pinta o golem com a textura dele). */
+    public record MatterBlock(int entityId, String block) implements CustomPacketPayload {
+        public static final Type<MatterBlock> TYPE = new Type<>(ChronoBubble.id("matter_block"));
+        public static final StreamCodec<ByteBuf, MatterBlock> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MatterBlock::entityId, ByteBufCodecs.STRING_UTF8, MatterBlock::block, MatterBlock::new);
+
+        @Override
+        public Type<MatterBlock> type() {
+            return TYPE;
+        }
+    }
+
     public record Aura(int entityId, int kind, boolean on) implements CustomPacketPayload {
         public static final Type<Aura> TYPE = new Type<>(ChronoBubble.id("aura"));
         public static final StreamCodec<ByteBuf, Aura> CODEC = StreamCodec.composite(
@@ -229,6 +241,7 @@ public final class Payloads {
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
+        r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
