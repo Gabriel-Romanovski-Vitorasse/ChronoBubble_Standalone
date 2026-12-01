@@ -47,7 +47,7 @@ public final class StarMagic {
     public static final int FX_ADD = 0, FX_REMOVE = 1, FX_BEAM = 2, FX_FALL = 3, FX_CLEAR = 4, FX_LANCE = 5, FX_LINK = 6, FX_WHIP = 7,
             FX_SHIELD = 8, FX_SHIELD_OFF = 9, FX_LASSO = 10, FX_FREEZE = 11, FX_GARDEN = 12, FX_GARDEN_OFF = 13, FX_ORBIT_ADD = 14;
     /** \u00d3rbita: raio, altura acima da cabe\u00e7a e velocidade (rad/tick). O cliente usa as mesmas contas. */
-    public static final double ORBIT_RADIUS = 1.6D, ORBIT_HEIGHT = 0.3D, ORBIT_SPEED = 0.08D;
+    public static final double ORBIT_RADIUS = 1.6D, ORBIT_HEIGHT = -0.5D, ORBIT_SPEED = 0.08D;   // na altura dos bra\u00e7os
 
     /** Onde est\u00e1 a estrela orbital {@code slot} do jogador no tempo {@code t} (em volta da cabe\u00e7a, girando). */
     public static Vec3 orbitPos(Vec3 feet, double height, int slot, double t) {
@@ -899,6 +899,7 @@ public final class StarMagic {
     // ---------- tick ----------
 
     static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 40 == 0) syncAll(server);
         if (!FALLS.isEmpty()) {
             for (Iterator<Fall> it = FALLS.iterator(); it.hasNext(); ) {
                 Fall f = it.next();
@@ -1054,6 +1055,25 @@ public final class StarMagic {
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 0, true, true), owner);
                 }
             }
+        }
+    }
+
+    /**
+     * A cada 2 s cada jogador recebe a lista das estrelas que existem de verdade na dimens\u00e3o dele (o cliente apaga as que
+     * n\u00e3o est\u00e3o nela: nada de estrela "fantasma") e, para o HUD, quantas estrelas ele tem no mundo, o limite e a \u00f3rbita.
+     */
+    private static void syncAll(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            List<Integer> ids = new ArrayList<>();
+            int placed = 0;
+            for (Star s : STARS) {
+                if (s.dim != p.level().dimension()) continue;
+                ids.add(s.id);
+                if (s.owner.equals(p.getUUID()) && s.slot < 0) placed++;
+            }
+            if (ids.isEmpty() && !starMagic(p)) continue;                       // nada para contar nem apagar
+            Orbit o = ORBITS.get(p.getUUID());
+            PacketDistributor.sendToPlayer(p, new Payloads.StarSync(ids, placed, starMagic(p) ? maxStars(p) : 0, o == null ? -1 : o.alive()));
         }
     }
 

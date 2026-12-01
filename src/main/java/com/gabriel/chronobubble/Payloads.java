@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "16";
+    public static final String VERSION = "17";
 
     private Payloads() {
     }
@@ -181,6 +181,19 @@ public final class Payloads {
 
     /** Efeito grande da magia da luz (Sino de Luz, aviso e impacto do Pilar). Sino com {@code ticks} 0 = quebrar. */
     /** Efeito da magia da Estrela no cliente: estrela nova, estrela apagada, feixe, Estrela Cadente ou limpar tudo. */
+    /** A cada 2 s: as estrelas que existem de verdade na dimens\u00e3o (o cliente apaga as que sobrarem) e os n\u00fameros do HUD. */
+    public record StarSync(java.util.List<Integer> ids, int placed, int max, int orbit) implements CustomPacketPayload {
+        public static final Type<StarSync> TYPE = new Type<>(ChronoBubble.id("star_sync"));
+        public static final StreamCodec<ByteBuf, StarSync> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), StarSync::ids, ByteBufCodecs.VAR_INT, StarSync::placed,
+                ByteBufCodecs.VAR_INT, StarSync::max, ByteBufCodecs.INT, StarSync::orbit, StarSync::new);
+
+        @Override
+        public Type<StarSync> type() {
+            return TYPE;
+        }
+    }
+
     public record StarFx(int kind, int id, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int color, int ticks)
             implements CustomPacketPayload {
         public static final Type<StarFx> TYPE = new Type<>(ChronoBubble.id("star_fx"));
@@ -258,6 +271,7 @@ public final class Payloads {
         r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
         r.playToClient(StarFx.TYPE, StarFx.CODEC);
+        r.playToClient(StarSync.TYPE, StarSync.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);

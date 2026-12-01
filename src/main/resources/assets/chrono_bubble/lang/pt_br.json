@@ -312,7 +312,7 @@
   "menu.chrono_bubble.title_star": "Grimório da Estrela — Magias",
   "menu.chrono_bubble.resources_star": "Mana: até %s, volta %s por segundo agora. Brilho Estelar: à noite a céu aberto (e no End) vale %sx, de dia a céu aberto %sx e sem céu (cavernas, Nether) %sx. Ele multiplica o dano das estrelas, quanto tempo elas duram e a volta da mana — lute sob o céu da noite. No criativo, nada é gasto.",
   "menu.chrono_bubble.star_soon_text": "Ainda não: chega numa próxima etapa da magia da estrela.",
-  "hud.chrono_bubble.brilliance": "Brilho Estelar %sx  ★%s/%s",
+  "hud.chrono_bubble.brilliance": "Brilho Estelar %sx",
   "msg.chrono_bubble.star_soon": "Essa magia da estrela ainda não está pronta.",
   "msg.chrono_bubble.star_placed": "Estrela %s/%s (Brilho Estelar %sx).",
   "msg.chrono_bubble.star_none": "Você não tem nenhuma estrela por perto.",
@@ -322,7 +322,7 @@
   "spell.chrono_bubble.star.name": "Estrela",
   "spell.chrono_bubble.star.desc": "Espalhe estrelas no ar: cada uma atira feixes de luz estelar nos inimigos perto.",
   "spell.chrono_bubble.star.normal_n": "Uma estrela aparece no ponto da mira (até %s blocos) e fica parada no ar por %s s (vezes o Brilho Estelar). Dá para ter até %s ao mesmo tempo: a mais antiga se apaga. Cada estrela atira sozinha em monstros (e em quem estiver te atacando) a até %s blocos: %s de dano por feixe (vezes o Brilho Estelar), um a cada %s s. Os Quartis e a Conjunção usam as estrelas. Custo: %s de mana.",
-  "spell.chrono_bubble.star.shift_n": "Constelação em órbita: 4 estrelas aparecem e ficam girando em volta da sua cabeça, seguindo você aonde for, até serem quebradas. Cada uma se joga na frente de um projétil que vier em você e quebra; a estrela quebrada (ou gasta num Quartil) volta sozinha. Com as 4 inteiras você pode voar como no criativo (duplo pulo). Aperte de novo para desfazer. Custo: %s de mana, e %s por segundo enquanto giram; uma estrela quebrada volta em %s s; voando, +%s de mana por segundo.",
+  "spell.chrono_bubble.star.shift_n": "Constelação em órbita: 4 estrelas aparecem e ficam girando em volta de você, na altura dos braços, seguindo você aonde for, até serem quebradas. Cada uma se joga na frente de um projétil que vier em você e quebra; a estrela quebrada (ou gasta num Quartil) volta sozinha. Com as 4 inteiras você pode voar como no criativo (duplo pulo). Aperte de novo para desfazer. Custo: %s de mana, e %s por segundo enquanto giram; uma estrela quebrada volta em %s s; voando, +%s de mana por segundo.",
   "spell.chrono_bubble.star.alt_n": "Estrela Cadente: uma estrela cai do céu no ponto da mira e explode: %s de dano (vezes o Brilho Estelar) num raio de %s blocos, jogando os inimigos para longe. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.star_hasta.name": "Quartil Hasta",
   "spell.chrono_bubble.star_hasta.desc": "Quatro estrelas juntam a luz numa lança.",
@@ -362,5 +362,6 @@
   "msg.chrono_bubble.star_orbit_off": "A constelação se desfez.",
   "msg.chrono_bubble.star_orbit_drained": "Sem mana: a constelação se desfez.",
   "msg.chrono_bubble.star_orbit_broken": "Órbita incompleta (%s/4): sem voo até a estrela voltar.",
-  "hud.chrono_bubble.orbit": "  ✦%s/4"
+  "hud.chrono_bubble.orbit": "  ✦%s/4",
+  "hud.chrono_bubble.stars": "★%s/%s"
 }
