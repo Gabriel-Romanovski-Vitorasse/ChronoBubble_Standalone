@@ -7,6 +7,8 @@
   jogadores também veem (inclusive quem chega perto depois que a forma ligou).
 - **Corrigido:** a espada da mão esquerda (Forma Negra) aparecia virada e longe do punho; o jogo espelha sozinho a mão
   esquerda e o modelo já vinha espelhado.
+- **Menos partículas:** os efeitos da Antimagia ficaram menores e em menor quantidade; os que acontecem colados no
+  jogador (tirar a espada, aura da Forma Negra) quase não aparecem para ele mesmo, só para os outros.
 - **Golpes mais fluidos:** o balanço do braço acompanha o peso de cada espada (a Matadora balança devagar, a katana
   rápido), em vez do balanço rápido padrão com uma recarga longa.
 
