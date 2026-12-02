@@ -214,7 +214,7 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 | 2 | **Espada Habitadora de Demônios** (guarda de bronze em 4 pontas): 9 de dano, leve e equilibrada |
 | 3 | **Espada Destruidora de Demônios** (a larga com o trevo): 11 de dano, pesada e forte |
 | 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
-| 5 | **Forma Negra** (liga/desliga): Força I, Velocidade II e Super Pulo; o braço da espada fica negro com rachaduras vermelhas, um chifre sai da cabeça, o olho fica vermelho e uma aura negra sobe em volta; precisa de 20 de energia e gasta 3 por segundo |
+| 5 | **Forma Negra** (liga/desliga): Força I, Velocidade II e Super Pulo; o braço da espada fica negro com rachaduras vermelhas, garras e um espinho no ombro; do mesmo lado, um chifre na cabeça, o olho negro com a íris vermelha, veias no rosto e uma asa nas costas; uma aura negra sobe em volta; precisa de 20 de energia e gasta 3 por segundo |
 
 - **Forma União** (Shift + 5, precisa do **contrato** com o demônio do grimório; para testar:
   `/chronobubble contract <jogador>`): o corpo inteiro fica negro com um X vermelho no peito, dois chifres, os dois olhos

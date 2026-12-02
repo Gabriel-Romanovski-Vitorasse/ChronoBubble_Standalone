@@ -85,7 +85,7 @@ final class UnionLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         Float f = state.getRenderData(FLAP);
         float flying = f == null ? 0.0F : f;
         float beat = (float) Math.sin(state.ageInTicks * (0.12F + 0.25F * flying)) * (12.0F + 18.0F * flying);
-        part(poseStack, out, m.body, wings(beat), light);
+        part(poseStack, out, m.body, wings(beat, 1.0F, -1.0F), light);
     }
 
     private static void part(PoseStack poseStack, SubmitNodeCollector out, ModelPart part, List<BlackFormLayer.Box> boxes, int light) {
@@ -100,9 +100,9 @@ final class UnionLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
      * dedos que descem da ponta e a membrana em placas finas com a borda vermelha. {@code beat} gira cada asa em volta
      * da raiz (graus), abrindo e fechando.
      */
-    private static List<BlackFormLayer.Box> wings(float beat) {
+    static List<BlackFormLayer.Box> wings(float beat, float... sides) {
         List<BlackFormLayer.Box> out = new ArrayList<>();
-        for (float s : new float[] { 1, -1 }) {
+        for (float s : sides) {
             float[] root = { 2.0F * s, 2.0F, 2.6F };
             double a = Math.toRadians(-beat * s);                                  // gira em volta do eixo y na raiz
             float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
