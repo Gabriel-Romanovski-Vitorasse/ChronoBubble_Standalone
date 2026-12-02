@@ -216,6 +216,12 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 | 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
 | 5 | **Forma Negra** (liga/desliga): Força I, Velocidade II e Super Pulo; o braço da espada fica negro com rachaduras vermelhas, um chifre sai da cabeça, o olho fica vermelho e uma aura negra sobe em volta; precisa de 20 de energia e gasta 3 por segundo |
 
+- **Forma União** (Shift + 5, precisa do **contrato** com o demônio do grimório; para testar:
+  `/chronobubble contract <jogador>`): o corpo inteiro fica negro com um X vermelho no peito, dois chifres, os dois olhos
+  vermelhos, asas que batem (mais rápido voando) e capa rasgada. Força II, Velocidade II, Super Pulo II, Resistência e
+  **voo**; as duas espadas que não estão nas mãos **giram em volta**, desfazem projéteis mágicos que chegam perto e atacam
+  sozinhas os monstros em até 6 blocos (metade do dano delas, a cada segundo). Precisa de 150 de energia e gasta 8 por
+  segundo.
 - **Puxar do grimório:** ao apertar a tecla de uma espada, o Grimório Negro que flutua ao seu lado vem para a frente,
   a espada nasce das páginas com o cabo para cima e vai para a mão, e o grimório volta para o lado (menos de 1 s).
 - **Forma Negra com duas espadas:** a nova espada vai para a mão direita e a que estava nela passa para a esquerda.

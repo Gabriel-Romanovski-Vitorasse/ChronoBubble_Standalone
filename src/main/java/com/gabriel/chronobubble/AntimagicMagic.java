@@ -39,7 +39,10 @@ import java.util.function.Supplier;
 public final class AntimagicMagic {
     public static final int SLAYER = 0, DWELLER = 1, DESTROYER = 2, SLASHER = 3, BLACK_FORM = 4;
     /** Aviso para o cliente desenhar a Forma Negra ({@link Payloads.Aura}). */
-    public static final int AURA_BLACK_FORM = 10;
+    public static final int AURA_BLACK_FORM = 10, AURA_UNION = 11;
+    /** Quem está na Forma União (as 4 espadas, asas e voo). */
+    private static final Set<UUID> UNION = new HashSet<>();
+    private static final net.minecraft.resources.Identifier UNION_FLIGHT = ChronoBubble.id("union_flight");
     /** Nomes das magias (ícones e textos), na ordem dos slots. */
     public static final String[] NAMES = { "demon_slayer", "demon_dweller", "demon_destroyer", "demon_slasher", "black_form" };
     /** Último tick de combate de cada mago (para a Energia Negra começar a cair). */
@@ -75,7 +78,8 @@ public final class AntimagicMagic {
 
     static void onCast(ServerPlayer p, int spell, int mode) {
         if (spell == BLACK_FORM) {
-            toggleBlackForm(p);
+            if (mode == Payloads.SHIFT) toggleUnion(p);
+            else toggleBlackForm(p);
             return;
         }
         if (mode != Payloads.NORMAL) {
@@ -287,6 +291,10 @@ public final class AntimagicMagic {
 
     private static void toggleBlackForm(ServerPlayer p) {
         ServerLevel level = (ServerLevel) p.level();
+        if (UNION.contains(p.getUUID())) {                           // da União volta direto ao normal
+            unionOff(p, "antimagic_union_off");
+            return;
+        }
         if (BLACK.remove(p.getUUID())) {
             blackFormOff(p, "antimagic_black_off");
             return;
@@ -320,13 +328,126 @@ public final class AntimagicMagic {
 
     /** Quem começa a ver este jogador fica sabendo se ele está na Forma Negra. */
     static void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
+        if (UNION.contains(target.getUUID())) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(target.getId(), AURA_UNION, true));
+        }
         if (BLACK.contains(target.getUUID())) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(target.getId(), AURA_BLACK_FORM, true));
         }
     }
 
+    /** Na Forma Negra ou na União (as duas deixam ter uma espada em cada mão). */
     public static boolean blackForm(net.minecraft.world.entity.player.Player p) {
-        return BLACK.contains(p.getUUID());
+        return BLACK.contains(p.getUUID()) || UNION.contains(p.getUUID());
+    }
+
+    public static boolean union(net.minecraft.world.entity.player.Player p) {
+        return UNION.contains(p.getUUID());
+    }
+
+    // ---------------------------------------------------------------- Forma União
+
+    private static void toggleUnion(ServerPlayer p) {
+        if (UNION.contains(p.getUUID())) {
+            unionOff(p, "antimagic_union_off");
+            return;
+        }
+        if (!Boolean.TRUE.equals(p.getData(ChronoBubble.DEVIL_CONTRACT))) {
+            bar(p, ChatFormatting.GRAY, "antimagic_union_locked");
+            return;
+        }
+        if (energy(p) < Config.UNION_MIN.get() && !p.isCreative()) {
+            bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.UNION_MIN.get());
+            return;
+        }
+        ServerLevel level = (ServerLevel) p.level();
+        if (BLACK.remove(p.getUUID())) aura(p, false);              // a Forma Negra vira União
+        UNION.add(p.getUUID());
+        LAST_FIGHT.put(p.getUUID(), level.getGameTime());
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_UNION, true));
+        setFlight(p, true);
+        others(level, p, ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 20, 0.6D, 1.0D, 0.6D, 0.08D);
+        level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 24, 1.0D, 1.0D, 1.0D, 0.0D);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.5F, 0.9F);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 0.7F);
+        bar(p, ChatFormatting.DARK_RED, "antimagic_union_on");
+    }
+
+    private static void unionOff(ServerPlayer p, String message) {
+        UNION.remove(p.getUUID());
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_UNION, false));
+        setFlight(p, false);
+        p.removeEffect(MobEffects.STRENGTH);
+        p.removeEffect(MobEffects.SPEED);
+        p.removeEffect(MobEffects.JUMP_BOOST);
+        p.removeEffect(MobEffects.RESISTANCE);
+        ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 10, 0.5D, 0.8D, 0.5D, 0.02D);
+        bar(p, ChatFormatting.GRAY, message);
+    }
+
+    private static void setFlight(ServerPlayer p, boolean on) {
+        var inst = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        if (inst == null) return;
+        boolean has = inst.hasModifier(UNION_FLIGHT);
+        if (on && !has) {
+            inst.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(UNION_FLIGHT, 1.0D,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        } else if (!on && has) {
+            inst.removeModifier(UNION_FLIGHT);
+            if (!p.isCreative() && !p.isSpectator() && p.getAbilities().flying) {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+            }
+        }
+    }
+
+    /** As espadas que não estão nas mãos (na União, elas giram em volta do mago). */
+    public static java.util.List<AntimagicSwordItem> orbiting(net.minecraft.world.entity.player.Player p) {
+        java.util.List<AntimagicSwordItem> out = new java.util.ArrayList<>();
+        for (int s = SLAYER; s <= SLASHER; s++) {
+            Item item = swordItem(s).get();
+            if (!holds(p, item) && item instanceof AntimagicSwordItem sw) out.add(sw);
+        }
+        return out.subList(0, Math.min(2, out.size()));
+    }
+
+    /** A cada segundo na União: efeitos, custo e as espadas em órbita atacando quem está perto. */
+    private static void unionTick(ServerPlayer p, long t) {
+        ServerLevel level = (ServerLevel) p.level();
+        if (t % 4 == 0) others(level, p, DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 2, 0.6D, 0.8D, 0.6D, 0.0D);
+        // as espadas em órbita desfazem projéteis mágicos que chegam perto
+        for (net.minecraft.world.entity.Entity e : level.getEntities(p, p.getBoundingBox().inflate(2.5D),
+                e -> e instanceof StasisOrb || e instanceof LightSword || e instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile)) {
+            Negation.puff(level, e.position());
+            e.discard();
+            addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
+        }
+        if (t % Config.UNION_ORBIT_INTERVAL.get() == 0) {
+            double r = Config.UNION_ORBIT_RANGE.get();
+            int i = 0;
+            for (AntimagicSwordItem sw : orbiting(p)) {
+                final int k = i++;
+                var target = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(r),
+                                e -> e != p && e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy).stream()
+                        .sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).skip(k).findFirst().orElse(null);
+                if (target == null) continue;
+                target.hurtServer(level, p.damageSources().indirectMagic(p, p), (float) ((sw.damage + 1.0D) * Config.UNION_ORBIT_FRACTION.get()));
+                Vec3 from = p.position().add(0, 1.2D, 0), to = target.position().add(0, target.getBbHeight() * 0.5D, 0);
+                for (double d = 0; d <= 1.0D; d += 0.15D) {
+                    Vec3 at = from.lerp(to, d);
+                    level.sendParticles(DARK, at.x, at.y, at.z, 1, 0.05D, 0.05D, 0.05D, 0.0D);
+                }
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, to.x, to.y, to.z, 1, 0, 0, 0, 0);
+            }
+        }
+        if (t % 20 == 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, Config.UNION_STRENGTH.get() - 1, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, Config.UNION_SPEED.get() - 1, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 1, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, false, false, true));
+            if (!p.isCreative()) addEnergy(p, -Config.UNION_COST.get());
+            if (energy(p) <= 0 && !p.isCreative()) unionOff(p, "antimagic_union_empty");
+        }
     }
 
     static void tick(MinecraftServer server) {
@@ -355,9 +476,14 @@ public final class AntimagicMagic {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!has(p)) {
                 if (BLACK.contains(p.getUUID())) blackFormOff(p, "antimagic_black_off");
+                if (UNION.contains(p.getUUID())) unionOff(p, "antimagic_union_off");
                 continue;
             }
             ServerLevel level = (ServerLevel) p.level();
+            if (UNION.contains(p.getUUID())) {
+                unionTick(p, t);
+                continue;
+            }
             if (BLACK.contains(p.getUUID())) {
                 if (t % 4 == 0) {                                             // aura negra
                     // a aura: os outros veem bem; quem está na forma vê pouco (senão ela tampa a tela)
@@ -391,6 +517,7 @@ public final class AntimagicMagic {
     }
 
     static void forget(UUID player) {
+        UNION.remove(player);
         DRAWS.remove(player);
         AntimagicArts.forget(player);
         LAST_FIGHT.remove(player);
@@ -398,6 +525,7 @@ public final class AntimagicMagic {
     }
 
     static void clear() {
+        UNION.clear();
         DRAWS.clear();
         AntimagicArts.clear();
         LAST_FIGHT.clear();

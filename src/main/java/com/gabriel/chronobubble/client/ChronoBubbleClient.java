@@ -102,6 +102,7 @@ public final class ChronoBubbleClient {
                     r.addLayer(new LightWingsLayer(r));
                     r.addLayer(new SheathLayer(r));
                     r.addLayer(new BlackFormLayer(r));
+                    r.addLayer(new UnionLayer(r));
                 }
             }
         });
@@ -125,6 +126,9 @@ public final class ChronoBubbleClient {
                         state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(SheathLayer.SCABBARD, ClientAuras.has(avatar.getId(), 3));
                         state.setRenderData(BlackFormLayer.ON, ClientAuras.has(avatar.getId(), com.gabriel.chronobubble.AntimagicMagic.AURA_BLACK_FORM));
+                        boolean union = ClientAuras.has(avatar.getId(), com.gabriel.chronobubble.AntimagicMagic.AURA_UNION);
+                        state.setRenderData(UnionLayer.ON, union);
+                        state.setRenderData(UnionLayer.FLAP, union && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(SheathLayer.SHEATHING, ClientAuras.has(avatar.getId(), 4) ? ClientAuras.sheathing(avatar.getId()) : -1);
                         float sheath = SheathPose.progress(state);
                         if (sheath >= 0 && state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) {   // gesto de guardar a katana
@@ -328,6 +332,7 @@ public final class ChronoBubbleClient {
         ClientTimeArts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientClock.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientSwordDraw.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientUnion.submit(stack, event.getSubmitNodeCollector(), cam, partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);

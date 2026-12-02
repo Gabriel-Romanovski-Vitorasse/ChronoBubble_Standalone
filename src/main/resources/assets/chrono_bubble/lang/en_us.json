@@ -440,5 +440,14 @@
   "spell.chrono_bubble.demon_destroyer.shift": "Cut the magic: the ally you aim at (up to %s blocks; with no one, yourself) loses Chrono Stasis, sustained spells, frog, size, disguise and every bad effect, and fire goes out. Cost: %s energy. Cooldown: %s s.",
   "spell.chrono_bubble.demon_destroyer.alt": "Fan slash (120 degrees, %s blocks): %s damage to those in front and breaks shields, bells, zones, stars and golems in the way. Cost: %s energy. Cooldown: %s s.",
   "spell.chrono_bubble.demon_slasher.shift": "Black slash wave: flies straight and deals %s damage to up to 3 targets in its path (up to %s blocks), undoing magic. Cost: %s energy. Cooldown: %s s.",
-  "spell.chrono_bubble.demon_slasher.alt": "Draw: dashes up to %s blocks in a straight line (+4 in Black Form) and cuts everyone in the way for %s damage. Cost: %s energy. Cooldown: %s s."
+  "spell.chrono_bubble.demon_slasher.alt": "Draw: dashes up to %s blocks in a straight line (+4 in Black Form) and cuts everyone in the way for %s damage. Cost: %s energy. Cooldown: %s s.",
+  "msg.chrono_bubble.antimagic_union_on": "Union Form!",
+  "msg.chrono_bubble.antimagic_union_off": "The Union Form fades.",
+  "msg.chrono_bubble.antimagic_union_empty": "Black Energy ran out: the Union Form fades.",
+  "msg.chrono_bubble.antimagic_union_locked": "The Union Form needs the contract with the Black Grimoire's devil.",
+  "msg.chrono_bubble.cmd_contract": "%s made the contract with the Black Grimoire's devil (Union Form unlocked).",
+  "msg.chrono_bubble.cmd_contract_off": "%s lost the contract with the Black Grimoire's devil.",
+  "msg.chrono_bubble.cmd_awaken_star": "%s awakened Star magic.",
+  "msg.chrono_bubble.cmd_awaken_antimagic": "%s awakened Anti-Magic.",
+  "spell.chrono_bubble.black_form.shift": "Union Form (needs the contract with the devil; at least %1$s energy): your whole body turns black, with two horns, wings and a cape. Strength %2$s, Speed %3$s, Jump Boost II, Resistance and flight with the wings; the two swords not in your hands orbit you, undo magic projectiles that come close and attack monsters on their own up to %5$s blocks away. Spends %4$s Black Energy per second. Press 5 or Shift + 5 again to undo it."
 }

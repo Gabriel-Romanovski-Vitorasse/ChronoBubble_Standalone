@@ -29,7 +29,7 @@ final class BlackFormLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final int[][] FACES = { { 0, 1, 3, 2 }, { 4, 6, 7, 5 }, { 0, 4, 5, 1 }, { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 5, 7, 3 } };
 
     /** Caixa pronta: 8 cantos (em pixels do modelo), cor e se brilha. */
-    private record Box(float[][] c, int argb, boolean glow) {
+    record Box(float[][] c, int argb, boolean glow) {
     }
 
     private static final List<Box> ARM = new ArrayList<>(), HEAD = new ArrayList<>();
@@ -75,7 +75,7 @@ final class BlackFormLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         poseStack.popPose();
     }
 
-    private static Box aabb(float x0, float y0, float z0, float x1, float y1, float z1, int argb, boolean glow) {
+    static Box aabb(float x0, float y0, float z0, float x1, float y1, float z1, int argb, boolean glow) {
         float[][] c = new float[8][];
         int i = 0;
         for (int xi = 0; xi < 2; xi++) {
@@ -87,7 +87,7 @@ final class BlackFormLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     /** Caixa de seção quadrada {@code w} ao longo do segmento a-b. */
-    private static Box segment(float[] a, float[] b, float w, int argb) {
+    static Box segment(float[] a, float[] b, float w, int argb) {
         Vector3f d = new Vector3f(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
         Vector3f ref = Math.abs(d.x) < 0.9F ? new Vector3f(1, 0, 0) : new Vector3f(0, 0, 1);
         Vector3f v = new Vector3f(d).cross(ref).normalize();
@@ -107,7 +107,7 @@ final class BlackFormLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         return new Box(c, argb, false);
     }
 
-    private static void draw(PoseStack.Pose pose, VertexConsumer buf, List<Box> boxes, int light) {
+    static void draw(PoseStack.Pose pose, VertexConsumer buf, List<Box> boxes, int light) {
         for (Box b : boxes) {
             int l = b.glow ? BubbleRenderer.FULL_BRIGHT : light;
             for (int[] f : FACES) {

@@ -440,5 +440,14 @@
   "spell.chrono_bubble.demon_destroyer.shift": "Cortar a magia: o aliado na mira (até %s blocos; sem ninguém, você) perde Chrono Stasis, sustentados, sapo, tamanho, disfarce e todos os efeitos ruins, e o fogo apaga. Custo: %s de energia. Recarga: %s s.",
   "spell.chrono_bubble.demon_destroyer.alt": "Corte em leque (120 graus, %s blocos): %s de dano em quem está na frente e quebra escudos, sinos, zonas, estrelas e golens no caminho. Custo: %s de energia. Recarga: %s s.",
   "spell.chrono_bubble.demon_slasher.shift": "Onda de corte negra: voa reto e causa %s de dano em até 3 alvos no caminho (até %s blocos), desfazendo magia. Custo: %s de energia. Recarga: %s s.",
-  "spell.chrono_bubble.demon_slasher.alt": "Saque: avança até %s blocos em linha reta (+4 no Modo Negro) e corta todos no caminho com %s de dano. Custo: %s de energia. Recarga: %s s."
+  "spell.chrono_bubble.demon_slasher.alt": "Saque: avança até %s blocos em linha reta (+4 no Modo Negro) e corta todos no caminho com %s de dano. Custo: %s de energia. Recarga: %s s.",
+  "msg.chrono_bubble.antimagic_union_on": "Forma União!",
+  "msg.chrono_bubble.antimagic_union_off": "A Forma União se desfaz.",
+  "msg.chrono_bubble.antimagic_union_empty": "A Energia Negra acabou: a Forma União se desfaz.",
+  "msg.chrono_bubble.antimagic_union_locked": "A Forma União precisa do contrato com o demônio do Grimório Negro.",
+  "msg.chrono_bubble.cmd_contract": "%s fez o contrato com o demônio do Grimório Negro (Forma União liberada).",
+  "msg.chrono_bubble.cmd_contract_off": "%s perdeu o contrato com o demônio do Grimório Negro.",
+  "msg.chrono_bubble.cmd_awaken_star": "%s despertou a magia da estrela.",
+  "msg.chrono_bubble.cmd_awaken_antimagic": "%s despertou a Antimagia.",
+  "spell.chrono_bubble.black_form.shift": "Forma União (precisa do contrato com o demônio; pelo menos %1$s de energia): o corpo inteiro fica negro, com dois chifres, asas e capa. Força %2$s, Velocidade %3$s, Super Pulo II, Resistência e voo com as asas; as duas espadas que não estão nas mãos giram em volta, desfazem projéteis mágicos que chegam perto e atacam sozinhas os monstros até %5$s blocos. Gasta %4$s de Energia Negra por segundo. Apertar 5 ou Shift + 5 de novo desfaz."
 }
