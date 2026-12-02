@@ -7,6 +7,8 @@
   giram em volta, desfazem projéteis mágicos e atacam sozinhas os monstros perto. Precisa do **contrato** com o demônio
   (por enquanto pelo comando `/chronobubble contract`; depois, pela luta do contrato). Config `union_*`.
 - Comando `/chronobubble awaken star|antimagic` agora mostra a mensagem certa.
+- **Raios negros** saem do Grimório Negro enquanto a espada é puxada (desenhados como os raios do relâmpago, em zigue-zague
+  negro com brilho vermelho-escuro, sem partículas).
 - **Forma Negra mais detalhada:** o chifre passou para o lado do braço negro (o direito); ganhou **uma asa** nas costas,
   do mesmo lado; o olho desse lado ficou negro com a íris vermelha brilhando e veias negras no rosto; o braço ganhou mais
   rachaduras, garras e um espinho no ombro.
