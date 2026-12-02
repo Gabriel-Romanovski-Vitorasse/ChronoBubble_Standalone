@@ -17,7 +17,7 @@ OUT = "src/main/resources/assets/chrono_bubble/textures/item/%s.png"
 W, H = 700, 1500          # tela do desenho em pé (a espada vai de y = 1450, o pomo, até y = 50, a ponta)
 CX = W // 2
 SIZE = 128
-HEAD = "wide"            # topo da Matadora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
+HEAD = "wide"            # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
 
 INK = (14, 13, 17)
 BLACK = (30, 29, 34)
@@ -65,11 +65,12 @@ def dweller():
     half = 62
     # lâmina: lados quase retos que afinam devagar e uma ponta longa
     blade = [(CX - half, base), (CX - half + 10, 380), (CX, top), (CX + half - 10, 380), (CX + half, base)]
-    d.polygon(blade, fill=GRAY)
-    d.polygon([(CX, top), (CX + half - 10, 380), (CX + half, base), (CX, base)], fill=GRAY_D)
-    # faixa negra do meio (o "miolo" da lâmina), afinando até perto da ponta
+    d.polygon(blade, fill=BLACK_2)
+    d.polygon([(CX, top), (CX + half - 10, 380), (CX + half, base), (CX, base)], fill=BLACK)
     d.polygon([(CX - 30, base), (CX - 26, 420), (CX, 150), (CX + 26, 420), (CX + 30, base)], fill=INK)
-    d.line([(CX, 170), (CX, base)], fill=BLACK_3, width=6)                     # sulco
+    for off in (-44, 44):                                                       # sulcos que correm até a ponta
+        d.line([(CX + off, base - 20), (CX + off * 0.85, 420), (CX, 120)], fill=BLACK_3, width=5)
+    d.line([(CX, 170), (CX, base)], fill=SHINE, width=5)
     star(d, CX, 250, 22, GRAY_L)                                               # a marca perto da ponta
     d.rectangle([CX - 3, 250, CX + 3, 300], fill=GRAY_L)
     for row in range(3):                                                        # seis estrelinhas
@@ -100,8 +101,8 @@ def dweller():
     return im
 
 
-def slayer():
-    """Matadora: lâmina longa, larga e negra, que só no alto se abre em dois lóbulos arredondados com a borda de
+def broad_black():
+    """Destruidora: lâmina longa, larga e negra, que só no alto se abre em dois lóbulos arredondados com a borda de
     cima côncava; um trevo escuro gravado perto do topo e o pé da lâmina rasgado de um lado."""
     import numpy as np
     im, d = canvas()
@@ -145,10 +146,14 @@ def slayer():
     jag = [(CX + half, base), (CX + half, 880), (CX + 70, 905), (CX + 96, 935), (CX + 40, 960), (CX + 78, 995),
            (CX + 20, 1020), (CX + 46, 1050), (CX, base)]
     d.polygon(jag, fill=INK)
-    # guarda em cruz com pontas redondas
-    d.rounded_rectangle([CX - 150, base, CX + 150, base + 44], radius=18, fill=BLACK_3)
-    d.ellipse([CX - 180, base - 8, CX - 130, base + 52], fill=BLACK_2)
-    d.ellipse([CX + 130, base - 8, CX + 180, base + 52], fill=BLACK_2)
+    # guarda em cruz: miolo redondo com um furo, braços em tubo e tampas nas pontas (como na imagem)
+    gy = base + 30
+    d.rectangle([CX - 175, gy - 22, CX + 175, gy + 22], fill=BLACK_3)
+    for sgn in (-1, 1):
+        d.rounded_rectangle([CX + sgn * 175 - 26, gy - 34, CX + sgn * 175 + 26, gy + 34], radius=10, fill=BLACK_2)
+    d.ellipse([CX - 62, gy - 62, CX + 62, gy + 62], fill=BLACK_3)
+    d.ellipse([CX - 22, gy - 22, CX + 22, gy + 22], fill=(0, 0, 0, 0))
+    base = base + 30
     # cabo longo (duas mãos) e pomo
     d.rectangle([CX - 28, base + 44, CX + 28, 1390], fill=BLACK_2)
     d.rectangle([CX - 28, base + 44, CX - 8, 1390], fill=BLACK_3)
@@ -156,8 +161,8 @@ def slayer():
     return im
 
 
-def destroyer():
-    """Destruidora: cutelo enorme cinza, reto, com a ponta em pirâmide inclinada; guarda fina em cruz bem embaixo."""
+def giant_cleaver():
+    """Matadora: cutelo enorme cinza, reto, com a ponta em pirâmide inclinada; guarda fina em cruz bem embaixo."""
     im, d = canvas()
     half = 175
     top_side, base = 230, 1060
@@ -228,9 +233,9 @@ def finish(im):
 
 SWORDS = [
     ("demon_dweller_sword", dweller, "Espada Habitadora"),
-    ("demon_slayer_sword", slayer, "Espada Matadora"),
+    ("demon_destroyer_sword", broad_black, "Espada Destruidora"),
     ("demon_slasher_katana", slasher, "Katana Retalhadora"),
-    ("demon_destroyer_sword", destroyer, "Espada Destruidora"),
+    ("demon_slayer_sword", giant_cleaver, "Espada Matadora"),
 ]
 
 if __name__ == "__main__":
@@ -257,7 +262,7 @@ if __name__ == "__main__":
             sheet.alpha_composite(big, (i * cw + 2, ch + 30))
         d.text((10, ch + 8), "Texturas do jogo (128x128, ampliadas), na diagonal como as espadas do Minecraft:", font=f, fill=(30, 30, 30))
         # tamanho na mão (em blocos), ao lado do Steve (2 blocos)
-        LEN = {"Espada Habitadora": 1.7, "Espada Matadora": 2.0, "Katana Retalhadora": 1.8, "Espada Destruidora": 3.2}
+        LEN = {"Espada Habitadora": 1.7, "Espada Destruidora": 2.0, "Katana Retalhadora": 1.8, "Espada Matadora": 3.2}
         px = 150                                   # pixels por bloco
         cmp_ = Image.new("RGBA", (1040, int(3.4 * px) + 60), (205, 205, 210, 255))
         dc = ImageDraw.Draw(cmp_)
@@ -279,20 +284,5 @@ if __name__ == "__main__":
         full = Image.new("RGBA", (sheet.width, sheet.height + cmp_.height), (205, 205, 210, 255))
         full.alpha_composite(sheet, (0, 0))
         full.alpha_composite(cmp_, (0, sheet.height))
-        opts = Image.new("RGBA", (1040, 700), (205, 205, 210, 255))
-        do = ImageDraw.Draw(opts)
-        do.text((10, 8), "Topo da Matadora: escolha A ou B", font=f, fill=(30, 30, 30))
-        for j, (mode, lab) in enumerate((("wide", "A: cabeça redonda, mais larga"), ("round", "B: semicírculo da largura da lâmina"))):
-            HEAD = mode
-            t = slayer()
-            t = t.crop(t.getbbox())
-            sc = 620 / t.height
-            t = t.resize((int(t.width * sc), 620), Image.LANCZOS)
-            x0 = 130 + j * 520
-            opts.alpha_composite(t, (x0 + (260 - t.width) // 2, 60))
-            do.text((x0 + 130, 36), lab, font=f, fill=(30, 30, 30), anchor="ma")
-        HEAD = "wide"
-        full2 = Image.new("RGBA", (full.width, full.height + opts.height), (205, 205, 210, 255))
-        full2.alpha_composite(full, (0, 0))
-        full2.alpha_composite(opts, (0, full.height))
-        full2.save(sys.argv[sys.argv.index("--preview") + 1])
+        full.save(sys.argv[sys.argv.index("--preview") + 1])
+
