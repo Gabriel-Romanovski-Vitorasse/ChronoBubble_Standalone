@@ -25,11 +25,11 @@ MODEL = os.path.join(ROOT, "models", "item", "demon_dweller_sword.json")
 TEX_NAME = "chrono_bubble:item/demon_dweller_sword_model"
 TEXTURE = os.path.join(ROOT, "textures", "item", "demon_dweller_sword_model.png")
 
-T = 128                         # textura 128x128: 1 pixel = 0,125 na UV
+T = 256                         # textura 256x256 (a lâmina tem 24 pixels de largura)
 M = 46.0 / 1390.0               # unidades do modelo por pixel do desenho em pé (a espada inteira tem ~46 unidades)
 BASE_Y = -1.8                   # y do modelo no pé da lâmina (o pomo fica perto de -14 e a ponta perto de 32)
 BLADE_TOP, BLADE_BASE = 50, 1080
-COLS = 12                       # largura da lâmina em pixels da textura
+COLS = 24                       # largura da lâmina em pixels da textura
 CW = 140.0 / COLS               # pixels do desenho por pixel da textura
 ROWS = round((BLADE_BASE - BLADE_TOP) / CW)
 THICK = 0.5                     # meia espessura da lâmina (unidades)
@@ -100,6 +100,26 @@ def blade_elements(blade):
         px = [blade.getpixel((x, gy)) for x in range(a, b)]
         col = tuple(sum(p[i] for p in px) // len(px) for i in range(3))
         out.append(elem((x0, y0, 8 - THICK), (x1, y1, 8 + THICK), faces, None, col))
+    # nervura central em relevo: uma caixa um pouco mais grossa a cada 4 linhas, afinando junto com a lâmina
+    for g0 in range(0, ROWS, 4):
+        rows = [gy for gy in range(g0, min(ROWS, g0 + 4))]
+        widths = []
+        for gy in rows:
+            xs = [x for x in range(COLS) if blade.getpixel((x, gy))[3] > 0]
+            widths.append(len(xs))
+        if min(widths) < 6:
+            continue
+        half_w = 3 if min(widths) >= 14 else 2
+        a, b = COLS // 2 - half_w, COLS // 2 + half_w
+        y1 = BASE_Y + (ROWS - rows[0]) * c
+        y0 = BASE_Y + (ROWS - rows[-1] - 1) * c
+        x0, x1 = 8 - COLS / 2 * c + a * c, 8 - COLS / 2 * c + b * c
+        reg = uv(a, rows[0], b, rows[-1] + 1)
+        side = uv(a, rows[0], a + 1, rows[-1] + 1)
+        faces = {"south": {"uv": reg, "texture": "#tex"}, "north": {"uv": [reg[2], reg[1], reg[0], reg[3]], "texture": "#tex"},
+                 "east": {"uv": side, "texture": "#tex"}, "west": {"uv": side, "texture": "#tex"},
+                 "up": {"uv": side, "texture": "#tex"}, "down": {"uv": side, "texture": "#tex"}}
+        out.append(elem((x0, y0, 8 - THICK - 0.18), (x1, y1, 8 + THICK + 0.18), faces, None, sw.BLACK_3))
     return out
 
 
@@ -107,31 +127,41 @@ def guard_elements():
     out = []
     w = 34 * M                                         # grossura dos chifres
     ctrl = [(30, 28), (80, 22), (118, 40), (132, 82), (120, 122), (96, 136), (84, 118)]
-    for s in (-1, 1):
-        pts = []
-        for i in range(len(ctrl) - 1):
-            (x0, y0), (x1, y1) = ctrl[i], ctrl[i + 1]
-            for t in range(2):
-                f = t / 2
-                pts.append((8 + s * (x0 + (x1 - x0) * f) * M, BASE_Y - (y0 + (y1 - y0) * f) * M))
-        pts.append((8 + s * ctrl[-1][0] * M, BASE_Y - ctrl[-1][1] * M))
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            ln = math.hypot(x1 - x0, y1 - y0)
-            ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-            # ângulo sempre entre -90 e 90: se passar, a caixa cresce para o outro lado e o giro é 180 graus menor
+    # quatro pontas em volta da mão (leste, oeste, sul, norte): saem do miolo, descem e enrolam para dentro
+    curve = []
+    for i in range(len(ctrl) - 1):
+        (h0, v0), (h1, v1) = ctrl[i], ctrl[i + 1]
+        for t in range(2):
+            f = t / 2
+            curve.append(((h0 + (h1 - h0) * f) * M, BASE_Y - (v0 + (v1 - v0) * f) * M))
+    curve.append((ctrl[-1][0] * M, BASE_Y - ctrl[-1][1] * M))
+    for axis, sgn in (("x", 1), ("x", -1), ("z", 1), ("z", -1)):
+        for (h0, y0), (h1, y1) in zip(curve, curve[1:]):
+            a0, a1 = 8 + sgn * h0, 8 + sgn * h1                     # coordenada no eixo da ponta (x ou z)
+            ln = math.hypot(a1 - a0, y1 - y0)
+            if axis == "x":                                           # gira em z; a caixa cresce em +x
+                ang = math.degrees(math.atan2(y1 - y0, a1 - a0))
+            else:                                                     # gira em x; a caixa cresce em +z
+                ang = math.degrees(math.atan2(-(y1 - y0), a1 - a0))
             d = 1
             if ang > 90:
                 ang, d = ang - 180, -1
             elif ang < -90:
                 ang, d = ang + 180, -1
-            rot = {"origin": [round(x0, 4), round(y0, 4), 8], "axis": "z", "angle": round(ang, 2)}
-            xa, xb = sorted((x0 - d * w * 0.15, x0 + d * (ln + w * 0.15)))
-            la, lb = sorted((x0, x0 + d * ln))
-            out.append(solid((xa, y0 - w / 2, 8 - w / 2), (xb, y0 + w / 2, 8 + w / 2), "bronze", rot))
-            out.append(solid((la, y0 - w * 0.15, 8 + w / 2 - 0.02), (lb, y0 + w * 0.15, 8 + w / 2 + 0.08), "bronze_l", rot))
-        ex, ey = pts[-1]
-        r = 18 * M * 1.2
-        out.append(solid((ex - r, ey - r, 8 - r), (ex + r, ey + r, 8 + r), "bronze_d"))
+            lo, hi = sorted((a0 - d * w * 0.15, a0 + d * (ln + w * 0.15)))
+            la, lb = sorted((a0, a0 + d * ln))
+            if axis == "x":
+                rot = {"origin": [round(a0, 4), round(y0, 4), 8], "axis": "z", "angle": round(ang, 2)}
+                out.append(solid((lo, y0 - w / 2, 8 - w / 2), (hi, y0 + w / 2, 8 + w / 2), "bronze", rot))
+                out.append(solid((la, y0 - w * 0.15, 8 + w / 2 - 0.02), (lb, y0 + w * 0.15, 8 + w / 2 + 0.08), "bronze_l", rot))
+            else:
+                rot = {"origin": [8, round(y0, 4), round(a0, 4)], "axis": "x", "angle": round(ang, 2)}
+                out.append(solid((8 - w / 2, y0 - w / 2, lo), (8 + w / 2, y0 + w / 2, hi), "bronze", rot))
+                out.append(solid((8 + w / 2 - 0.02, y0 - w * 0.15, la), (8 + w / 2 + 0.08, y0 + w * 0.15, lb), "bronze_l", rot))
+        eh, ey = curve[-1]
+        ex, ez = (8 + sgn * eh, 8) if axis == "x" else (8, 8 + sgn * eh)
+        rr = 18 * M * 1.2
+        out.append(solid((ex - rr, ey - rr, ez - rr), (ex + rr, ey + rr, ez + rr), "bronze_d"))
     g = 0.774 * 23.4 * M / 0.774                          # mesma escala das medidas da prévia (unidades da prévia -> modelo)
     sc = 23.4 * M
 
