@@ -101,7 +101,7 @@ public final class ClientShatter {
                 axis.normalize();
                 stack.rotate(Axis.of(axis).rotationDegrees(ticks * (12.0F + 10.0F * n3)));
                 final double a0 = lat0, a1 = lat1, o0 = lon0, o1 = lon1;
-                out.submitCustomGeometry(stack, BubbleRenderer.SPHERE_TYPE,
+                AfterWater.submit(out, stack, BubbleRenderer.SPHERE_TYPE,
                         (pose, b) -> drawPatch(pose, b, r, a0, a1, o0, o1, dx, dy, dz, alpha, glow));
                 stack.popPose();
             }

@@ -48,6 +48,7 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onLogout);
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             TimeRot.tick(e.getServer());
+            TimeArts.tick(e.getServer());
             ChronoZone.tick(e.getServer());
             Sustain.tick(e.getServer());
             LightningMagic.tick(e.getServer());
@@ -56,6 +57,7 @@ public final class ServerEvents {
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
+            TimeArts.clear();
             TimeAging.clear();
             ChronoZone.clear();
             Sustain.clear();
@@ -280,6 +282,7 @@ public final class ServerEvents {
         THROW_READY.remove(event.getEntity().getUUID());
         TimeSteal.forget(event.getEntity().getUUID());
         TimeHop.forget(event.getEntity().getUUID());
+        TimeArts.forget(event.getEntity().getUUID());
         Sustain.forget(event.getEntity().getUUID());
         LightningMagic.forget(event.getEntity().getUUID());
         TransmutationMagic.forget(event.getEntity().getUUID());

@@ -174,6 +174,14 @@ public final class ChronoBubbleClient {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientShatter.burstAt(p.x(), p.y(), p.z(), p.radius(), mc.level.getGameTime());
             });
+            e.register(Payloads.Clock.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientClock.add(p.x(), p.y(), p.z(), p.radius(), p.ticks(), p.mode(), p.follow(), mc.level.getGameTime());
+            });
+            e.register(Payloads.Anastasis.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientTimeArts.anastasis(p.x(), p.y(), p.z(), p.radius(), p.ticks(), mc.level.getGameTime());
+            });
         });
 
         IEventBus game = NeoForge.EVENT_BUS;
@@ -221,6 +229,8 @@ public final class ChronoBubbleClient {
             ClientBolts.clear();
             ClientLightFx.clear();
             ClientStarFx.clear();
+            ClientTimeArts.clear();
+            ClientClock.clear();
             ClientAuras.clear();
             MatterGolemLayer.forgetAll();
             ClientFrogs.clear();
@@ -308,6 +318,8 @@ public final class ChronoBubbleClient {
             stack.popPose();
         }
         ClientShatter.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientTimeArts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientClock.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
