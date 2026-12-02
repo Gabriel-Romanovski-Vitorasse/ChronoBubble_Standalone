@@ -117,11 +117,11 @@ def broad_black(blade_only=False):
     # curva; "round": semicírculo da largura da lâmina
     left, top = [], []
     if HEAD == "axe":
-        # topo arredondado (um arco quase de meio círculo, como a versão "wide") e, das pontas do arco, os lados descem
-        # em linha reta até a lâmina (como no desenho de referência)
-        R, yc, theta, drop = half + 52, 240, math.radians(6), 95
-        ex, ey = R * math.cos(theta), yc + R * math.sin(theta)
-        y_join = ey + drop
+        # da lâmina, os lados abrem em linha reta até uma ponta de cada lado; das pontas para cima, um domo
+        # arredondado (meia elipse larga e baixa), como no desenho de referência
+        y_join, ycen, ax, by, theta = 250, 165, 196, 100, math.radians(8)
+        ex, ey = ax * math.cos(theta), ycen + by * math.sin(theta)
+        R, yc = ax, ycen
     elif HEAD == "wide":
         R, yc, y_join, theta = half + 48, 250, 330, 0.0
     else:
@@ -134,8 +134,10 @@ def broad_black(blade_only=False):
         for i in range(1, 21):
             t = i / 20
             left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
-    if False:
-        pass
+    if HEAD == "axe":
+        for i in range(81):                                           # domo: meia elipse, da ponta esquerda à direita
+            t = math.pi + theta - i * (math.pi + 2 * theta) / 80
+            top.append((CX + ax * math.cos(t), ycen - by * math.sin(t)))
     else:
         for i in range(81):                                           # arco de cima, da esquerda para a direita
             a = math.pi + theta - i * (math.pi + 2 * theta) / 80
@@ -152,7 +154,7 @@ def broad_black(blade_only=False):
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
-    emb = yc - (R * 0.15 if HEAD in ("wide", "axe") else -40)
+    emb = 165 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):
