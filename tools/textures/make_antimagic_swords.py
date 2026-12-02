@@ -18,7 +18,7 @@ W, H = 700, 1500          # tela do desenho em pé (a espada vai de y = 1450, o 
 CX = W // 2
 SIZE = 128
 GAP = 28                 # distância da lâmina até a guarda (no desenho em pé; ~3 pixels na textura)
-HEAD = "wide"            # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
+HEAD = "axe"             # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
 
 INK = (14, 13, 17)
 BLACK = (30, 29, 34)
@@ -112,21 +112,28 @@ def broad_black(blade_only=False):
     im, d = canvas()
     base = 1080
     half = 112
-    # lado de fora da lâmina: reto até o topo, que é um semicírculo (HEAD = "wide": mais largo que a lâmina,
-    # com uma curva suave de concordância; "round": do mesmo tamanho da lâmina)
+    # lado de fora da lâmina: reto até a cabeça. HEAD = "axe": cabeça de machado (um arco de círculo por cima e, das
+    # pontas do arco, os lados descem em linha reta até a lâmina); "wide": semicírculo mais largo com concordância
+    # curva; "round": semicírculo da largura da lâmina
     left, top = [], []
-    if HEAD == "wide":
-        R, yc, y_join = half + 48, 250, 330
+    if HEAD == "axe":
+        R, yc, theta, drop = half + 58, 245, math.radians(28), 120
+        ex, ey = R * math.cos(theta), yc + R * math.sin(theta)        # ponta do arco (x relativo ao meio)
+        y_join = ey + drop
+    elif HEAD == "wide":
+        R, yc, y_join, theta = half + 48, 250, 330, 0.0
     else:
-        R, yc, y_join = half, 200, 200
+        R, yc, y_join, theta = half, 200, 200, 0.0
     for i in range(61):
         left.append((CX - half, base - i * (base - y_join) / 60))
-    if HEAD == "wide":                                      # concordância côncava da lâmina até a cabeça
+    if HEAD == "axe":
+        left.append((CX - ex, ey))                                    # o triângulo: linha reta até a ponta do arco
+    elif HEAD == "wide":                                              # concordância côncava da lâmina até a cabeça
         for i in range(1, 21):
             t = i / 20
             left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
-    for i in range(61):                                     # semicírculo de cima, da esquerda para a direita
-        a = math.pi - i * math.pi / 60
+    for i in range(81):                                               # arco de cima, da esquerda para a direita
+        a = math.pi + theta - i * (math.pi + 2 * theta) / 80
         top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
     right = [(2 * CX - x, y) for x, y in left]
     outline = left + top[1:-1] + right[::-1]
