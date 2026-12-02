@@ -64,19 +64,19 @@ def dweller(blade_only=False):
     Com {@code blade_only}, só a lâmina (no jogo, a guarda, o cabo e o pomo são peças 3D)."""
     im, d = canvas()
     top, base = 60, 1080
-    half = 62
+    half = 78
     # lâmina: lados quase retos que afinam devagar e uma ponta longa
     blade = [(CX - half, base), (CX - half + 10, 380), (CX, top), (CX + half - 10, 380), (CX + half, base)]
     d.polygon(blade, fill=BLACK_2)
     d.polygon([(CX, top), (CX + half - 10, 380), (CX + half, base), (CX, base)], fill=BLACK)
-    d.polygon([(CX - 30, base), (CX - 26, 420), (CX, 150), (CX + 26, 420), (CX + 30, base)], fill=INK)
-    for off in (-44, 44):                                                       # sulcos que correm até a ponta
+    d.polygon([(CX - 38, base), (CX - 33, 420), (CX, 150), (CX + 33, 420), (CX + 38, base)], fill=INK)
+    for off in (-55, 55):                                                       # sulcos que correm até a ponta
         d.line([(CX + off, base - 20), (CX + off * 0.85, 420), (CX, 120)], fill=BLACK_3, width=5)
     d.line([(CX, 170), (CX, base)], fill=SHINE, width=12)        # fio do meio, mais grosso
     star(d, CX, 250, 22, GRAY_L)                                               # a marca perto da ponta
     d.rectangle([CX - 3, 250, CX + 3, 300], fill=GRAY_L)
     for row in range(3):                                                        # seis estrelinhas
-        for sx in (-14, 14):
+        for sx in (-17, 17):
             star(d, CX + sx, 810 + row * 70, 17, GRAY_L)
     if blade_only:
         return im
