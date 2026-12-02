@@ -195,7 +195,7 @@ class Slasher(Sword):
 
 
 SWORDS = [
-    (Destroyer("demon_destroyer_sword", sw.broad_black, (sw.CX - 220, 50, sw.CX + 220, 1080), 10.0, 0.55, 2.0,
+    (Destroyer("demon_destroyer_sword", sw.broad_black, (sw.CX - 205, 20, sw.CX + 205, 1080), 10.0, 0.55, 2.0,
                {"dark": sw.BLACK_2, "mid": sw.BLACK_3, "hole": (8, 8, 10)}), 1300, "Espada Destruidora de Demônios",
      "Demon-Destroyer Sword"),
     (Slayer("demon_slayer_sword", sw.giant_cleaver, (sw.CX - 180, 45, sw.CX + 180, 1060), 10.0, 0.6, 3.2,
