@@ -203,7 +203,7 @@ public final class TimeArts {
         REVERSAL_READY.put(p.getUUID(), p.level().getGameTime() + Config.REVERSAL_COOLDOWN_TICKS.get());
         float[] undone = undo(target, Config.f(Config.REVERSAL_CAP));
         ServerLevel level = (ServerLevel) p.level();
-        clockCircle(level, target.position().add(0.0D, 0.05D, 0.0D), Math.max(0.8D, target.getBbWidth() + 0.3D));
+        clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_BACK, 30, target);
         level.sendParticles(GOLD, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 30,
                 target.getBbWidth() * 0.5D, target.getBbHeight() * 0.4D, target.getBbWidth() * 0.5D, 0.0D);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 25,
@@ -225,7 +225,7 @@ public final class TimeArts {
                 baby.setAge(0);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
                         15, 0.4D, 0.4D, 0.4D, 0.0D);
-                clockCircle(level, target.position().add(0.0D, 0.05D, 0.0D), target.getBbWidth() + 0.4D);
+                clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_FORWARD, 30, target);
                 finishDecay(p, level, target.position());
                 TimeSteal.bar(p, ChatFormatting.GOLD, "decay_grow", target.getDisplayName());
                 return;
@@ -243,7 +243,7 @@ public final class TimeArts {
                     target.getBbWidth() * 0.5D, target.getBbHeight() * 0.4D, target.getBbWidth() * 0.5D, 0.0D);
             level.sendParticles(ParticleTypes.WHITE_ASH, target.getX(), target.getY() + target.getBbHeight() * 0.7D, target.getZ(), 40,
                     target.getBbWidth() * 0.5D, target.getBbHeight() * 0.3D, target.getBbWidth() * 0.5D, 0.0D);
-            clockCircle(level, target.position().add(0.0D, 0.05D, 0.0D), target.getBbWidth() + 0.4D);
+            clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_FORWARD, 30, target);
             finishDecay(p, level, target.position());
             TimeSteal.bar(p, ChatFormatting.GOLD, "decay_hit", target.getDisplayName());
             return;
@@ -281,7 +281,7 @@ public final class TimeArts {
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8, 0.3D, 0.3D, 0.3D, 0.0D);
         }
         Vec3 c = Vec3.atBottomCenterOf(bh.getBlockPos().above());
-        clockCircle(level, c, r + 0.8D);
+        clockCircle(level, c, r + 0.8D, CLOCK_FORWARD, 30, null);
         finishDecay(p, level, c);
         TimeSteal.bar(p, ChatFormatting.GOLD, "decay_plants", grown);
     }
@@ -301,7 +301,7 @@ public final class TimeArts {
         p.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, amp), p);
         p.addEffect(new MobEffectInstance(MobEffects.HASTE, ticks, amp), p);
         ServerLevel level = (ServerLevel) p.level();
-        clockCircle(level, p.position().add(0.0D, 0.05D, 0.0D), 1.2D);
+        clockCircle(level, p.position(), 1.3D, CLOCK_FORWARD, 40, p);
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 20, 0.3D, 0.5D, 0.3D, 0.08D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.7F, 2.0F);
         TimeSteal.bar(p, ChatFormatting.GOLD, "accelerate", Config.ACCEL_SECONDS.get());
@@ -353,7 +353,7 @@ public final class TimeArts {
         }
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 96.0D,
                 new Payloads.Anastasis(center.x, center.y, center.z, (float) r, Config.ANASTASIS_TICKS.get() + 20));
-        clockCircle(level, center.add(0.0D, 0.05D, 0.0D), r);
+        clockCircle(level, center, r, CLOCK_BACK, Config.ANASTASIS_TICKS.get() + 20, null);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 0.6F);
         level.playSound(null, center.x, center.y, center.z, ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.5F, 0.5F);
         TimeSteal.bar(p, ChatFormatting.GOLD, "anastasis", blocks.size(), allies.size());
@@ -443,23 +443,18 @@ public final class TimeArts {
         return e instanceof Player || e instanceof OwnableEntity pet && p.equals(pet.getOwner());
     }
 
-    /** Mostrador de relógio no chão: anel dourado, doze marcas e os dois ponteiros. */
-    static void clockCircle(ServerLevel level, Vec3 c, double r) {
-        int n = (int) Math.max(24, Math.min(160, r * 14));
-        for (int i = 0; i < n; i++) {
-            double a = Math.PI * 2.0D * i / n;
-            level.sendParticles(GOLD, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-        for (int h = 0; h < 12; h++) {
-            double a = Math.PI * 2.0D * h / 12.0D;
-            level.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * r * 0.85D, c.y + 0.05D, c.z + Math.sin(a) * r * 0.85D,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-        double hour = level.getGameTime() * 0.05D, minute = hour * 12.0D;
-        for (double t = 0.1D; t <= 1.0D; t += 0.15D) {
-            level.sendParticles(GOLD, c.x + Math.cos(hour) * r * 0.45D * t, c.y + 0.05D, c.z + Math.sin(hour) * r * 0.45D * t, 1, 0, 0, 0, 0);
-            level.sendParticles(GOLD, c.x + Math.cos(minute) * r * 0.7D * t, c.y + 0.05D, c.z + Math.sin(minute) * r * 0.7D * t, 1, 0, 0, 0, 0);
-        }
+    /** Sentido dos ponteiros do relógio: parados (Grigora), para a frente ou para trás. */
+    static final int CLOCK_STOP = 0, CLOCK_FORWARD = 1, CLOCK_BACK = 2;
+
+    /**
+     * Círculo mágico de relógio no chão (desenhado no cliente, veja client/ClientClock): mostrador com numerais romanos,
+     * anel de engrenagem girando ao contrário e os ponteiros contando o que a magia faz com o tempo. Com {@code follow},
+     * o círculo acompanha os pés dessa entidade.
+     */
+    static void clockCircle(ServerLevel level, Vec3 c, double r, int mode, int ticks, net.minecraft.world.entity.Entity follow) {
+        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 64.0D + r,
+                new Payloads.Clock(c.x, c.y, c.z, (float) Math.max(0.9D, r), ticks, mode, follow == null ? -1 : follow.getId()));
+        level.sendParticles(GOLD, c.x, c.y + 0.3D, c.z, (int) Math.min(60, 8 + r * 3), r * 0.5D, 0.2D, r * 0.5D, 0.0D);
     }
 
     static void forget(UUID player) {

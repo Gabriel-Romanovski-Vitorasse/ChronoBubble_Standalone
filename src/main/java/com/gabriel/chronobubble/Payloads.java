@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "18";
+    public static final String VERSION = "19";
 
     private Payloads() {
     }
@@ -91,6 +91,20 @@ public final class Payloads {
 
         @Override
         public Type<Zone> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: círculo mágico de relógio no chão (modo dos ponteiros: 0 parados, 1 frente, 2 trás). */
+    public record Clock(double x, double y, double z, float radius, int ticks, int mode, int follow) implements CustomPacketPayload {
+        public static final Type<Clock> TYPE = new Type<>(ChronoBubble.id("clock"));
+        public static final StreamCodec<ByteBuf, Clock> CODEC = StreamCodec.composite(
+                ByteBufCodecs.DOUBLE, Clock::x, ByteBufCodecs.DOUBLE, Clock::y, ByteBufCodecs.DOUBLE, Clock::z,
+                ByteBufCodecs.FLOAT, Clock::radius, ByteBufCodecs.VAR_INT, Clock::ticks, ByteBufCodecs.VAR_INT, Clock::mode,
+                ByteBufCodecs.VAR_INT, Clock::follow, Clock::new);
+
+        @Override
+        public Type<Clock> type() {
             return TYPE;
         }
     }
@@ -281,6 +295,7 @@ public final class Payloads {
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
         r.playToClient(Anastasis.TYPE, Anastasis.CODEC);
+        r.playToClient(Clock.TYPE, Clock.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);

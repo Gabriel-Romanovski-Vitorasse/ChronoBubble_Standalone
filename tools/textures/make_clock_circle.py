@@ -1,7 +1,8 @@
 """Gera o círculo mágico de relógio das magias de Tempo (mostrador + ponteiros) e a prévia.
 
 Saídas:
-  textures/effect/clock_circle.png  mostrador (branco/dourado em fundo transparente; o jogo tinge)
+  textures/effect/clock_circle.png  mostrador sem o anel de engrenagem (dourado em fundo transparente)
+  textures/effect/clock_gear.png    só o anel de engrenagem e as runas (gira ao contrário no jogo)
   textures/effect/clock_hands.png   ponteiros (metade esquerda: hora; metade direita: minuto)
   e, com --preview DIR, imagens de prévia.
 """
@@ -220,7 +221,16 @@ def find_coeffs(pa, pb):
 if __name__ == "__main__":
     face = dial()
     hd = hands()
-    face.save(os.path.join(OUT, "clock_circle.png"))
+    import numpy as np
+    arr = np.array(face)
+    yy, xx = np.mgrid[0:S, 0:S]
+    rr = np.hypot(xx + 0.5 - C, yy + 0.5 - C)
+    band = (rr > 103) & (rr < 166)
+    outer, gear = arr.copy(), arr.copy()
+    outer[band, 3] = 0
+    gear[~band, 3] = 0
+    Image.fromarray(outer).save(os.path.join(OUT, "clock_circle.png"))
+    Image.fromarray(gear).save(os.path.join(OUT, "clock_gear.png"))
     hd.save(os.path.join(OUT, "clock_hands.png"))
     if "--preview" in sys.argv:
         pdir = sys.argv[sys.argv.index("--preview") + 1]

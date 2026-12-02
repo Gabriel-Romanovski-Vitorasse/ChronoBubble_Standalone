@@ -299,13 +299,13 @@ desliga.
   tridentes...). Eles ficam presos numa bolhinha e se desfazem em 2 s. Gasta 3 de mana por segundo e desliga sozinha
   sem mana; desligar solta os projéteis presos.
   - **Shift + 4 — Reversão do Tempo:** o corpo do aliado na mira (até 12 blocos; sem ninguém na mira, o seu) volta a
-    antes dos golpes: recupera a vida perdida nos últimos 10 s (até 10 corações) e o fogo apaga; um mostrador de
-    relógio dourado aparece no chão (25 de mana, 40 de Time, recarga de 10 s).
+    antes dos golpes: recupera a vida perdida nos últimos 10 s (até 10 corações), perde os efeitos ruins recebidos
+    nesse tempo e o fogo apaga; um relógio dourado aparece no chão com os ponteiros voltando (25 de mana, 40 de Time, recarga de 10 s).
 - **Grigora** (slot 5): congela todos num raio de 6 blocos (40 de mana, 60 de Time, recarga de 10 s).
   - **Alt + 5 — Chrono Anastasis:** uma cúpula dourada de 16 blocos de raio faz a área voltar ao passado. Os blocos que
     explosões (creeper, TNT...) destruíram no último minuto voltam ao lugar, do centro para fora, e o item que tinha
     caído some junto (não dá para duplicar; baús e blocos com conteúdo ficam de fora). Você e os aliados lá dentro
-    recuperam a vida perdida nos últimos 10 s (80 de mana, 200 de Time, recarga de 60 s).
+    recuperam a vida perdida e perdem os efeitos ruins dos últimos 10 s (80 de mana, 200 de Time, recarga de 60 s).
 - **Sustentado** (Alt + 1 na esfera, Shift + 5 no Grigora): depois de lançado, os alvos ficam congelados sem precisar
   segurar nada, gastando 5 de mana por segundo por alvo (a mana não volta enquanto durar). Desligar a combat bar,
   lançar o mesmo sustentado de novo do mesmo jeito, ficar sem mana ou o alvo morrer/se afastar mais de 24 blocos solta. O sustentado e o Grigora não avançam o tempo no fim.

@@ -11,6 +11,11 @@
   - **Decadência Temporal** (Alt 3): monstros envelhecem (dano, Fraqueza e Lentidão), filhotes crescem e plantas
     crescem na hora.
   - Config: `reversal.*`, `decay.*`, `acceleration.*`, `anastasis.*`.
+- **Círculo mágico de relógio:** as magias de Tempo abrem no chão um mostrador dourado com numerais romanos, anel de
+  engrenagem com runas (gira ao contrário) e dois ponteiros: parados no Grigora, para a frente na Aceleração e na
+  Decadência, para trás na Reversão e na Anastasis. Gerado por `tools/textures/make_clock_circle.py`.
+- **Reversão e Anastasis desfazem efeitos ruins:** além da vida, tiram os efeitos ruins recebidos nos últimos 10 s
+  (veneno, wither, lentidão, fraqueza...). O Chrono Stasis fica de fora.
 - **Bolha depois da água:** a bolha do Chrono Stasis, a da Zona do Tempo, a esfera arremessada e os cacos da quebra
   agora são desenhados depois da água, do vidro e das nuvens (não são mais cortados).
 
