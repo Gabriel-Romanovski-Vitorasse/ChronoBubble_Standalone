@@ -17,6 +17,7 @@ OUT = "src/main/resources/assets/chrono_bubble/textures/item/%s.png"
 W, H = 700, 1500          # tela do desenho em pé (a espada vai de y = 1450, o pomo, até y = 50, a ponta)
 CX = W // 2
 SIZE = 128
+GAP = 28                 # distância da lâmina até a guarda (no desenho em pé; ~3 pixels na textura)
 HEAD = "wide"            # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
 
 INK = (14, 13, 17)
@@ -58,8 +59,9 @@ def star(d, x, y, r, col):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-def dweller():
-    """Habitadora: lâmina longa e afilada, cinza com faixa negra no meio, estrelinhas; guarda de bronze em chifres."""
+def dweller(blade_only=False):
+    """Habitadora: lâmina longa e afilada, negra com sulcos e estrelinhas; guarda de bronze em chifres.
+    Com {@code blade_only}, só a lâmina (no jogo, a guarda, o cabo e o pomo são peças 3D)."""
     im, d = canvas()
     top, base = 60, 1080
     half = 62
@@ -76,6 +78,8 @@ def dweller():
     for row in range(3):                                                        # seis estrelinhas
         for sx in (-14, 14):
             star(d, CX + sx, 810 + row * 70, 17, GRAY_L)
+    if blade_only:
+        return im
     # guarda de bronze: chifres que saem para os lados e descem, enrolando para dentro na ponta
     for sgn in (-1, 1):
         ctrl = [(30, 28), (80, 22), (118, 40), (132, 82), (120, 122), (96, 136), (84, 118)]
@@ -147,13 +151,15 @@ def broad_black():
            (CX + 20, 1020), (CX + 46, 1050), (CX, base)]
     d.polygon(jag, fill=INK)
     # guarda em cruz: miolo redondo com um furo, braços em tubo e tampas nas pontas (como na imagem)
-    gy = base + 30
+    # espiga: um pedaço estreito entre a lâmina e a guarda (uns 3 pixels na textura), para não parecerem grudadas
+    gy = base + 62 + GAP
+    d.rectangle([CX - 20, base - 4, CX + 20, gy], fill=BLACK_2)
     d.rectangle([CX - 175, gy - 22, CX + 175, gy + 22], fill=BLACK_3)
     for sgn in (-1, 1):
         d.rounded_rectangle([CX + sgn * 175 - 26, gy - 34, CX + sgn * 175 + 26, gy + 34], radius=10, fill=BLACK_2)
     d.ellipse([CX - 62, gy - 62, CX + 62, gy + 62], fill=BLACK_3)
     d.ellipse([CX - 22, gy - 22, CX + 22, gy + 22], fill=(0, 0, 0, 0))
-    base = base + 30
+    base = gy
     # cabo longo (duas mãos) e pomo
     d.rectangle([CX - 28, base + 44, CX + 28, 1390], fill=BLACK_2)
     d.rectangle([CX - 28, base + 44, CX - 8, 1390], fill=BLACK_3)
@@ -172,6 +178,9 @@ def giant_cleaver():
     d.polygon([(CX + 60, base), (CX + 60, 300), (CX + half, top_side), (CX + half, base)], fill=IRON_D)   # face de trás
     d.line([(CX, 50), (CX, base)], fill=IRON_DD, width=4)
     # guarda em cruz fina, com as pontas viradas
+    # espiga: um pedaço estreito entre a lâmina e a guarda (uns 3 pixels na textura), para não parecerem grudadas
+    d.rectangle([CX - 16, base - 4, CX + 16, base + GAP + 6], fill=IRON_DD)
+    base = base + GAP + 10
     d.rectangle([CX - 230, base - 10, CX + 230, base + 24], fill=IRON_D)
     for s in (-1, 1):
         d.polygon([(CX + s * 230, base - 10), (CX + s * 275, base - 40), (CX + s * 265, base + 30), (CX + s * 230, base + 24)], fill=IRON_D)
