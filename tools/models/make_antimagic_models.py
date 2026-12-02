@@ -31,6 +31,17 @@ OCT_Y = {"axis": "y", "angle": 45}
 OCT_X = {"axis": "x", "angle": 45}
 
 
+def mirror_left(display):
+    """O jogo espelha sozinho o item na mão esquerda: o lado esquerdo é o direito espelhado (x da translação e os giros
+    em y e z trocam de sinal), senão a espada sai virada e longe do punho."""
+    for side in ("thirdperson", "firstperson"):
+        r = display[side + "_righthand"]
+        display[side + "_lefthand"] = {"rotation": [r["rotation"][0], -r["rotation"][1], -r["rotation"][2]],
+                                       "translation": [-r["translation"][0], r["translation"][1], r["translation"][2]],
+                                       "scale": list(r["scale"])}
+    return display
+
+
 class Sword:
     """Uma espada: o desenho, a parte da lâmina, as cores da guarda e as peças 3D."""
 
@@ -135,7 +146,7 @@ class Sword:
         k.GRIP = [0.0, (self.Y(grip_cy) - 8.0) / 16.0, 0.0]
         k.SIZE = round(KATANA_SIZE * KATANA_LEN / LENGTH * self.blocks / KATANA_BLOCKS, 4)
         clean = [{key: v for key, v in e.items() if not key.startswith("__")} for e in self.els]
-        model = {"textures": {"tex": tex, "particle": tex}, "gui_light": "front", "display": k.display(), "elements": clean}
+        model = {"textures": {"tex": tex, "particle": tex}, "gui_light": "front", "display": mirror_left(k.display()), "elements": clean}
         with open(os.path.join(ROOT, "models", "item", "%s.json" % self.name), "w") as f:
             json.dump(model, f, indent=1)
             f.write("\n")
