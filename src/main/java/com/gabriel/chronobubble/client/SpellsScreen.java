@@ -39,10 +39,13 @@ public final class SpellsScreen extends Screen {
         this.frog = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player));
         this.light = TimeMagic.light(net.minecraft.client.Minecraft.getInstance().player);
         this.star = com.gabriel.chronobubble.StarMagic.starMagic(net.minecraft.client.Minecraft.getInstance().player);
+        this.anti = TimeMagic.antimagic(net.minecraft.client.Minecraft.getInstance().player);
     }
 
     /** Magia da Estrela. */
     private final boolean star;
+    /** Antimagia (Grim\u00f3rio Negro). */
+    private final boolean anti;
 
     /** Magia da transmuta\u00e7\u00e3o (por enquanto, s\u00f3 o Feiti\u00e7o do Sapo). */
     private final boolean frog;
@@ -63,6 +66,7 @@ public final class SpellsScreen extends Screen {
         if (frog) return CombatBar.TRANSMUTATION_NAMES[Math.min(spell, CombatBar.TRANSMUTATION_NAMES.length - 1)];
         if (light) return com.gabriel.chronobubble.LightMagic.NAMES[spell];
         if (star) return com.gabriel.chronobubble.StarMagic.NAMES[spell];
+        if (anti) return com.gabriel.chronobubble.AntimagicMagic.NAMES[spell];
         return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
     }
 
@@ -128,7 +132,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : frog ? frogEntries(selected) : light ? lightEntries(selected) : star ? starEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
+        for (Entry e : anti ? antiEntries(selected) : frog ? frogEntries(selected) : light ? lightEntries(selected) : star ? starEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -276,6 +280,24 @@ public final class SpellsScreen extends Screen {
     }
 
     /** Magias da Estrela: descri\u00e7\u00e3o, como usar e o Brilho Estelar. */
+    private static List<Entry> antiEntries(int spell) {
+        String k = "spell.chrono_bubble." + com.gabriel.chronobubble.AntimagicMagic.NAMES[spell] + ".";
+        Component key = t("menu.chrono_bubble.key");
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        if (spell == com.gabriel.chronobubble.AntimagicMagic.BLACK_FORM) {
+            list.add(new Entry(key, t(k + "normal", n(Config.BLACK_FORM_MIN), n(Config.BLACK_FORM_STRENGTH), n(Config.BLACK_FORM_SPEED),
+                    n(Config.BLACK_FORM_COST))));
+        } else {
+            list.add(new Entry(key, t(k + "normal")));
+            list.add(new Entry(t("menu.chrono_bubble.shift_alt"), t("menu.chrono_bubble.antimagic_soon")));
+        }
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(Config.ANTI_MAX_ENERGY),
+                n(Config.ANTI_HIT_GAIN), n(Config.ANTI_HURT_GAIN), n(Config.ANTI_IDLE_SECONDS), n(Config.ANTI_DECAY),
+                n(Config.ANTI_DEMON_MULTIPLIER), n(Config.ANTI_BOSS_MULTIPLIER))));
+        return list;
+    }
+
     private static List<Entry> starEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.StarMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");

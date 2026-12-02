@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.2 (não lançado)
+
+- **Antimagia, etapa 1:** o **Grimório Negro** (no criativo) desperta a Antimagia. Quem tem perde a mana e as outras
+  magias; o recurso é a **Energia Negra**, com barra no HUD, que enche lutando e cai devagar parado.
+  - Teclas 1 a 4 tiram a espada do slot do grimório para a mão: **Matadora**, **Habitadora**, **Destruidora** e
+    **Katana Retalhadora** (14, 9, 11 e 8 de dano, mais que uma espada de netherite). Só uma fica fora por vez; guardar
+    ou jogar devolve.
+  - Contra seres do Nether e do End as espadas dão o **dobro de dano** (Wither e Ender Dragon: 1,5x); tag
+    `chrono_bubble:demonic`, para os demônios do mod entrarem depois.
+  - Tecla 5: **Modo Negro** (Força, Velocidade e Super Pulo com aura negra; gasta Energia Negra por segundo).
+  - Ícones na combat bar, menu das magias, livro negro flutuando e config `antimagic.*`.
+- **Destruidora:** a cabeça ficou com um domo arredondado e lados retos descendo até a lâmina.
+
 ## 2.3.8 (não lançado)
 
 - **Tempo com os feitiços da obra:**

@@ -18,7 +18,7 @@ W, H = 700, 1500          # tela do desenho em pé (a espada vai de y = 1450, o 
 CX = W // 2
 SIZE = 128
 GAP = 28                 # distância da lâmina até a guarda (no desenho em pé; ~3 pixels na textura)
-HEAD = "wide"            # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
+HEAD = "axe"             # topo da Destruidora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
 
 INK = (14, 13, 17)
 BLACK = (30, 29, 34)
@@ -112,22 +112,36 @@ def broad_black(blade_only=False):
     im, d = canvas()
     base = 1080
     half = 112
-    # lado de fora da lâmina: reto até o topo, que é um semicírculo (HEAD = "wide": mais largo que a lâmina,
-    # com uma curva suave de concordância; "round": do mesmo tamanho da lâmina)
+    # lado de fora da lâmina: reto até a cabeça. HEAD = "axe": cabeça de machado (um arco de círculo por cima e, das
+    # pontas do arco, os lados descem em linha reta até a lâmina); "wide": semicírculo mais largo com concordância
+    # curva; "round": semicírculo da largura da lâmina
     left, top = [], []
-    if HEAD == "wide":
-        R, yc, y_join = half + 48, 250, 330
+    if HEAD == "axe":
+        # da lâmina, os lados abrem em linha reta até uma ponta de cada lado; das pontas para cima, um domo
+        # arredondado (meia elipse larga e baixa), como no desenho de referência
+        y_join, ycen, ax, by, theta = 250, 165, 196, 140, math.radians(8)
+        ex, ey = ax * math.cos(theta), ycen + by * math.sin(theta)
+        R, yc = ax, ycen
+    elif HEAD == "wide":
+        R, yc, y_join, theta = half + 48, 250, 330, 0.0
     else:
-        R, yc, y_join = half, 200, 200
+        R, yc, y_join, theta = half, 200, 200, 0.0
     for i in range(61):
         left.append((CX - half, base - i * (base - y_join) / 60))
-    if HEAD == "wide":                                      # concordância côncava da lâmina até a cabeça
+    if HEAD == "axe":
+        left.append((CX - ex, ey))                                    # linha reta da lâmina até a ponta do arco
+    elif HEAD == "wide":                                              # concordância côncava da lâmina até a cabeça
         for i in range(1, 21):
             t = i / 20
             left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
-    for i in range(61):                                     # semicírculo de cima, da esquerda para a direita
-        a = math.pi - i * math.pi / 60
-        top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
+    if HEAD == "axe":
+        for i in range(81):                                           # domo: meia elipse, da ponta esquerda à direita
+            t = math.pi + theta - i * (math.pi + 2 * theta) / 80
+            top.append((CX + ax * math.cos(t), ycen - by * math.sin(t)))
+    else:
+        for i in range(81):                                           # arco de cima, da esquerda para a direita
+            a = math.pi + theta - i * (math.pi + 2 * theta) / 80
+            top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
     right = [(2 * CX - x, y) for x, y in left]
     outline = left + top[1:-1] + right[::-1]
     d.polygon(outline, fill=BLACK)
@@ -140,7 +154,7 @@ def broad_black(blade_only=False):
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
-    emb = yc - (R * 0.15 if HEAD == "wide" else -40)
+    emb = 170 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):

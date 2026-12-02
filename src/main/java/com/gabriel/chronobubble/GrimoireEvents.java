@@ -34,7 +34,8 @@ final class GrimoireEvents {
                         .then(magicLiteral(Magic.LIGHTNING))
                         .then(magicLiteral(Magic.TRANSMUTATION))
                         .then(magicLiteral(Magic.LIGHT))
-                        .then(magicLiteral(Magic.STAR)))
+                        .then(magicLiteral(Magic.STAR))
+                        .then(magicLiteral(Magic.ANTIMAGIC)))
                 .then(Commands.literal("frog")                                  // teste: transforma os alvos em sapo
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .executes(c -> {

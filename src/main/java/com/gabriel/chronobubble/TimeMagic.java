@@ -45,6 +45,11 @@ public final class TimeMagic {
         return Magic.LIGHTNING.equals(magic(p));
     }
 
+    /** Antimagia (Grimório Negro): sem mana; recurso: Energia Negra. */
+    public static boolean antimagic(Player p) {
+        return Magic.ANTIMAGIC.equals(magic(p));
+    }
+
     /** Magia da luz (recurso: Radi\u00e2ncia, a mana volta conforme a luz do lugar). */
     public static boolean light(Player p) {
         return Magic.LIGHT.equals(magic(p));

@@ -90,16 +90,18 @@ public class ChronoBubble {
     public static final DeferredItem<Item> LIGHT_SWORD = ITEMS.registerSimpleItem("light_sword");
     /** Espada de Luz empunhada (Alt da Flecha de Luz): tempor\u00e1ria, dano pela Radi\u00e2ncia. */
     public static final DeferredItem<LightBladeItem> LIGHT_BLADE = ITEMS.registerItem("light_blade", LightBladeItem::new);
-    /** Espadas da Antimagia (Habitadora, Destruidora, Matadora e Katana Retalhadora). Por enquanto só os modelos, para
-     * testar o visual; a magia vem depois. */
-    public static final DeferredItem<Item> DEMON_DWELLER_SWORD = ITEMS.registerSimpleItem("demon_dweller_sword",
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> DEMON_DESTROYER_SWORD = ITEMS.registerSimpleItem("demon_destroyer_sword",
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> DEMON_SLAYER_SWORD = ITEMS.registerSimpleItem("demon_slayer_sword",
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> DEMON_SLASHER_KATANA = ITEMS.registerSimpleItem("demon_slasher_katana",
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** Espadas da Antimagia (saem do Grimório Negro): dano e velocidade de cada uma. */
+    public static final DeferredItem<AntimagicSwordItem> DEMON_SLAYER_SWORD = ITEMS.registerItem("demon_slayer_sword",
+            props -> new AntimagicSwordItem(props, AntimagicMagic.SLAYER, 13.0D, -3.3D), () -> new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<AntimagicSwordItem> DEMON_DWELLER_SWORD = ITEMS.registerItem("demon_dweller_sword",
+            props -> new AntimagicSwordItem(props, AntimagicMagic.DWELLER, 8.0D, -2.5D), () -> new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<AntimagicSwordItem> DEMON_DESTROYER_SWORD = ITEMS.registerItem("demon_destroyer_sword",
+            props -> new AntimagicSwordItem(props, AntimagicMagic.DESTROYER, 10.0D, -2.9D), () -> new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<AntimagicSwordItem> DEMON_SLASHER_KATANA = ITEMS.registerItem("demon_slasher_katana",
+            props -> new AntimagicSwordItem(props, AntimagicMagic.SLASHER, 7.0D, -2.0D), () -> new Item.Properties().rarity(Rarity.EPIC));
+    /** Grimório Negro de cinco folhas: desperta a Antimagia. */
+    public static final DeferredItem<TimeGrimoire> BLACK_GRIMOIRE = ITEMS.registerItem("antimagic_grimoire",
+            props -> new TimeGrimoire(props, Magic.ANTIMAGIC), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -176,6 +178,7 @@ public class ChronoBubble {
         TransmutationMagic.register(NeoForge.EVENT_BUS);
         LightMagic.register(NeoForge.EVENT_BUS);
         StarMagic.register(NeoForge.EVENT_BUS);
+        AntimagicMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(TIME_GRIMOIRE.get());
@@ -183,6 +186,7 @@ public class ChronoBubble {
                 e.accept(TRANSMUTATION_GRIMOIRE.get());
                 e.accept(LIGHT_GRIMOIRE.get());
                 e.accept(STAR_GRIMOIRE.get());
+                e.accept(BLACK_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }

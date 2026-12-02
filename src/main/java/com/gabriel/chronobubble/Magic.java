@@ -8,6 +8,8 @@ public final class Magic {
     public static final String TRANSMUTATION = "transmutation";
     public static final String LIGHT = "light";
     public static final String STAR = "star";
+    /** Antimagia (Grimório Negro): sem mana, espadas e Modo Negro; recurso: Energia Negra. */
+    public static final String ANTIMAGIC = "antimagic";
 
     private Magic() {
     }
