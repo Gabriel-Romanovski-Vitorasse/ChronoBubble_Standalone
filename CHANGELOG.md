@@ -16,6 +16,9 @@
   Decadência, para trás na Reversão e na Anastasis. Gerado por `tools/textures/make_clock_circle.py`.
 - **Reversão e Anastasis desfazem efeitos ruins:** além da vida, tiram os efeitos ruins recebidos nos últimos 10 s
   (veneno, wither, lentidão, fraqueza...). O Chrono Stasis fica de fora.
+- **Grimório do Tempo mais perto da obra:** 140 páginas finas (eram 72), redemoinho forte no centro e páginas quase
+  retas na borda, cilindro mais largo que alto, um trecho de páginas com escrita à mão e brilho branco-azulado mais
+  forte. Texturas geradas por `tools/textures/make_grimoire_pages.py`.
 - **Bolha depois da água:** a bolha do Chrono Stasis, a da Zona do Tempo, a esfera arremessada e os cacos da quebra
   agora são desenhados depois da água, do vidro e das nuvens (não são mais cortados).
 

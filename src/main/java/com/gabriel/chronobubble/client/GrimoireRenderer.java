@@ -23,18 +23,23 @@ import net.minecraft.world.phys.Vec3;
  * despertar a magia, o grimório "se monta" página por página.
  */
 final class GrimoireRenderer {
-    private static final int PAGES = 72;        // páginas do grimório completo
+    private static final int PAGES = 140;       // páginas do grimório completo (finas, como na obra)
     private static final int RADIAL = 6;        // segmentos de cada página (curvatura do redemoinho)
-    private static final float RADIUS = 0.26F;  // raio do cilindro
-    private static final float HEIGHT = 0.52F;  // altura
-    private static final float TWIST = 1.1F;    // quanto as páginas se enrolam (radianos)
+    private static final float RADIUS = 0.29F;  // raio do cilindro (mais largo que alto)
+    private static final float HEIGHT = 0.46F;  // altura
+    private static final float TWIST = 2.4F;    // quanto as páginas se enrolam (radianos)
+    /** Curva do redemoinho: forte no centro, páginas quase retas na borda. */
+    private static final double CURVE = 2.2D;
+    /** Trecho do grimório com páginas escritas (fração das páginas). */
+    private static final float TEXT_SHARE = 0.28F;
     private static final float SPIN = 1.2F;     // graus por tick de rotação
-    private static final float HALO_ALPHA = 0.28F;
+    private static final float HALO_ALPHA = 0.45F;
     private static final float ASSEMBLE_TICKS = 50.0F;
 
     private static final Identifier PAGES_TEX = ChronoBubble.id("textures/effect/grimoire_pages.png");
     private static final Identifier EMBLEM_TEX = ChronoBubble.id("textures/effect/grimoire_emblem.png");
     private static final RenderType PAGES_TYPE = RenderTypes.entityCutout(PAGES_TEX);
+    private static final RenderType TEXT_PAGES_TYPE = RenderTypes.entityCutout(ChronoBubble.id("textures/effect/grimoire_pages_text.png"));
     private static final RenderType HALO_TYPE = RenderTypes.entityTranslucentEmissive(PAGES_TEX);
     private static final Identifier BOOK_TEX = ChronoBubble.id("textures/entity/lightning_grimoire_book.png");
     private static final RenderType BOOK_TYPE = RenderTypes.entityCutout(BOOK_TEX);
@@ -166,9 +171,10 @@ final class GrimoireRenderer {
                 stack.popPose();
                 continue;
             }
-            out.submitCustomGeometry(stack, PAGES_TYPE, (pose, b) -> drawPages(pose, b, 1.0F, 255, false, n, false));
+            out.submitCustomGeometry(stack, PAGES_TYPE, (pose, b) -> drawPages(pose, b, 1.0F, 255, false, n, false, 1));
+            out.submitCustomGeometry(stack, TEXT_PAGES_TYPE, (pose, b) -> drawPages(pose, b, 1.0F, 255, false, n, false, 2));
             if (n > 8) out.submitCustomGeometry(stack, EMBLEM_TYPE, (pose, b) -> drawEmblem(pose, b, 0.11F, HEIGHT * 0.5F + 0.003F));
-            out.submitCustomGeometry(stack, HALO_TYPE, (pose, b) -> drawPages(pose, b, 1.12F, (int) (HALO_ALPHA * 255.0F), true, n, false));
+            out.submitCustomGeometry(stack, HALO_TYPE, (pose, b) -> drawPages(pose, b, 1.15F, (int) (HALO_ALPHA * 255.0F), true, n, false, 0));
             stack.popPose();
         }
     }
@@ -180,9 +186,12 @@ final class GrimoireRenderer {
     }
 
     /** Páginas retas na vertical, cada uma levemente curvada em espiral do centro para a borda. */
-    private static void drawPages(PoseStack.Pose pose, VertexConsumer b, float scale, int alpha, boolean halo, int pages, boolean bolt) {
+    /** @param part 0 = todas as páginas, 1 = só as lisas, 2 = só as escritas */
+    private static void drawPages(PoseStack.Pose pose, VertexConsumer b, float scale, int alpha, boolean halo, int pages, boolean bolt, int part) {
         float half = HEIGHT * 0.5F * scale;
         for (int i = 0; i < pages; i++) {
+            boolean written = i < PAGES * TEXT_SHARE;
+            if (part == 1 && written || part == 2 && !written) continue;
             double base = 2.0D * Math.PI * i / PAGES;
             float shade = 0.78F + 0.22F * (float) (0.5D + 0.5D * Math.cos(base - 0.9D));   // lâminas empilhadas
             int cr = halo ? (bolt ? 90 : 190) : (int) ((bolt ? 214 : 255) * shade);
@@ -191,7 +200,7 @@ final class GrimoireRenderer {
             for (int s = 0; s < RADIAL; s++) {
                 float f0 = (float) s / RADIAL, f1 = (float) (s + 1) / RADIAL;
                 float r0 = RADIUS * scale * (0.03F + 0.97F * f0), r1 = RADIUS * scale * (0.03F + 0.97F * f1);
-                double a0 = base + TWIST * f0, a1 = base + TWIST * f1;
+                double a0 = base + TWIST * (1.0D - Math.pow(1.0F - f0, CURVE)), a1 = base + TWIST * (1.0D - Math.pow(1.0F - f1, CURVE));
                 float x0 = r0 * (float) Math.cos(a0), z0 = r0 * (float) Math.sin(a0);
                 float x1 = r1 * (float) Math.cos(a1), z1 = r1 * (float) Math.sin(a1);
                 float nx = (float) -Math.sin(a0), nz = (float) Math.cos(a0);
