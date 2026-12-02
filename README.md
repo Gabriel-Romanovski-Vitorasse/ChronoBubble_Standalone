@@ -221,7 +221,20 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
   espada ao grimório.
 - **Matadoras de demônios:** contra seres do Nether e do End (tag `chrono_bubble:demonic`) as espadas dão o dobro de
   dano, em qualquer dimensão; no Wither e no Ender Dragon (`chrono_bubble:demonic_boss`), 1,5x. Jogadores não contam.
-- Os golpes especiais de cada espada (Shift e Alt) e a anulação das outras magias chegam na próxima etapa.
+- **Golpes especiais** (custam Energia Negra, metade no Modo Negro; apertar o golpe de outra espada tira ela do
+  grimório primeiro):
+
+  | Espada | Shift | Alt |
+  |---|---|---|
+  | Matadora | **Postura de bloqueio** (3 s, mais lento): feitiços e projéteis de frente se desfazem na lâmina | **Golpe no chão**: anula toda magia num raio de 6 blocos e fere (8) quem está perto |
+  | Habitadora | **Absorver** (3 s): o próximo feitiço ou projétil some e fica guardado na espada (até 40) | **Devolver**: corte negro reto com 1,5x o dano guardado, atravessando todos (18 blocos) |
+  | Destruidora | **Cortar a magia** do aliado na mira (ou a sua): Stasis, sustentados, sapo, tamanho, disfarce e efeitos ruins | **Corte em leque** (120°, 5 blocos, 9 de dano) que quebra escudos, sinos, zonas, estrelas e golens |
+  | Katana | **Onda de corte** (7 de dano, até 3 alvos, 20 blocos) | **Saque**: avança 8 blocos (12 no Modo Negro) cortando todos no caminho (10) |
+
+- **Anulação:** cada golpe com as espadas corta a magia do alvo (Chrono Stasis, sustentados, sapo, tamanho, disfarce,
+  Forma de Luz, a Zona do Tempo de quem é acertado e golens de matéria). Os golpes especiais desfazem também estrelas,
+  Quartis Escudo, Jardins Estelares, Sinos e Pilares de Luz, espadas de luz voando, raios teleguiados, esferas e raios do
+  céu a caminho, esferas de Stasis e bolas de fogo. Cada magia desfeita dá 5 de Energia Negra.
 - Modelos: `tools/textures/make_antimagic_swords.py` (desenhos), `tools/models/make_dweller_model.py` e
   `tools/models/make_antimagic_models.py` (modelos 3D), `tools/textures/make_antimagic_icons.py` (ícones).
 

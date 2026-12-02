@@ -368,4 +368,11 @@ public final class MatterGolem {
         level.sendParticles(ParticleTypes.WITCH, e.getX(), e.getY() + 1.0D, e.getZ(), 12, 0.4D, 0.6D, 0.4D, 0.0D);
         level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 1.2F);
     }
+
+    /** Antimagia: o golem (ou espantalho) de matéria se desfaz no próximo tick, como se o tempo dele tivesse acabado. */
+    static boolean negate(Entity e) {
+        if (!isGolem(e)) return false;
+        e.getPersistentData().putLong(UNTIL, 0L);
+        return true;
+    }
 }

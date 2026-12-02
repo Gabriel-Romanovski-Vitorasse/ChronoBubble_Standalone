@@ -289,8 +289,27 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(key, t(k + "normal", n(Config.BLACK_FORM_MIN), n(Config.BLACK_FORM_STRENGTH), n(Config.BLACK_FORM_SPEED),
                     n(Config.BLACK_FORM_COST))));
         } else {
+            Component shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
             list.add(new Entry(key, t(k + "normal")));
-            list.add(new Entry(t("menu.chrono_bubble.shift_alt"), t("menu.chrono_bubble.antimagic_soon")));
+            switch (spell) {
+                case com.gabriel.chronobubble.AntimagicMagic.SLAYER -> {
+                    list.add(new Entry(shift, t(k + "shift", n(Config.GUARD_SECONDS), n(Config.GUARD_COST))));
+                    list.add(new Entry(alt, t(k + "alt", n(Config.SLAM_RADIUS), n(Config.SLAM_DAMAGE), n(Config.SLAM_COST), sec(Config.SLAM_COOLDOWN))));
+                }
+                case com.gabriel.chronobubble.AntimagicMagic.DWELLER -> {
+                    list.add(new Entry(shift, t(k + "shift", n(Config.ABSORB_SECONDS), n(Config.ABSORB_CAP), n(Config.ABSORB_COST))));
+                    list.add(new Entry(alt, t(k + "alt", n(Config.RELEASE_MULTIPLIER), n(Config.RELEASE_RANGE), n(Config.RELEASE_COST), sec(Config.RELEASE_COOLDOWN))));
+                }
+                case com.gabriel.chronobubble.AntimagicMagic.DESTROYER -> {
+                    list.add(new Entry(shift, t(k + "shift", n(Config.CUT_RANGE), n(Config.CUT_COST), sec(Config.CUT_COOLDOWN))));
+                    list.add(new Entry(alt, t(k + "alt", n(Config.FAN_RADIUS), n(Config.FAN_DAMAGE), n(Config.FAN_COST), sec(Config.FAN_COOLDOWN))));
+                }
+                default -> {
+                    list.add(new Entry(shift, t(k + "shift", n(Config.WAVE_DAMAGE), n(Config.WAVE_RANGE), n(Config.WAVE_COST), sec(Config.WAVE_COOLDOWN))));
+                    list.add(new Entry(alt, t(k + "alt", n(Config.DRAW_DISTANCE), n(Config.DRAW_DAMAGE), n(Config.DRAW_COST), sec(Config.DRAW_COOLDOWN))));
+                }
+            }
+            list.add(new Entry(t("menu.chrono_bubble.antimagic_negate"), t("menu.chrono_bubble.antimagic_negate_text", n(Config.ANTI_NEGATE_GAIN))));
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(Config.ANTI_MAX_ENERGY),
                 n(Config.ANTI_HIT_GAIN), n(Config.ANTI_HURT_GAIN), n(Config.ANTI_IDLE_SECONDS), n(Config.ANTI_DECAY),

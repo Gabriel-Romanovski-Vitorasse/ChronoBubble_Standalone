@@ -51,6 +51,7 @@ public final class AntimagicMagic {
     static void register(IEventBus bus) {
         bus.addListener(AntimagicMagic::onDamage);
         bus.addListener(AntimagicMagic::onDemonHit);
+        AntimagicArts.register(bus);
         bus.addListener((ItemTossEvent e) -> {                       // jogada no chão, volta para o grimório
             if (e.getEntity().getItem().getItem() instanceof AntimagicSwordItem) e.getEntity().discard();
         });
@@ -75,7 +76,7 @@ public final class AntimagicMagic {
             return;
         }
         if (mode != Payloads.NORMAL) {
-            bar(p, ChatFormatting.DARK_GRAY, "antimagic_soon");
+            AntimagicArts.cast(p, spell, mode == Payloads.ALT);
             return;
         }
         summon(p, spell);
@@ -111,6 +112,13 @@ public final class AntimagicMagic {
         bar(p, ChatFormatting.DARK_RED, "antimagic_sword_" + NAMES[sword]);
     }
 
+    /** Garante a espada na mão (tira do grimório se precisar). Devolve false se não deu (mochila cheia). */
+    static boolean ensureHeld(ServerPlayer p, int sword) {
+        Item item = swordItem(sword).get();
+        if (!p.getMainHandItem().is(item)) summon(p, sword);
+        return p.getMainHandItem().is(item);
+    }
+
     /** Some com todas as espadas da Antimagia do inventário (e do cursor). */
     static void clearSwords(ServerPlayer p) {
         Inventory inv = p.getInventory();
@@ -140,6 +148,9 @@ public final class AntimagicMagic {
                 && event.getSource().getDirectEntity() == p) {
             addEnergy(p, Config.ANTI_HIT_GAIN.get());
             LAST_FIGHT.put(p.getUUID(), p.level().getGameTime());
+            // o golpe corta a magia do alvo (efeitos, sustentados, golens) e o que estiver colado nele (zona, forma de luz...)
+            var target = event.getEntity();
+            Negation.area((ServerLevel) p.level(), target.position().add(0, target.getBbHeight() * 0.5D, 0), 1.2D, p);
         }
         if (event.getEntity() instanceof ServerPlayer p && has(p) && event.getHealthDamage() > 0.0F) {
             addEnergy(p, Config.ANTI_HURT_GAIN.get());
@@ -200,6 +211,7 @@ public final class AntimagicMagic {
     }
 
     static void tick(MinecraftServer server) {
+        AntimagicArts.tick(server);
         long t = server.getTickCount();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!has(p)) {
@@ -234,11 +246,13 @@ public final class AntimagicMagic {
     }
 
     static void forget(UUID player) {
+        AntimagicArts.forget(player);
         LAST_FIGHT.remove(player);
         BLACK.remove(player);
     }
 
     static void clear() {
+        AntimagicArts.clear();
         LAST_FIGHT.clear();
         BLACK.clear();
     }
