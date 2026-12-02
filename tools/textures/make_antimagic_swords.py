@@ -26,6 +26,10 @@ SHINE = (104, 102, 114)
 GRAY = (150, 151, 158)
 GRAY_L = (188, 189, 196)
 GRAY_D = (108, 109, 118)
+IRON = (86, 87, 96)          # Destruidora: ferro escuro
+IRON_L = (112, 113, 124)
+IRON_D = (58, 58, 66)
+IRON_DD = (40, 40, 46)
 BRONZE = (150, 108, 56)
 BRONZE_L = (200, 156, 88)
 BRONZE_D = (96, 66, 34)
@@ -96,44 +100,58 @@ def dweller():
 
 
 def slayer():
-    """Matadora: lâmina larga e negra que se abre no topo em ombros arredondados, com um furo em cruz; base rasgada."""
+    """Matadora: lâmina longa, larga e negra, que só no alto se abre em dois lóbulos arredondados com a borda de
+    cima côncava; um trevo escuro gravado perto do topo e o pé da lâmina rasgado de um lado."""
+    import numpy as np
     im, d = canvas()
-    top, base = 70, 1060
-    half = 135
-    # corpo da lâmina
-    d.polygon([(CX - half, base), (CX - half, 340), (CX + half, 340), (CX + half, base)], fill=BLACK)
-    d.polygon([(CX, 340), (CX + half, 340), (CX + half, base), (CX, base)], fill=BLACK_2)
-    # topo: abre em ombros arredondados e termina numa borda levemente côncava
-    d.polygon([(CX - half, 360), (CX - 205, 190), (CX - 210, 110), (CX - 120, 92), (CX, 112), (CX + 120, 92),
-               (CX + 210, 110), (CX + 205, 190), (CX + half, 360)], fill=BLACK)
-    d.ellipse([CX - 230, 70, CX - 150, 200], fill=BLACK)
-    d.ellipse([CX + 150, 70, CX + 230, 200], fill=BLACK)
-    d.polygon([(CX, 112), (CX + 120, 92), (CX + 210, 110), (CX + 205, 190), (CX + half, 360), (CX, 360)], fill=BLACK_2)
-    d.line([(CX - 210, 112), (CX - 120, 94), (CX, 114), (CX + 120, 94), (CX + 210, 112)], fill=SHINE, width=8)
-    d.line([(CX - half + 6, 360), (CX - half + 6, base)], fill=BLACK_3, width=8)     # fio
-    # furo em cruz com cabeça redonda (a "fechadura")
-    hole = Image.new("L", (W, H), 0)
-    hd = ImageDraw.Draw(hole)
-    hd.ellipse([CX - 30, 180, CX + 30, 240], fill=255)
-    hd.rectangle([CX - 13, 200, CX + 13, 380], fill=255)
-    hd.rectangle([CX - 55, 262, CX + 55, 288], fill=255)
-    im.putalpha(Image.fromarray(__import__("numpy").minimum(__import__("numpy").array(im.split()[3]),
-                                                            255 - __import__("numpy").array(hole))))
+    base = 1080
+    half = 112
+    # lado de fora da lâmina: reto até 300, depois abre em curva até os lóbulos
+    left, right = [], []
+    for i in range(61):
+        y = base - i * (base - 300) / 60
+        left.append((CX - half, y))
+    for i in range(1, 31):
+        t = i / 30
+        y = 300 - t * 190
+        w = half + 62 * math.sin(t * math.pi / 2) ** 1.5
+        left.append((CX - w, y))
+    # borda de cima: dos lóbulos (arredondados) até um vale suave no meio
+    top = []
+    for i in range(41):
+        t = i / 40
+        x = -1 + 2 * t
+        y = 112 - 34 * (1 - abs(x)) ** 1.2 * 0 + 30 * (1 - x * x) - 32 * math.exp(-((abs(x) - 0.92) ** 2) / 0.006)
+        top.append((CX + x * (half + 62), y))
+    right = [(2 * CX - x, y) for x, y in left]
+    outline = left + top + right[::-1]
+    d.polygon(outline, fill=BLACK)
+    # metade direita mais escura (chanfro)
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).polygon(outline, fill=255)
+    m = np.array(mask)
+    m[:, :CX] = 0
+    shade = Image.new("RGBA", (W, H), BLACK_2 + (255,))
+    im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
-    # base rasgada (dentes irregulares no pé da lâmina, como na foto)
-    jag = [(CX - half, base), (CX - half, 900), (CX - 100, 930), (CX - 120, 960), (CX - 70, 985), (CX - 95, 1020),
-           (CX - 40, 1035), (CX - 30, base)]
+    d.line(top, fill=SHINE, width=7)
+    d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
+    # trevo gravado (três folhas e o cabinho), escuro
+    for dx, dy in ((0, -34), (-30, 0), (30, 0)):
+        d.ellipse([CX + dx - 26, 250 + dy - 26, CX + dx + 26, 250 + dy + 26], fill=INK)
+    d.polygon([(CX - 8, 262), (CX + 8, 262), (CX + 14, 330), (CX - 14, 330)], fill=INK)
+    # pé da lâmina rasgado do lado direito (como na foto)
+    jag = [(CX + half, base), (CX + half, 880), (CX + 70, 905), (CX + 96, 935), (CX + 40, 960), (CX + 78, 995),
+           (CX + 20, 1020), (CX + 46, 1050), (CX, base)]
     d.polygon(jag, fill=INK)
-    jag2 = [(CX + half, base), (CX + half, 940), (CX + 110, 975), (CX + 125, 1010), (CX + 80, 1030), (CX + 40, base)]
-    d.polygon(jag2, fill=INK)
-    # guarda reta com pontas arredondadas
-    d.rounded_rectangle([CX - 175, base, CX + 175, base + 52], radius=20, fill=BLACK_3)
-    d.ellipse([CX - 205, base - 10, CX - 150, base + 62], fill=BLACK_2)
-    d.ellipse([CX + 150, base - 10, CX + 205, base + 62], fill=BLACK_2)
-    # cabo e pomo
-    d.rectangle([CX - 30, base + 52, CX + 30, 1380], fill=BLACK_2)
-    d.rectangle([CX - 30, base + 52, CX - 8, 1380], fill=BLACK_3)
-    d.rounded_rectangle([CX - 45, 1370, CX + 45, 1450], radius=14, fill=BLACK_3)
+    # guarda em cruz com pontas redondas
+    d.rounded_rectangle([CX - 150, base, CX + 150, base + 44], radius=18, fill=BLACK_3)
+    d.ellipse([CX - 180, base - 8, CX - 130, base + 52], fill=BLACK_2)
+    d.ellipse([CX + 130, base - 8, CX + 180, base + 52], fill=BLACK_2)
+    # cabo longo (duas mãos) e pomo
+    d.rectangle([CX - 28, base + 44, CX + 28, 1390], fill=BLACK_2)
+    d.rectangle([CX - 28, base + 44, CX - 8, 1390], fill=BLACK_3)
+    d.ellipse([CX - 44, 1378, CX + 44, 1452], fill=BLACK_3)
     return im
 
 
@@ -143,19 +161,19 @@ def destroyer():
     half = 175
     top_side, base = 230, 1060
     # corpo
-    d.polygon([(CX - half, base), (CX - half, top_side), (CX, 50), (CX, base)], fill=GRAY_L)
-    d.polygon([(CX, 50), (CX + half, top_side), (CX + half, base), (CX, base)], fill=GRAY)
-    d.polygon([(CX + 60, base), (CX + 60, 300), (CX + half, top_side), (CX + half, base)], fill=GRAY_D)   # face de trás
-    d.line([(CX, 50), (CX, base)], fill=GRAY_D, width=4)
+    d.polygon([(CX - half, base), (CX - half, top_side), (CX, 50), (CX, base)], fill=IRON_L)
+    d.polygon([(CX, 50), (CX + half, top_side), (CX + half, base), (CX, base)], fill=IRON)
+    d.polygon([(CX + 60, base), (CX + 60, 300), (CX + half, top_side), (CX + half, base)], fill=IRON_D)   # face de trás
+    d.line([(CX, 50), (CX, base)], fill=IRON_DD, width=4)
     # guarda em cruz fina, com as pontas viradas
-    d.rectangle([CX - 230, base - 10, CX + 230, base + 24], fill=GRAY_D)
+    d.rectangle([CX - 230, base - 10, CX + 230, base + 24], fill=IRON_D)
     for s in (-1, 1):
-        d.polygon([(CX + s * 230, base - 10), (CX + s * 275, base - 40), (CX + s * 265, base + 30), (CX + s * 230, base + 24)], fill=GRAY_D)
-    d.ellipse([CX - 34, base - 24, CX + 34, base + 40], fill=GRAY_D)
+        d.polygon([(CX + s * 230, base - 10), (CX + s * 275, base - 40), (CX + s * 265, base + 30), (CX + s * 230, base + 24)], fill=IRON_D)
+    d.ellipse([CX - 34, base - 24, CX + 34, base + 40], fill=IRON_D)
     # cabo longo e fino
-    d.rectangle([CX - 18, base + 24, CX + 18, 1400], fill=(92, 92, 100))
-    d.rectangle([CX - 18, base + 24, CX - 4, 1400], fill=(120, 120, 128))
-    d.polygon([(CX - 30, 1400), (CX + 30, 1400), (CX, 1455)], fill=GRAY_D)
+    d.rectangle([CX - 18, base + 24, CX + 18, 1400], fill=IRON_DD)
+    d.rectangle([CX - 18, base + 24, CX - 4, 1400], fill=IRON_D)
+    d.polygon([(CX - 30, 1400), (CX + 30, 1400), (CX, 1455)], fill=IRON_D)
     return im
 
 
@@ -237,4 +255,27 @@ if __name__ == "__main__":
             big = tex.resize((256, 256), Image.NEAREST)
             sheet.alpha_composite(big, (i * cw + 2, ch + 30))
         d.text((10, ch + 8), "Texturas do jogo (128x128, ampliadas), na diagonal como as espadas do Minecraft:", font=f, fill=(30, 30, 30))
-        sheet.save(sys.argv[sys.argv.index("--preview") + 1])
+        # tamanho na mão (em blocos), ao lado do Steve (2 blocos)
+        LEN = {"Espada Habitadora": 1.7, "Espada Matadora": 2.0, "Katana Retalhadora": 1.8, "Espada Destruidora": 3.2}
+        px = 150                                   # pixels por bloco
+        cmp_ = Image.new("RGBA", (1040, int(3.4 * px) + 60), (205, 205, 210, 255))
+        dc = ImageDraw.Draw(cmp_)
+        dc.text((10, 8), "Tamanho na mão, ao lado do Steve (2 blocos):", font=f, fill=(30, 30, 30))
+        ground = cmp_.height - 20
+        sx = 60                                    # Steve em blocos simples
+        u = px / 16
+        for (x0, y0, x1, y1, c) in [(0, 0, 8, 12, (60, 60, 150)), (0, 12, 8, 24, (60, 170, 190)), (-4, 12, 0, 24, (60, 170, 190)),
+                                    (8, 12, 12, 24, (60, 170, 190)), (0, 24, 8, 32, (200, 150, 110)), (0, 30, 8, 32, (70, 45, 30))]:
+            dc.rectangle([sx + 4 * u + x0 * u, ground - y1 * u, sx + 4 * u + x1 * u, ground - y0 * u], fill=c)
+        x = 260
+        for tall, tex, label in made:
+            t = tall.crop(tall.getbbox())
+            h = int(LEN[label] * px)
+            t = t.resize((max(1, int(t.width * h / t.height)), h), Image.LANCZOS)
+            cmp_.alpha_composite(t, (x, ground - h))
+            dc.text((x + t.width // 2, ground - h - 26), "%.1f" % LEN[label], font=f, fill=(30, 30, 30), anchor="ma")
+            x += t.width + 90
+        full = Image.new("RGBA", (sheet.width, sheet.height + cmp_.height), (205, 205, 210, 255))
+        full.alpha_composite(sheet, (0, 0))
+        full.alpha_composite(cmp_, (0, sheet.height))
+        full.save(sys.argv[sys.argv.index("--preview") + 1])
