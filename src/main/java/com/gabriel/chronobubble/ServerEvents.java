@@ -54,10 +54,12 @@ public final class ServerEvents {
             LightningMagic.tick(e.getServer());
             LightMagic.tick(e.getServer());
             StarMagic.tick(e.getServer());
+            AntimagicMagic.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             TimeRot.clear();
             TimeArts.clear();
+            AntimagicMagic.clear();
             TimeAging.clear();
             ChronoZone.clear();
             Sustain.clear();
@@ -82,6 +84,10 @@ public final class ServerEvents {
         if (p.tickCount % 10 != 0) return;                                     // meio segundo
         if (!TimeMagic.hasMagic(p)) return;                                    // sem grim\u00f3rio, nada de mana
         TimeData d = TimeMagic.get(p);
+        if (TimeMagic.antimagic(p)) {                                          // Antimagia: sem mana nenhuma
+            if (d.mana() != 0.0F) TimeMagic.set(p, new TimeData(0.0F, d.time(), d.magic(), d.charge()));
+            return;
+        }
         // com um sustentado ativo, a mana n\u00e3o volta (sen\u00e3o ele nunca acabaria por falta de mana)
         float mana = d.mana() + (Sustain.active(p) ? 0.0F : TimeMagic.manaRegen(p) * 0.5F);
         int time = d.time(), charge = d.charge();
@@ -288,6 +294,7 @@ public final class ServerEvents {
         TransmutationMagic.forget(event.getEntity().getUUID());
         LightMagic.forget(event.getEntity().getUUID());
         StarMagic.forget(event.getEntity().getUUID());
+        AntimagicMagic.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
     }
 }

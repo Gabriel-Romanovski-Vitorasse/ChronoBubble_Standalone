@@ -315,6 +315,10 @@ public final class Payloads {
                         .withStyle(net.minecraft.ChatFormatting.GREEN));
                 return;
             }
+            if (TimeMagic.antimagic(p)) {
+                AntimagicMagic.onCast(p, cast.spell(), cast.mode());
+                return;
+            }
             if (Magic.TRANSMUTATION.equals(TimeMagic.magic(p))) {
                 TransmutationMagic.onCast(p, cast.spell(), cast.mode());
                 return;

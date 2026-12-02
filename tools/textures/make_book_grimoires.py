@@ -20,6 +20,8 @@ PALETTES = {
     "lightning": ((196, 228, 246), (150, 196, 228), (226, 244, 255), (236, 244, 250), (150, 170, 190), (90, 230, 255), (40, 120, 175)),
     "transmutation": ((118, 168, 86), (84, 128, 62), (156, 200, 118), (255, 196, 224), (196, 118, 160), (255, 128, 196), (44, 84, 42)),
     "light": ((246, 240, 222), (226, 214, 184), (255, 252, 240), (255, 214, 92), (196, 146, 44), (255, 236, 140), (150, 104, 30)),
+    # Grimório Negro (Antimagia): capa negra gasta, moldura de ferro escuro e um trevo de cinco folhas vermelho-escuro
+    "antimagic": ((30, 28, 34), (18, 16, 22), (46, 42, 52), (96, 92, 104), (54, 52, 60), (176, 30, 44), (10, 8, 12)),
 }
 EMBLEM = "lightning"
 ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP = PALETTES["lightning"]
@@ -47,6 +49,12 @@ def cover(w, h, front=True):
             d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=CYAN + (255,))
             for dx, dy in ((0, -5), (0, 5), (-4, 0), (4, 0), (-3, -3), (3, -3), (-3, 3), (3, 3)):
                 d.point((cx + dx, cy + dy), fill=CYAN + (255,))
+        elif EMBLEM == "antimagic":                                         # trevo de cinco folhas
+            for i in range(5):
+                a = -1.5708 + i * 6.2832 / 5
+                fx, fy = cx + 3 * __import__("math").cos(a), cy + 3 * __import__("math").sin(a)
+                d.ellipse([fx - 1.5, fy - 1.5, fx + 1.5, fy + 1.5], fill=CYAN + (255,))
+            d.point((cx, cy), fill=(255, 120, 120, 255))
         elif EMBLEM == "transmutation":                                     # olhinhos de sapo
             for ex in (cx - 3, cx + 1):
                 d.ellipse([ex, cy - 2, ex + 2, cy + 0], fill=(250, 250, 240, 255))
@@ -190,6 +198,8 @@ def make(name):
             d.line([(sx, sy + K * 1.2), (sx + K * 2.4, sy + K * 1.2)], fill=CYAN + (255,), width=K // 2)
         elif name == "transmutation":
             d.ellipse([sx, sy, sx + K * 2.5, sy + K * 2.5], outline=CYAN + (255,), width=K // 2)
+        elif name == "antimagic":                                               # fiapos de aura negra
+            d.ellipse([sx, sy, sx + K * 2, sy + K * 2], fill=(14, 10, 16, 255))
         else:
             d.line([(sx, sy), (sx + K * 2, sy + K * 1.5), (sx + K * 0.5, sy + K * 2.5), (sx + K * 2.5, sy + K * 4)], fill=CYAN + (255,), width=K)
     out.resize((32, 32), Image.LANCZOS).save(A + "item/%s_grimoire.png" % name)

@@ -65,6 +65,12 @@ public class TimeGrimoire extends Item {
             level.sendParticles(ParticleTypes.FIREWORK, p.getX(), p.getY() + 1.5D, p.getZ(), 40, 0.5D, 0.6D, 0.5D, 0.15D);
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFC9A8FF), p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
         }
+        boolean anti = Magic.ANTIMAGIC.equals(magic);
+        if (anti) {                                                         // antimagia: fuma\u00e7a negra e um rugido grave
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.5F, 0.6F);
+            level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 80, 0.6D, 1.0D, 0.6D, 0.1D);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.getX(), p.getY() + 0.5D, p.getZ(), 40, 0.8D, 0.4D, 0.8D, 0.02D);
+        }
         if (Magic.LIGHT.equals(magic)) {                                    // luz: clar\u00e3o dourado
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
@@ -76,7 +82,7 @@ public class TimeGrimoire extends Item {
         level.sendParticles(bolt ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(),
                 bolt ? 60 : 20, 0.4D, 0.6D, 0.4D, bolt ? 0.4D : 0.05D);
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_" + magic).withStyle(bolt ? ChatFormatting.YELLOW : Magic.LIGHT.equals(magic) ? ChatFormatting.GOLD
-                : Magic.STAR.equals(magic) ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA));
+                : Magic.STAR.equals(magic) ? ChatFormatting.LIGHT_PURPLE : anti ? ChatFormatting.DARK_RED : ChatFormatting.AQUA));
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_hint").withStyle(ChatFormatting.GRAY));
     }
 

@@ -76,6 +76,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ACCEL_MANA;
     public static final ModConfigSpec.IntValue ACCEL_TIME;
     public static final ModConfigSpec.IntValue ACCEL_COOLDOWN_TICKS;
+    public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_IDLE_SECONDS, ANTI_DECAY;
+    public static final ModConfigSpec.IntValue BLACK_FORM_MIN, BLACK_FORM_COST, BLACK_FORM_STRENGTH, BLACK_FORM_SPEED;
     public static final ModConfigSpec.DoubleValue ANASTASIS_RADIUS;
     public static final ModConfigSpec.IntValue ANASTASIS_MEMORY_SECONDS;
     public static final ModConfigSpec.IntValue ANASTASIS_TICKS;
@@ -472,6 +474,17 @@ public final class Config {
         ACCEL_MANA = s.comment("Mana gasta").defineInRange("mana", 20.0, 0.0, 100000.0);
         ACCEL_TIME = s.comment("Time gasto").defineInRange("time", 30, 0, 1000000);
         ACCEL_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 300, 0, 72000);
+        s.pop();
+        s.comment("Antimagia (Grimório Negro): sem mana; o recurso é a Energia Negra, que enche lutando").push("antimagic");
+        ANTI_MAX_ENERGY = s.comment("Energia Negra máxima").defineInRange("max_energy", 100, 1, 100000);
+        ANTI_HIT_GAIN = s.comment("Energia ganha por golpe dado com uma espada da Antimagia").defineInRange("hit_gain", 4, 0, 1000);
+        ANTI_HURT_GAIN = s.comment("Energia ganha por golpe recebido").defineInRange("hurt_gain", 2, 0, 1000);
+        ANTI_IDLE_SECONDS = s.comment("Segundos sem lutar até a energia começar a cair").defineInRange("idle_seconds", 10, 0, 3600);
+        ANTI_DECAY = s.comment("Energia perdida por segundo parado").defineInRange("decay_per_second", 1, 0, 1000);
+        BLACK_FORM_MIN = s.comment("Modo Negro: energia mínima para ligar").defineInRange("black_form_min", 20, 0, 100000);
+        BLACK_FORM_COST = s.comment("Modo Negro: energia gasta por segundo").defineInRange("black_form_cost", 3, 0, 1000);
+        BLACK_FORM_STRENGTH = s.comment("Modo Negro: nível da Força").defineInRange("black_form_strength", 1, 1, 5);
+        BLACK_FORM_SPEED = s.comment("Modo Negro: nível da Velocidade").defineInRange("black_form_speed", 2, 1, 5);
         s.pop();
         s.comment("Chrono Anastasis (Alt + Grigora): os blocos que explos\u00f5es destru\u00edram voltam e os aliados recuperam a vida recente").push("anastasis");
         ANASTASIS_RADIUS = s.comment("Raio da c\u00fapula (blocos)").defineInRange("radius", 16.0, 2.0, 64.0);
