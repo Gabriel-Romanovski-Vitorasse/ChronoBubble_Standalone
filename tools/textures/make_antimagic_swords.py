@@ -117,11 +117,11 @@ def broad_black(blade_only=False):
     # curva; "round": semicírculo da largura da lâmina
     left, top = [], []
     if HEAD == "axe":
-        # cabeça baixa e larga (como no desenho): da lâmina os lados abrem em diagonal até uma ponta, sobem em
-        # diagonal para dentro e o topo é um arco bem raso
-        y_join, y_tip, y_corner, y_top = 250, 150, 88, 66
-        x_tip, x_corner = 196, 150
-        R, yc, theta = 0, 0, 0.0
+        # topo arredondado (um arco quase de meio círculo, como a versão "wide") e, das pontas do arco, os lados descem
+        # em linha reta até a lâmina (como no desenho de referência)
+        R, yc, theta, drop = half + 52, 240, math.radians(6), 95
+        ex, ey = R * math.cos(theta), yc + R * math.sin(theta)
+        y_join = ey + drop
     elif HEAD == "wide":
         R, yc, y_join, theta = half + 48, 250, 330, 0.0
     else:
@@ -129,15 +129,13 @@ def broad_black(blade_only=False):
     for i in range(61):
         left.append((CX - half, base - i * (base - y_join) / 60))
     if HEAD == "axe":
-        left += [(CX - x_tip, y_tip), (CX - x_corner, y_corner)]
+        left.append((CX - ex, ey))                                    # linha reta da lâmina até a ponta do arco
     elif HEAD == "wide":                                              # concordância côncava da lâmina até a cabeça
         for i in range(1, 21):
             t = i / 20
             left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
-    if HEAD == "axe":
-        for i in range(41):                                           # topo: arco raso de canto a canto
-            t = -1 + i / 20
-            top.append((CX + t * x_corner, y_corner - (y_corner - y_top) * (1 - t * t)))
+    if False:
+        pass
     else:
         for i in range(81):                                           # arco de cima, da esquerda para a direita
             a = math.pi + theta - i * (math.pi + 2 * theta) / 80
@@ -154,7 +152,7 @@ def broad_black(blade_only=False):
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
-    emb = 175 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
+    emb = yc - (R * 0.15 if HEAD in ("wide", "axe") else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):
