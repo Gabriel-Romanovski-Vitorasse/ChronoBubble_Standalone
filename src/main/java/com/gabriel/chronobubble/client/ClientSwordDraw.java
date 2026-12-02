@@ -27,7 +27,17 @@ final class ClientSwordDraw {
     private static final ItemStackRenderState ITEM = new ItemStackRenderState();
     private static final float SCALE = 0.62F;
 
-    private record Draw(int entityId, int sword, long start) {
+    private static final class Draw {
+        final int entityId, sword;
+        final long start;
+        /** Último tick em que soltou raios negros. */
+        long lastBolt = -1;
+
+        Draw(int entityId, int sword, long start) {
+            this.entityId = entityId;
+            this.sword = sword;
+            this.start = start;
+        }
     }
 
     private ClientSwordDraw() {
@@ -67,6 +77,21 @@ final class ClientSwordDraw {
             if (e == null || age > TOTAL || age < -20) {
                 it.remove();
                 continue;
+            }
+            // raios negros saindo do grimório enquanto a espada sai (sem partículas: faixas em zigue-zague)
+            long tick = now - d.start;
+            if (tick >= 2 && tick <= AntimagicMagic.DRAW_TICKS && tick != d.lastBolt && tick % 2 == 0) {
+                d.lastBolt = tick;
+                float by = e instanceof net.minecraft.world.entity.LivingEntity lb ? lb.yBodyRot : e.getYRot();
+                double yr = Math.toRadians(by);
+                Vec3 book = e.position().add(-Math.sin(yr) * AntimagicMagic.DRAW_FRONT, com.gabriel.chronobubble.Config.GRIMOIRE_HEIGHT.get(),
+                        Math.cos(yr) * AntimagicMagic.DRAW_FRONT);
+                java.util.Random r = new java.util.Random(d.start * 31L + tick);
+                for (int k = 0; k < 3; k++) {
+                    double ang = r.nextDouble() * Math.PI * 2, out2 = 0.6D + r.nextDouble() * 0.9D;
+                    Vec3 to = book.add(Math.cos(ang) * out2, 0.2D + r.nextDouble() * 1.3D, Math.sin(ang) * out2);
+                    ClientBolts.addBlack(book, to, r.nextInt(), 0.05F + r.nextFloat() * 0.03F, now);
+                }
             }
             // a espada nasce das páginas: cresce subindo, com o cabo para cima, e some quando chega na mão
             float rise = Math.min(1.0F, Math.max(0.0F, (age - IN) / (AntimagicMagic.DRAW_TICKS - IN - 2.0F)));

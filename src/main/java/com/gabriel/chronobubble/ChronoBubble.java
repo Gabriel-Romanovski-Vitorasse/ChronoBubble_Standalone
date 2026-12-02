@@ -143,6 +143,9 @@ public class ChronoBubble {
                     .copyOnDeath()
                     .sync((holder, to) -> holder == to, TimeData.STREAM_CODEC)
                     .build());
+    /** Antimagia: o jogador já fez o contrato com o demônio do Grimório Negro (libera a Forma União). */
+    public static final Supplier<AttachmentType<Boolean>> DEVIL_CONTRACT = ATTACHMENTS.register("devil_contract",
+            () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).copyOnDeath().build());
     /** O jogador j\u00e1 recebeu o grim\u00f3rio do altar (um s\u00f3, para sempre; continua depois de morrer). */
     public static final Supplier<AttachmentType<Boolean>> GRIMOIRE_RECEIVED = ATTACHMENTS.register("grimoire_received",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).copyOnDeath().build());

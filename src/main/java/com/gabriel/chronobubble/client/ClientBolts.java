@@ -21,17 +21,23 @@ import java.util.Random;
  */
 final class ClientBolts {
     private static final RenderType TYPE = RenderTypes.entityTranslucentEmissive(ChronoBubble.id("textures/effect/white.png"));
-    private static final float LIFE = 10.0F;
+    private static final float LIFE = 10.0F, BLACK_LIFE = 5.0F;
     private static final List<Bolt> BOLTS = new ArrayList<>();
 
-    private record Bolt(Vec3 from, Vec3 to, int seed, float width, long born) {
+    /** Um raio; {@code black}: raio negro da Antimagia (miolo negro com brilho vermelho-escuro) e vida mais curta. */
+    private record Bolt(Vec3 from, Vec3 to, int seed, float width, long born, boolean black) {
     }
 
     private ClientBolts() {
     }
 
     static void add(Vec3 from, Vec3 to, int seed, float width, long now) {
-        BOLTS.add(new Bolt(from, to, seed, width, now));
+        BOLTS.add(new Bolt(from, to, seed, width, now, false));
+    }
+
+    /** Raio negro (Antimagia): some em poucos ticks, com o zigue-zague trocando de forma. */
+    static void addBlack(Vec3 from, Vec3 to, int seed, float width, long now) {
+        BOLTS.add(new Bolt(from, to, seed, width, now, true));
     }
 
     static void clear() {
@@ -44,13 +50,21 @@ final class ClientBolts {
         for (Iterator<Bolt> it = BOLTS.iterator(); it.hasNext(); ) {
             Bolt b = it.next();
             float age = t - b.born;
-            if (age > LIFE) {
+            if (age > (b.black ? BLACK_LIFE : LIFE)) {
                 it.remove();
                 continue;
             }
-            float fade = 1.0F - age / LIFE;
+            float fade = 1.0F - age / (b.black ? BLACK_LIFE : LIFE);
             List<Vec3> pts = path(b, (int) (age / 2.0F));
             stack.pushPose();
+            if (b.black) {
+                AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
+                    ribbon(pose, buf, pts, cam, b.width * 2.6F, 150, 14, 30, (int) (120 * fade));     // brilho vermelho-escuro
+                    ribbon(pose, buf, pts, cam, b.width, 12, 8, 14, (int) (255 * fade));             // miolo negro
+                });
+                stack.popPose();
+                continue;
+            }
             AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
                 ribbon(pose, buf, pts, cam, b.width * 3.2F, 70, 230, 255, (int) (110 * fade));   // brilho
                 ribbon(pose, buf, pts, cam, b.width, 235, 252, 255, (int) (255 * fade));         // miolo

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.6 (não lançado)
+
+- **Forma União** (Antimagia, Shift + 5): corpo negro com X vermelho no peito, dois chifres, olhos vermelhos, asas que
+  batem e capa rasgada; Força II, Velocidade II, Super Pulo II, Resistência e voo; as duas espadas que não estão nas mãos
+  giram em volta, desfazem projéteis mágicos e atacam sozinhas os monstros perto. Precisa do **contrato** com o demônio
+  (por enquanto pelo comando `/chronobubble contract`; depois, pela luta do contrato). Config `union_*`.
+- Comando `/chronobubble awaken star|antimagic` agora mostra a mensagem certa.
+- **Raios negros** saem do Grimório Negro enquanto a espada é puxada (desenhados como os raios do relâmpago, em zigue-zague
+  negro com brilho vermelho-escuro, sem partículas).
+- **Forma Negra mais detalhada:** o chifre passou para o lado do braço negro (o direito); ganhou **uma asa** nas costas,
+  do mesmo lado; o olho desse lado ficou negro com a íris vermelha brilhando e veias negras no rosto; o braço ganhou mais
+  rachaduras, garras e um espinho no ombro.
+
 ## 2.4.5 (não lançado)
 
 - **Forma Negra com visual:** por cima da skin, o braço da espada fica negro com rachaduras vermelhas brilhando, um chifre

@@ -79,7 +79,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_REGEN;
     public static final ModConfigSpec.IntValue BLACK_FORM_MIN, BLACK_FORM_COST, BLACK_FORM_STRENGTH, BLACK_FORM_SPEED;
     public static final ModConfigSpec.DoubleValue ANTI_DEMON_MULTIPLIER, ANTI_BOSS_MULTIPLIER, COMBO_BONUS;
-    public static final ModConfigSpec.IntValue COMBO_WINDOW;
+    public static final ModConfigSpec.IntValue COMBO_WINDOW, UNION_MIN, UNION_COST, UNION_STRENGTH, UNION_SPEED, UNION_ORBIT_INTERVAL;
+    public static final ModConfigSpec.DoubleValue UNION_ORBIT_RANGE, UNION_ORBIT_FRACTION;
     public static final ModConfigSpec.IntValue ANTI_NEGATE_GAIN, GUARD_SECONDS, GUARD_COST, SLAM_COST, SLAM_COOLDOWN, ABSORB_SECONDS, ABSORB_COST,
             RELEASE_COST, RELEASE_COOLDOWN, CUT_COST, CUT_COOLDOWN, FAN_COST, FAN_COOLDOWN, WAVE_COST, WAVE_COOLDOWN, DRAW_COST, DRAW_COOLDOWN;
     public static final ModConfigSpec.DoubleValue SLAM_RADIUS, SLAM_DAMAGE, ABSORB_CAP, RELEASE_MULTIPLIER, RELEASE_RANGE, CUT_RANGE, FAN_RADIUS,
@@ -494,6 +495,13 @@ public final class Config {
         ANTI_BOSS_MULTIPLIER = s.comment("Dano das espadas em chefes demoníacos (tag chrono_bubble:demonic_boss: Wither e Ender Dragon)").defineInRange("boss_multiplier", 1.5, 1.0, 100.0);
         COMBO_BONUS = s.comment("Forma Negra: dano a mais ao alternar as mãos (0.25 = +25%)").defineInRange("combo_bonus", 0.25, 0.0, 10.0);
         COMBO_WINDOW = s.comment("Forma Negra: ticks para o próximo golpe com a outra mão contar como combo").defineInRange("combo_window", 30, 1, 200);
+        UNION_MIN = s.comment("Forma União (Shift + 5, precisa do contrato): energia mínima para ligar").defineInRange("union_min", 150, 0, 100000);
+        UNION_COST = s.comment("Forma União: energia gasta por segundo").defineInRange("union_cost", 8, 0, 1000);
+        UNION_STRENGTH = s.comment("Forma União: nível da Força").defineInRange("union_strength", 2, 1, 5);
+        UNION_SPEED = s.comment("Forma União: nível da Velocidade").defineInRange("union_speed", 2, 1, 5);
+        UNION_ORBIT_RANGE = s.comment("Forma União: alcance das espadas em órbita (blocos)").defineInRange("union_orbit_range", 6.0, 1.0, 32.0);
+        UNION_ORBIT_INTERVAL = s.comment("Forma União: ticks entre os ataques das espadas em órbita").defineInRange("union_orbit_interval", 20, 1, 200);
+        UNION_ORBIT_FRACTION = s.comment("Forma União: parte do dano da espada que cada ataque em órbita causa").defineInRange("union_orbit_fraction", 0.5, 0.0, 10.0);
         ANTI_NEGATE_GAIN = s.comment("Energia ganha por magia desfeita").defineInRange("negate_gain", 5, 0, 1000);
         s.comment("Golpes especiais das espadas (Shift e Alt). Custos em Energia Negra (metade no Modo Negro); recargas em ticks").push("arts");
         GUARD_SECONDS = s.comment("Matadora, Shift: duração da postura de bloqueio (s)").defineInRange("guard_seconds", 3, 1, 60);

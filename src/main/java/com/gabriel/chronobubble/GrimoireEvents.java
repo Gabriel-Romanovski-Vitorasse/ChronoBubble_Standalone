@@ -36,6 +36,13 @@ final class GrimoireEvents {
                         .then(magicLiteral(Magic.LIGHT))
                         .then(magicLiteral(Magic.STAR))
                         .then(magicLiteral(Magic.ANTIMAGIC)))
+                .then(Commands.literal("contract")                              // teste: dá (ou tira) o contrato da Antimagia
+                        .executes(c -> contract(c, c.getSource().getPlayerOrException(), true))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> contract(c, EntityArgument.getPlayer(c, "player"), true))
+                                .then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(c -> contract(c, EntityArgument.getPlayer(c, "player"),
+                                                com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on"))))))
                 .then(Commands.literal("frog")                                  // teste: transforma os alvos em sapo
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .executes(c -> {
@@ -67,6 +74,13 @@ final class GrimoireEvents {
                 .executes(c -> awaken(c, c.getSource().getPlayerOrException(), magic))
                 .then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> awaken(c, EntityArgument.getPlayer(c, "player"), magic)));
+    }
+
+    private static int contract(CommandContext<CommandSourceStack> c, ServerPlayer p, boolean on) {
+        p.setData(ChronoBubble.DEVIL_CONTRACT, on);
+        c.getSource().sendSuccess(() -> Component.translatable(on ? "msg.chrono_bubble.cmd_contract" : "msg.chrono_bubble.cmd_contract_off",
+                p.getDisplayName()), true);
+        return 1;
     }
 
     private static int awaken(CommandContext<CommandSourceStack> c, ServerPlayer p, String magic) {
