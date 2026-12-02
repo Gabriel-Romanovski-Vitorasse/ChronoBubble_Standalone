@@ -201,6 +201,24 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 - **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
   ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
+## Masmorra Arcana (em construção)
+
+Dungeon subterrânea gerada com o mundo (mais ou menos uma a cada 750 blocos, em planícies, florestas, taigas, savanas,
+desertos, badlands, selvas, pântanos e áreas de neve). Na superfície, uma **ruína** de pilares quebrados em volta de um
+poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. As salas são sorteadas a cada dungeon:
+
+- o caminho principal é sempre **entrada → corredor → cruzamento → corredor → sala de selos → arena do chefe**;
+- dos lados do cruzamento saem corredores para salas sorteadas: **monstros** (jaula com spawner), **biblioteca
+  perdida** (baú de livros), **cofre** (baús de tesouro atrás de uma grade), **armadilhas** (fosso de magma, passarela e
+  flechas), **curva** com desabamento e outros cruzamentos; passagens que sobram são fechadas por uma parede.
+
+Por enquanto as salas são só a estrutura, com loot e spawners do jogo. Os selos, a chave do cofre, os mobs arcanos, o
+chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
+
+- Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
+- Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como
+  argumento, ele desenha as peças, uma dungeon de exemplo e o mapa visto de cima.
+
 ## Swallowtail e Ressurreição do Tempo
 
 A **Swallowtail** guarda Time (até 5000): clique direito guarda 100, Shift + clique direito devolve 100. A barra do item

@@ -90,6 +90,9 @@ public class ChronoBubble {
     public static final DeferredItem<Item> LIGHT_SWORD = ITEMS.registerSimpleItem("light_sword");
     /** Espada de Luz empunhada (Alt da Flecha de Luz): tempor\u00e1ria, dano pela Radi\u00e2ncia. */
     public static final DeferredItem<LightBladeItem> LIGHT_BLADE = ITEMS.registerItem("light_blade", LightBladeItem::new);
+    /** Espada Habitadora de Demônios (Antimagia). Por enquanto só o modelo, para testar o visual; a magia vem depois. */
+    public static final DeferredItem<Item> DEMON_DWELLER_SWORD = ITEMS.registerSimpleItem("demon_dweller_sword",
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -177,6 +180,7 @@ public class ChronoBubble {
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
             }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+                e.accept(DEMON_DWELLER_SWORD.get());
                 e.accept(WIZARD_KING_STAR.get());
                 e.accept(WIZARD_KING_ROBE.get());
                 e.accept(WIZARD_KING_LEGGINGS.get());

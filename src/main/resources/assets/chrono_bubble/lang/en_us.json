@@ -286,6 +286,7 @@
   "menu.chrono_bubble.light_time": "Light and time",
   "menu.chrono_bubble.light_time_text": "Another player's Time Zone holds light: beams stop at its edge, swords get stuck and Light Step can't cross it (lightning's Discharge stops there too). On a target frozen by Chrono Stasis, light damage is stored and lands all at once when the freeze ends on its own (up to %s; bosses at most 20%% of their health). Purification (Healing Light's Alt) removes Frozen and frees allies from sustained spells, without advancing time.",
   "item.chrono_bubble.light_blade": "Light Katana",
+  "item.chrono_bubble.demon_dweller_sword": "Demon-Dweller Sword",
   "msg.chrono_bubble.light_blade_on": "Light Katana for %s s (Radiance now: %sx).",
   "msg.chrono_bubble.light_blade_gone": "The Light Katana faded away.",
   "msg.chrono_bubble.light_blade_hands_full": "No room: free your hand or inventory for the Light Katana.",

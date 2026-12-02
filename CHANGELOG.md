@@ -139,6 +139,10 @@
   textura do bloco de que foi feito (montada no cliente a partir do golem de ferro, mantendo luz e sombra, olhos e
   trepadeiras).
 
+- **Masmorra Arcana (etapa 1):** dungeon subterrânea com ruína na superfície e escada em espiral; salas sorteadas
+  (cruzamento, curva, armadilhas, monstros, biblioteca, cofre) e caminho principal garantido até a sala de selos e a
+  arena do chefe; passagens que sobram são fechadas. `/locate structure chrono_bubble:arcane_dungeon`.
+
 - **Torre dos Grimórios nova:** octogonal e bem maior (15×15, ~68 de altura), com fundação no chão (sem flutuar nem
   ficar enterrada), quatro níveis (entrada, biblioteca com baú, estudo e salão do altar com tablado, runas e cristais),
   varanda, telhado em cone e agulha luminosa. Corrigidos: vidraças apareciam como postes soltos (agora já vêm ligadas)

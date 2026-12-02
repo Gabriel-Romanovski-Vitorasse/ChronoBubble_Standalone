@@ -1,0 +1,16 @@
+{
+  "fallback": "chrono_bubble:dungeon/caps_door",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "chrono_bubble:dungeon/corridor",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}
