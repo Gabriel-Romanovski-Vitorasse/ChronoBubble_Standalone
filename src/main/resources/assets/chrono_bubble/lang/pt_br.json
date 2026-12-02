@@ -402,7 +402,7 @@
   "msg.chrono_bubble.antimagic_black_empty": "A Energia Negra acabou: o Modo Negro se desfaz.",
   "menu.chrono_bubble.shift_alt": "Shift / Alt",
   "menu.chrono_bubble.antimagic_soon": "Golpes especiais desta espada: chegam na próxima etapa.",
-  "menu.chrono_bubble.resources_antimagic": "Antimagia não tem mana. Energia Negra: máximo %s; enche %s por golpe dado com uma espada e %s por golpe recebido; depois de %s s sem lutar, cai %s por segundo.",
+  "menu.chrono_bubble.resources_antimagic": "Antimagia não tem mana. Energia Negra: máximo %s; enche %s por golpe dado com uma espada e %s por golpe recebido; depois de %s s sem lutar, cai %s por segundo. Contra seres do Nether e do End (blazes, ghasts, piglins, endermen, shulkers...) as espadas dão %sx de dano; no Wither e no Ender Dragon, %sx.",
   "spell.chrono_bubble.demon_slayer.name": "Espada Matadora de Demônios",
   "spell.chrono_bubble.demon_slayer.desc": "O cutelo gigante do Grimório Negro: o golpe mais pesado e o mais lento.",
   "spell.chrono_bubble.demon_slayer.normal": "Tira a espada do grimório para a sua mão (apertar de novo guarda). O que estava na mão vai para a mochila. Guardar na mochila ou jogar no chão devolve a espada ao grimório.",

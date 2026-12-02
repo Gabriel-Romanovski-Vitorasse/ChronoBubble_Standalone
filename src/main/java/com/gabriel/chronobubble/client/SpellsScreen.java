@@ -293,7 +293,8 @@ public final class SpellsScreen extends Screen {
             list.add(new Entry(t("menu.chrono_bubble.shift_alt"), t("menu.chrono_bubble.antimagic_soon")));
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(Config.ANTI_MAX_ENERGY),
-                n(Config.ANTI_HIT_GAIN), n(Config.ANTI_HURT_GAIN), n(Config.ANTI_IDLE_SECONDS), n(Config.ANTI_DECAY))));
+                n(Config.ANTI_HIT_GAIN), n(Config.ANTI_HURT_GAIN), n(Config.ANTI_IDLE_SECONDS), n(Config.ANTI_DECAY),
+                n(Config.ANTI_DEMON_MULTIPLIER), n(Config.ANTI_BOSS_MULTIPLIER))));
         return list;
     }
 

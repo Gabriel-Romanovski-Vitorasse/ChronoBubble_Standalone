@@ -210,15 +210,17 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 
 | Tecla | Magia |
 |---|---|
-| 1 | **Espada Matadora de Demônios** (o cutelo gigante, ~3,2 blocos): a mais pesada e a mais lenta |
-| 2 | **Espada Habitadora de Demônios** (guarda de bronze em 4 pontas): leve e equilibrada |
-| 3 | **Espada Destruidora de Demônios** (a larga com o trevo): pesada e forte |
-| 4 | **Katana Retalhadora de Demônios**: a mais rápida |
+| 1 | **Espada Matadora de Demônios** (o cutelo gigante, ~3,2 blocos): 14 de dano, a mais pesada e a mais lenta |
+| 2 | **Espada Habitadora de Demônios** (guarda de bronze em 4 pontas): 9 de dano, leve e equilibrada |
+| 3 | **Espada Destruidora de Demônios** (a larga com o trevo): 11 de dano, pesada e forte |
+| 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
 | 5 | **Modo Negro** (liga/desliga): Força I, Velocidade II e Super Pulo com uma aura negra; precisa de 20 de energia e gasta 3 por segundo |
 
 - Cada tecla de espada tira aquela espada do grimório para a mão (apertar de novo guarda; o que estava na mão vai para a
   mochila). Só uma espada fica fora por vez; trocar de item na barra, guardar na mochila ou jogar no chão devolve a
   espada ao grimório.
+- **Matadoras de demônios:** contra seres do Nether e do End (tag `chrono_bubble:demonic`) as espadas dão o dobro de
+  dano, em qualquer dimensão; no Wither e no Ender Dragon (`chrono_bubble:demonic_boss`), 1,5x. Jogadores não contam.
 - Os golpes especiais de cada espada (Shift e Alt) e a anulação das outras magias chegam na próxima etapa.
 - Modelos: `tools/textures/make_antimagic_swords.py` (desenhos), `tools/models/make_dweller_model.py` e
   `tools/models/make_antimagic_models.py` (modelos 3D), `tools/textures/make_antimagic_icons.py` (ícones).

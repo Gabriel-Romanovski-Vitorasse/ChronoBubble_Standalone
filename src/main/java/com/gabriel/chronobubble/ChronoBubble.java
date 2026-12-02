@@ -92,13 +92,13 @@ public class ChronoBubble {
     public static final DeferredItem<LightBladeItem> LIGHT_BLADE = ITEMS.registerItem("light_blade", LightBladeItem::new);
     /** Espadas da Antimagia (saem do Grimório Negro): dano e velocidade de cada uma. */
     public static final DeferredItem<AntimagicSwordItem> DEMON_SLAYER_SWORD = ITEMS.registerItem("demon_slayer_sword",
-            props -> new AntimagicSwordItem(props, AntimagicMagic.SLAYER, 11.0D, -3.3D), () -> new Item.Properties().rarity(Rarity.EPIC));
+            props -> new AntimagicSwordItem(props, AntimagicMagic.SLAYER, 13.0D, -3.3D), () -> new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<AntimagicSwordItem> DEMON_DWELLER_SWORD = ITEMS.registerItem("demon_dweller_sword",
-            props -> new AntimagicSwordItem(props, AntimagicMagic.DWELLER, 6.0D, -2.5D), () -> new Item.Properties().rarity(Rarity.EPIC));
+            props -> new AntimagicSwordItem(props, AntimagicMagic.DWELLER, 8.0D, -2.5D), () -> new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<AntimagicSwordItem> DEMON_DESTROYER_SWORD = ITEMS.registerItem("demon_destroyer_sword",
-            props -> new AntimagicSwordItem(props, AntimagicMagic.DESTROYER, 8.0D, -2.9D), () -> new Item.Properties().rarity(Rarity.EPIC));
+            props -> new AntimagicSwordItem(props, AntimagicMagic.DESTROYER, 10.0D, -2.9D), () -> new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<AntimagicSwordItem> DEMON_SLASHER_KATANA = ITEMS.registerItem("demon_slasher_katana",
-            props -> new AntimagicSwordItem(props, AntimagicMagic.SLASHER, 5.0D, -2.0D), () -> new Item.Properties().rarity(Rarity.EPIC));
+            props -> new AntimagicSwordItem(props, AntimagicMagic.SLASHER, 7.0D, -2.0D), () -> new Item.Properties().rarity(Rarity.EPIC));
     /** Grimório Negro de cinco folhas: desperta a Antimagia. */
     public static final DeferredItem<TimeGrimoire> BLACK_GRIMOIRE = ITEMS.registerItem("antimagic_grimoire",
             props -> new TimeGrimoire(props, Magic.ANTIMAGIC), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));

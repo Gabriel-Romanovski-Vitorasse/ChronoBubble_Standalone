@@ -50,6 +50,7 @@ public final class AntimagicMagic {
 
     static void register(IEventBus bus) {
         bus.addListener(AntimagicMagic::onDamage);
+        bus.addListener(AntimagicMagic::onDemonHit);
         bus.addListener((ItemTossEvent e) -> {                       // jogada no chão, volta para o grimório
             if (e.getEntity().getItem().getItem() instanceof AntimagicSwordItem) e.getEntity().discard();
         });
@@ -144,6 +145,25 @@ public final class AntimagicMagic {
             addEnergy(p, Config.ANTI_HURT_GAIN.get());
             LAST_FIGHT.put(p.getUUID(), p.level().getGameTime());
         }
+    }
+
+    /** Seres "demoníacos" (Nether, End e, depois, os demônios do mod): as espadas da Antimagia batem mais forte neles. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> DEMONIC =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ChronoBubble.id("demonic"));
+    /** Chefes demoníacos: o bônus é menor (senão caem rápido demais). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> DEMONIC_BOSS =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ChronoBubble.id("demonic_boss"));
+
+    /** Golpe de espada da Antimagia num ser demoníaco: dano multiplicado (o dobro; chefes, 1,5x). Jogadores não contam. */
+    private static void onDemonHit(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || event.getSource().getDirectEntity() != p) return;
+        if (!(p.getMainHandItem().getItem() instanceof AntimagicSwordItem)) return;
+        var type = event.getEntity().getType().builtInRegistryHolder();
+        if (!type.is(DEMONIC)) return;
+        float mult = Config.f(type.is(DEMONIC_BOSS) ? Config.ANTI_BOSS_MULTIPLIER : Config.ANTI_DEMON_MULTIPLIER);
+        event.setAmount(event.getAmount() * mult);
+        ((ServerLevel) p.level()).sendParticles(ParticleTypes.DAMAGE_INDICATOR, event.getEntity().getX(),
+                event.getEntity().getY() + event.getEntity().getBbHeight() * 0.6D, event.getEntity().getZ(), 3, 0.2D, 0.2D, 0.2D, 0.1D);
     }
 
     // ---------------------------------------------------------------- Modo Negro

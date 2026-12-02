@@ -78,6 +78,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue ACCEL_COOLDOWN_TICKS;
     public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_IDLE_SECONDS, ANTI_DECAY;
     public static final ModConfigSpec.IntValue BLACK_FORM_MIN, BLACK_FORM_COST, BLACK_FORM_STRENGTH, BLACK_FORM_SPEED;
+    public static final ModConfigSpec.DoubleValue ANTI_DEMON_MULTIPLIER, ANTI_BOSS_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue ANASTASIS_RADIUS;
     public static final ModConfigSpec.IntValue ANASTASIS_MEMORY_SECONDS;
     public static final ModConfigSpec.IntValue ANASTASIS_TICKS;
@@ -485,6 +486,8 @@ public final class Config {
         BLACK_FORM_COST = s.comment("Modo Negro: energia gasta por segundo").defineInRange("black_form_cost", 3, 0, 1000);
         BLACK_FORM_STRENGTH = s.comment("Modo Negro: nível da Força").defineInRange("black_form_strength", 1, 1, 5);
         BLACK_FORM_SPEED = s.comment("Modo Negro: nível da Velocidade").defineInRange("black_form_speed", 2, 1, 5);
+        ANTI_DEMON_MULTIPLIER = s.comment("Dano das espadas da Antimagia em seres demoníacos (tag chrono_bubble:demonic: mobs do Nether e do End)").defineInRange("demon_multiplier", 2.0, 1.0, 100.0);
+        ANTI_BOSS_MULTIPLIER = s.comment("Dano das espadas em chefes demoníacos (tag chrono_bubble:demonic_boss: Wither e Ender Dragon)").defineInRange("boss_multiplier", 1.5, 1.0, 100.0);
         s.pop();
         s.comment("Chrono Anastasis (Alt + Grigora): os blocos que explos\u00f5es destru\u00edram voltam e os aliados recuperam a vida recente").push("anastasis");
         ANASTASIS_RADIUS = s.comment("Raio da c\u00fapula (blocos)").defineInRange("radius", 16.0, 2.0, 64.0);

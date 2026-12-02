@@ -402,7 +402,7 @@
   "msg.chrono_bubble.antimagic_black_empty": "Black Energy ran out: the Black Form fades.",
   "menu.chrono_bubble.shift_alt": "Shift / Alt",
   "menu.chrono_bubble.antimagic_soon": "This sword's special strikes: coming in the next stage.",
-  "menu.chrono_bubble.resources_antimagic": "Anti-Magic has no mana. Black Energy: max %s; gains %s per hit with a sword and %s per hit taken; after %s s without fighting, drops %s per second.",
+  "menu.chrono_bubble.resources_antimagic": "Anti-Magic has no mana. Black Energy: max %s; gains %s per hit with a sword and %s per hit taken; after %s s without fighting, drops %s per second. Against Nether and End creatures (blazes, ghasts, piglins, endermen, shulkers...) the swords deal %sx damage; against the Wither and the Ender Dragon, %sx.",
   "spell.chrono_bubble.demon_slayer.name": "Demon-Slayer Sword",
   "spell.chrono_bubble.demon_slayer.desc": "The Black Grimoire's giant cleaver: the heaviest and slowest strike.",
   "spell.chrono_bubble.demon_slayer.normal": "Draws the sword from the grimoire into your hand (press again to put it back). What you were holding goes to your inventory. Stashing it or dropping it returns the sword to the grimoire.",
