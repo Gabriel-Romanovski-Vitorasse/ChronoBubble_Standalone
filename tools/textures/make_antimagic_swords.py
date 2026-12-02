@@ -17,6 +17,7 @@ OUT = "src/main/resources/assets/chrono_bubble/textures/item/%s.png"
 W, H = 700, 1500          # tela do desenho em pé (a espada vai de y = 1450, o pomo, até y = 50, a ponta)
 CX = W // 2
 SIZE = 128
+HEAD = "wide"            # topo da Matadora: "wide" (cabeça redonda mais larga) ou "round" (semicírculo da largura da lâmina)
 
 INK = (14, 13, 17)
 BLACK = (30, 29, 34)
@@ -26,10 +27,10 @@ SHINE = (104, 102, 114)
 GRAY = (150, 151, 158)
 GRAY_L = (188, 189, 196)
 GRAY_D = (108, 109, 118)
-IRON = (86, 87, 96)          # Destruidora: ferro escuro
-IRON_L = (112, 113, 124)
-IRON_D = (58, 58, 66)
-IRON_DD = (40, 40, 46)
+IRON = (48, 47, 54)          # Destruidora: ferro quase negro, no tom da Matadora e da Retalhadora
+IRON_L = (64, 63, 72)
+IRON_D = (34, 33, 39)
+IRON_DD = (22, 21, 26)
 BRONZE = (150, 108, 56)
 BRONZE_L = (200, 156, 88)
 BRONZE_D = (96, 66, 34)
@@ -106,25 +107,24 @@ def slayer():
     im, d = canvas()
     base = 1080
     half = 112
-    # lado de fora da lâmina: reto até 300, depois abre em curva até os lóbulos
-    left, right = [], []
+    # lado de fora da lâmina: reto até o topo, que é um semicírculo (HEAD = "wide": mais largo que a lâmina,
+    # com uma curva suave de concordância; "round": do mesmo tamanho da lâmina)
+    left, top = [], []
+    if HEAD == "wide":
+        R, yc, y_join = half + 48, 250, 330
+    else:
+        R, yc, y_join = half, 200, 200
     for i in range(61):
-        y = base - i * (base - 300) / 60
-        left.append((CX - half, y))
-    for i in range(1, 31):
-        t = i / 30
-        y = 300 - t * 190
-        w = half + 62 * math.sin(t * math.pi / 2) ** 1.5
-        left.append((CX - w, y))
-    # borda de cima: dos lóbulos (arredondados) até um vale suave no meio
-    top = []
-    for i in range(41):
-        t = i / 40
-        x = -1 + 2 * t
-        y = 112 - 34 * (1 - abs(x)) ** 1.2 * 0 + 30 * (1 - x * x) - 32 * math.exp(-((abs(x) - 0.92) ** 2) / 0.006)
-        top.append((CX + x * (half + 62), y))
+        left.append((CX - half, base - i * (base - y_join) / 60))
+    if HEAD == "wide":                                      # concordância côncava da lâmina até a cabeça
+        for i in range(1, 21):
+            t = i / 20
+            left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
+    for i in range(61):                                     # semicírculo de cima, da esquerda para a direita
+        a = math.pi - i * math.pi / 60
+        top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
     right = [(2 * CX - x, y) for x, y in left]
-    outline = left + top + right[::-1]
+    outline = left + top[1:-1] + right[::-1]
     d.polygon(outline, fill=BLACK)
     # metade direita mais escura (chanfro)
     mask = Image.new("L", (W, H), 0)
@@ -135,11 +135,12 @@ def slayer():
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
+    emb = yc - (R * 0.15 if HEAD == "wide" else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):
-        d.ellipse([CX + dx - 26, 250 + dy - 26, CX + dx + 26, 250 + dy + 26], fill=INK)
-    d.polygon([(CX - 8, 262), (CX + 8, 262), (CX + 14, 330), (CX - 14, 330)], fill=INK)
+        d.ellipse([CX + dx - 26, emb + dy - 26, CX + dx + 26, emb + dy + 26], fill=INK)
+    d.polygon([(CX - 8, emb + 12), (CX + 8, emb + 12), (CX + 14, emb + 80), (CX - 14, emb + 80)], fill=INK)
     # pé da lâmina rasgado do lado direito (como na foto)
     jag = [(CX + half, base), (CX + half, 880), (CX + 70, 905), (CX + 96, 935), (CX + 40, 960), (CX + 78, 995),
            (CX + 20, 1020), (CX + 46, 1050), (CX, base)]
@@ -278,4 +279,20 @@ if __name__ == "__main__":
         full = Image.new("RGBA", (sheet.width, sheet.height + cmp_.height), (205, 205, 210, 255))
         full.alpha_composite(sheet, (0, 0))
         full.alpha_composite(cmp_, (0, sheet.height))
-        full.save(sys.argv[sys.argv.index("--preview") + 1])
+        opts = Image.new("RGBA", (1040, 700), (205, 205, 210, 255))
+        do = ImageDraw.Draw(opts)
+        do.text((10, 8), "Topo da Matadora: escolha A ou B", font=f, fill=(30, 30, 30))
+        for j, (mode, lab) in enumerate((("wide", "A: cabeça redonda, mais larga"), ("round", "B: semicírculo da largura da lâmina"))):
+            HEAD = mode
+            t = slayer()
+            t = t.crop(t.getbbox())
+            sc = 620 / t.height
+            t = t.resize((int(t.width * sc), 620), Image.LANCZOS)
+            x0 = 130 + j * 520
+            opts.alpha_composite(t, (x0 + (260 - t.width) // 2, 60))
+            do.text((x0 + 130, 36), lab, font=f, fill=(30, 30, 30), anchor="ma")
+        HEAD = "wide"
+        full2 = Image.new("RGBA", (full.width, full.height + opts.height), (205, 205, 210, 255))
+        full2.alpha_composite(full, (0, 0))
+        full2.alpha_composite(opts, (0, full.height))
+        full2.save(sys.argv[sys.argv.index("--preview") + 1])
