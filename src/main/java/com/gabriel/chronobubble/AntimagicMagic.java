@@ -130,9 +130,12 @@ public final class AntimagicMagic {
 
     /** Onde o livro aparece: no chão, um pouco à frente (o cliente faz a mesma conta). */
     public static Vec3 bookPos(net.minecraft.world.entity.Entity p) {
-        double yaw = Math.toRadians(p.getYRot());
-        return p.position().add(-Math.sin(yaw) * 1.3D, 0.02D, Math.cos(yaw) * 1.3D);
+        double yaw = Math.toRadians(p instanceof net.minecraft.world.entity.LivingEntity l ? l.yBodyRot : p.getYRot());
+        return p.position().add(-Math.sin(yaw) * DRAW_FRONT, Config.GRIMOIRE_HEIGHT.get(), Math.cos(yaw) * DRAW_FRONT);
     }
+
+    /** Distância do grimório na frente do mago enquanto a espada sai dele (blocos). */
+    public static final double DRAW_FRONT = 1.0D;
 
     /** Cabe a espada? (a mão livre, outra espada para trocar, a Forma Negra ou espaço na mochila para o que está na mão) */
     private static boolean roomFor(ServerPlayer p) {
@@ -356,10 +359,7 @@ public final class AntimagicMagic {
                 }
                 continue;
             }
-            if (t % 20 == 0) {                                                // parado, a Energia Negra cai devagar
-                long last = LAST_FIGHT.getOrDefault(p.getUUID(), 0L);
-                if (level.getGameTime() - last > Config.ANTI_IDLE_SECONDS.get() * 20L) addEnergy(p, -Config.ANTI_DECAY.get());
-            }
+            if (t % 20 == 0) addEnergy(p, Config.ANTI_REGEN.get());           // fora da Forma Negra, a energia volta sozinha
         }
     }
 

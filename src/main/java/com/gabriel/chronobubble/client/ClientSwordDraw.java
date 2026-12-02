@@ -11,15 +11,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 /**
- * A espada da Antimagia saindo do Grimório Negro: o livro aparece aberto no chão, na frente do mago, e a espada sobe de
- * dentro dele com o cabo para cima (como se fosse puxada); no fim ela vai para a mão (o servidor entrega no mesmo
- * tick, {@link AntimagicMagic#DRAW_TICKS}) e o livro fecha e some.
+ * A espada da Antimagia saindo do Grimório Negro: o grimório que flutua ao lado do mago vem para a frente dele
+ * (GrimoireRenderer usa {@link #phase}), a espada nasce das páginas subindo com o cabo para cima e vai para a mão (o
+ * servidor entrega no tick {@link AntimagicMagic#DRAW_TICKS}); depois o grimório volta para o lado.
  */
 final class ClientSwordDraw {
     private static final List<Draw> DRAWS = new ArrayList<>();
@@ -37,54 +38,54 @@ final class ClientSwordDraw {
         DRAWS.add(new Draw(entityId, sword, now));
     }
 
+    /** Duração da animação no cliente: vem para a frente, a espada sai e o grimório volta para o lado. */
+    private static final float TOTAL = AntimagicMagic.DRAW_TICKS + 6.0F, IN = 4.0F;
+
+    /** O quanto o grimório deste jogador está na frente dele (0 = ao lado, como sempre; 1 = na frente). */
+    static float phase(int entityId, float worldNow) {
+        for (Draw d : DRAWS) {
+            if (d.entityId != entityId) continue;
+            float age = worldNow - d.start;
+            if (age < 0 || age > TOTAL) return 0.0F;
+            float in = Math.min(1.0F, age / IN), out = Math.min(1.0F, (TOTAL - age) / 6.0F);
+            return ease(Math.min(in, out));
+        }
+        return 0.0F;
+    }
+
+    private static float ease(float t) {
+        return t * t * (3.0F - 2.0F * t);
+    }
+
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        float total = AntimagicMagic.DRAW_TICKS + 4;
         for (Iterator<Draw> it = DRAWS.iterator(); it.hasNext(); ) {
             Draw d = it.next();
             float age = now - d.start + partial;
             Entity e = mc.level.getEntity(d.entityId);
-            if (e == null || age > total || age < -20) {
+            if (e == null || age > TOTAL || age < -20) {
                 it.remove();
                 continue;
             }
-            Vec3 book = AntimagicMagic.bookPos(e);
-            float yaw = e.getYRot();
-            stack.pushPose();
-            stack.translate(book.x - cam.x, book.y - cam.y, book.z - cam.z);
-            stack.rotate(Axis.YP.rotationDegrees(-yaw));
-            // o livro: cresce, abre deitado e no fim fecha e encolhe
-            float grow = Math.min(1.0F, age / 3.0F) * Math.min(1.0F, (total - age) / 3.0F);
-            float open = Math.min(1.0F, age / 4.0F) * Math.min(1.0F, (total - age) / 4.0F);
-            if (grow > 0.01F) {
-                stack.pushPose();
-                stack.translate(0.0F, 0.1F, 0.0F);
-                stack.rotate(Axis.YP.rotationDegrees(90.0F));
-                stack.rotate(Axis.ZP.rotationDegrees(88.0F));                 // deitado, com as páginas para cima
-                stack.scale(0.9F * grow, 0.9F * grow, 0.9F * grow);
-                var model = GrimoireRenderer.book(mc);
-                var state = net.minecraft.client.model.object.book.BookModel.State.forAnimation(age, 0.3F, 0.7F, open);
-                out.submitModel(model, state, stack, GrimoireRenderer.BLACK_BOOK_TYPE, BubbleRenderer.FULL_BRIGHT,
-                        OverlayTexture.NO_OVERLAY, -1, null, 0);
-                stack.popPose();
-            }
-            // a espada: sobe de dentro do livro com o cabo para cima, e no fim encolhe indo para a mão
-            float rise = Math.min(1.0F, Math.max(0.0F, (age - 2.0F) / (AntimagicMagic.DRAW_TICKS - 4.0F)));
+            // a espada nasce das páginas: cresce subindo, com o cabo para cima, e some quando chega na mão
+            float rise = Math.min(1.0F, Math.max(0.0F, (age - IN) / (AntimagicMagic.DRAW_TICKS - IN - 2.0F)));
             rise = 1.0F - (1.0F - rise) * (1.0F - rise);
-            float leave = Math.max(0.0F, (age - AntimagicMagic.DRAW_TICKS + 2.0F) / 4.0F);
-            if (leave < 1.0F) {
-                float half = 1.44F * SCALE;                                  // meio comprimento da espada (blocos)
-                stack.pushPose();
-                stack.translate(0.0F, -half - 0.1F + rise * (2.0F * half + 0.25F) + leave * 0.6F, 0.0F);
-                stack.rotate(Axis.ZP.rotationDegrees(180.0F));               // cabo para cima
-                float s = SCALE * (1.0F - leave);
-                stack.scale(s, s, s);
-                ItemStack sword = new ItemStack(swordItem(d.sword));
-                mc.getItemModelResolver().updateForTopItem(ITEM, sword, ItemDisplayContext.NONE, mc.level, null, 0);
-                ITEM.submit(stack, out, BubbleRenderer.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-                stack.popPose();
-            }
+            float leave = Math.max(0.0F, (age - AntimagicMagic.DRAW_TICKS + 2.0F) / 2.0F);
+            if (rise <= 0.0F || leave >= 1.0F) continue;
+            float yaw = e instanceof net.minecraft.world.entity.LivingEntity l ? Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot) : e.getYRot();
+            Vec3 pos = e.getPosition(partial);
+            float half = 1.44F * SCALE;                                      // meio comprimento da espada (blocos)
+            float s = SCALE * rise * (1.0F - leave);
+            stack.pushPose();
+            stack.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
+            stack.rotate(Axis.YP.rotationDegrees(-yaw));
+            stack.translate(0.0D, com.gabriel.chronobubble.Config.GRIMOIRE_HEIGHT.get() + 0.15D + half * rise * (1.0F - leave), AntimagicMagic.DRAW_FRONT);
+            stack.rotate(Axis.ZP.rotationDegrees(180.0F));                   // cabo para cima
+            stack.scale(s, s, s);
+            ItemStack sword = new ItemStack(swordItem(d.sword));
+            mc.getItemModelResolver().updateForTopItem(ITEM, sword, ItemDisplayContext.NONE, mc.level, null, 0);
+            ITEM.submit(stack, out, BubbleRenderer.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
             stack.popPose();
         }
     }
