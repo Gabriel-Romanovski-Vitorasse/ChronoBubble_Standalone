@@ -119,7 +119,7 @@ def broad_black(blade_only=False):
     if HEAD == "axe":
         # da lâmina, os lados abrem em linha reta até uma ponta de cada lado; das pontas para cima, um domo
         # arredondado (meia elipse larga e baixa), como no desenho de referência
-        y_join, ycen, ax, by, theta = 250, 165, 196, 100, math.radians(8)
+        y_join, ycen, ax, by, theta = 255, 170, 212, 112, math.radians(8)
         ex, ey = ax * math.cos(theta), ycen + by * math.sin(theta)
         R, yc = ax, ycen
     elif HEAD == "wide":
@@ -154,7 +154,7 @@ def broad_black(blade_only=False):
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
-    emb = 165 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
+    emb = 172 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):
