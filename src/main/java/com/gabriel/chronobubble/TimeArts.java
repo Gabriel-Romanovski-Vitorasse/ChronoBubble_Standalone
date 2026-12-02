@@ -58,6 +58,8 @@ import java.util.UUID;
 public final class TimeArts {
     /** Dano recente de jogadores e pets: tick do golpe e vida perdida. */
     private static final Map<UUID, Deque<long[]>> HURT = new HashMap<>();
+    /** Efeitos ruins recentes de jogadores e pets (veneno, wither, lentidão...), para a reversão desfazer. */
+    private static final Map<UUID, Deque<Bad>> BAD = new HashMap<>();
     /** Blocos destruídos por explosões, por dimensão (para a Chrono Anastasis). */
     private static final Map<ResourceKey<Level>, List<Lost>> LOST = new HashMap<>();
     /** Restaurações em andamento: os blocos voltam aos poucos, do centro para fora. */
@@ -68,6 +70,9 @@ public final class TimeArts {
     private static final DustParticleOptions GOLD = new DustParticleOptions(0xFFD54A, 1.2F);
     /** Limite de blocos lembrados por dimensão (explosões gigantes não enchem a memória). */
     private static final int MAX_LOST = 20000;
+
+    private record Bad(long at, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+    }
 
     private record Lost(BlockPos pos, BlockState state, long at) {
     }
@@ -91,6 +96,7 @@ public final class TimeArts {
     static void register(IEventBus bus) {
         bus.addListener(TimeArts::onDamage);
         bus.addListener(TimeArts::onExplosion);
+        bus.addListener(TimeArts::onEffect);
     }
 
     // ---------------------------------------------------------------- lembranças
@@ -122,6 +128,54 @@ public final class TimeArts {
         return sum;
     }
 
+    private static void onEffect(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Added event) {
+        LivingEntity e = event.getEntity();
+        if (e.level().isClientSide() || !(e instanceof Player || e instanceof OwnableEntity)) return;
+        var effect = event.getEffectInstance().getEffect();
+        // o Chrono Stasis não entra: quem solta aliado congelado é a purificação da luz
+        if (effect.value().getCategory() != net.minecraft.world.effect.MobEffectCategory.HARMFUL || effect.is(ChronoBubble.STASIS)) return;
+        long now = e.level().getGameTime();
+        Deque<Bad> d = BAD.computeIfAbsent(e.getUUID(), k -> new ArrayDeque<>());
+        d.addLast(new Bad(now, effect));
+        pruneBad(d, now);
+    }
+
+    private static void pruneBad(Deque<Bad> d, long now) {
+        long window = Config.REVERSAL_WINDOW_SECONDS.get() * 20L;
+        while (!d.isEmpty() && now - d.peekFirst().at > window) d.removeFirst();
+        while (d.size() > 64) d.removeFirst();
+    }
+
+    /** Efeitos ruins recebidos nos últimos segundos que o alvo ainda tem. */
+    private static List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> recentBad(LivingEntity e) {
+        Deque<Bad> d = BAD.get(e.getUUID());
+        List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> out = new ArrayList<>();
+        if (d == null) return out;
+        pruneBad(d, e.level().getGameTime());
+        for (Bad b : d) if (e.hasEffect(b.effect) && !out.contains(b.effect)) out.add(b.effect);
+        return out;
+    }
+
+    /**
+     * O corpo volta a antes dos golpes: recupera a vida perdida nos últimos segundos (até {@code cap}), tira os efeitos
+     * ruins recebidos nesse tempo e o fogo. Devolve {vida curada, efeitos tirados}.
+     */
+    private static float[] undo(LivingEntity e, float cap) {
+        float heal = Math.min(Math.min(recentDamage(e), cap), e.getMaxHealth() - e.getHealth());
+        var bad = recentBad(e);
+        if (heal > 0.0F) e.heal(heal);
+        for (var effect : bad) e.removeEffect(effect);
+        e.clearFire();
+        HURT.remove(e.getUUID());
+        BAD.remove(e.getUUID());
+        return new float[] { Math.max(0.0F, heal), bad.size() };
+    }
+
+    /** Tem algo para desfazer (vida perdida ou efeito ruim recente)? */
+    private static boolean hasPast(LivingEntity e) {
+        return Math.min(recentDamage(e), e.getMaxHealth() - e.getHealth()) > 0.05F || !recentBad(e).isEmpty();
+    }
+
     private static void onExplosion(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         long now = level.getGameTime();
@@ -141,17 +195,13 @@ public final class TimeArts {
         if (!ready(p, REVERSAL_READY)) return;
         LivingEntity target = TimeRot.targetInSight(p, Config.REVERSAL_REACH.get());
         if (target == null || !ally(p, target)) target = p;
-        float heal = Math.min(recentDamage(target), Config.f(Config.REVERSAL_CAP));
-        heal = Math.min(heal, target.getMaxHealth() - target.getHealth());
-        if (heal <= 0.05F) {
+        if (!hasPast(target)) {
             TimeSteal.bar(p, ChatFormatting.GRAY, "reversal_nothing");
             return;
         }
         if (!pay(p, Config.f(Config.REVERSAL_MANA), Config.REVERSAL_TIME.get())) return;
         REVERSAL_READY.put(p.getUUID(), p.level().getGameTime() + Config.REVERSAL_COOLDOWN_TICKS.get());
-        target.heal(heal);
-        target.clearFire();
-        HURT.remove(target.getUUID());
+        float[] undone = undo(target, Config.f(Config.REVERSAL_CAP));
         ServerLevel level = (ServerLevel) p.level();
         clockCircle(level, target.position().add(0.0D, 0.05D, 0.0D), Math.max(0.8D, target.getBbWidth() + 0.3D));
         level.sendParticles(GOLD, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 30,
@@ -159,7 +209,7 @@ public final class TimeArts {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 25,
                 0.3D, 0.5D, 0.3D, 0.02D);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.6F);
-        TimeSteal.bar(p, ChatFormatting.GOLD, "reversal", target.getDisplayName(), String.format(java.util.Locale.ROOT, "%.1f", heal / 2.0F));
+        TimeSteal.bar(p, ChatFormatting.GOLD, "reversal", target.getDisplayName(), String.format(java.util.Locale.ROOT, "%.1f", undone[0] / 2.0F), (int) undone[1]);
     }
 
     // ---------------------------------------------------------------- Decadência Temporal
@@ -285,7 +335,7 @@ public final class TimeArts {
             back.putIfAbsent(l.pos, l);
         }
         List<LivingEntity> allies = level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(r),
-                e -> e.isAlive() && (e == p || ally(p, e)) && e.distanceToSqr(p) <= r * r && recentDamage(e) > 0.05F);
+                e -> e.isAlive() && (e == p || ally(p, e)) && e.distanceToSqr(p) <= r * r && hasPast(e));
         if (back.isEmpty() && allies.isEmpty()) {
             TimeSteal.bar(p, ChatFormatting.GRAY, "anastasis_nothing");
             return;
@@ -298,9 +348,7 @@ public final class TimeArts {
         if (!blocks.isEmpty()) RESTORES.add(new Restore(level.dimension(), blocks, center));
         float cap = Config.f(Config.REVERSAL_CAP);
         for (LivingEntity e : allies) {
-            e.heal(Math.min(recentDamage(e), cap));
-            e.clearFire();
-            HURT.remove(e.getUUID());
+            undo(e, cap);
             level.sendParticles(GOLD, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 20, 0.4D, 0.5D, 0.4D, 0.0D);
         }
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 96.0D,
@@ -345,6 +393,10 @@ public final class TimeArts {
         long memory = Config.ANASTASIS_MEMORY_SECONDS.get() * 20L;
         HURT.values().removeIf(d -> {
             prune(d, now);
+            return d.isEmpty();
+        });
+        BAD.values().removeIf(d -> {
+            pruneBad(d, now);
             return d.isEmpty();
         });
         for (Map.Entry<ResourceKey<Level>, List<Lost>> e : LOST.entrySet()) {
@@ -412,6 +464,7 @@ public final class TimeArts {
 
     static void forget(UUID player) {
         HURT.remove(player);
+        BAD.remove(player);
         REVERSAL_READY.remove(player);
         DECAY_READY.remove(player);
         ACCEL_READY.remove(player);
@@ -420,6 +473,7 @@ public final class TimeArts {
 
     static void clear() {
         HURT.clear();
+        BAD.clear();
         LOST.clear();
         RESTORES.clear();
         REVERSAL_READY.clear();
