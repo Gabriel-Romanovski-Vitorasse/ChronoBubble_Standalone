@@ -449,5 +449,15 @@
   "msg.chrono_bubble.cmd_contract_off": "%s perdeu o contrato com o demônio do Grimório Negro.",
   "msg.chrono_bubble.cmd_awaken_star": "%s despertou a magia da estrela.",
   "msg.chrono_bubble.cmd_awaken_antimagic": "%s despertou a Antimagia.",
-  "spell.chrono_bubble.black_form.shift": "Forma União (precisa do contrato com o demônio; pelo menos %1$s de energia): o corpo inteiro fica negro, com dois chifres, asas e capa. Força %2$s, Velocidade %3$s, Super Pulo II, Resistência e voo com as asas; as duas espadas que não estão nas mãos giram em volta, desfazem projéteis mágicos que chegam perto e atacam sozinhas os monstros até %5$s blocos. Gasta %4$s de Energia Negra por segundo. Apertar 5 ou Shift + 5 de novo desfaz."
+  "spell.chrono_bubble.black_form.shift": "Forma União (precisa do contrato com o demônio; pelo menos %1$s de energia): o corpo inteiro fica negro, com dois chifres, asas e capa. Força %2$s, Velocidade %3$s, Super Pulo II, Resistência e voo com as asas; as duas espadas que não estão nas mãos giram em volta, desfazem projéteis mágicos que chegam perto e atacam sozinhas os monstros até %5$s blocos. Gasta %4$s de Energia Negra por segundo. Apertar 5 ou Shift + 5 de novo desfaz.",
+  "entity.chrono_bubble.runic_sentinel": "Sentinela Rúnica",
+  "item.chrono_bubble.runic_sentinel_spawn_egg": "Ovo de Sentinela Rúnica",
+  "entity.chrono_bubble.mana_wraith": "Espectro de Mana",
+  "item.chrono_bubble.mana_wraith_spawn_egg": "Ovo de Espectro de Mana",
+  "entity.chrono_bubble.renegade_mage": "Mago Renegado",
+  "item.chrono_bubble.renegade_mage_spawn_egg": "Ovo de Mago Renegado",
+  "entity.chrono_bubble.wandering_blade": "Lâmina Errante",
+  "item.chrono_bubble.wandering_blade_spawn_egg": "Ovo de Lâmina Errante",
+  "entity.chrono_bubble.runic_knight": "Cavaleiro Rúnico",
+  "item.chrono_bubble.runic_knight_spawn_egg": "Ovo de Cavaleiro Rúnico"
 }

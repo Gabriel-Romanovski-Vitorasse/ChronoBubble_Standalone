@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.7 (não lançado)
+
+- **Masmorra Arcana, etapa A — os mobs:** Sentinela Rúnica, Espectro de Mana, Mago Renegado, Lâmina Errante e Cavaleiro
+  Rúnico, cada um com atributos, uma habilidade, loot próprio e ovo de spawn. A sala de monstros sorteia entre três
+  deles e a sala de armadilhas ganhou um spawner de Espectros.
+
 ## 2.4.6 (não lançado)
 
 - **Forma União** (Antimagia, Shift + 5): corpo negro com X vermelho no peito, dois chifres, olhos vermelhos, asas que

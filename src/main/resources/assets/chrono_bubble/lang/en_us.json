@@ -449,5 +449,15 @@
   "msg.chrono_bubble.cmd_contract_off": "%s lost the contract with the Black Grimoire's devil.",
   "msg.chrono_bubble.cmd_awaken_star": "%s awakened Star magic.",
   "msg.chrono_bubble.cmd_awaken_antimagic": "%s awakened Anti-Magic.",
-  "spell.chrono_bubble.black_form.shift": "Union Form (needs the contract with the devil; at least %1$s energy): your whole body turns black, with two horns, wings and a cape. Strength %2$s, Speed %3$s, Jump Boost II, Resistance and flight with the wings; the two swords not in your hands orbit you, undo magic projectiles that come close and attack monsters on their own up to %5$s blocks away. Spends %4$s Black Energy per second. Press 5 or Shift + 5 again to undo it."
+  "spell.chrono_bubble.black_form.shift": "Union Form (needs the contract with the devil; at least %1$s energy): your whole body turns black, with two horns, wings and a cape. Strength %2$s, Speed %3$s, Jump Boost II, Resistance and flight with the wings; the two swords not in your hands orbit you, undo magic projectiles that come close and attack monsters on their own up to %5$s blocks away. Spends %4$s Black Energy per second. Press 5 or Shift + 5 again to undo it.",
+  "entity.chrono_bubble.runic_sentinel": "Runic Sentinel",
+  "item.chrono_bubble.runic_sentinel_spawn_egg": "Runic Sentinel Spawn Egg",
+  "entity.chrono_bubble.mana_wraith": "Mana Wraith",
+  "item.chrono_bubble.mana_wraith_spawn_egg": "Mana Wraith Spawn Egg",
+  "entity.chrono_bubble.renegade_mage": "Renegade Mage",
+  "item.chrono_bubble.renegade_mage_spawn_egg": "Renegade Mage Spawn Egg",
+  "entity.chrono_bubble.wandering_blade": "Wandering Blade",
+  "item.chrono_bubble.wandering_blade_spawn_egg": "Wandering Blade Spawn Egg",
+  "entity.chrono_bubble.runic_knight": "Runic Knight",
+  "item.chrono_bubble.runic_knight_spawn_egg": "Runic Knight Spawn Egg"
 }
