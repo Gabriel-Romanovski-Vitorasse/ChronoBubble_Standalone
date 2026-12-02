@@ -38,6 +38,8 @@ import java.util.function.Supplier;
  */
 public final class AntimagicMagic {
     public static final int SLAYER = 0, DWELLER = 1, DESTROYER = 2, SLASHER = 3, BLACK_FORM = 4;
+    /** Aviso para o cliente desenhar a Forma Negra ({@link Payloads.Aura}). */
+    public static final int AURA_BLACK_FORM = 10;
     /** Nomes das magias (ícones e textos), na ordem dos slots. */
     public static final String[] NAMES = { "demon_slayer", "demon_dweller", "demon_destroyer", "demon_slasher", "black_form" };
     /** Último tick de combate de cada mago (para a Energia Negra começar a cair). */
@@ -294,6 +296,7 @@ public final class AntimagicMagic {
             return;
         }
         BLACK.add(p.getUUID());
+        aura(p, true);
         LAST_FIGHT.put(p.getUUID(), level.getGameTime());
         level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.08D);
         level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 60, 0.5D, 0.9D, 0.5D, 0.0D);
@@ -303,11 +306,23 @@ public final class AntimagicMagic {
 
     private static void blackFormOff(ServerPlayer p, String message) {
         BLACK.remove(p.getUUID());
+        aura(p, false);
         p.removeEffect(MobEffects.STRENGTH);
         p.removeEffect(MobEffects.SPEED);
         p.removeEffect(MobEffects.JUMP_BOOST);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 25, 0.4D, 0.7D, 0.4D, 0.03D);
         bar(p, ChatFormatting.GRAY, message);
+    }
+
+    private static void aura(ServerPlayer p, boolean on) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_BLACK_FORM, on));
+    }
+
+    /** Quem começa a ver este jogador fica sabendo se ele está na Forma Negra. */
+    static void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
+        if (BLACK.contains(target.getUUID())) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(target.getId(), AURA_BLACK_FORM, true));
+        }
     }
 
     public static boolean blackForm(net.minecraft.world.entity.player.Player p) {

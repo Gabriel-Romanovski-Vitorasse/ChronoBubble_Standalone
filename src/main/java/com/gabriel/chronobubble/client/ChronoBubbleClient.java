@@ -101,6 +101,7 @@ public final class ChronoBubbleClient {
                     r.addLayer(new MantleLayer(r));
                     r.addLayer(new LightWingsLayer(r));
                     r.addLayer(new SheathLayer(r));
+                    r.addLayer(new BlackFormLayer(r));
                 }
             }
         });
@@ -123,6 +124,7 @@ public final class ChronoBubbleClient {
                         state.setRenderData(LightWingsLayer.ON, wings);
                         state.setRenderData(LightWingsLayer.FLAP, wings && !avatar.onGround() ? 1.0F : 0.0F);
                         state.setRenderData(SheathLayer.SCABBARD, ClientAuras.has(avatar.getId(), 3));
+                        state.setRenderData(BlackFormLayer.ON, ClientAuras.has(avatar.getId(), com.gabriel.chronobubble.AntimagicMagic.AURA_BLACK_FORM));
                         state.setRenderData(SheathLayer.SHEATHING, ClientAuras.has(avatar.getId(), 4) ? ClientAuras.sheathing(avatar.getId()) : -1);
                         float sheath = SheathPose.progress(state);
                         if (sheath >= 0 && state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) {   // gesto de guardar a katana
