@@ -27,7 +27,8 @@ public class AntimagicSwordItem extends Item {
     public final double speed;
 
     public AntimagicSwordItem(Properties props, int sword, double damage, double speed) {
-        super(props.stacksTo(1).attributes(ItemAttributeModifiers.builder()
+        super(props.stacksTo(1).component(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION, swing(speed))
+                .component(net.minecraft.core.component.DataComponents.INTERACT_ANIMATION, swing(speed)).attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, damage, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, speed, AttributeModifier.Operation.ADD_VALUE),
@@ -36,6 +37,16 @@ public class AntimagicSwordItem extends Item {
         this.sword = sword;
         this.damage = damage;
         this.speed = speed;
+    }
+
+    /**
+     * O balanço do braço dura quase o mesmo tempo da recarga entre golpes: a Matadora (pesada) balança devagar e a
+     * katana rápido, sem o golpe "pular" no fim.
+     */
+    private static net.minecraft.world.item.component.SwingAnimation swing(double speed) {
+        int cooldown = Math.round(20.0F / (float) Math.max(0.5D, 4.0D + speed));
+        int ticks = Math.max(6, Math.min(14, Math.round(cooldown * 0.5F)));
+        return new net.minecraft.world.item.component.SwingAnimation(net.minecraft.world.item.SwingAnimationType.WHACK, ticks);
     }
 
     /**

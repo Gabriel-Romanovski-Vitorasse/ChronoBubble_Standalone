@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.5 (não lançado)
+
+- **Forma Negra com visual:** por cima da skin, o braço da espada fica negro com rachaduras vermelhas brilhando, um chifre
+  curvo sai do lado esquerdo da cabeça e o olho desse lado fica vermelho; a aura negra continua em volta. Os outros
+  jogadores também veem (inclusive quem chega perto depois que a forma ligou).
+- **Corrigido:** a espada da mão esquerda (Forma Negra) aparecia virada e longe do punho; o jogo espelha sozinho a mão
+  esquerda e o modelo já vinha espelhado.
+- **Menos partículas:** os efeitos da Antimagia ficaram menores e em menor quantidade; os que acontecem colados no
+  jogador (tirar a espada, aura da Forma Negra) quase não aparecem para ele mesmo, só para os outros.
+- **Golpes mais fluidos:** o balanço do braço acompanha o peso de cada espada (a Matadora balança devagar, a katana
+  rápido), em vez do balanço rápido padrão com uma recarga longa.
+
 ## 2.4.3 (não lançado)
 
 - **Antimagia, etapa 2:** golpes especiais com Shift e Alt nas quatro espadas e a **anulação** das outras magias.

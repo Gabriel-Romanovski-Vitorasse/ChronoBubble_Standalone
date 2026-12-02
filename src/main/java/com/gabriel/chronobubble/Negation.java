@@ -22,7 +22,7 @@ import java.util.List;
  * MatterGolem); aqui fica a lista do que é magia e o efeito visual. Cada coisa anulada enche a Energia Negra.
  */
 public final class Negation {
-    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 1.6F);
+    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 0.9F);
 
     private Negation() {
     }
@@ -75,7 +75,7 @@ public final class Negation {
 
     /** Fiapo negro onde uma magia foi desfeita. */
     static void puff(ServerLevel level, Vec3 at) {
-        level.sendParticles(DARK, at.x, at.y, at.z, 14, 0.3D, 0.3D, 0.3D, 0.0D);
-        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 6, 0.2D, 0.2D, 0.2D, 0.02D);
+        level.sendParticles(DARK, at.x, at.y, at.z, 5, 0.25D, 0.25D, 0.25D, 0.0D);
+        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 2, 0.2D, 0.2D, 0.2D, 0.02D);
     }
 }

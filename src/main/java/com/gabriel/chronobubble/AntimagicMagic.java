@@ -38,13 +38,15 @@ import java.util.function.Supplier;
  */
 public final class AntimagicMagic {
     public static final int SLAYER = 0, DWELLER = 1, DESTROYER = 2, SLASHER = 3, BLACK_FORM = 4;
+    /** Aviso para o cliente desenhar a Forma Negra ({@link Payloads.Aura}). */
+    public static final int AURA_BLACK_FORM = 10;
     /** Nomes das magias (ícones e textos), na ordem dos slots. */
     public static final String[] NAMES = { "demon_slayer", "demon_dweller", "demon_destroyer", "demon_slasher", "black_form" };
     /** Último tick de combate de cada mago (para a Energia Negra começar a cair). */
     private static final Map<UUID, Long> LAST_FIGHT = new HashMap<>();
     /** Quem está no Modo Negro. */
     private static final Set<UUID> BLACK = new HashSet<>();
-    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 1.4F);
+    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 0.8F);
 
     private AntimagicMagic() {
     }
@@ -118,15 +120,15 @@ public final class AntimagicMagic {
         DRAWS.put(p.getUUID(), new long[] { sword, level.getGameTime() + DRAW_TICKS });
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.SwordDraw(p.getId(), sword));
         Vec3 book = bookPos(p);
-        for (int i = 0; i < 32; i++) {                                // círculo vermelho em volta do livro
-            double a = Math.PI * 2 * i / 32;
-            level.sendParticles(RED_RING, book.x + Math.cos(a) * 0.9D, book.y + 0.05D, book.z + Math.sin(a) * 0.9D, 1, 0, 0, 0, 0);
+        for (int i = 0; i < 12; i++) {                                // círculo vermelho em volta do livro (só para os outros)
+            double a = Math.PI * 2 * i / 12;
+            others(level, p, RED_RING, book.x + Math.cos(a) * 0.6D, book.y - 0.2D, book.z + Math.sin(a) * 0.6D, 1, 0, 0, 0, 0);
         }
         level.playSound(null, book.x, book.y, book.z, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.playSound(null, book.x, book.y, book.z, SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 0.3F, 0.5F);
     }
 
-    private static final DustParticleOptions RED_RING = new DustParticleOptions(0xB01828, 1.2F);
+    private static final DustParticleOptions RED_RING = new DustParticleOptions(0xB01828, 0.6F);
 
     /** Onde o livro aparece: no chão, um pouco à frente (o cliente faz a mesma conta). */
     public static Vec3 bookPos(net.minecraft.world.entity.Entity p) {
@@ -173,7 +175,7 @@ public final class AntimagicMagic {
             if (!held.isEmpty()) p.getInventory().add(held.copyAndClear());   // o que estava na mão vai para a mochila
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
         }
-        level.sendParticles(DARK, p.getX(), p.getY() + 1.1D, p.getZ(), 20, 0.35D, 0.5D, 0.35D, 0.0D);
+        others(level, p, DARK, p.getX(), p.getY() + 1.1D, p.getZ(), 6, 0.3D, 0.4D, 0.3D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
         bar(p, ChatFormatting.DARK_RED, "antimagic_sword_" + NAMES[sword]);
     }
@@ -270,7 +272,7 @@ public final class AntimagicMagic {
                 event.setAmount(event.getAmount() * (1.0F + Config.f(Config.COMBO_BONUS)));
                 var t = event.getEntity();
                 ((ServerLevel) p.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, t.getX(), t.getY() + t.getBbHeight() * 0.7D, t.getZ(), 1, 0, 0, 0, 0);
-                ((ServerLevel) p.level()).sendParticles(RED_RING, t.getX(), t.getY() + t.getBbHeight() * 0.6D, t.getZ(), 6, 0.3D, 0.3D, 0.3D, 0.0D);
+                ((ServerLevel) p.level()).sendParticles(RED_RING, t.getX(), t.getY() + t.getBbHeight() * 0.6D, t.getZ(), 3, 0.25D, 0.25D, 0.25D, 0.0D);
             }
         }
         var type = event.getEntity().getType().builtInRegistryHolder();
@@ -294,20 +296,33 @@ public final class AntimagicMagic {
             return;
         }
         BLACK.add(p.getUUID());
+        aura(p, true);
         LAST_FIGHT.put(p.getUUID(), level.getGameTime());
-        level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.08D);
-        level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 60, 0.5D, 0.9D, 0.5D, 0.0D);
+        others(level, p, ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 12, 0.4D, 0.8D, 0.4D, 0.05D);
+        level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 16, 0.6D, 0.9D, 0.6D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.35F, 1.4F);
         bar(p, ChatFormatting.DARK_RED, "antimagic_black_on");
     }
 
     private static void blackFormOff(ServerPlayer p, String message) {
         BLACK.remove(p.getUUID());
+        aura(p, false);
         p.removeEffect(MobEffects.STRENGTH);
         p.removeEffect(MobEffects.SPEED);
         p.removeEffect(MobEffects.JUMP_BOOST);
-        ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 25, 0.4D, 0.7D, 0.4D, 0.03D);
+        ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 8, 0.4D, 0.7D, 0.4D, 0.02D);
         bar(p, ChatFormatting.GRAY, message);
+    }
+
+    private static void aura(ServerPlayer p, boolean on) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Aura(p.getId(), AURA_BLACK_FORM, on));
+    }
+
+    /** Quem começa a ver este jogador fica sabendo se ele está na Forma Negra. */
+    static void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
+        if (BLACK.contains(target.getUUID())) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(target.getId(), AURA_BLACK_FORM, true));
+        }
     }
 
     public static boolean blackForm(net.minecraft.world.entity.player.Player p) {
@@ -328,8 +343,7 @@ public final class AntimagicMagic {
                 long left = d[1] - level.getGameTime();
                 Vec3 book = bookPos(p);
                 if (left > 0 && left % 2 == 0) {                          // fiapos negros subindo do livro
-                    level.sendParticles(ParticleTypes.SQUID_INK, book.x, book.y + 0.3D, book.z, 2, 0.2D, 0.2D, 0.2D, 0.03D);
-                    level.sendParticles(RED_RING, book.x, book.y + 0.2D, book.z, 3, 0.35D, 0.1D, 0.35D, 0.0D);
+                    if (left % 4 == 0) others(level, p, RED_RING, book.x, book.y + 0.2D, book.z, 1, 0.25D, 0.1D, 0.25D, 0.0D);
                 }
                 if (left <= 0) {
                     DRAWS.remove(id);
@@ -346,8 +360,9 @@ public final class AntimagicMagic {
             ServerLevel level = (ServerLevel) p.level();
             if (BLACK.contains(p.getUUID())) {
                 if (t % 4 == 0) {                                             // aura negra
-                    level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 4, 0.35D, 0.7D, 0.35D, 0.0D);
-                    if (t % 8 == 0) level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.6D, p.getZ(), 1, 0.3D, 0.3D, 0.3D, 0.0D);
+                    // a aura: os outros veem bem; quem está na forma vê pouco (senão ela tampa a tela)
+                    others(level, p, DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 2, 0.45D, 0.7D, 0.45D, 0.0D);
+                    if (t % 16 == 0) level.sendParticles(p, DARK, false, false, p.getX(), p.getY() + 0.3D, p.getZ(), 1, 0.5D, 0.2D, 0.5D, 0.0D);
                 }
                 if (t % 20 == 0) {
                     p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, Config.BLACK_FORM_STRENGTH.get() - 1, false, false, true));
@@ -360,6 +375,14 @@ public final class AntimagicMagic {
                 continue;
             }
             if (t % 20 == 0) addEnergy(p, Config.ANTI_REGEN.get());           // fora da Forma Negra, a energia volta sozinha
+        }
+    }
+
+    /** Partículas para todo mundo perto, menos {@code self} (efeitos colados no corpo dele, que tampariam a tela). */
+    static void others(ServerLevel level, ServerPlayer self, net.minecraft.core.particles.ParticleOptions opt, double x, double y, double z,
+                       int count, double dx, double dy, double dz, double speed) {
+        for (ServerPlayer o : level.players()) {
+            if (o != self && o.distanceToSqr(x, y, z) < 64 * 64) level.sendParticles(o, opt, false, false, x, y, z, count, dx, dy, dz, speed);
         }
     }
 

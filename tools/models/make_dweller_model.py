@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "textures"))
 import make_light_katana as k  # noqa: E402
 import make_antimagic_swords as sw  # noqa: E402
+from make_antimagic_models import mirror_left  # noqa: E402
 
 from PIL import Image  # noqa: E402
 
@@ -189,7 +190,7 @@ def write(els):
     katana_len, ours = 29.545 + 15.4, 1390 * M
     k.SIZE = round(0.62 * katana_len / ours, 4)                      # ~1,7 bloco na mão, como a katana de luz
     clean = [{key: v for key, v in e.items() if not key.startswith("__")} for e in els]
-    model = {"textures": {"tex": TEX_NAME, "particle": TEX_NAME}, "gui_light": "front", "display": k.display(), "elements": clean}
+    model = {"textures": {"tex": TEX_NAME, "particle": TEX_NAME}, "gui_light": "front", "display": mirror_left(k.display()), "elements": clean}
     with open(MODEL, "w") as f:
         json.dump(model, f, indent=1)
         f.write("\n")

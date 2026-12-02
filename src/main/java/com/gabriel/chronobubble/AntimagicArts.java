@@ -49,8 +49,8 @@ import java.util.UUID;
  * Cada golpe gasta Energia Negra (metade no Modo Negro) e tem recarga.
  */
 public final class AntimagicArts {
-    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 1.5F);
-    private static final DustParticleOptions RED = new DustParticleOptions(0x8A1020, 1.0F);
+    private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 0.9F);
+    private static final DustParticleOptions RED = new DustParticleOptions(0x8A1020, 0.7F);
     private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
     /** Postura de bloqueio da Matadora: até quando. */
     private static final Map<UUID, Long> GUARD = new HashMap<>();
@@ -226,11 +226,11 @@ public final class AntimagicArts {
         for (LivingEntity e : hit) {
             e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(Config.DRAW_DAMAGE));
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 1, 0, 0, 0, 0);
-            level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.0D);
+            level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.2D, 0.3D, 0.2D, 0.0D);
         }
         for (double t = 0; t <= 1.0D; t += 0.05D) {                              // rastro negro
             Vec3 at = from.lerp(dest, t).add(0, 1.0D, 0);
-            level.sendParticles(DARK, at.x, at.y, at.z, 2, 0.1D, 0.3D, 0.1D, 0.0D);
+            level.sendParticles(DARK, at.x, at.y, at.z, 1, 0.1D, 0.3D, 0.1D, 0.0D);
         }
         sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.8F);
         sound(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, 1.6F);
@@ -268,14 +268,14 @@ public final class AntimagicArts {
         Set<LivingEntity> done = new HashSet<>();
         for (double d = 1.0D; d <= len; d += 0.75D) {
             Vec3 at = eye.add(dir.scale(d));
-            level.sendParticles(DARK, at.x, at.y, at.z, 3, 0.12D, 0.12D, 0.12D, 0.0D);
+            if (d > 2.0D) level.sendParticles(DARK, at.x, at.y, at.z, 1, 0.08D, 0.08D, 0.08D, 0.0D);   // longe do rosto
             if (((int) (d / 0.75D)) % 3 == 0) level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
             if (negate && ((int) (d / 0.75D)) % 2 == 0) Negation.area(level, at, 1.2D, p);
             if (done.size() >= maxHits) continue;
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(0.6D), e -> canHurt(p, e))) {
                 if (done.size() >= maxHits || !done.add(e)) continue;
                 e.hurtServer(level, p.damageSources().playerAttack(p), damage);
-                level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.0D);
+                level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.2D, 0.3D, 0.2D, 0.0D);
             }
         }
         return done.size();
@@ -314,7 +314,7 @@ public final class AntimagicArts {
             if (src.getDirectEntity() != null && src.getDirectEntity() != src.getEntity()) src.getDirectEntity().discard();
             Vec3 at = p.getEyePosition().add(look.scale(0.8D));
             Negation.puff(level, at);
-            level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.2D, 0.2D, 0.2D, 0.2D);
+            level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.2D, 0.2D, 0.2D, 0.2D);
             sound(p, SoundEvents.ANVIL_PLACE, 0.7F, 1.4F);
             AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
         }
@@ -342,7 +342,7 @@ public final class AntimagicArts {
             }
             if (level.getGameTime() % 3 == 0) {                                 // a lâmina de pé, na frente
                 Vec3 at = eye.add(look.scale(0.9D));
-                level.sendParticles(DARK, at.x, at.y - 0.3D, at.z, 3, 0.25D, 0.5D, 0.25D, 0.0D);
+                AntimagicMagic.others(level, p, DARK, at.x, at.y - 0.3D, at.z, 2, 0.25D, 0.5D, 0.25D, 0.0D);
             }
         }
     }
