@@ -117,9 +117,11 @@ def broad_black(blade_only=False):
     # curva; "round": semicírculo da largura da lâmina
     left, top = [], []
     if HEAD == "axe":
-        R, yc, theta, drop = half + 58, 245, math.radians(28), 120
-        ex, ey = R * math.cos(theta), yc + R * math.sin(theta)        # ponta do arco (x relativo ao meio)
-        y_join = ey + drop
+        # cabeça baixa e larga (como no desenho): da lâmina os lados abrem em diagonal até uma ponta, sobem em
+        # diagonal para dentro e o topo é um arco bem raso
+        y_join, y_tip, y_corner, y_top = 250, 150, 88, 66
+        x_tip, x_corner = 196, 150
+        R, yc, theta = 0, 0, 0.0
     elif HEAD == "wide":
         R, yc, y_join, theta = half + 48, 250, 330, 0.0
     else:
@@ -127,14 +129,19 @@ def broad_black(blade_only=False):
     for i in range(61):
         left.append((CX - half, base - i * (base - y_join) / 60))
     if HEAD == "axe":
-        left.append((CX - ex, ey))                                    # o triângulo: linha reta até a ponta do arco
+        left += [(CX - x_tip, y_tip), (CX - x_corner, y_corner)]
     elif HEAD == "wide":                                              # concordância côncava da lâmina até a cabeça
         for i in range(1, 21):
             t = i / 20
             left.append((CX - half - (R - half) * (1 - math.cos(t * math.pi / 2)), y_join - (y_join - yc) * math.sin(t * math.pi / 2)))
-    for i in range(81):                                               # arco de cima, da esquerda para a direita
-        a = math.pi + theta - i * (math.pi + 2 * theta) / 80
-        top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
+    if HEAD == "axe":
+        for i in range(41):                                           # topo: arco raso de canto a canto
+            t = -1 + i / 20
+            top.append((CX + t * x_corner, y_corner - (y_corner - y_top) * (1 - t * t)))
+    else:
+        for i in range(81):                                           # arco de cima, da esquerda para a direita
+            a = math.pi + theta - i * (math.pi + 2 * theta) / 80
+            top.append((CX + R * math.cos(a), yc - R * math.sin(a)))
     right = [(2 * CX - x, y) for x, y in left]
     outline = left + top[1:-1] + right[::-1]
     d.polygon(outline, fill=BLACK)
@@ -147,7 +154,7 @@ def broad_black(blade_only=False):
     im.paste(shade, (0, 0), Image.fromarray(m))
     d = ImageDraw.Draw(im)
     d.line(top, fill=SHINE, width=7)
-    emb = yc - (R * 0.15 if HEAD == "wide" else -40)
+    emb = 175 if HEAD == "axe" else yc - (R * 0.15 if HEAD == "wide" else -40)
     d.line([(CX - half + 6, base), (CX - half + 6, 300)], fill=BLACK_3, width=8)    # fio
     # trevo gravado (três folhas e o cabinho), escuro
     for dx, dy in ((0, -34), (-30, 0), (30, 0)):
