@@ -64,30 +64,20 @@ def dweller(blade_only=False):
     Com {@code blade_only}, só a lâmina (no jogo, a guarda, o cabo e o pomo são peças 3D)."""
     im, d = canvas()
     top, base = 60, 1080
-    half = 66
-    # lâmina: lados quase retos que afinam devagar e uma ponta longa; o lado direito um pouco mais escuro (chanfro)
+    half = 62
+    # lâmina: lados quase retos que afinam devagar e uma ponta longa
     blade = [(CX - half, base), (CX - half + 10, 380), (CX, top), (CX + half - 10, 380), (CX + half, base)]
     d.polygon(blade, fill=BLACK_2)
     d.polygon([(CX, top), (CX + half - 10, 380), (CX + half, base), (CX, base)], fill=BLACK)
-    # canaletas dos dois lados da nervura (fundo escuro), afinando até perto da ponta
-    d.polygon([(CX - 48, base), (CX - 44, 400), (CX, 110), (CX + 44, 400), (CX + 48, base)], fill=INK)
-    # placas arredondadas nas canaletas, perto da base, com estrelas de quatro pontas nos vãos (como na obra)
-    tile_h, gap = 74, 14
-    y = base - 8
-    for row in range(6):
-        y0 = y - tile_h
-        for sgn in (-1, 1):
-            xa, xb = sorted((CX + sgn * 21, CX + sgn * 45))
-            d.rounded_rectangle([xa, y0, xb, y], radius=12, fill=BLACK_3)
-        y = y0 - gap
-        if row < 5:
-            for sgn in (-1, 1):
-                star(d, CX + sgn * 33, y + gap / 2, 17, GRAY_L)
-    # nervura central (o "fio"): mais grossa, com uma linha clara no meio
-    d.polygon([(CX - 17, base), (CX - 13, 420), (CX, 125), (CX + 13, 420), (CX + 17, base)], fill=BLACK_3)
-    d.polygon([(CX, base), (CX + 17, base), (CX + 13, 420), (CX, 125)], fill=BLACK_2)
-    d.line([(CX, 150), (CX, base)], fill=SHINE, width=4)
-    star(d, CX, 250, 16, GRAY_L)                                               # marca perto da ponta
+    d.polygon([(CX - 30, base), (CX - 26, 420), (CX, 150), (CX + 26, 420), (CX + 30, base)], fill=INK)
+    for off in (-44, 44):                                                       # sulcos que correm até a ponta
+        d.line([(CX + off, base - 20), (CX + off * 0.85, 420), (CX, 120)], fill=BLACK_3, width=5)
+    d.line([(CX, 170), (CX, base)], fill=SHINE, width=12)        # fio do meio, mais grosso
+    star(d, CX, 250, 22, GRAY_L)                                               # a marca perto da ponta
+    d.rectangle([CX - 3, 250, CX + 3, 300], fill=GRAY_L)
+    for row in range(3):                                                        # seis estrelinhas
+        for sx in (-14, 14):
+            star(d, CX + sx, 810 + row * 70, 17, GRAY_L)
     if blade_only:
         return im
     # guarda de bronze: chifres que saem para os lados e descem, enrolando para dentro na ponta
