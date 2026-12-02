@@ -197,4 +197,16 @@ public final class ChronoZone {
         ACTIVE.clear();
         HELD.clear();
     }
+
+    /** Antimagia: desliga as Zonas do Tempo cuja esfera encosta na área anulada. Devolve quantas. */
+    static int negate(net.minecraft.server.level.ServerLevel level, Vec3 center, double r) {
+        int n = 0;
+        double reach = r + Config.ZONE_RADIUS.get();
+        for (ServerPlayer p : level.players()) {
+            if (!ACTIVE.contains(p.getUUID()) || p.position().distanceToSqr(center) > reach * reach) continue;
+            off(p, "zone_negated");
+            n++;
+        }
+        return n;
+    }
 }

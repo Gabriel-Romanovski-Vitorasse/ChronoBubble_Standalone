@@ -49,7 +49,7 @@ final class GrimoireRenderer {
     private static final RenderType STAR_BOOK_TYPE = RenderTypes.entityCutout(STAR_BOOK_TEX);
     private static final RenderType STAR_BOOK_HALO = RenderTypes.entityTranslucentEmissive(STAR_BOOK_TEX);
     private static final Identifier BLACK_BOOK_TEX = ChronoBubble.id("textures/entity/antimagic_grimoire_book.png");
-    private static final RenderType BLACK_BOOK_TYPE = RenderTypes.entityCutout(BLACK_BOOK_TEX);
+    static final RenderType BLACK_BOOK_TYPE = RenderTypes.entityCutout(BLACK_BOOK_TEX);
     private static final RenderType BLACK_BOOK_HALO = RenderTypes.entityTranslucentEmissive(BLACK_BOOK_TEX);
     /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
     private static net.minecraft.client.model.object.book.BookModel bookModel;
@@ -212,7 +212,7 @@ final class GrimoireRenderer {
         return Mth.clamp((f - (float) Math.floor(f)) * 1.6F - 0.3F, 0.0F, 1.0F);
     }
 
-    private static net.minecraft.client.model.object.book.BookModel book(Minecraft mc) {
+    static net.minecraft.client.model.object.book.BookModel book(Minecraft mc) {
         if (bookModel == null) {
             bookModel = new net.minecraft.client.model.object.book.BookModel(
                     mc.getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.BOOK));

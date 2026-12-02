@@ -1110,4 +1110,27 @@ public final class StarMagic {
         FALLS.clear();
         READY.clear();
     }
+
+    /** Antimagia: apaga estrelas, Quartis Escudo e Jardins Estelares que estão na área anulada. Devolve quantos. */
+    static int negate(ServerLevel level, Vec3 center, double r) {
+        int n = 0;
+        for (Star s : new ArrayList<>(STARS)) {
+            if (s.dim != level.dimension() || s.at.distanceToSqr(center) > r * r) continue;
+            remove(level, s, true);
+            n++;
+        }
+        for (Shield s : new ArrayList<>(SHIELDS)) {
+            if (s.center.distanceToSqr(center) > (r + s.half) * (r + s.half)) continue;
+            breakShield(level, s);
+            n++;
+        }
+        for (Iterator<Garden> it = GARDENS.iterator(); it.hasNext(); ) {
+            Garden g = it.next();
+            if (g.dim() != level.dimension() || g.center().distanceToSqr(center) > (r + g.radius()) * (r + g.radius())) continue;
+            it.remove();
+            fx(level, new Payloads.StarFx(FX_GARDEN_OFF, g.id(), 0, g.center(), g.center(), 0, 0));
+            n++;
+        }
+        return n;
+    }
 }

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.3 (não lançado)
+
+- **Antimagia, etapa 2:** golpes especiais com Shift e Alt nas quatro espadas e a **anulação** das outras magias.
+  - Matadora: postura de bloqueio (Shift) e golpe no chão que anula tudo em volta (Alt).
+  - Habitadora: absorver (Shift) e devolver como corte negro (Alt).
+  - Destruidora: cortar a magia de um aliado (Shift) e corte em leque que quebra escudos e zonas (Alt).
+  - Katana Retalhadora: onda de corte (Shift) e saque em linha reta (Alt).
+  - Todo golpe com as espadas corta a magia do alvo; cada magia desfeita enche a Energia Negra.
+  - Cada magia do mod ganhou o seu "como ser anulada" (Zona do Tempo, Estrela, Luz, Relâmpago e golens).
+  - Config: `antimagic.arts.*` e `antimagic.negate_gain`.
+- **Energia Negra máxima: 500** (era 100).
+- **Puxar a espada do grimório:** o Grimório Negro aparece aberto no chão e a espada sobe de dentro dele antes de ir para
+  a mão.
+- **Forma Negra com duas espadas:** a segunda vai para a mão esquerda; clique direito ataca com ela e alternar as mãos
+  dá combo (+25%). Config: `combo_bonus`, `combo_window`.
+
 ## 2.4.2 (não lançado)
 
 - **Antimagia, etapa 1:** o **Grimório Negro** (no criativo) desperta a Antimagia. Quem tem perde a mana e as outras

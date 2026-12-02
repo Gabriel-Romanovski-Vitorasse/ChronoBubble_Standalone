@@ -21,6 +21,10 @@ import org.jspecify.annotations.Nullable;
 public class AntimagicSwordItem extends Item {
     /** Qual espada é (o slot da combat bar: {@link AntimagicMagic#SLAYER} etc.). */
     public final int sword;
+    /** Dano a mais (o golpe tem 1 a mais: o punho). */
+    public final double damage;
+    /** Modificador da velocidade de ataque. */
+    public final double speed;
 
     public AntimagicSwordItem(Properties props, int sword, double damage, double speed) {
         super(props.stacksTo(1).attributes(ItemAttributeModifiers.builder()
@@ -30,13 +34,36 @@ public class AntimagicSwordItem extends Item {
                         EquipmentSlotGroup.MAINHAND)
                 .build()));
         this.sword = sword;
+        this.damage = damage;
+        this.speed = speed;
+    }
+
+    /**
+     * Clique direito com a espada na mão esquerda (Forma Negra): ataca com ela. Cada espada tem a sua recarga, pela
+     * velocidade dela.
+     */
+    @Override
+    public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, Player player, net.minecraft.world.InteractionHand hand) {
+        if (hand != net.minecraft.world.InteractionHand.OFF_HAND) return net.minecraft.world.InteractionResult.PASS;
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.getCooldowns().isOnCooldown(stack)) return net.minecraft.world.InteractionResult.FAIL;
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) AntimagicMagic.offhandAttack(sp, this);
+        player.getCooldowns().addCooldown(stack, offhandCooldown());
+        return net.minecraft.world.InteractionResult.SUCCESS;                 // o cliente balança o braço esquerdo
+    }
+
+    /** Ticks entre dois golpes da mão esquerda (a velocidade da espada: 4 + o modificador, golpes por segundo). */
+    public int offhandCooldown() {
+        return Math.max(4, Math.round(20.0F / (float) Math.max(0.5D, 4.0D + speed)));
     }
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         // fora da mão de um mago da Antimagia, ou fora da mão (guardada na mochila), a espada volta para o grimório;
         // no criativo ela fica (para testar e montar coleções)
-        if (!(owner instanceof Player p) || !p.isCreative() && (!TimeMagic.antimagic(p) || slot != EquipmentSlot.MAINHAND)) {
+        // na Forma Negra, a segunda espada fica na mão esquerda
+        boolean hand = slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND && owner instanceof Player bp && AntimagicMagic.blackForm(bp);
+        if (!(owner instanceof Player p) || !p.isCreative() && (!TimeMagic.antimagic(p) || !hand)) {
             stack.setCount(0);
             level.sendParticles(ParticleTypes.SMOKE, owner.getX(), owner.getY() + 1.0D, owner.getZ(), 12, 0.3D, 0.5D, 0.3D, 0.02D);
         }

@@ -204,7 +204,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 ## Grimório Negro — Antimagia (em construção)
 
 Quem desperta o **Grimório Negro** de cinco folhas perde a mana e não usa outras magias. No lugar entra a **Energia
-Negra** (máximo 100), que aparece no HUD: enche 4 por golpe dado com uma espada da Antimagia e 2 por golpe recebido;
+Negra** (máximo 500), que aparece no HUD: enche 4 por golpe dado com uma espada da Antimagia e 2 por golpe recebido;
 depois de 10 s sem lutar, cai 1 por segundo. Por enquanto o grimório está no criativo (aba Ferramentas); depois ele vai
 vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 
@@ -216,12 +216,30 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 | 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
 | 5 | **Modo Negro** (liga/desliga): Força I, Velocidade II e Super Pulo com uma aura negra; precisa de 20 de energia e gasta 3 por segundo |
 
+- **Puxar do grimório:** ao apertar a tecla de uma espada, o Grimório Negro aparece aberto no chão à sua frente, com um
+  círculo vermelho, e a espada sobe de dentro dele com o cabo para cima antes de ir para a mão (menos de 1 s).
+- **Forma Negra com duas espadas:** a nova espada vai para a mão direita e a que estava nela passa para a esquerda.
+  O **clique direito ataca com a espada da esquerda** (com a recarga dela), e alternar as mãos em até 1,5 s dá +25% de
+  dano (combo). Os golpes especiais funcionam com as duas. Apertar a tecla da espada da esquerda troca as duas de mão.
 - Cada tecla de espada tira aquela espada do grimório para a mão (apertar de novo guarda; o que estava na mão vai para a
   mochila). Só uma espada fica fora por vez; trocar de item na barra, guardar na mochila ou jogar no chão devolve a
   espada ao grimório.
 - **Matadoras de demônios:** contra seres do Nether e do End (tag `chrono_bubble:demonic`) as espadas dão o dobro de
   dano, em qualquer dimensão; no Wither e no Ender Dragon (`chrono_bubble:demonic_boss`), 1,5x. Jogadores não contam.
-- Os golpes especiais de cada espada (Shift e Alt) e a anulação das outras magias chegam na próxima etapa.
+- **Golpes especiais** (custam Energia Negra, metade no Modo Negro; apertar o golpe de outra espada tira ela do
+  grimório primeiro):
+
+  | Espada | Shift | Alt |
+  |---|---|---|
+  | Matadora | **Postura de bloqueio** (3 s, mais lento): feitiços e projéteis de frente se desfazem na lâmina | **Golpe no chão**: anula toda magia num raio de 6 blocos e fere (8) quem está perto |
+  | Habitadora | **Absorver** (3 s): o próximo feitiço ou projétil some e fica guardado na espada (até 40) | **Devolver**: corte negro reto com 1,5x o dano guardado, atravessando todos (18 blocos) |
+  | Destruidora | **Cortar a magia** do aliado na mira (ou a sua): Stasis, sustentados, sapo, tamanho, disfarce e efeitos ruins | **Corte em leque** (120°, 5 blocos, 9 de dano) que quebra escudos, sinos, zonas, estrelas e golens |
+  | Katana | **Onda de corte** (7 de dano, até 3 alvos, 20 blocos) | **Saque**: avança 8 blocos (12 no Modo Negro) cortando todos no caminho (10) |
+
+- **Anulação:** cada golpe com as espadas corta a magia do alvo (Chrono Stasis, sustentados, sapo, tamanho, disfarce,
+  Forma de Luz, a Zona do Tempo de quem é acertado e golens de matéria). Os golpes especiais desfazem também estrelas,
+  Quartis Escudo, Jardins Estelares, Sinos e Pilares de Luz, espadas de luz voando, raios teleguiados, esferas e raios do
+  céu a caminho, esferas de Stasis e bolas de fogo. Cada magia desfeita dá 5 de Energia Negra.
 - Modelos: `tools/textures/make_antimagic_swords.py` (desenhos), `tools/models/make_dweller_model.py` e
   `tools/models/make_antimagic_models.py` (modelos 3D), `tools/textures/make_antimagic_icons.py` (ícones).
 
