@@ -118,6 +118,7 @@ public final class Sustain {
                     1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.2F, 0.7F);
+        TimeArts.clockCircle(level, p.position(), r, TimeArts.CLOCK_STOP, 40, null);
         if (sustained) begin(p, Payloads.GRIGORA, hit);
         else TimeSteal.bar(p, ChatFormatting.AQUA, "grigora_hit", hit.size());
     }

@@ -162,6 +162,7 @@ public class ChronoBubble {
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
         TimeResurrection.register(NeoForge.EVENT_BUS);
+        TimeArts.register(NeoForge.EVENT_BUS);
         TransmutationMagic.register(NeoForge.EVENT_BUS);
         LightMagic.register(NeoForge.EVENT_BUS);
         StarMagic.register(NeoForge.EVENT_BUS);

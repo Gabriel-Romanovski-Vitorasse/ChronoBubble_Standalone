@@ -320,23 +320,31 @@ public final class SpellsScreen extends Screen {
         switch (spell) {
             case LightningSpells.DISCHARGE -> {
                 list.add(new Entry(key, t(k + "normal_n", n(Config.BOLT_RANGE), n(Config.BOLT_DAMAGE), n(Config.BOLT_MANA), n(Config.BOLT_CHARGE), sec(Config.BOLT_COOLDOWN))));
-                list.add(new Entry(shift, t(k + "shift_n", n(Config.CHAIN_TARGETS), n(Config.CHAIN_RADIUS), n(Config.CHAIN_DAMAGE), n(Config.CHAIN_MANA), n(Config.CHAIN_CHARGE), sec(Config.CHAIN_COOLDOWN))));
-                list.add(new Entry(alt, t(k + "alt_n", n(Config.SKY_RANGE), n(Config.SKY_DAMAGE), n(Config.SKY_RADIUS), n(Config.SKY_MANA), n(Config.SKY_CHARGE), sec(Config.SKY_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(Config.TENJOLIA_DAMAGE), n(Config.TENJOLIA_RANGE), n(Config.TENJOLIA_MANA), n(Config.TENJOLIA_CHARGE), sec(Config.TENJOLIA_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", sec(Config.SKY_WARN_TICKS), n(Config.SKY_RANGE), n(Config.SKY_DAMAGE), n(Config.SKY_RADIUS), n(Config.SKY_MANA), n(Config.SKY_CHARGE), sec(Config.SKY_COOLDOWN))));
             }
             case LightningSpells.FLASH_STEP -> {
                 list.add(new Entry(key, t(k + "normal_n", n(Config.DASH_DISTANCE), n(Config.DASH_MANA), n(Config.DASH_CHARGE), sec(Config.DASH_COOLDOWN))));
                 list.add(new Entry(shift, t(k + "shift_n", sec(Config.DOUBLE_DASH_WINDOW))));
-                list.add(new Entry(alt, t(k + "alt_n", n(Config.PIERCE_DAMAGE), n(Config.PIERCE_MANA), n(Config.PIERCE_CHARGE), sec(Config.PIERCE_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.PIERCE_DAMAGE), n(Config.PIERCE_MANA), n(Config.PIERCE_CHARGE), sec(Config.PIERCE_COOLDOWN),
+                        n(Config.KERAUNOS_DAMAGE), n(Config.KERAUNOS_CHARGE))));
             }
-            case LightningSpells.MANTLE -> list.add(new Entry(key, t(k + "normal_n", pct(Config.MANTLE_SPEED), pct(Config.MANTLE_ATTACK_SPEED),
-                    n(Config.MANTLE_PUNCH_DAMAGE), n(Config.MANTLE_MANA), n(Config.MANTLE_CHARGE))));
+            case LightningSpells.MANTLE -> {
+                list.add(new Entry(key, t(k + "normal_n", pct(Config.MANTLE_SPEED), pct(Config.MANTLE_ATTACK_SPEED),
+                        n(Config.MANTLE_PUNCH_DAMAGE), n(Config.MANTLE_MANA), n(Config.MANTLE_CHARGE))));
+                list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_DAMAGE), n(Config.ORB_PULL_RADIUS), n(Config.ORB_MANA), n(Config.ORB_CHARGE), sec(Config.ORB_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(Config.BARRAGE_COUNT), n(Config.BARRAGE_CHARGE), sec(Config.BARRAGE_COOLDOWN))));
+            }
             case LightningSpells.STATIC_FIELD -> {
                 list.add(new Entry(key, t(k + "normal_n", n(Config.FIELD_RADIUS), n(Config.FIELD_DAMAGE), n(Config.FIELD_MANA), n(Config.FIELD_CHARGE))));
                 list.add(new Entry(shift, t(k + "shift_n")));
+                list.add(new Entry(alt, t(k + "alt_n", sec(Config.SALIM_CHARGE_TICKS), n(Config.SALIM_MIN_DAMAGE), n(Config.SALIM_MAX_DAMAGE), n(Config.SALIM_RADIUS),
+                        n(Config.SALIM_MANA), n(Config.SALIM_CHARGE), sec(Config.SALIM_COOLDOWN))));
             }
             case LightningSpells.STORM -> {
                 list.add(new Entry(key, t(k + "normal_n", n(Config.STORM_BOLTS), n(Config.STORM_RADIUS), n(Config.STORM_DAMAGE),
                         n(Config.STORM_MANA), n(Config.STORM_CHARGE), sec(Config.STORM_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(Config.NADARAS_CIRCLES), n(Config.NADARAS_DAMAGE), n(Config.NADARAS_MANA), n(Config.NADARAS_CHARGE), sec(Config.NADARAS_COOLDOWN))));
                 list.add(new Entry(alt, t(k + "alt_n", n(Config.STORM_SUSTAIN_CHARGE), sec(Config.STORM_SUSTAIN_COOLDOWN))));
             }
             default -> {
@@ -369,11 +377,19 @@ public final class SpellsScreen extends Screen {
                 list.add(new Entry(shift, t(k + "shift", pct(Config.STEAL_THROW_FRACTION), n(Config.STEAL_THROW_CAP), n(Config.STEAL_TIME_PER_HP), n(Config.STEAL_THROW_MANA), sec(Config.THROW_COOLDOWN_TICKS))));
                 list.add(new Entry(alt, t(k + "alt", n(Config.ROT_REACH), n(Config.ROT_DAMAGE), n(Config.ROT_SECONDS), n(Config.ROT_TIME), n(Config.ROT_MANA), sec(Config.ROT_COOLDOWN_TICKS))));
             }
-            case Payloads.HOP -> list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
-            case Payloads.ZONE -> list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
+            case Payloads.HOP -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.ACCEL_SECONDS), n(Config.ACCEL_LEVEL), n(Config.ACCEL_MANA), n(Config.ACCEL_TIME), sec(Config.ACCEL_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.DECAY_REACH), n(Config.DECAY_DAMAGE), n(Config.DECAY_SECONDS), n(Config.DECAY_GROW_RADIUS), n(Config.DECAY_MANA), n(Config.DECAY_TIME), sec(Config.DECAY_COOLDOWN_TICKS))));
+            }
+            case Payloads.ZONE -> {
+                list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.REVERSAL_REACH), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.REVERSAL_MANA), n(Config.REVERSAL_TIME), sec(Config.REVERSAL_COOLDOWN_TICKS))));
+            }
             case Payloads.GRIGORA -> {
                 list.add(new Entry(key, t(k + "normal", n(Config.GRIGORA_RADIUS), n(Config.STASIS_SECONDS), n(Config.GRIGORA_MANA), n(Config.GRIGORA_TIME), sec(Config.GRIGORA_COOLDOWN_TICKS))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.SUSTAIN_MANA_PER_SECOND))));
+                list.add(new Entry(shift, t(k + "shift", n(Config.SUSTAIN_MANA_PER_SECOND))));
+                list.add(new Entry(alt, t(k + "alt", n(Config.ANASTASIS_RADIUS), n(Config.ANASTASIS_MEMORY_SECONDS), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.ANASTASIS_MANA), n(Config.ANASTASIS_TIME), sec(Config.ANASTASIS_COOLDOWN_TICKS))));
             }
             default -> {
             }

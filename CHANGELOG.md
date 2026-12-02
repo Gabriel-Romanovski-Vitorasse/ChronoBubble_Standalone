@@ -1,6 +1,33 @@
 # Changelog
 
-## 2.3.6 (não lançado)
+## 2.3.8 (não lançado)
+
+- **Tempo com os feitiços da obra:**
+  - **Chrono Anastasis** (Alt 5): cúpula dourada que faz a área voltar ao passado. Blocos destruídos por explosões no
+    último minuto voltam (sem duplicar o item que caiu), e os aliados lá dentro recuperam a vida perdida nos últimos 10 s.
+  - **Grigora sustentado** passou para o **Shift 5** (lançar de novo com Shift solta).
+  - **Reversão do Tempo** (Shift 4): cura o aliado na mira (ou você) pela vida perdida nos últimos 10 s.
+  - **Aceleração** (Shift 3): Velocidade II e Pressa II por 8 s.
+  - **Decadência Temporal** (Alt 3): monstros envelhecem (dano, Fraqueza e Lentidão), filhotes crescem e plantas
+    crescem na hora.
+  - Config: `reversal.*`, `decay.*`, `acceleration.*`, `anastasis.*`.
+- **Círculo mágico de relógio:** as magias de Tempo abrem no chão um mostrador dourado com numerais romanos, anel de
+  engrenagem com runas (gira ao contrário) e dois ponteiros: parados no Grigora, para a frente na Aceleração e na
+  Decadência, para trás na Reversão e na Anastasis. Gerado por `tools/textures/make_clock_circle.py`.
+- **Reversão e Anastasis desfazem efeitos ruins:** além da vida, tiram os efeitos ruins recebidos nos últimos 10 s
+  (veneno, wither, lentidão, fraqueza...). O Chrono Stasis fica de fora.
+- **Bolha depois da água:** a bolha do Chrono Stasis, a da Zona do Tempo, a esfera arremessada e os cacos da quebra
+  agora são desenhados depois da água, do vidro e das nuvens (não são mais cortados).
+
+## 2.3.7
+
+- **Relâmpago com os feitiços da obra** (nomes parecidos, não iguais): **Tenjolia** (Shift 1, raio que persegue o alvo;
+  substitui o raio em cadeia), **Astrauza Celeste** (Alt 1 agora abre um círculo mágico no céu e junta nuvens antes do
+  raio gigante), **Keraunos** (Alt 2 com o Manto ligado), **Esfera Derrubadora** e rajada (Shift/Alt 3 com o Manto),
+  **Salim do Trovão** (Alt 4, segurar para carregar) e **Nadaras Relâmpago** (Shift 5). Config: `lightning.arts.*`,
+  `discharge.tenjolia_*` e `sky_warn_ticks` (saíram os `chain_*`).
+
+## 2.3.6
 
 - **Corrigido: água e nuvens cortando o brilho.** As estrelas, os efeitos da Luz (sino, pilar, rastro da katana) e os
   raios do Relâmpago agora são desenhados na fase das partículas, depois da água, do vidro e das nuvens — sem precisar do

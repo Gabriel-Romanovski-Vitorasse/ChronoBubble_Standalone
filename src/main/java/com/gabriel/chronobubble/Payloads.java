@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "17";
+    public static final String VERSION = "19";
 
     private Payloads() {
     }
@@ -91,6 +91,33 @@ public final class Payloads {
 
         @Override
         public Type<Zone> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: círculo mágico de relógio no chão (modo dos ponteiros: 0 parados, 1 frente, 2 trás). */
+    public record Clock(double x, double y, double z, float radius, int ticks, int mode, int follow) implements CustomPacketPayload {
+        public static final Type<Clock> TYPE = new Type<>(ChronoBubble.id("clock"));
+        public static final StreamCodec<ByteBuf, Clock> CODEC = StreamCodec.composite(
+                ByteBufCodecs.DOUBLE, Clock::x, ByteBufCodecs.DOUBLE, Clock::y, ByteBufCodecs.DOUBLE, Clock::z,
+                ByteBufCodecs.FLOAT, Clock::radius, ByteBufCodecs.VAR_INT, Clock::ticks, ByteBufCodecs.VAR_INT, Clock::mode,
+                ByteBufCodecs.VAR_INT, Clock::follow, Clock::new);
+
+        @Override
+        public Type<Clock> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: a cúpula dourada da Chrono Anastasis (centro, raio e duração em ticks). */
+    public record Anastasis(double x, double y, double z, float radius, int ticks) implements CustomPacketPayload {
+        public static final Type<Anastasis> TYPE = new Type<>(ChronoBubble.id("anastasis"));
+        public static final StreamCodec<ByteBuf, Anastasis> CODEC = StreamCodec.composite(
+                ByteBufCodecs.DOUBLE, Anastasis::x, ByteBufCodecs.DOUBLE, Anastasis::y, ByteBufCodecs.DOUBLE, Anastasis::z,
+                ByteBufCodecs.FLOAT, Anastasis::radius, ByteBufCodecs.VAR_INT, Anastasis::ticks, Anastasis::new);
+
+        @Override
+        public Type<Anastasis> type() {
             return TYPE;
         }
     }
@@ -256,6 +283,7 @@ public final class Payloads {
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
+            if (ctx.player() instanceof ServerPlayer sp && TimeMagic.lightning(sp)) LightningArts.onRelease(sp, p.spell());
         }));
         r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
@@ -266,6 +294,8 @@ public final class Payloads {
         r.playToClient(Sustaining.TYPE, Sustaining.CODEC);
         r.playToClient(Zone.TYPE, Zone.CODEC);
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
+        r.playToClient(Anastasis.TYPE, Anastasis.CODEC);
+        r.playToClient(Clock.TYPE, Clock.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
@@ -306,8 +336,9 @@ public final class Payloads {
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
                 return;
             }
-            // lan\u00e7ar de novo com Alt um sustentado que j\u00e1 est\u00e1 ativo solta ele
-            if (cast.mode() == ALT && (cast.spell() == STASIS || cast.spell() == GRIGORA) && Sustain.active(p, cast.spell())) {
+            // lan\u00e7ar de novo um sustentado que j\u00e1 est\u00e1 ativo solta ele (Alt no Stasis, Shift no Grigora)
+            if ((cast.spell() == STASIS && cast.mode() == ALT || cast.spell() == GRIGORA && cast.mode() == SHIFT)
+                    && Sustain.active(p, cast.spell())) {
                 Sustain.stop(p, cast.spell());
                 return;
             }
@@ -316,11 +347,15 @@ public final class Payloads {
                 else if (cast.mode() == ALT) ServerEvents.throwOrb(p, true);
                 else ServerEvents.armPunch(p);
             } else if (cast.spell() == HOP) {
-                TimeHop.cast(p);
+                if (cast.mode() == SHIFT) TimeArts.accelerate(p);
+                else if (cast.mode() == ALT) TimeArts.decay(p);
+                else TimeHop.cast(p);
             } else if (cast.spell() == ZONE) {
-                ChronoZone.toggle(p);
+                if (cast.mode() == SHIFT) TimeArts.reversal(p);
+                else ChronoZone.toggle(p);
             } else if (cast.spell() == GRIGORA) {
-                Sustain.grigora(p, cast.mode() == ALT);
+                if (cast.mode() == ALT) TimeArts.anastasis(p);
+                else Sustain.grigora(p, cast.mode() == SHIFT);
             } else if (cast.spell() == STEAL) {
                 if (cast.mode() == SHIFT) TimeSteal.throwOrb(p);
                 else if (cast.mode() == ALT) TimeRot.cast(p);

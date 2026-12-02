@@ -4,7 +4,8 @@ Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26
 (Java 25). O ChronoBubble original (addon do Block Clover para 1.16.5) continua no repositório `ChronoBubble_addon`.
 
 > Pronto: mana e Time com HUD · **Chrono Stasis** (soco, esfera e sustentado) com a bolha animada · **Time Steal**
-> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** · **zona do tempo** · **Grigora** ·
+> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** (Aceleração e Decadência Temporal) · **zona do tempo**
+> (Reversão do Tempo) · **Grigora** (sustentado e **Chrono Anastasis**) ·
 > **Grimório do Tempo** · **menu das magias** · **Swallowtail** e **Ressurreição do Tempo**.
 
 ## Grimório do Tempo
@@ -41,16 +42,22 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
 
 | Slot | Magia | Tecla | Shift | Alt |
 |---|---|---|---|---|
-| 1 | Descarga | raio em linha reta | raio em cadeia (até 4 alvos) | raio do céu na mira |
-| 2 | Passo Relâmpago | dash de ~10 blocos | dash duplo | atravessa e fere inimigos |
-| 3 | Manto de Raios (liga/desliga) | garras e grevas de energia: velocidade e ataque rápido | — | gasta Carga por segundo |
-| 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | — |
-| 5 | Tempestade | vários raios em volta | — | sustentada enquanto houver Carga |
+| 1 | Descarga | raio em linha reta | **Tenjolia**: raio que persegue o alvo | **Astrauza Celeste**: círculo no céu, nuvens e raio gigante |
+| 2 | Passo Relâmpago | dash de ~10 blocos | dash duplo | atravessa e fere; com o Manto vira **Keraunos** |
+| 3 | Manto de Raios (liga/desliga) | garras e grevas de energia: velocidade e ataque rápido | **Esfera Derrubadora** (com o Manto): orbe que puxa | rajada de orbes (com o Manto) |
+| 4 | Campo Estático (liga/desliga) | quem entra fica lento e leva choques | desvia flechas e tridentes | **Salim do Trovão**: segure para carregar a bola de raios |
+| 5 | Tempestade | vários raios em volta | **Nadaras Relâmpago**: círculos mágicos atirando | sustentada enquanto houver Carga |
 
 **Todas as 5 magias prontas**, além da Carga, do grimório no altar, da combat bar e do menu (M).
 
-- **Descarga:** raio reto até 24 blocos (6 de dano). Shift: raio em cadeia por até 4 alvos (5 de dano cada, salta até
-  6 blocos, 9 na chuva). Alt: o raio do céu cai no bloco da mira (10 de dano em volta, sem pôr fogo).
+- **Descarga:** raio reto até 24 blocos (6 de dano). Shift: **Tenjolia** — raio rápido que sai da palma e persegue o
+  alvo da mira, mudando de direção atrás dele (7 de dano). Alt: **Astrauza Celeste** — um círculo mágico se abre no
+  céu sobre a mira, as nuvens se juntam e 1,5 s depois cai o raio gigante (10 de dano em volta, sem pôr fogo).
+- **Feitiços da obra nos outros slots:** **Keraunos** (Alt 2 com o Manto ligado: cinco anéis de runa sob os pés, vira
+  relâmpago e atravessa um caminho 1,6x mais longo com 12 de dano); **Esfera Derrubadora** (Shift 3 com o Manto: orbe
+  que colapsa e puxa quem estiver a 5 blocos, 5 de dano; Alt 3: rajada de 5); **Salim do Trovão** (Alt 4: segure para
+  a bola de raios crescer na mão e solte — voa devagar e explode, 6 a 18 de dano em até 6 blocos); **Nadaras
+  Relâmpago** (Shift 5: 5 círculos mágicos em volta atiram raios três vezes cada nos inimigos mais perto, 5 de dano).
 - **Passo Relâmpago:** dash de até 10 blocos na direção da mira (dá para subir), com rastro de raio. Shift: abre 2 s
   para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
 - **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
@@ -275,12 +282,12 @@ desliga.
 |---|---|
 | 1 | Chrono Stasis: soco · Shift: arremessa a esfera · Alt: esfera sustentada |
 | 2 | Time Steal: soco · Shift: esfera que drena vida · Alt: apodrece o alvo na mira |
-| 3 | Time Hop |
-| 4 | Zona do tempo (liga/desliga) |
-| 5 | Chrono Stasis Grigora · Alt: sustentado |
+| 3 | Time Hop · Shift: Aceleração · Alt: Decadência Temporal |
+| 4 | Zona do tempo (liga/desliga) · Shift: Reversão do Tempo |
+| 5 | Chrono Stasis Grigora · Shift: sustentado · Alt: Chrono Anastasis |
 
-- O sustentado (Alt + 1 na esfera, Alt + 5 no Grigora) fica sozinho até você desligar a combat bar (R), lançar o
-  mesmo sustentado de novo com Alt ou acabar a mana; o slot fica aceso enquanto ele durar.
+- O sustentado (Alt + 1 na esfera, Shift + 5 no Grigora) fica sozinho até você desligar a combat bar (R), lançar o
+  mesmo sustentado de novo do mesmo jeito ou acabar a mana; o slot fica aceso enquanto ele durar.
 - A recarga aparece escurecendo o ícone; a zona ligada e o sustentado acendem a borda do slot.
 - A barra fica em `combat_bar_position` (`right` = borda direita, `left` = borda esquerda), na config do cliente.
 - A ordem dos slots fica em `combat_slots`, na config do cliente (`stasis`, `steal`, `hop`, `zone`, `grigora`).
@@ -301,13 +308,25 @@ desliga.
     ganha 20 de Time aos poucos (20 de mana, recarga de 5 s).
 - **Time Hop** (slot 3): salto de até 8 blocos para onde você olha, sem atravessar paredes; no lugar de onde você saiu,
   uma bolha-fantasma se parte (10 de mana, 15 de Time, recarga de 2 s).
+  - **Shift + 3 — Aceleração:** o seu tempo corre mais rápido por 8 s: Velocidade II e Pressa II, com um rastro
+    dourado (20 de mana, 30 de Time, recarga de 15 s).
+  - **Alt + 3 — Decadência Temporal:** o tempo do alvo na mira (até 10 blocos) corre anos de uma vez. Monstros levam
+    6 de dano e ficam com Fraqueza II e Lentidão II por 6 s, desfazendo-se em cinzas; filhotes viram adultos; mirando
+    um bloco, as plantas em volta (3×3) crescem na hora (20 de mana, 25 de Time, recarga de 4 s).
 - **Zona do tempo** (slot 4): esfera de 4 blocos em volta de você que para os projéteis de outros (flechas, bolas de fogo,
   tridentes...). Eles ficam presos numa bolhinha e se desfazem em 2 s. Gasta 3 de mana por segundo e desliga sozinha
   sem mana; desligar solta os projéteis presos.
+  - **Shift + 4 — Reversão do Tempo:** o corpo do aliado na mira (até 12 blocos; sem ninguém na mira, o seu) volta a
+    antes dos golpes: recupera a vida perdida nos últimos 10 s (até 10 corações), perde os efeitos ruins recebidos
+    nesse tempo e o fogo apaga; um relógio dourado aparece no chão com os ponteiros voltando (25 de mana, 40 de Time, recarga de 10 s).
 - **Grigora** (slot 5): congela todos num raio de 6 blocos (40 de mana, 60 de Time, recarga de 10 s).
-- **Sustentado** (Alt + 1 na esfera, Alt + 5 no Grigora): depois de lançado, os alvos ficam congelados sem precisar
+  - **Alt + 5 — Chrono Anastasis:** uma cúpula dourada de 16 blocos de raio faz a área voltar ao passado. Os blocos que
+    explosões (creeper, TNT...) destruíram no último minuto voltam ao lugar, do centro para fora, e o item que tinha
+    caído some junto (não dá para duplicar; baús e blocos com conteúdo ficam de fora). Você e os aliados lá dentro
+    recuperam a vida perdida e perdem os efeitos ruins dos últimos 10 s (80 de mana, 200 de Time, recarga de 60 s).
+- **Sustentado** (Alt + 1 na esfera, Shift + 5 no Grigora): depois de lançado, os alvos ficam congelados sem precisar
   segurar nada, gastando 5 de mana por segundo por alvo (a mana não volta enquanto durar). Desligar a combat bar,
-  lançar o mesmo sustentado de novo com Alt, ficar sem mana ou o alvo morrer/se afastar mais de 24 blocos solta. O sustentado e o Grigora não avançam o tempo no fim.
+  lançar o mesmo sustentado de novo do mesmo jeito, ficar sem mana ou o alvo morrer/se afastar mais de 24 blocos solta. O sustentado e o Grigora não avançam o tempo no fim.
 - **Tempo avançado:** quando o Chrono Stasis acaba sozinho, quem congelou paga 3 de Time por ponto de vida do alvo.
   Se o Time cobre a vida toda, o alvo vira pó; se não, leva o dano que o Time pagou. Chefes (Wither, Ender Dragon) só
   levam até 20% da vida máxima e nunca morrem por isso. Tirar o efeito antes (leite) não avança o tempo.
