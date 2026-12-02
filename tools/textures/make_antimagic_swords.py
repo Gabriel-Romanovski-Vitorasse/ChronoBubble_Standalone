@@ -64,19 +64,19 @@ def dweller(blade_only=False):
     Com {@code blade_only}, só a lâmina (no jogo, a guarda, o cabo e o pomo são peças 3D)."""
     im, d = canvas()
     top, base = 60, 1080
-    half = 62
+    half = 78
     # lâmina: lados quase retos que afinam devagar e uma ponta longa
     blade = [(CX - half, base), (CX - half + 10, 380), (CX, top), (CX + half - 10, 380), (CX + half, base)]
     d.polygon(blade, fill=BLACK_2)
     d.polygon([(CX, top), (CX + half - 10, 380), (CX + half, base), (CX, base)], fill=BLACK)
-    d.polygon([(CX - 30, base), (CX - 26, 420), (CX, 150), (CX + 26, 420), (CX + 30, base)], fill=INK)
-    for off in (-44, 44):                                                       # sulcos que correm até a ponta
+    d.polygon([(CX - 38, base), (CX - 33, 420), (CX, 150), (CX + 33, 420), (CX + 38, base)], fill=INK)
+    for off in (-55, 55):                                                       # sulcos que correm até a ponta
         d.line([(CX + off, base - 20), (CX + off * 0.85, 420), (CX, 120)], fill=BLACK_3, width=5)
     d.line([(CX, 170), (CX, base)], fill=SHINE, width=12)        # fio do meio, mais grosso
     star(d, CX, 250, 22, GRAY_L)                                               # a marca perto da ponta
     d.rectangle([CX - 3, 250, CX + 3, 300], fill=GRAY_L)
     for row in range(3):                                                        # seis estrelinhas
-        for sx in (-14, 14):
+        for sx in (-17, 17):
             star(d, CX + sx, 810 + row * 70, 17, GRAY_L)
     if blade_only:
         return im
@@ -105,7 +105,7 @@ def dweller(blade_only=False):
     return im
 
 
-def broad_black():
+def broad_black(blade_only=False):
     """Destruidora: lâmina longa, larga e negra, que só no alto se abre em dois lóbulos arredondados com a borda de
     cima côncava; um trevo escuro gravado perto do topo e o pé da lâmina rasgado de um lado."""
     import numpy as np
@@ -150,6 +150,8 @@ def broad_black():
     jag = [(CX + half, base), (CX + half, 880), (CX + 70, 905), (CX + 96, 935), (CX + 40, 960), (CX + 78, 995),
            (CX + 20, 1020), (CX + 46, 1050), (CX, base)]
     d.polygon(jag, fill=INK)
+    if blade_only:
+        return im
     # guarda em cruz: miolo redondo com um furo, braços em tubo e tampas nas pontas (como na imagem)
     # espiga: um pedaço estreito entre a lâmina e a guarda (uns 3 pixels na textura), para não parecerem grudadas
     gy = base + 62 + GAP
@@ -167,7 +169,7 @@ def broad_black():
     return im
 
 
-def giant_cleaver():
+def giant_cleaver(blade_only=False):
     """Matadora: cutelo enorme cinza, reto, com a ponta em pirâmide inclinada; guarda fina em cruz bem embaixo."""
     im, d = canvas()
     half = 175
@@ -177,6 +179,8 @@ def giant_cleaver():
     d.polygon([(CX, 50), (CX + half, top_side), (CX + half, base), (CX, base)], fill=IRON)
     d.polygon([(CX + 60, base), (CX + 60, 300), (CX + half, top_side), (CX + half, base)], fill=IRON_D)   # face de trás
     d.line([(CX, 50), (CX, base)], fill=IRON_DD, width=4)
+    if blade_only:
+        return im
     # guarda em cruz fina, com as pontas viradas
     # espiga: um pedaço estreito entre a lâmina e a guarda (uns 3 pixels na textura), para não parecerem grudadas
     d.rectangle([CX - 16, base - 4, CX + 16, base + GAP + 6], fill=IRON_DD)
@@ -192,7 +196,7 @@ def giant_cleaver():
     return im
 
 
-def slasher():
+def slasher(blade_only=False):
     """Retalhadora: katana negra, fina e levemente curva; tsuba pequena e cabo com trama vermelha."""
     im, d = canvas()
     base = 1000
@@ -208,6 +212,8 @@ def slasher():
     d.polygon(pts_back + [tip] + pts_edge[::-1], fill=BLACK)
     d.line(pts_edge + [tip], fill=BLACK_3, width=8)                 # fio claro
     d.line([(x + 8, y) for x, y in pts_back[:36]], fill=INK, width=6)
+    if blade_only:
+        return im
     # habaki e tsuba
     d.rectangle([CX - 28, base, CX + 28, base + 26], fill=BRONZE)
     d.ellipse([CX - 62, base + 22, CX + 62, base + 56], fill=INK)

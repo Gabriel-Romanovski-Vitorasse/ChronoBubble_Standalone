@@ -29,8 +29,8 @@ T = 256                         # textura 256x256 (a lâmina tem 24 pixels de la
 M = 46.0 / 1390.0               # unidades do modelo por pixel do desenho em pé (a espada inteira tem ~46 unidades)
 BASE_Y = -1.8                   # y do modelo no pé da lâmina (o pomo fica perto de -14 e a ponta perto de 32)
 BLADE_TOP, BLADE_BASE = 50, 1080
-COLS = 24                       # largura da lâmina em pixels da textura
-CW = 140.0 / COLS               # pixels do desenho por pixel da textura
+COLS = 28                       # largura da lâmina em pixels da textura
+CW = 164.0 / COLS               # pixels do desenho por pixel da textura
 ROWS = round((BLADE_BASE - BLADE_TOP) / CW)
 THICK = 0.5                     # meia espessura da lâmina (unidades)
 # cores da guarda: quadradinhos 4x4 na coluna da direita da textura
@@ -39,7 +39,7 @@ SWATCH = {"bronze": (sw.BRONZE, 0), "bronze_l": (sw.BRONZE_L, 1), "bronze_d": (s
 
 def texture():
     tall = sw.dweller(blade_only=True)
-    crop = tall.crop((sw.CX - 70, BLADE_TOP, sw.CX + 70, BLADE_TOP + round(ROWS * CW)))
+    crop = tall.crop((sw.CX - 82, BLADE_TOP, sw.CX + 82, BLADE_TOP + round(ROWS * CW)))
     blade = crop.resize((COLS, ROWS), Image.LANCZOS)
     a = blade.split()[3].point(lambda v: 255 if v > 110 else 0)
     blade.putalpha(a)
