@@ -291,7 +291,7 @@ public final class AntimagicArts {
         long now = p.level().getGameTime();
         ServerLevel level = (ServerLevel) p.level();
         Long absorbUntil = ABSORB.get(p.getUUID());
-        if (absorbUntil != null && now < absorbUntil && p.getMainHandItem().is(ChronoBubble.DEMON_DWELLER_SWORD.get())) {
+        if (absorbUntil != null && now < absorbUntil && AntimagicMagic.holds(p, ChronoBubble.DEMON_DWELLER_SWORD.get())) {
             event.setCanceled(true);
             ABSORB.remove(p.getUUID());
             float stored = Math.min(Config.f(Config.ABSORB_CAP), STORED.getOrDefault(p.getUUID(), 0.0F) + event.getAmount());
@@ -304,7 +304,7 @@ public final class AntimagicArts {
             return;
         }
         Long guardUntil = GUARD.get(p.getUUID());
-        if (guardUntil != null && now < guardUntil && p.getMainHandItem().is(ChronoBubble.DEMON_SLAYER_SWORD.get())) {
+        if (guardUntil != null && now < guardUntil && AntimagicMagic.holds(p, ChronoBubble.DEMON_SLAYER_SWORD.get())) {
             Vec3 from = src.getSourcePosition();
             if (from == null) return;
             Vec3 to = from.subtract(p.getEyePosition());
@@ -325,7 +325,7 @@ public final class AntimagicArts {
         if (GUARD.isEmpty()) return;
         for (UUID id : new ArrayList<>(GUARD.keySet())) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p == null || p.level().getGameTime() >= GUARD.get(id) || !p.getMainHandItem().is(ChronoBubble.DEMON_SLAYER_SWORD.get())) {
+            if (p == null || p.level().getGameTime() >= GUARD.get(id) || !AntimagicMagic.holds(p, ChronoBubble.DEMON_SLAYER_SWORD.get())) {
                 GUARD.remove(id);
                 continue;
             }

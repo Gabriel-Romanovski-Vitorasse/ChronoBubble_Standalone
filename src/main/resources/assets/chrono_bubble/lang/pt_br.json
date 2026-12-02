@@ -417,7 +417,7 @@
   "spell.chrono_bubble.demon_slasher.normal": "Tira a katana do grimório para a sua mão (apertar de novo guarda). O que estava na mão vai para a mochila. Guardar na mochila ou jogar no chão devolve a katana ao grimório.",
   "spell.chrono_bubble.black_form.name": "Modo Negro",
   "spell.chrono_bubble.black_form.desc": "O demônio do grimório toma parte do seu corpo: mais força, velocidade e pulo, com uma aura negra.",
-  "spell.chrono_bubble.black_form.normal": "Liga e desliga (precisa de pelo menos %s de Energia Negra para ligar). Dá Força %s, Velocidade %s e Super Pulo, e gasta %s de Energia Negra por segundo; acaba sozinho quando a energia zera.",
+  "spell.chrono_bubble.black_form.normal": "Liga e desliga (precisa de pelo menos %s de Energia Negra para ligar). Dá Força %s, Velocidade %s e Super Pulo, e gasta %s de Energia Negra por segundo; acaba sozinho quando a energia zera. Na Forma Negra você pode ter duas espadas: a nova vai para a mão direita e a que estava nela passa para a esquerda; o clique direito ataca com a espada da esquerda, e alternar as mãos rapidamente dá +%s%% de dano (combo).",
   "msg.chrono_bubble.zone_negated": "A Antimagia desfez a sua Zona do Tempo.",
   "msg.chrono_bubble.anti_guard": "Postura de bloqueio por %s s: feitiços e projéteis de frente se desfazem.",
   "msg.chrono_bubble.anti_slam": "Golpe no chão: %s magia(s) desfeita(s).",

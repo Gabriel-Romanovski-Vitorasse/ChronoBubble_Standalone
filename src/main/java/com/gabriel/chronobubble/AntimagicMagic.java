@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.neoforged.bus.api.IEventBus;
@@ -84,39 +85,126 @@ public final class AntimagicMagic {
 
     // ---------------------------------------------------------------- espadas
 
-    /** Tira a espada do grimório para a mão (ou guarda, se ela já está na mão). */
+    /** Espadas saindo do grimório (a animação): quem, qual espada e em que tick ela chega na mão. */
+    private static final Map<UUID, long[]> DRAWS = new HashMap<>();
+    /** Quanto dura a animação de puxar a espada do grimório (o cliente usa o mesmo número). */
+    public static final int DRAW_TICKS = 14;
+
+    /**
+     * Tecla da espada: se ela já está na mão, guarda; se está na mão esquerda (Forma Negra), troca de mão; senão, o
+     * Grimório Negro aparece aberto na frente e a espada sai de dentro dele (a animação), indo para a mão no fim.
+     */
     private static void summon(ServerPlayer p, int sword) {
         Item item = swordItem(sword).get();
-        ItemStack held = p.getMainHandItem();
         ServerLevel level = (ServerLevel) p.level();
-        if (held.is(item)) {                                         // a mesma espada: guarda
+        if (p.getMainHandItem().is(item)) {                          // a mesma espada: guarda
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             level.sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 15, 0.3D, 0.5D, 0.3D, 0.02D);
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 0.8F, 0.6F);
             return;
         }
-        Inventory inv = p.getInventory();
-        boolean swap = held.getItem() instanceof AntimagicSwordItem;
-        if (!held.isEmpty() && !swap && inv.getFreeSlot() < 0) {
+        if (p.getOffhandItem().is(item)) {                           // na mão esquerda: troca de mão
+            ItemStack main = p.getMainHandItem().copy();
+            p.setItemInHand(InteractionHand.MAIN_HAND, p.getOffhandItem().copy());
+            p.setItemInHand(InteractionHand.OFF_HAND, main.getItem() instanceof AntimagicSwordItem ? main : ItemStack.EMPTY);
+            if (!main.isEmpty() && !(main.getItem() instanceof AntimagicSwordItem)) p.getInventory().add(main);
+            return;
+        }
+        if (DRAWS.containsKey(p.getUUID())) return;                  // já tem uma saindo
+        if (!roomFor(p)) {
             bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
             return;
         }
-        clearSwords(p);                                              // só uma espada fora do grimório por vez
-        held = p.getMainHandItem();
-        if (!held.isEmpty()) inv.add(held.copyAndClear());           // o que estava na mão vai para a mochila
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
-        level.sendParticles(DARK, p.getX(), p.getY() + 1.1D, p.getZ(), 30, 0.35D, 0.5D, 0.35D, 0.0D);
-        level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.1D, p.getZ(), 8, 0.3D, 0.4D, 0.3D, 0.02D);
+        DRAWS.put(p.getUUID(), new long[] { sword, level.getGameTime() + DRAW_TICKS });
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.SwordDraw(p.getId(), sword));
+        Vec3 book = bookPos(p);
+        for (int i = 0; i < 32; i++) {                                // círculo vermelho em volta do livro
+            double a = Math.PI * 2 * i / 32;
+            level.sendParticles(RED_RING, book.x + Math.cos(a) * 0.9D, book.y + 0.05D, book.z + Math.sin(a) * 0.9D, 1, 0, 0, 0, 0);
+        }
+        level.playSound(null, book.x, book.y, book.z, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.6F);
+        level.playSound(null, book.x, book.y, book.z, SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 0.3F, 0.5F);
+    }
+
+    private static final DustParticleOptions RED_RING = new DustParticleOptions(0xB01828, 1.2F);
+
+    /** Onde o livro aparece: no chão, um pouco à frente (o cliente faz a mesma conta). */
+    public static Vec3 bookPos(net.minecraft.world.entity.Entity p) {
+        double yaw = Math.toRadians(p.getYRot());
+        return p.position().add(-Math.sin(yaw) * 1.3D, 0.02D, Math.cos(yaw) * 1.3D);
+    }
+
+    /** Cabe a espada? (a mão livre, outra espada para trocar, a Forma Negra ou espaço na mochila para o que está na mão) */
+    private static boolean roomFor(ServerPlayer p) {
+        ItemStack held = p.getMainHandItem();
+        return held.isEmpty() || held.getItem() instanceof AntimagicSwordItem || p.getInventory().getFreeSlot() >= 0;
+    }
+
+    /**
+     * A espada chega na mão. Fora da Forma Negra, só uma fica fora do grimório; na Forma Negra, a que estava na mão
+     * direita passa para a esquerda (duas espadas).
+     */
+    private static void place(ServerPlayer p, int sword) {
+        Item item = swordItem(sword).get();
+        ServerLevel level = (ServerLevel) p.level();
+        ItemStack held = p.getMainHandItem();
+        if (!roomFor(p)) {
+            bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
+            return;
+        }
+        boolean dual = blackForm(p) && held.getItem() instanceof AntimagicSwordItem && !held.is(item);
+        if (dual) {
+            ItemStack off = p.getOffhandItem();
+            if (!off.isEmpty() && !(off.getItem() instanceof AntimagicSwordItem)) {
+                if (p.getInventory().getFreeSlot() < 0) {
+                    bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
+                    return;
+                }
+                p.getInventory().add(off.copyAndClear());
+            }
+            p.setItemInHand(InteractionHand.OFF_HAND, held.copy());
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        } else {
+            clearSwords(p);                                          // só uma espada fora do grimório por vez
+            held = p.getMainHandItem();
+            if (!held.isEmpty()) p.getInventory().add(held.copyAndClear());   // o que estava na mão vai para a mochila
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        }
+        level.sendParticles(DARK, p.getX(), p.getY() + 1.1D, p.getZ(), 20, 0.35D, 0.5D, 0.35D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 0.3F, 0.5F);
         bar(p, ChatFormatting.DARK_RED, "antimagic_sword_" + NAMES[sword]);
     }
 
-    /** Garante a espada na mão (tira do grimório se precisar). Devolve false se não deu (mochila cheia). */
+    /** Golpes de combo: o último golpe de cada mão e se o golpe que está chegando é o da mão esquerda. */
+    private static final Map<UUID, Long> LAST_MAIN = new HashMap<>(), LAST_OFF = new HashMap<>();
+    private static final Set<UUID> OFFHAND_HIT = new HashSet<>();
+
+    /** Golpe da mão esquerda (clique direito na Forma Negra): acerta quem está na mira, no alcance normal. */
+    static void offhandAttack(ServerPlayer p, AntimagicSwordItem sword) {
+        if (!blackForm(p) && !p.isCreative()) return;
+        var target = TimeRot.targetInSight(p, p.entityInteractionRange());
+        if (target == null || target instanceof net.minecraft.world.entity.player.Player victim && !p.canHarmPlayer(victim)
+                || target instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        target.setInvulnerableTime(0);                              // senão o golpe logo depois do da direita não conta
+        OFFHAND_HIT.add(p.getUUID());
+        target.hurtServer(level, p.damageSources().playerAttack(p), (float) (sword.damage + 1.0D));
+        OFFHAND_HIT.remove(p.getUUID());
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.9F);
+    }
+
+    /** Garante a espada numa das mãos (para os golpes especiais: sem animação). Devolve false se não deu. */
     static boolean ensureHeld(ServerPlayer p, int sword) {
         Item item = swordItem(sword).get();
-        if (!p.getMainHandItem().is(item)) summon(p, sword);
-        return p.getMainHandItem().is(item);
+        if (holds(p, item)) return true;
+        DRAWS.remove(p.getUUID());
+        place(p, sword);
+        return holds(p, item);
+    }
+
+    /** Está com essa espada numa das mãos? */
+    static boolean holds(net.minecraft.world.entity.player.Player p, Item item) {
+        return p.getMainHandItem().is(item) || p.getOffhandItem().is(item);
     }
 
     /** Some com todas as espadas da Antimagia do inventário (e do cursor). */
@@ -169,6 +257,19 @@ public final class AntimagicMagic {
     private static void onDemonHit(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer p) || event.getSource().getDirectEntity() != p) return;
         if (!(p.getMainHandItem().getItem() instanceof AntimagicSwordItem)) return;
+        // combo: alternar as mãos (direita depois da esquerda, ou o contrário) em pouco tempo dá dano a mais
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
+            long now = p.level().getGameTime();
+            boolean offhand = OFFHAND_HIT.remove(p.getUUID());
+            long last = offhand ? LAST_MAIN.getOrDefault(p.getUUID(), -100L) : LAST_OFF.getOrDefault(p.getUUID(), -100L);
+            (offhand ? LAST_OFF : LAST_MAIN).put(p.getUUID(), now);
+            if (blackForm(p) && now - last <= Config.COMBO_WINDOW.get()) {
+                event.setAmount(event.getAmount() * (1.0F + Config.f(Config.COMBO_BONUS)));
+                var t = event.getEntity();
+                ((ServerLevel) p.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, t.getX(), t.getY() + t.getBbHeight() * 0.7D, t.getZ(), 1, 0, 0, 0, 0);
+                ((ServerLevel) p.level()).sendParticles(RED_RING, t.getX(), t.getY() + t.getBbHeight() * 0.6D, t.getZ(), 6, 0.3D, 0.3D, 0.3D, 0.0D);
+            }
+        }
         var type = event.getEntity().getType().builtInRegistryHolder();
         if (!type.is(DEMONIC)) return;
         float mult = Config.f(type.is(DEMONIC_BOSS) ? Config.ANTI_BOSS_MULTIPLIER : Config.ANTI_DEMON_MULTIPLIER);
@@ -212,6 +313,27 @@ public final class AntimagicMagic {
 
     static void tick(MinecraftServer server) {
         AntimagicArts.tick(server);
+        if (!DRAWS.isEmpty()) {
+            for (UUID id : new java.util.ArrayList<>(DRAWS.keySet())) {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                long[] d = DRAWS.get(id);
+                if (p == null || !has(p)) {
+                    DRAWS.remove(id);
+                    continue;
+                }
+                ServerLevel level = (ServerLevel) p.level();
+                long left = d[1] - level.getGameTime();
+                Vec3 book = bookPos(p);
+                if (left > 0 && left % 2 == 0) {                          // fiapos negros subindo do livro
+                    level.sendParticles(ParticleTypes.SQUID_INK, book.x, book.y + 0.3D, book.z, 2, 0.2D, 0.2D, 0.2D, 0.03D);
+                    level.sendParticles(RED_RING, book.x, book.y + 0.2D, book.z, 3, 0.35D, 0.1D, 0.35D, 0.0D);
+                }
+                if (left <= 0) {
+                    DRAWS.remove(id);
+                    place(p, (int) d[0]);
+                }
+            }
+        }
         long t = server.getTickCount();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!has(p)) {
@@ -246,12 +368,14 @@ public final class AntimagicMagic {
     }
 
     static void forget(UUID player) {
+        DRAWS.remove(player);
         AntimagicArts.forget(player);
         LAST_FIGHT.remove(player);
         BLACK.remove(player);
     }
 
     static void clear() {
+        DRAWS.clear();
         AntimagicArts.clear();
         LAST_FIGHT.clear();
         BLACK.clear();

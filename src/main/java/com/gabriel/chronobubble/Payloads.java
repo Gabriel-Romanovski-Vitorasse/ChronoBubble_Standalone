@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "19";
+    public static final String VERSION = "20";
 
     private Payloads() {
     }
@@ -91,6 +91,18 @@ public final class Payloads {
 
         @Override
         public Type<Zone> type() {
+            return TYPE;
+        }
+    }
+
+    /** Servidor -> cliente: a espada {@code sword} da Antimagia saindo do Grimório Negro aberto na frente do jogador. */
+    public record SwordDraw(int entityId, int sword) implements CustomPacketPayload {
+        public static final Type<SwordDraw> TYPE = new Type<>(ChronoBubble.id("sword_draw"));
+        public static final StreamCodec<ByteBuf, SwordDraw> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SwordDraw::entityId, ByteBufCodecs.VAR_INT, SwordDraw::sword, SwordDraw::new);
+
+        @Override
+        public Type<SwordDraw> type() {
             return TYPE;
         }
     }
@@ -296,6 +308,7 @@ public final class Payloads {
         r.playToClient(Ghost.TYPE, Ghost.CODEC);
         r.playToClient(Anastasis.TYPE, Anastasis.CODEC);
         r.playToClient(Clock.TYPE, Clock.CODEC);
+        r.playToClient(SwordDraw.TYPE, SwordDraw.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);

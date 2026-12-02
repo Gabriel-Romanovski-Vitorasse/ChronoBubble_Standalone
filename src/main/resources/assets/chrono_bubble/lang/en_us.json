@@ -417,7 +417,7 @@
   "spell.chrono_bubble.demon_slasher.normal": "Draws the katana from the grimoire into your hand (press again to put it back). What you were holding goes to your inventory. Stashing it or dropping it returns the katana to the grimoire.",
   "spell.chrono_bubble.black_form.name": "Black Form",
   "spell.chrono_bubble.black_form.desc": "The grimoire's devil takes over part of your body: more strength, speed and jump, with a black aura.",
-  "spell.chrono_bubble.black_form.normal": "Toggles (needs at least %s Black Energy to turn on). Grants Strength %s, Speed %s and Jump Boost, and spends %s Black Energy per second; ends on its own when the energy runs out.",
+  "spell.chrono_bubble.black_form.normal": "Toggles (needs at least %s Black Energy to turn on). Grants Strength %s, Speed %s and Jump Boost, and spends %s Black Energy per second; ends on its own when the energy runs out. In Black Form you can hold two swords: the new one goes to your right hand and the one you had moves to the left; right-click attacks with the left sword, and alternating hands quickly gives +%s%% damage (combo).",
   "msg.chrono_bubble.zone_negated": "Anti-Magic undid your Time Zone.",
   "msg.chrono_bubble.anti_guard": "Guard stance for %s s: spells and projectiles from the front come undone.",
   "msg.chrono_bubble.anti_slam": "Ground strike: %s spell(s) undone.",

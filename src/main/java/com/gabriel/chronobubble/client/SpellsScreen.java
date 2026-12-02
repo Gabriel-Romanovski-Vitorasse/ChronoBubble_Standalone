@@ -287,7 +287,7 @@ public final class SpellsScreen extends Screen {
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.AntimagicMagic.BLACK_FORM) {
             list.add(new Entry(key, t(k + "normal", n(Config.BLACK_FORM_MIN), n(Config.BLACK_FORM_STRENGTH), n(Config.BLACK_FORM_SPEED),
-                    n(Config.BLACK_FORM_COST))));
+                    n(Config.BLACK_FORM_COST), String.valueOf(Math.round(Config.COMBO_BONUS.get() * 100)))));
         } else {
             Component shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
             list.add(new Entry(key, t(k + "normal")));

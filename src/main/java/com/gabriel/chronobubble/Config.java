@@ -78,7 +78,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue ACCEL_COOLDOWN_TICKS;
     public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_IDLE_SECONDS, ANTI_DECAY;
     public static final ModConfigSpec.IntValue BLACK_FORM_MIN, BLACK_FORM_COST, BLACK_FORM_STRENGTH, BLACK_FORM_SPEED;
-    public static final ModConfigSpec.DoubleValue ANTI_DEMON_MULTIPLIER, ANTI_BOSS_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue ANTI_DEMON_MULTIPLIER, ANTI_BOSS_MULTIPLIER, COMBO_BONUS;
+    public static final ModConfigSpec.IntValue COMBO_WINDOW;
     public static final ModConfigSpec.IntValue ANTI_NEGATE_GAIN, GUARD_SECONDS, GUARD_COST, SLAM_COST, SLAM_COOLDOWN, ABSORB_SECONDS, ABSORB_COST,
             RELEASE_COST, RELEASE_COOLDOWN, CUT_COST, CUT_COOLDOWN, FAN_COST, FAN_COOLDOWN, WAVE_COST, WAVE_COOLDOWN, DRAW_COST, DRAW_COOLDOWN;
     public static final ModConfigSpec.DoubleValue SLAM_RADIUS, SLAM_DAMAGE, ABSORB_CAP, RELEASE_MULTIPLIER, RELEASE_RANGE, CUT_RANGE, FAN_RADIUS,
@@ -481,7 +482,7 @@ public final class Config {
         ACCEL_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 300, 0, 72000);
         s.pop();
         s.comment("Antimagia (Grimório Negro): sem mana; o recurso é a Energia Negra, que enche lutando").push("antimagic");
-        ANTI_MAX_ENERGY = s.comment("Energia Negra máxima").defineInRange("max_energy", 100, 1, 100000);
+        ANTI_MAX_ENERGY = s.comment("Energia Negra máxima").defineInRange("max_energy", 500, 1, 100000);
         ANTI_HIT_GAIN = s.comment("Energia ganha por golpe dado com uma espada da Antimagia").defineInRange("hit_gain", 4, 0, 1000);
         ANTI_HURT_GAIN = s.comment("Energia ganha por golpe recebido").defineInRange("hurt_gain", 2, 0, 1000);
         ANTI_IDLE_SECONDS = s.comment("Segundos sem lutar até a energia começar a cair").defineInRange("idle_seconds", 10, 0, 3600);
@@ -492,6 +493,8 @@ public final class Config {
         BLACK_FORM_SPEED = s.comment("Modo Negro: nível da Velocidade").defineInRange("black_form_speed", 2, 1, 5);
         ANTI_DEMON_MULTIPLIER = s.comment("Dano das espadas da Antimagia em seres demoníacos (tag chrono_bubble:demonic: mobs do Nether e do End)").defineInRange("demon_multiplier", 2.0, 1.0, 100.0);
         ANTI_BOSS_MULTIPLIER = s.comment("Dano das espadas em chefes demoníacos (tag chrono_bubble:demonic_boss: Wither e Ender Dragon)").defineInRange("boss_multiplier", 1.5, 1.0, 100.0);
+        COMBO_BONUS = s.comment("Forma Negra: dano a mais ao alternar as mãos (0.25 = +25%)").defineInRange("combo_bonus", 0.25, 0.0, 10.0);
+        COMBO_WINDOW = s.comment("Forma Negra: ticks para o próximo golpe com a outra mão contar como combo").defineInRange("combo_window", 30, 1, 200);
         ANTI_NEGATE_GAIN = s.comment("Energia ganha por magia desfeita").defineInRange("negate_gain", 5, 0, 1000);
         s.comment("Golpes especiais das espadas (Shift e Alt). Custos em Energia Negra (metade no Modo Negro); recargas em ticks").push("arts");
         GUARD_SECONDS = s.comment("Matadora, Shift: duração da postura de bloqueio (s)").defineInRange("guard_seconds", 3, 1, 60);

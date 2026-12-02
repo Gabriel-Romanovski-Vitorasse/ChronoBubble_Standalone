@@ -204,7 +204,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 ## Grimório Negro — Antimagia (em construção)
 
 Quem desperta o **Grimório Negro** de cinco folhas perde a mana e não usa outras magias. No lugar entra a **Energia
-Negra** (máximo 100), que aparece no HUD: enche 4 por golpe dado com uma espada da Antimagia e 2 por golpe recebido;
+Negra** (máximo 500), que aparece no HUD: enche 4 por golpe dado com uma espada da Antimagia e 2 por golpe recebido;
 depois de 10 s sem lutar, cai 1 por segundo. Por enquanto o grimório está no criativo (aba Ferramentas); depois ele vai
 vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 
@@ -216,6 +216,11 @@ vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
 | 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
 | 5 | **Modo Negro** (liga/desliga): Força I, Velocidade II e Super Pulo com uma aura negra; precisa de 20 de energia e gasta 3 por segundo |
 
+- **Puxar do grimório:** ao apertar a tecla de uma espada, o Grimório Negro aparece aberto no chão à sua frente, com um
+  círculo vermelho, e a espada sobe de dentro dele com o cabo para cima antes de ir para a mão (menos de 1 s).
+- **Forma Negra com duas espadas:** a nova espada vai para a mão direita e a que estava nela passa para a esquerda.
+  O **clique direito ataca com a espada da esquerda** (com a recarga dela), e alternar as mãos em até 1,5 s dá +25% de
+  dano (combo). Os golpes especiais funcionam com as duas. Apertar a tecla da espada da esquerda troca as duas de mão.
 - Cada tecla de espada tira aquela espada do grimório para a mão (apertar de novo guarda; o que estava na mão vai para a
   mochila). Só uma espada fica fora por vez; trocar de item na barra, guardar na mochila ou jogar no chão devolve a
   espada ao grimório.
