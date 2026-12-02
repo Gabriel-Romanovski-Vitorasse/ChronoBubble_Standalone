@@ -11,8 +11,10 @@
   - Cada magia do mod ganhou o seu "como ser anulada" (Zona do Tempo, Estrela, Luz, Relâmpago e golens).
   - Config: `antimagic.arts.*` e `antimagic.negate_gain`.
 - **Energia Negra máxima: 500** (era 100).
-- **Puxar a espada do grimório:** o Grimório Negro aparece aberto no chão e a espada sobe de dentro dele antes de ir para
-  a mão.
+- **Puxar a espada do grimório:** o Grimório Negro que flutua ao lado vem para a frente do mago, a espada sai das
+  páginas e vai para a mão, e o grimório volta para o lado.
+- **Energia Negra volta sozinha** (3 por segundo fora da Forma Negra) e começa cheia ao despertar. HUD: o número fica
+  embaixo da barra. Corrigido: a energia ficava presa em 100 (o máximo da Carga do relâmpago).
 - **Forma Negra com duas espadas:** a segunda vai para a mão esquerda; clique direito ataca com ela e alternar as mãos
   dá combo (+25%). Config: `combo_bonus`, `combo_window`.
 

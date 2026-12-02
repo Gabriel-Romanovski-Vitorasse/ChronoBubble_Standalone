@@ -16,7 +16,9 @@ public final class TimeMagic {
     public static void set(ServerPlayer p, TimeData data) {
         float mana = Math.max(0.0F, Math.min(maxMana(p), data.mana()));
         int time = Math.max(0, Math.min(Config.MAX_TIME.get(), data.time()));
-        int charge = Math.max(0, Math.min(Config.MAX_CHARGE.get(), data.charge()));
+        // o mesmo campo guarda a Carga (relâmpago) e a Energia Negra (antimagia), cada uma com o seu máximo
+        int maxCharge = Magic.ANTIMAGIC.equals(data.magic()) ? Config.ANTI_MAX_ENERGY.get() : Config.MAX_CHARGE.get();
+        int charge = Math.max(0, Math.min(maxCharge, data.charge()));
         p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.magic(), charge));
         p.syncData(ChronoBubble.TIME_DATA.get());
     }

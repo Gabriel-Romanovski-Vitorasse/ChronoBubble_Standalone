@@ -99,6 +99,7 @@ final class GrimoireRenderer {
         for (var hand : new net.minecraft.world.item.ItemStack[] { p.getMainHandItem(), p.getOffhandItem() }) {
             if (hand.getItem() instanceof com.gabriel.chronobubble.TimeGrimoire g) return g.magic;
         }
+        if (mc.level != null && ClientSwordDraw.phase(p.getId(), mc.level.getGameTime()) > 0.0F) return com.gabriel.chronobubble.Magic.ANTIMAGIC;
         return p == mc.player ? TimeMagic.magic(p) : com.gabriel.chronobubble.Magic.TIME;
     }
 
@@ -109,6 +110,7 @@ final class GrimoireRenderer {
 
     private static boolean shows(Minecraft mc, Player p) {
         if (p.isInvisible() || !p.isAlive()) return false;
+        if (ClientSwordDraw.phase(p.getId(), mc.level.getGameTime()) > 0.0F) return true;    // a espada saindo dele (até em 1ª pessoa)
         boolean local = p == mc.player;
         if (local && mc.options.getCameraType().isFirstPerson()) return false;
         if (p.getMainHandItem().getItem() instanceof com.gabriel.chronobubble.TimeGrimoire
@@ -133,8 +135,10 @@ final class GrimoireRenderer {
             stack.pushPose();
             stack.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
             stack.rotate(Axis.YP.rotationDegrees(-yaw));                                  // acompanha o corpo
-            stack.translate(Config.GRIMOIRE_SIDE.get(), Config.GRIMOIRE_HEIGHT.get() + 0.05D * Math.sin(time * 0.08D),
-                    Config.GRIMOIRE_FRONT.get());                                            // flutua ao lado, balançando
+            // tirando uma espada da Antimagia: o grimório vem do lado para a frente do mago e depois volta
+            float ph = ClientSwordDraw.phase(p.getId(), worldNow);
+            stack.translate(Mth.lerp(ph, Config.GRIMOIRE_SIDE.get(), 0.0D), Config.GRIMOIRE_HEIGHT.get() + 0.05D * Math.sin(time * 0.08D) * (1.0F - ph),
+                    Mth.lerp(ph, Config.GRIMOIRE_FRONT.get(), com.gabriel.chronobubble.AntimagicMagic.DRAW_FRONT));   // flutua ao lado, balançando
             float scale = Config.f(Config.GRIMOIRE_SCALE);
             stack.scale(scale, scale, scale);
             int n = pages;
@@ -154,8 +158,9 @@ final class GrimoireRenderer {
                 float grow = n / (float) PAGES;
                 float pulse = 0.75F + 0.25F * (float) Math.abs(Math.sin(time * 0.35D));
                 boolean rightSide = Config.GRIMOIRE_SIDE.get() < 0.0D;
-                stack.translate(rightSide ? -BOOK_GAP : BOOK_GAP, 0.0F, 0.0F);          // um pouco mais longe do bra\u00e7o
-                stack.rotate(Axis.YP.rotationDegrees(rightSide ? 27.0F : 153.0F));      // p\u00e1ginas para o mago
+                stack.translate((rightSide ? -BOOK_GAP : BOOK_GAP) * (1.0F - ph), 0.0F, 0.0F);   // um pouco mais longe do bra\u00e7o
+                // p\u00e1ginas para o mago (na frente dele: viradas para tr\u00e1s, para ele)
+                stack.rotate(Axis.YP.rotationDegrees(Mth.lerp(ph, rightSide ? 27.0F : 153.0F, 90.0F)));
                 stack.rotate(Axis.ZP.rotationDegrees(18.0F + 3.0F * (float) Math.sin(time * 0.05D)));   // um pouco para cima
                 stack.scale(BOOK_SCALE * grow, BOOK_SCALE * grow, BOOK_SCALE * grow);
                 net.minecraft.client.model.object.book.BookModel model = book(mc);

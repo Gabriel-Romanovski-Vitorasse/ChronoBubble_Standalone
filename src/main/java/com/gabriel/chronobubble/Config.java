@@ -76,7 +76,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ACCEL_MANA;
     public static final ModConfigSpec.IntValue ACCEL_TIME;
     public static final ModConfigSpec.IntValue ACCEL_COOLDOWN_TICKS;
-    public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_IDLE_SECONDS, ANTI_DECAY;
+    public static final ModConfigSpec.IntValue ANTI_MAX_ENERGY, ANTI_HIT_GAIN, ANTI_HURT_GAIN, ANTI_REGEN;
     public static final ModConfigSpec.IntValue BLACK_FORM_MIN, BLACK_FORM_COST, BLACK_FORM_STRENGTH, BLACK_FORM_SPEED;
     public static final ModConfigSpec.DoubleValue ANTI_DEMON_MULTIPLIER, ANTI_BOSS_MULTIPLIER, COMBO_BONUS;
     public static final ModConfigSpec.IntValue COMBO_WINDOW;
@@ -482,11 +482,10 @@ public final class Config {
         ACCEL_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 300, 0, 72000);
         s.pop();
         s.comment("Antimagia (Grimório Negro): sem mana; o recurso é a Energia Negra, que enche lutando").push("antimagic");
-        ANTI_MAX_ENERGY = s.comment("Energia Negra máxima").defineInRange("max_energy", 500, 1, 100000);
+        ANTI_MAX_ENERGY = s.comment("Energia Negra máxima").defineInRange("max_black_energy", 500, 1, 100000);
         ANTI_HIT_GAIN = s.comment("Energia ganha por golpe dado com uma espada da Antimagia").defineInRange("hit_gain", 4, 0, 1000);
         ANTI_HURT_GAIN = s.comment("Energia ganha por golpe recebido").defineInRange("hurt_gain", 2, 0, 1000);
-        ANTI_IDLE_SECONDS = s.comment("Segundos sem lutar até a energia começar a cair").defineInRange("idle_seconds", 10, 0, 3600);
-        ANTI_DECAY = s.comment("Energia perdida por segundo parado").defineInRange("decay_per_second", 1, 0, 1000);
+        ANTI_REGEN = s.comment("Energia que volta sozinha por segundo (fora da Forma Negra)").defineInRange("regen_per_second", 3, 0, 1000);
         BLACK_FORM_MIN = s.comment("Modo Negro: energia mínima para ligar").defineInRange("black_form_min", 20, 0, 100000);
         BLACK_FORM_COST = s.comment("Modo Negro: energia gasta por segundo").defineInRange("black_form_cost", 3, 0, 1000);
         BLACK_FORM_STRENGTH = s.comment("Modo Negro: nível da Força").defineInRange("black_form_strength", 1, 1, 5);

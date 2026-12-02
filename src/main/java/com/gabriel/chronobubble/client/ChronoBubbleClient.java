@@ -345,8 +345,9 @@ public final class ChronoBubbleClient {
         }
         if (TimeMagic.antimagic(mc.player)) {                                // Antimagia: sem mana, s\u00f3 a Energia Negra
             int max = Config.ANTI_MAX_ENERGY.get();
-            g.text(font, Component.translatable("hud.chrono_bubble.black_energy", d.charge(), max), x, y, 0xFFE07A86, true);
+            g.text(font, Component.translatable("hud.chrono_bubble.black_energy"), x, y, 0xFFE07A86, true);
             bar(g, x, y + 10, w, d.charge() / (float) max, 0xFF9A1B2C);
+            g.text(font, Component.translatable("hud.chrono_bubble.black_energy_value", d.charge(), max), x, y + 16, 0xFFE07A86, true);
             return;
         }
         float maxMana = TimeMagic.maxMana(mc.player);
