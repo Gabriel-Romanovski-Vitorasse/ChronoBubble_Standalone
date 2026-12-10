@@ -1,7 +1,19 @@
 # Changelog
 
+## 2.4.8 (não lançado)
+
+- **Refatoração (SOLID/Clean Code), passos 6 a 8** — nada muda no jogo:
+  - config dividida por magia (`CoreConfig`, `TimeConfig`, `LightningConfig`, `TransmutationConfig`, `LightConfig`,
+    `StarConfig`, `AntimagicConfig`), com as mesmas chaves no arquivo;
+  - `ChronoBubbleClient` dividido em `ClientRenderers`, `ClientPayloads`, `WorldEffects` e `Hud`;
+  - testes novos para o combo e o dano contra demônios da Antimagia, as recargas e a conversão dos saves antigos.
+- `mod_version` do `gradle.properties` (usado sem git) atualizado para a versão atual.
+
 ## 2.4.7 (não lançado)
 
+- **Refatoração (SOLID/Clean Code), passos 1 a 5** — nada muda no jogo: utilitários comuns (`common/`), interface
+  `MagicSchool` no servidor e no cliente, `LightMagic`, `StarMagic` e `LightningArts` divididas em uma classe por
+  habilidade e a Energia Negra num campo próprio do save (com migração automática).
 - **Masmorra Arcana, etapa A — os mobs:** Sentinela Rúnica, Espectro de Mana, Mago Renegado, Lâmina Errante e Cavaleiro
   Rúnico, cada um com atributos, uma habilidade, loot próprio e ovo de spawn. A sala de monstros sorteia entre três
   deles e a sala de armadilhas ganhou um spawner de Espectros.
