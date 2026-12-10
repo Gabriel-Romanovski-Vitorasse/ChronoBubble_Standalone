@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,7 +76,7 @@ final class LightningArts {
                     .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
         }
         if (target == null) {
-            LightningMagic.bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, Config.TENJOLIA_MANA.get(), Config.TENJOLIA_CHARGE.get(), Config.TENJOLIA_COOLDOWN.get())) return;
@@ -137,7 +138,7 @@ final class LightningArts {
         HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(Config.SKY_RANGE.get())),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         if (hit.getType() == HitResult.Type.MISS) {
-            LightningMagic.bar(p, ChatFormatting.GRAY, "no_target_block");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target_block");
             return;
         }
         if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, Config.SKY_MANA.get(), Config.SKY_CHARGE.get(), Config.SKY_COOLDOWN.get())) return;
@@ -212,7 +213,7 @@ final class LightningArts {
         }
         Vec3 dest = LightningMagic.destination(p, Config.DASH_DISTANCE.get() * Config.KERAUNOS_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));
         if (dest == null) {
-            LightningMagic.bar(p, ChatFormatting.GRAY, "dash_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
@@ -261,7 +262,7 @@ final class LightningArts {
     /** Shift 3 (Manto ligado): um orbe pequeno e rápido que, ao acertar, colapsa e puxa quem estiver perto. */
     static void downOrb(ServerPlayer p) {
         if (!LightningMagic.mantleOn(p)) {
-            LightningMagic.bar(p, ChatFormatting.GRAY, "mantle_needed");
+            Messages.bar(p, ChatFormatting.GRAY, "mantle_needed");
             return;
         }
         if (!LightningMagic.pay(p, LightningSpells.MANTLE, Config.ORB_MANA.get(), Config.ORB_CHARGE.get(), Config.ORB_COOLDOWN.get())) return;
@@ -271,7 +272,7 @@ final class LightningArts {
     /** Alt 3 (Manto ligado): rajada de orbes, um de cada mão, um atrás do outro. */
     static void barrage(ServerPlayer p) {
         if (!LightningMagic.mantleOn(p)) {
-            LightningMagic.bar(p, ChatFormatting.GRAY, "mantle_needed");
+            Messages.bar(p, ChatFormatting.GRAY, "mantle_needed");
             return;
         }
         if (!LightningMagic.pay(p, LightningSpells.MANTLE, Config.ORB_MANA.get() * 2, Config.BARRAGE_CHARGE.get(), Config.BARRAGE_COOLDOWN.get())) return;

@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -56,16 +57,16 @@ public final class TimeRot {
         long now = p.level().getGameTime();
         Long ready = READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "cooldown", TimeSteal.seconds((ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.ROT_MANA), 0)) {
-            TimeSteal.bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         LivingEntity target = targetInSight(p, Config.ROT_REACH.get());
         if (target == null) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.ROT_MANA), 0);
@@ -75,7 +76,7 @@ public final class TimeRot {
         ROTS.add(new Rot(target, p.getUUID(), Config.f(Config.ROT_DAMAGE), Config.ROT_TIME.get(), pulses, now + StealRules.PULSE_TICKS));
         particles((ServerLevel) p.level(), target, 18);
         p.level().playSound(null, target.getX(), target.getY(), target.getZ(), ChronoBubble.STASIS_END.get(), SoundSource.PLAYERS, 0.7F, 0.45F);
-        TimeSteal.bar(p, ChatFormatting.AQUA, "rot_start", target.getDisplayName());
+        Messages.bar(p, ChatFormatting.AQUA, "rot_start", target.getDisplayName());
     }
 
     /** Entidade viva na mira, até {@code reach} blocos e sem atravessar blocos (ou null). */
@@ -127,7 +128,7 @@ public final class TimeRot {
     }
 
     private static void finish(Rot r, ServerPlayer attacker) {
-        if (attacker != null && r.gained > 0) TimeSteal.bar(attacker, ChatFormatting.AQUA, "steal_gain", r.gained);
+        if (attacker != null && r.gained > 0) Messages.bar(attacker, ChatFormatting.AQUA, "steal_gain", r.gained);
     }
 
     private static void particles(ServerLevel level, Entity target, int count) {

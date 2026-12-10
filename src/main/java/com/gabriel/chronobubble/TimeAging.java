@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +53,7 @@ public final class TimeAging {
         AgingRule.Result r = AgingRule.resolve(health, target.getMaxHealth(), time, Config.f(Config.AGING_TIME_PER_HP),
                 isBoss(target), Config.f(Config.AGING_BOSS_FRACTION), true);
         if (r.timeCost <= 0) {
-            TimeSteal.bar(caster, ChatFormatting.GRAY, "aging_no_time", target.getDisplayName());
+            Messages.bar(caster, ChatFormatting.GRAY, "aging_no_time", target.getDisplayName());
             return;
         }
         TimeMagic.spend(caster, 0.0F, r.timeCost);
@@ -63,9 +64,9 @@ public final class TimeAging {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), y, target.getZ(), 20, 0.3D, 0.4D, 0.3D, 0.05D);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), ChronoBubble.STASIS_END.get(), SoundSource.PLAYERS,
                 1.0F, r.kill ? 0.5F : 0.7F);
-        if (r.kill) TimeSteal.bar(caster, ChatFormatting.AQUA, "aging_kill", target.getDisplayName(), r.timeCost);
-        else TimeSteal.bar(caster, ChatFormatting.AQUA, "aging_damage", target.getDisplayName(),
-                TimeSteal.seconds(r.damage), r.timeCost);
+        if (r.kill) Messages.bar(caster, ChatFormatting.AQUA, "aging_kill", target.getDisplayName(), r.timeCost);
+        else Messages.bar(caster, ChatFormatting.AQUA, "aging_damage", target.getDisplayName(),
+                Messages.seconds(r.damage), r.timeCost);
     }
 
     static void clear() {

@@ -1,5 +1,7 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Cooldowns;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +51,7 @@ import java.util.UUID;
 public final class TransmutationMagic {
     public static final int FROG_HEX = 0, DISGUISE = 1, SIZE = 2, ALCHEMY = 3, GOLEM = 4;
     /** Jogador -> magia -> tick em que a recarga acaba. */
-    private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
+    private static final Cooldowns COOLDOWNS = new Cooldowns();
     private static final net.minecraft.resources.Identifier DISGUISE_SCALE = ChronoBubble.id("disguise_scale");
 
     private TransmutationMagic() {
@@ -86,10 +88,6 @@ public final class TransmutationMagic {
         return p.hasEffect(ChronoBubble.FROG_FORM);
     }
 
-    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
     static void onCast(ServerPlayer p, int spell, int mode) {
         switch (spell) {
             case FROG_HEX -> frogHex(p);
@@ -97,30 +95,24 @@ public final class TransmutationMagic {
             case SIZE -> size(p, mode);
             case ALCHEMY -> AlchemyMagic.cast(p, mode);
             case GOLEM -> MatterGolem.cast(p, mode);
-            default -> bar(p, ChatFormatting.GRAY, "transmutation_soon");
+            default -> Messages.bar(p, ChatFormatting.GRAY, "transmutation_soon");
         }
-    }
-
-    /** A recarga desta magia acabou? (se n\u00e3o, avisa quanto falta) */
-    static boolean ready(ServerPlayer p, int spell) {
-        long now = p.level().getGameTime();
-        Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
-        if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
-            return false;
-        }
-        return true;
     }
 
     /** Gasta a mana e come\u00e7a a recarga; false se n\u00e3o tiver mana. */
+    /** A recarga desta magia acabou? (se não, avisa quanto falta) */
+    static boolean ready(ServerPlayer p, int spell) {
+        return COOLDOWNS.ready(p, spell);
+    }
+
     static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
         if (TimeMagic.leggings(p)) mana *= 1.0D - Config.LEGS_TIME_DISCOUNT.get();   // Vestes: magias mais baratas
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return false;
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
+        COOLDOWNS.start(p, spell, cooldown);
         Payloads.cooldown(p, spell, cooldown);
         return true;
     }
@@ -129,18 +121,18 @@ public final class TransmutationMagic {
         if (!ready(p, FROG_HEX)) return;
         LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
         if (target == null) {
-            bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         String problem = immune(p, target);
         if (problem != null) {
-            bar(p, ChatFormatting.GRAY, problem);
+            Messages.bar(p, ChatFormatting.GRAY, problem);
             return;
         }
         if (!pay(p, FROG_HEX, Config.HEX_MANA.get(), Config.HEX_COOLDOWN.get())) return;
         beam(p, target);
         hex(p, target);
-        bar(p, ChatFormatting.GREEN, "frog_hit", target.getDisplayName());
+        Messages.bar(p, ChatFormatting.GREEN, "frog_hit", target.getDisplayName());
     }
 
     // ---------- Disfarce ----------
@@ -151,18 +143,18 @@ public final class TransmutationMagic {
         boolean disguised = !current.isEmpty() && p.hasEffect(ChronoBubble.DISGUISE);
         if (mode == Payloads.ALT) {
             if (disguised) p.removeEffect(ChronoBubble.DISGUISE);
-            else bar(p, ChatFormatting.GRAY, "disguise_none");
+            else Messages.bar(p, ChatFormatting.GRAY, "disguise_none");
             return;
         }
         if (mode == Payloads.SHIFT) {
             if (disguised) ability(p, current);
-            else bar(p, ChatFormatting.GRAY, "disguise_none");
+            else Messages.bar(p, ChatFormatting.GRAY, "disguise_none");
             return;
         }
         if (!ready(p, DISGUISE)) return;
         LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
         if (!(target instanceof Mob mob) || mob instanceof WitherBoss || mob instanceof EnderDragon || mob instanceof Warden) {
-            bar(p, ChatFormatting.GRAY, target == null ? "no_target" : "disguise_cannot");
+            Messages.bar(p, ChatFormatting.GRAY, target == null ? "no_target" : "disguise_cannot");
             return;
         }
         if (!pay(p, DISGUISE, Config.DISGUISE_MANA.get(), Config.DISGUISE_COOLDOWN.get())) return;
@@ -183,7 +175,7 @@ public final class TransmutationMagic {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Disguise(p.getId(), type));
         poof(p);
         beam(p, mob);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "disguise_on", mob.getType().getDescription());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "disguise_on", mob.getType().getDescription());
     }
 
     /** Habilidade especial (Shift): enderman teleporta, creeper explode (sem quebrar blocos) e o disfarce acaba. */
@@ -206,13 +198,13 @@ public final class TransmutationMagic {
                         return;
                     }
                 }
-                bar(p, ChatFormatting.GRAY, "dash_blocked");
+                Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             }
             case "minecraft:creeper" -> {
                 p.removeEffect(ChronoBubble.DISGUISE);
                 level.explode(p, p.getX(), p.getY(), p.getZ(), 3.0F, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
             }
-            default -> bar(p, ChatFormatting.GRAY, "disguise_no_ability");
+            default -> Messages.bar(p, ChatFormatting.GRAY, "disguise_no_ability");
         }
     }
 
@@ -244,12 +236,12 @@ public final class TransmutationMagic {
         if (mode == Payloads.ALT) {
             LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
             if (target == null) {
-                bar(p, ChatFormatting.GRAY, "no_target");
+                Messages.bar(p, ChatFormatting.GRAY, "no_target");
                 return;
             }
             if (target instanceof WitherBoss || target instanceof EnderDragon || target instanceof Warden
                     || target instanceof Player victim && (!Config.HEX_PLAYERS.get() || !p.canHarmPlayer(victim) || robeGuard(victim))) {
-                bar(p, ChatFormatting.GRAY, "frog_immune");
+                Messages.bar(p, ChatFormatting.GRAY, "frog_immune");
                 return;
             }
             if (!pay(p, SIZE, Config.SHRINK_MANA.get(), Config.SIZE_COOLDOWN.get())) return;
@@ -257,7 +249,7 @@ public final class TransmutationMagic {
             target.removeEffect(ChronoBubble.GIANT);
             target.addEffect(new MobEffectInstance(ChronoBubble.SHRUNK, Config.SHRINK_SECONDS.get() * 20), p);
             poof(target);
-            bar(p, ChatFormatting.LIGHT_PURPLE, "size_shrunk", target.getDisplayName());
+            Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "size_shrunk", target.getDisplayName());
             return;
         }
         if (!pay(p, SIZE, Config.SIZE_MANA.get(), Config.SIZE_COOLDOWN.get())) return;
@@ -268,7 +260,7 @@ public final class TransmutationMagic {
         poof(p);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), giant ? SoundEvents.RAVAGER_ROAR : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM,
                 SoundSource.PLAYERS, giant ? 0.6F : 1.0F, giant ? 0.7F : 1.6F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, giant ? "size_giant" : "size_tiny");
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, giant ? "size_giant" : "size_tiny");
     }
 
     /** Transforma em sapo (jogador: Forma de Sapo; mob: troca por um sapo). Usado pelo feiti\u00e7o e pelo comando. */
@@ -277,7 +269,7 @@ public final class TransmutationMagic {
         if (target instanceof ServerPlayer victim) {
             victim.addEffect(new MobEffectInstance(ChronoBubble.FROG_FORM, Config.HEX_PLAYER_SECONDS.get() * 20, 0, false, false, true), caster);
             poof(victim);
-            bar(victim, ChatFormatting.GREEN, "frog_you");
+            Messages.bar(victim, ChatFormatting.GREEN, "frog_you");
             return true;
         }
         if (target instanceof Mob mob && !(mob instanceof WitherBoss || mob instanceof EnderDragon || mob instanceof Warden)) {
@@ -403,6 +395,6 @@ public final class TransmutationMagic {
     }
 
     static void forget(UUID player) {
-        READY.remove(player);
+        COOLDOWNS.forget(player);
     }
 }

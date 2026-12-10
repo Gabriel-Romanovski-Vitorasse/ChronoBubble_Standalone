@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -28,16 +29,16 @@ public final class TimeHop {
         long now = p.level().getGameTime();
         Long ready = READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "cooldown", TimeSteal.seconds((ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.HOP_MANA), Config.HOP_TIME.get())) {
-            TimeSteal.bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         Vec3 dest = destination(p);
         if (dest == null) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "hop_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "hop_blocked");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.HOP_MANA), Config.HOP_TIME.get());

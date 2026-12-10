@@ -1,5 +1,9 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Cooldowns;
+import com.gabriel.chronobubble.common.Fx;
+import com.gabriel.chronobubble.common.Combat;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,7 +60,7 @@ public final class LightMagic {
     public static final String[] NAMES = { "light_arrow", "light_step", "judgment_swords", "healing_light", "flash" };
 
     /** Jogador -> magia -> tick em que a recarga acaba. */
-    private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
+    private static final Cooldowns COOLDOWNS = new Cooldowns();
     /** Espadas em volta do jogador: quantas restam, at\u00e9 quando e se \u00e9 o escudo (Alt). */
     private static final class Orbit {
         final List<LightSword> swords = new ArrayList<>();
@@ -235,37 +239,23 @@ public final class LightMagic {
                 else if (mode == Payloads.ALT) pillar(p);
                 else toggleForm(p);
             }
-            default -> bar(p, ChatFormatting.GRAY, "light_soon");
+            default -> Messages.bar(p, ChatFormatting.GRAY, "light_soon");
         }
     }
 
     // ---------- comum ----------
 
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
-    private static boolean ready(ServerPlayer p, int spell) {
-        long now = p.level().getGameTime();
-        Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
-        if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
-            return false;
-        }
-        return true;
-    }
-
     /** Recarga pronta e mana suficiente? Se sim, gasta e começa a recarga. */
     private static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
-        if (!ready(p, spell)) return false;
+        if (!COOLDOWNS.ready(p, spell)) return false;
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return false;
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
         if (TimeMagic.leggings(p)) cooldown = Math.round(cooldown * 0.8F);    // Vestes: recargas 20% mais curtas
         cooldown = Math.round(cooldown * (1.0F - Config.f(Config.FULGOR_COOLDOWN) * fulgor(p)));   // Fulgor: recargas mais curtas
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
+        COOLDOWNS.start(p, spell, cooldown);
         Payloads.cooldown(p, spell, cooldown);
         gainFulgor(p);
         return true;
@@ -304,15 +294,10 @@ public final class LightMagic {
             formOff(p, true);
             return;
         }
-        long now = p.level().getGameTime();
-        Long readyAt = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(FORM_KEY);
-        if (readyAt != null && now < readyAt) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (readyAt - now) / 20.0D));
-            return;
-        }
+        if (!COOLDOWNS.ready(p, FORM_KEY)) return;
         float cost = Config.f(Config.FORM_START_MANA);
         if (!TimeMagic.canAffordCharge(p, cost, 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         TimeMagic.spendCharge(p, cost, 0);
@@ -323,15 +308,15 @@ public final class LightMagic {
         ServerLevel level = (ServerLevel) p.level();
         // a luz revela quem está por perto (o antigo orbe)
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16.0D),
-                e -> e != p && e.isAlive() && !ally(p, e))) {
+                e -> e != p && e.isAlive() && !Combat.ally(p, e))) {
             e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0), p);
         }
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8),
                 p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.15D);
-        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.2F);
-        sound(p, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.6F);
-        bar(p, ChatFormatting.GOLD, "light_form_on", String.format(java.util.Locale.ROOT, "%.1f", formMana(p)));
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.2F);
+        Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.6F);
+        Messages.bar(p, ChatFormatting.GOLD, "light_form_on", String.format(java.util.Locale.ROOT, "%.1f", formMana(p)));
     }
 
     /** Desliga a forma; com {@code burst} (desligou pela tecla ou a mana acabou) vem a Explosão Solar. */
@@ -341,7 +326,7 @@ public final class LightMagic {
         if (f == null) return;
         formAura(p, false);
         int cooldown = Math.round(Config.FORM_COOLDOWN.get() * (TimeMagic.leggings(p) ? 0.8F : 1.0F));   // Vestes: 20% mais curta
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(FORM_KEY, p.level().getGameTime() + cooldown);
+        COOLDOWNS.start(p, FORM_KEY, cooldown);
         if (burst && p.isAlive()) solarBurst(p, f.fulgor);
     }
 
@@ -356,9 +341,9 @@ public final class LightMagic {
         heal(p, healing);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(c) <= r * r)) {
-            if (ally(p, e)) {
+            if (Combat.ally(p, e)) {
                 heal(e, healing);
-            } else if (canHurt(p, e)) {
+            } else if (Combat.canHurt(p, e)) {
                 lightDamage(e, p.damageSources().indirectMagic(p, p), damage, p);
                 Vec3 push = e.position().subtract(p.position()).multiply(1, 0, 1);
                 if (push.lengthSqr() > 1.0E-4D) e.push(push.normalize().scale(0.6D + 0.1D * fulgor).add(0, 0.3D, 0));
@@ -376,7 +361,7 @@ public final class LightMagic {
         level.sendParticles(ParticleTypes.WAX_OFF, c.x, c.y, c.z, 30 + fulgor * 10, r * 0.4D, 1.0D, r * 0.4D, 0.0D);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.2F, 1.5F);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 0.8F);
-        bar(p, ChatFormatting.GOLD, "light_form_burst", fulgor);
+        Messages.bar(p, ChatFormatting.GOLD, "light_form_burst", fulgor);
     }
 
     /** Magia de luz lançada: na forma, junta Fulgor; fora dela, só um brilho rápido. */
@@ -391,11 +376,11 @@ public final class LightMagic {
         f.fulgor++;
         level.sendParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 1.0D, p.getZ(), 6 + 3 * f.fulgor, 0.4D, 0.6D, 0.4D, 0.0D);
         if (f.fulgor == MAX_FULGOR) {
-            sound(p, SoundEvents.BEACON_POWER_SELECT, 0.9F, 1.8F);
-            bar(p, ChatFormatting.YELLOW, "light_form_apex");
+            Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.9F, 1.8F);
+            Messages.bar(p, ChatFormatting.YELLOW, "light_form_apex");
         } else {
-            sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.15F * f.fulgor);
-            bar(p, ChatFormatting.GOLD, "light_form_fulgor", f.fulgor, MAX_FULGOR);
+            Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.0F + 0.15F * f.fulgor);
+            Messages.bar(p, ChatFormatting.GOLD, "light_form_fulgor", f.fulgor, MAX_FULGOR);
         }
     }
 
@@ -470,7 +455,7 @@ public final class LightMagic {
                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         }
         p.startFallFlying();
-        sound(p, SoundEvents.ELYTRA_FLYING, 0.25F, 1.6F);
+        Fx.sound(p, SoundEvents.ELYTRA_FLYING, 0.25F, 1.6F);
     }
 
     /** Pousou, saiu da forma ou parou de planar: tira o voo de elytra. */
@@ -496,7 +481,7 @@ public final class LightMagic {
         SHEATHING.put(p.getUUID(), now + SHEATH_TICKS);
         if (SCABBARD.add(p.getUUID())) scabbardAura(p, AURA_SCABBARD, true);
         scabbardAura(p, AURA_SHEATHING, true);
-        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F, 1.7F);
+        Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F, 1.7F);
         return true;
     }
 
@@ -537,9 +522,9 @@ public final class LightMagic {
             ServerLevel level = (ServerLevel) p.level();
             level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 0.8D, p.getZ(), 18, 0.25D, 0.2D, 0.25D, 0.04D);
             level.sendParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 0.8D, p.getZ(), 10, 0.3D, 0.2D, 0.3D, 0.0D);
-            sound(p, SoundEvents.ARMOR_EQUIP_IRON.value(), 1.0F, 1.8F);                       // o "clique" da bainha
-            sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.4F);
-            bar(p, ChatFormatting.GOLD, "light_blade_sheathed");
+            Fx.sound(p, SoundEvents.ARMOR_EQUIP_IRON.value(), 1.0F, 1.8F);                       // o "clique" da bainha
+            Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.4F);
+            Messages.bar(p, ChatFormatting.GOLD, "light_blade_sheathed");
         }
         if (server.getTickCount() % 10 == 0 && !SCABBARD.isEmpty()) {          // jogou a katana fora: a bainha vai junto
             for (UUID id : new ArrayList<>(SCABBARD)) {
@@ -576,7 +561,7 @@ public final class LightMagic {
         List<LivingEntity> hit = new ArrayList<>();
         AABB box = new AABB(eye, end).inflate(width + 1.0D);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive() && !e.isSpectator())) {
-            if (e.getBoundingBox().inflate(width).clip(eye, end).isPresent() && canHurt(p, e)) hit.add(e);
+            if (e.getBoundingBox().inflate(width).clip(eye, end).isPresent() && Combat.canHurt(p, e)) hit.add(e);
         }
         hit.sort(Comparator.comparingDouble(e -> e.distanceToSqr(eye)));
         for (int i = 0; i < Math.min(maxTargets, hit.size()); i++) {
@@ -587,13 +572,6 @@ public final class LightMagic {
         }
         draw(level, from, end, width);
         return end;
-    }
-
-    /** Respeita o PvP do servidor e não acerta os próprios pets. */
-    private static boolean canHurt(ServerPlayer p, LivingEntity e) {
-        if (e instanceof Player victim) return p.canHarmPlayer(victim);
-        if (e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner())) return false;
-        return true;
     }
 
     /** O desenho do feixe: um fio de partículas brancas e douradas. */
@@ -635,8 +613,8 @@ public final class LightMagic {
             level.addFreshEntity(spear);
             level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.1D, 0.1D, 0.1D, 0.02D);
         }
-        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.8F);
-        sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6F, 2.0F);
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.8F);
+        Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6F, 2.0F);
     }
 
     // ---------- lan\u00e7a segurada (tecla) ----------
@@ -677,7 +655,7 @@ public final class LightMagic {
         level.addFreshEntity(spear);
         HELD.put(p.getUUID(), spear);
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 8, 0.15D, 0.15D, 0.15D, 0.03D);
-        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
     }
 
     /** Quanto mais tempo segurando, mais forte: do dano m\u00ednimo ao m\u00e1ximo em {@code SPEAR_CHARGE} ticks. */
@@ -699,8 +677,8 @@ public final class LightMagic {
         boolean apex = apex(p);                                               // \u00c1pice: a lan\u00e7a j\u00e1 sai carregada no m\u00e1ximo
         spear.launch(spearAim(p), 2.8F, (float) chargedDamage(apex ? SPEAR_CHARGE : spear.tickCount));
         if (apex) ((ServerLevel) p.level()).sendParticles(ParticleTypes.WAX_OFF, spear.getX(), spear.getY(), spear.getZ(), 12, 0.2D, 0.2D, 0.2D, 0.0D);
-        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
-        sound(p, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.6F);
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
+        Fx.sound(p, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.6F);
     }
 
     /** A cada tick: a lan\u00e7a segurada acompanha o mago e a mira; se ele sumir, ela some; se demorar, dispara sozinha. */
@@ -740,7 +718,7 @@ public final class LightMagic {
         ItemStack held = p.getMainHandItem();
         boolean refresh = held.is(ChronoBubble.LIGHT_BLADE.get());
         if (!held.isEmpty() && !refresh && inv.getFreeSlot() < 0) {
-            bar(p, ChatFormatting.GRAY, "light_blade_hands_full");
+            Messages.bar(p, ChatFormatting.GRAY, "light_blade_hands_full");
             return;
         }
         if (!pay(p, ARROW, Config.BLADE_MANA.get(), Config.BLADE_COOLDOWN.get())) return;
@@ -751,9 +729,9 @@ public final class LightMagic {
         if (SCABBARD.add(p.getUUID())) scabbardAura(p, AURA_SCABBARD, true);
         ServerLevel level = (ServerLevel) p.level();
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 30, 0.4D, 0.6D, 0.4D, 0.08D);
-        sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
-        sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
-        bar(p, ChatFormatting.GOLD, "light_blade_on", Config.BLADE_SECONDS.get(), String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
+        Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
+        Fx.sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
+        Messages.bar(p, ChatFormatting.GOLD, "light_blade_on", Config.BLADE_SECONDS.get(), String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
     }
 
     /** Golpe com a Espada de Luz: o dano base da config vezes a Radi\u00e2ncia de agora. Jogada no ch\u00e3o, ela some. */
@@ -772,21 +750,13 @@ public final class LightMagic {
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.08D);
     }
 
-    private static void sound(ServerPlayer p, net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, volume, pitch);
-    }
-
-    private static void sound(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> s, float volume, float pitch) {
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, volume, pitch);
-    }
-
     // ---------- Passo de Luz ----------
 
     /** Teleporta até o ponto da mira (o bloco olhado, em cima dele, ou o ar no alcance). */
     private static void step(ServerPlayer p) {
         Vec3 dest = aimedSpot(p, stepRange(p));
         if (dest == null) {
-            bar(p, ChatFormatting.GRAY, "dash_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
         if (!pay(p, STEP, Config.LIGHT_STEP_MANA.get(), Config.LIGHT_STEP_COOLDOWN.get())) return;
@@ -830,7 +800,7 @@ public final class LightMagic {
             Vec3 stop = zone.subtract(mid).subtract(dir.scale(0.8D));
             ChronoZone.frozenLight(level, zone, dir);
             if (stop.distanceToSqr(from) < 1.0D || !fits(p, stop)) {
-                bar(p, ChatFormatting.GRAY, "light_zone_blocked");
+                Messages.bar(p, ChatFormatting.GRAY, "light_zone_blocked");
                 return;
             }
             dest = stop;
@@ -847,14 +817,14 @@ public final class LightMagic {
     private static void behind(ServerPlayer p) {
         LivingEntity target = TimeRot.targetInSight(p, stepRange(p));
         if (target == null) {
-            bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         Vec3 back = Vec3.directionFromRotation(0.0F, target.getYRot()).scale(-(target.getBbWidth() * 0.5D + 1.0D));
         Vec3 dest = target.position().add(back);
         if (!fits(p, dest)) dest = dest.add(0, 1.0D, 0);
         if (!fits(p, dest)) {
-            bar(p, ChatFormatting.GRAY, "dash_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
         if (!pay(p, STEP, Config.BEHIND_MANA.get(), Config.LIGHT_STEP_COOLDOWN.get())) return;
@@ -871,8 +841,8 @@ public final class LightMagic {
         DODGES.put(p.getUUID(), Config.REFLEX_DODGES.get());
         p.addEffect(new MobEffectInstance(ChronoBubble.LIGHT_REFLEX, Config.REFLEX_SECONDS.get() * 20, 0, false, false, true));
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 25, 0.4D, 0.7D, 0.4D, 0.05D);
-        sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 2.0F);
-        bar(p, ChatFormatting.GOLD, "light_reflex", Config.REFLEX_DODGES.get());
+        Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 2.0F);
+        Messages.bar(p, ChatFormatting.GOLD, "light_reflex", Config.REFLEX_DODGES.get());
     }
 
     /** Com o Reflexo ativo, um golpe vindo de alguém (corpo a corpo ou projétil) é desviado: você pisca para o lado. */
@@ -927,9 +897,9 @@ public final class LightMagic {
             level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 10, 0.1D, 0.4D, 0.1D, 0.04D);
         }
         ORBITS.put(p.getUUID(), o);
-        sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
-        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.5F);
-        bar(p, ChatFormatting.GOLD, shield ? "light_shield" : "light_swords", n);
+        Fx.sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.5F);
+        Messages.bar(p, ChatFormatting.GOLD, shield ? "light_shield" : "light_swords", n);
     }
 
     /**
@@ -1013,7 +983,7 @@ public final class LightMagic {
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), e -> e != p && e.isAlive())) {
             boolean enemy = e instanceof net.minecraft.world.entity.monster.Enemy
                     || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p;
-            if (!enemy || !canHurt(p, e) || !p.hasLineOfSight(e)) continue;
+            if (!enemy || !Combat.canHurt(p, e) || !p.hasLineOfSight(e)) continue;
             double d = e.distanceToSqr(p);
             if (d < bestD) {
                 bestD = d;
@@ -1041,7 +1011,7 @@ public final class LightMagic {
             level.addFreshEntity(s);
         }
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 12.0D, at.z, 30, 2.5D, 1.5D, 2.5D, 0.02D);
-        sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
+        Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
     }
 
     // ---------- Luz Curativa ----------
@@ -1049,7 +1019,7 @@ public final class LightMagic {
     private static void healSelf(ServerPlayer p) {
         if (!pay(p, HEAL, Config.HEAL_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
         heal(p, Config.HEAL_AMOUNT.get().floatValue());
-        sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
+        Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
     }
 
     /** Shift: cura os jogadores e os seus pets em volta (inclusive voc\u00ea). */
@@ -1057,18 +1027,13 @@ public final class LightMagic {
         if (!pay(p, HEAL, Config.HEAL_AROUND_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
         double r = Config.HEAL_RADIUS.get();
         int n = 0;
-        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e.isAlive() && ally(p, e))) {
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e.isAlive() && Combat.ally(p, e))) {
             heal(e, Config.HEAL_AROUND_AMOUNT.get().floatValue());
             n++;
         }
         ring(p, r);
-        sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.4F);
-        bar(p, ChatFormatting.GOLD, "light_healed", n);
-    }
-
-    /** Aliados: jogadores e os pets do jogador. */
-    private static boolean ally(ServerPlayer p, LivingEntity e) {
-        return e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner());
+        Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.4F);
+        Messages.bar(p, ChatFormatting.GOLD, "light_healed", n);
     }
 
     private static void heal(LivingEntity e, float amount) {
@@ -1084,20 +1049,20 @@ public final class LightMagic {
         ServerLevel level = (ServerLevel) p.level();
         double r = Config.HEAL_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), LivingEntity::isAlive)) {
-            if (ally(p, e)) {
+            if (Combat.ally(p, e)) {
                 // liberta do tempo: sai dos sustentados e perde o Congelado (como o leite: sem tempo avan\u00e7ado)
                 Sustain.releaseTarget(e);
                 for (var inst : List.copyOf(e.getActiveEffects())) {
                     if (inst.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) e.removeEffect(inst.getEffect());
                 }
                 level.sendParticles(ParticleTypes.WAX_OFF, e.getX(), e.getY() + 1.0D, e.getZ(), 12, 0.4D, 0.6D, 0.4D, 0.0D);
-            } else if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && canHurt(p, e)) {
+            } else if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && Combat.canHurt(p, e)) {
                 lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PURIFY_DAMAGE.get().floatValue(), p);
                 e.igniteForSeconds(3.0F);
             }
         }
         ring(p, r);
-        sound(p, SoundEvents.BELL_BLOCK, 0.8F, 1.6F);
+        Fx.sound(p, SoundEvents.BELL_BLOCK, 0.8F, 1.6F);
     }
 
     /** Um anel de luz no ch\u00e3o, do tamanho da \u00e1rea. */
@@ -1126,7 +1091,7 @@ public final class LightMagic {
         fx(level, new Payloads.LightFx(0, b.id, at, (float) BELL_RADIUS, Config.BELL_SECONDS.get() * 20));
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.6F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 1.4F);
-        bar(p, ChatFormatting.GOLD, "light_bell_on", Config.BELL_SECONDS.get());
+        Messages.bar(p, ChatFormatting.GOLD, "light_bell_on", Config.BELL_SECONDS.get());
     }
 
     /** Avisa os jogadores perto para desenharem um efeito de luz. */
@@ -1143,7 +1108,7 @@ public final class LightMagic {
         double r = Config.FLASH_RADIUS.get();
         int ticks = Config.FLASH_SECONDS.get() * 20;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(b.at, b.at).inflate(r, 3.0D, r), LivingEntity::isAlive)) {
-            if (p == null || e == p || ally(p, e) || !canHurt(p, e)) continue;
+            if (p == null || e == p || Combat.ally(p, e) || !Combat.canHurt(p, e)) continue;
             lightDamage(e, p.damageSources().indirectMagic(p, p), Config.BELL_BURST_DAMAGE.get().floatValue(), p);
             if (e instanceof Player) {
                 e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0), p);
@@ -1166,7 +1131,7 @@ public final class LightMagic {
         for (Bell b : BELLS) {
             if (!b.inside(e)) continue;
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(b.owner);
-            if (owner != null && (e instanceof Player || ally(owner, e))) return b;
+            if (owner != null && (e instanceof Player || Combat.ally(owner, e))) return b;
         }
         return null;
     }
@@ -1241,11 +1206,11 @@ public final class LightMagic {
         ServerLevel level = (ServerLevel) p.level();
         int variant = pillarVariant(level);
         if (variant == 0 && !level.isBrightOutside()) {
-            bar(p, ChatFormatting.GRAY, "light_pillar_night");
+            Messages.bar(p, ChatFormatting.GRAY, "light_pillar_night");
             return;
         }
         if (variant == 0 && radiance(p) < 1.0F) {
-            bar(p, ChatFormatting.GRAY, "light_pillar_dim", String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
+            Messages.bar(p, ChatFormatting.GRAY, "light_pillar_dim", String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
             return;
         }
         LivingEntity t = TimeRot.targetInSight(p, 32.0D);
@@ -1258,7 +1223,7 @@ public final class LightMagic {
                     ClipContext.Fluid.NONE, p)).getLocation();
         }
         if (variant != 1 && !level.canSeeSky(BlockPos.containing(at).above())) {
-            bar(p, ChatFormatting.GRAY, "light_pillar_sky");
+            Messages.bar(p, ChatFormatting.GRAY, "light_pillar_sky");
             return;
         }
         if (!pay(p, FLASH, Config.PILLAR_MANA.get(), Config.PILLAR_COOLDOWN.get())) return;
@@ -1272,7 +1237,7 @@ public final class LightMagic {
         double r = Config.PILLAR_RADIUS.get();
         float damage = Config.PILLAR_DAMAGE.get().floatValue() * (variant == 1 ? 0.8F : variant == 2 ? 0.9F : 1.0F);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 4.0D, r), e -> e != p && e.isAlive())) {
-            if (ally(p, e) && !(e instanceof Player) || !canHurt(p, e)) continue;
+            if (Combat.ally(p, e) && !(e instanceof Player) || !Combat.canHurt(p, e)) continue;
             lightDamage(e, p.damageSources().indirectMagic(p, p), damage, p);
             if (variant == 0 && e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.igniteForSeconds(5.0F);
             if (variant == 1) {                                               // erup\u00e7\u00e3o: joga para cima
@@ -1330,7 +1295,7 @@ public final class LightMagic {
     }
 
     static void forget(UUID player) {
-        READY.remove(player);
+        COOLDOWNS.forget(player);
         DODGES.remove(player);
         endOrbit(player);
         LightSword held = HELD.remove(player);
@@ -1341,7 +1306,7 @@ public final class LightMagic {
     }
 
     static void clear() {
-        READY.clear();
+        COOLDOWNS.clear();
         DODGES.clear();
         for (UUID id : new ArrayList<>(ORBITS.keySet())) endOrbit(id);
         HELD.clear();

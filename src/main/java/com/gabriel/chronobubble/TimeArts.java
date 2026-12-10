@@ -1,5 +1,7 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Combat;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -194,9 +196,9 @@ public final class TimeArts {
     static void reversal(ServerPlayer p) {
         if (!ready(p, REVERSAL_READY)) return;
         LivingEntity target = TimeRot.targetInSight(p, Config.REVERSAL_REACH.get());
-        if (target == null || !ally(p, target)) target = p;
+        if (target == null || !Combat.ally(p, target)) target = p;
         if (!hasPast(target)) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "reversal_nothing");
+            Messages.bar(p, ChatFormatting.GRAY, "reversal_nothing");
             return;
         }
         if (!pay(p, Config.f(Config.REVERSAL_MANA), Config.REVERSAL_TIME.get())) return;
@@ -209,7 +211,7 @@ public final class TimeArts {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 25,
                 0.3D, 0.5D, 0.3D, 0.02D);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.6F);
-        TimeSteal.bar(p, ChatFormatting.GOLD, "reversal", target.getDisplayName(), String.format(java.util.Locale.ROOT, "%.1f", undone[0] / 2.0F), (int) undone[1]);
+        Messages.bar(p, ChatFormatting.GOLD, "reversal", target.getDisplayName(), String.format(java.util.Locale.ROOT, "%.1f", undone[0] / 2.0F), (int) undone[1]);
     }
 
     // ---------------------------------------------------------------- Decadência Temporal
@@ -227,11 +229,11 @@ public final class TimeArts {
                         15, 0.4D, 0.4D, 0.4D, 0.0D);
                 clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_FORWARD, 30, target);
                 finishDecay(p, level, target.position());
-                TimeSteal.bar(p, ChatFormatting.GOLD, "decay_grow", target.getDisplayName());
+                Messages.bar(p, ChatFormatting.GOLD, "decay_grow", target.getDisplayName());
                 return;
             }
-            if (ally(p, target) || target instanceof Player victim && !p.canHarmPlayer(victim)) {
-                TimeSteal.bar(p, ChatFormatting.GRAY, "no_target");
+            if (Combat.ally(p, target) || target instanceof Player victim && !p.canHarmPlayer(victim)) {
+                Messages.bar(p, ChatFormatting.GRAY, "no_target");
                 return;
             }
             if (!pay(p, Config.f(Config.DECAY_MANA), Config.DECAY_TIME.get())) return;
@@ -245,7 +247,7 @@ public final class TimeArts {
                     target.getBbWidth() * 0.5D, target.getBbHeight() * 0.3D, target.getBbWidth() * 0.5D, 0.0D);
             clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_FORWARD, 30, target);
             finishDecay(p, level, target.position());
-            TimeSteal.bar(p, ChatFormatting.GOLD, "decay_hit", target.getDisplayName());
+            Messages.bar(p, ChatFormatting.GOLD, "decay_hit", target.getDisplayName());
             return;
         }
         // nenhum ser na mira: o bloco olhado (e os em volta) crescem
@@ -253,7 +255,7 @@ public final class TimeArts {
         HitResult hit = level.clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(reach)), ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE, p));
         if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         List<BlockPos> plants = new ArrayList<>();
@@ -266,7 +268,7 @@ public final class TimeArts {
             }
         }
         if (plants.isEmpty()) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "decay_nothing");
+            Messages.bar(p, ChatFormatting.GRAY, "decay_nothing");
             return;
         }
         if (!pay(p, Config.f(Config.DECAY_MANA), Config.DECAY_TIME.get())) return;
@@ -283,7 +285,7 @@ public final class TimeArts {
         Vec3 c = Vec3.atBottomCenterOf(bh.getBlockPos().above());
         clockCircle(level, c, r + 0.8D, CLOCK_FORWARD, 30, null);
         finishDecay(p, level, c);
-        TimeSteal.bar(p, ChatFormatting.GOLD, "decay_plants", grown);
+        Messages.bar(p, ChatFormatting.GOLD, "decay_plants", grown);
     }
 
     private static void finishDecay(ServerPlayer p, ServerLevel level, Vec3 at) {
@@ -304,7 +306,7 @@ public final class TimeArts {
         clockCircle(level, p.position(), 1.3D, CLOCK_FORWARD, 40, p);
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 20, 0.3D, 0.5D, 0.3D, 0.08D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.7F, 2.0F);
-        TimeSteal.bar(p, ChatFormatting.GOLD, "accelerate", Config.ACCEL_SECONDS.get());
+        Messages.bar(p, ChatFormatting.GOLD, "accelerate", Config.ACCEL_SECONDS.get());
     }
 
     /** Rastro dourado enquanto a Aceleração dura (chamado a cada tick do servidor). */
@@ -335,9 +337,9 @@ public final class TimeArts {
             back.putIfAbsent(l.pos, l);
         }
         List<LivingEntity> allies = level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(r),
-                e -> e.isAlive() && (e == p || ally(p, e)) && e.distanceToSqr(p) <= r * r && hasPast(e));
+                e -> e.isAlive() && (e == p || Combat.ally(p, e)) && e.distanceToSqr(p) <= r * r && hasPast(e));
         if (back.isEmpty() && allies.isEmpty()) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "anastasis_nothing");
+            Messages.bar(p, ChatFormatting.GRAY, "anastasis_nothing");
             return;
         }
         if (!pay(p, Config.f(Config.ANASTASIS_MANA), Config.ANASTASIS_TIME.get())) return;
@@ -356,7 +358,7 @@ public final class TimeArts {
         clockCircle(level, center, r, CLOCK_BACK, Config.ANASTASIS_TICKS.get() + 20, null);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 0.6F);
         level.playSound(null, center.x, center.y, center.z, ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.5F, 0.5F);
-        TimeSteal.bar(p, ChatFormatting.GOLD, "anastasis", blocks.size(), allies.size());
+        Messages.bar(p, ChatFormatting.GOLD, "anastasis", blocks.size(), allies.size());
     }
 
     static void tick(MinecraftServer server) {
@@ -424,7 +426,7 @@ public final class TimeArts {
         long now = p.level().getGameTime();
         Long ready = map.get(p.getUUID());
         if (ready != null && now < ready) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "cooldown", TimeSteal.seconds((ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return false;
         }
         return true;
@@ -432,15 +434,11 @@ public final class TimeArts {
 
     private static boolean pay(ServerPlayer p, float mana, int time) {
         if (!TimeMagic.canAfford(p, mana, time)) {
-            TimeSteal.bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return false;
         }
         TimeMagic.spend(p, mana, time);
         return true;
-    }
-
-    private static boolean ally(ServerPlayer p, LivingEntity e) {
-        return e instanceof Player || e instanceof OwnableEntity pet && p.equals(pet.getOwner());
     }
 
     /** Sentido dos ponteiros do relógio: parados (Grigora), para a frente ou para trás. */

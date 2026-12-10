@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -64,7 +65,7 @@ public final class Sustain {
         Session s = m.computeIfAbsent(spell, Session::new);
         for (LivingEntity t : targets) if (!s.targets.contains(t)) s.targets.add(t);
         if (fresh) PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(spell, true));
-        TimeSteal.bar(p, ChatFormatting.AQUA, "sustain_on", s.targets.size());
+        Messages.bar(p, ChatFormatting.AQUA, "sustain_on", s.targets.size());
     }
 
     /** Solta um sustentado ({@code spell}) ou todos ({@code -1}). Os alvos ainda ficam parados por mais um instante. */
@@ -79,7 +80,7 @@ public final class Sustain {
             PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(sp, false));
             any = true;
         }
-        if (any) TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
+        if (any) Messages.bar(p, ChatFormatting.GRAY, "sustain_off");
     }
 
     /** Tira um alvo de todos os sustentados (a purifica\u00e7\u00e3o da luz liberta um aliado). */
@@ -93,18 +94,18 @@ public final class Sustain {
         long now = p.level().getGameTime();
         Long ready = GRIGORA_READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "cooldown", TimeSteal.seconds((ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.GRIGORA_MANA), Config.GRIGORA_TIME.get())) {
-            TimeSteal.bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         double r = Config.GRIGORA_RADIUS.get() + (TimeMagic.fullSet(p) ? 2.0D : 0.0D);   // conjunto do Rei Mago: raio maior
         List<LivingEntity> hit = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(p) <= r * r);
         if (hit.isEmpty()) {
-            TimeSteal.bar(p, ChatFormatting.GRAY, "no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.GRIGORA_MANA), Config.GRIGORA_TIME.get());
@@ -120,7 +121,7 @@ public final class Sustain {
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.2F, 0.7F);
         TimeArts.clockCircle(level, p.position(), r, TimeArts.CLOCK_STOP, 40, null);
         if (sustained) begin(p, Payloads.GRIGORA, hit);
-        else TimeSteal.bar(p, ChatFormatting.AQUA, "grigora_hit", hit.size());
+        else Messages.bar(p, ChatFormatting.AQUA, "grigora_hit", hit.size());
     }
 
     static void tick(MinecraftServer server) {
@@ -140,7 +141,7 @@ public final class Sustain {
                 if (s.targets.isEmpty()) {
                     si.remove();
                     PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(s.spell, false));
-                    TimeSteal.bar(p, ChatFormatting.GRAY, "sustain_off");
+                    Messages.bar(p, ChatFormatting.GRAY, "sustain_off");
                 }
             }
             if (m.isEmpty()) {
@@ -152,7 +153,7 @@ public final class Sustain {
             for (Session s : m.values()) targets += s.targets.size();
             float cost = Config.f(Config.SUSTAIN_MANA_PER_SECOND) * 0.5F * targets;
             if (!TimeMagic.canAfford(p, cost, 0)) {
-                TimeSteal.bar(p, ChatFormatting.RED, "sustain_no_mana");
+                Messages.bar(p, ChatFormatting.RED, "sustain_no_mana");
                 for (Session s : m.values()) PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(s.spell, false));
                 it.remove();
                 continue;

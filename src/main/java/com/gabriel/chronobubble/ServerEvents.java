@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,10 +74,6 @@ public final class ServerEvents {
         return (int) Math.round(Config.STASIS_SECONDS.get() * 20.0D);
     }
 
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
     // ---------- mana e Time ----------
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -121,7 +118,7 @@ public final class ServerEvents {
         TimeData d = TimeMagic.get(p);
         if (d.charge() < Config.MAX_CHARGE.get()) {
             TimeMagic.set(p, d.withCharge(Config.MAX_CHARGE.get()));
-            bar(p, ChatFormatting.YELLOW, "charge_struck");
+            Messages.bar(p, ChatFormatting.YELLOW, "charge_struck");
             ((net.minecraft.server.level.ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                     p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.3D);
         }
@@ -132,23 +129,23 @@ public final class ServerEvents {
 
     static void armPunch(ServerPlayer p) {
         if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         long until = p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D);
         PUNCH_ARMED.put(p.getUUID(), until);
-        bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
+        Messages.bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
     }
 
     static void throwOrb(ServerPlayer p, boolean sustained) {
         long now = p.level().getGameTime();
         Long ready = THROW_READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
@@ -172,7 +169,7 @@ public final class ServerEvents {
         if (p.level().getGameTime() > until) return;                          // passou do tempo
         if (target.hasEffect(ChronoBubble.STASIS)) return;
         if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get());

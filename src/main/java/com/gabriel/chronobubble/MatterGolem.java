@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -100,14 +101,14 @@ public final class MatterGolem {
         if (mode == Payloads.SHIFT || mode == Payloads.ALT) {
             List<Entity> mine = level.getEntities((Entity) null, p.getBoundingBox().inflate(96.0D), e -> ownedBy(e, p) && e.isAlive());
             if (mine.isEmpty()) {
-                TransmutationMagic.bar(p, ChatFormatting.GRAY, "golem_none");
+                Messages.bar(p, ChatFormatting.GRAY, "golem_none");
                 return;
             }
             for (Entity e : mine) {
                 if (mode == Payloads.ALT) end(level, e);
                 else call(p, e);
             }
-            TransmutationMagic.bar(p, ChatFormatting.LIGHT_PURPLE, mode == Payloads.ALT ? "golem_dismissed" : "golem_called", mine.size());
+            Messages.bar(p, ChatFormatting.LIGHT_PURPLE, mode == Payloads.ALT ? "golem_dismissed" : "golem_called", mine.size());
             return;
         }
         if (!TransmutationMagic.ready(p, TransmutationMagic.GOLEM)) return;
@@ -115,7 +116,7 @@ public final class MatterGolem {
         BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(RANGE)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
         if (hit.getType() == HitResult.Type.MISS) {
-            TransmutationMagic.bar(p, ChatFormatting.GRAY, "golem_no_block");
+            Messages.bar(p, ChatFormatting.GRAY, "golem_no_block");
             return;
         }
         BlockPos pos = hit.getBlockPos();
@@ -124,11 +125,11 @@ public final class MatterGolem {
         if (state.isAir() || state.liquid() || hardness < 0.0F || level.getBlockEntity(pos) != null
                 || !state.isCollisionShapeFullBlock(level, pos) || !p.mayInteract(level, pos)
                 || NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, p)).isCanceled()) {
-            TransmutationMagic.bar(p, ChatFormatting.GRAY, "golem_cannot");
+            Messages.bar(p, ChatFormatting.GRAY, "golem_cannot");
             return;
         }
         if (!TransmutationMagic.pay(p, TransmutationMagic.GOLEM, Config.GOLEM_MANA.get(), Config.GOLEM_COOLDOWN.get())) return;
-        if (animate(level, pos, p)) TransmutationMagic.bar(p, ChatFormatting.LIGHT_PURPLE, "golem_made", state.getBlock().getName());
+        if (animate(level, pos, p)) Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "golem_made", state.getBlock().getName());
         if (TimeMagic.fullSet(p)) {                                           // conjunto do Rei Mago: um bloco igual ao lado tamb\u00e9m
             for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
                 BlockPos other = pos.relative(dir);

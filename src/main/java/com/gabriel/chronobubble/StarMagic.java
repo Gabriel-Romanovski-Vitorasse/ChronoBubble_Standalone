@@ -1,5 +1,9 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Cooldowns;
+import com.gabriel.chronobubble.common.Fx;
+import com.gabriel.chronobubble.common.Combat;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -87,7 +91,7 @@ public final class StarMagic {
 
     private static final List<Star> STARS = new ArrayList<>();
     private static final List<Fall> FALLS = new ArrayList<>();
-    private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
+    private static final Cooldowns COOLDOWNS = new Cooldowns();
     private static int nextId = 1;
     private static int nextColor;
     private static final int FALL_TICKS = 20;
@@ -150,22 +154,8 @@ public final class StarMagic {
                 if (mode == Payloads.ALT) garden(p);
                 else conjunction(p, mode == Payloads.SHIFT);
             }
-            default -> bar(p, ChatFormatting.GRAY, "star_soon");
+            default -> Messages.bar(p, ChatFormatting.GRAY, "star_soon");
         }
-    }
-
-    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
-    private static boolean ready(ServerPlayer p, int spell) {
-        long now = p.level().getGameTime();
-        Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
-        if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
-            return false;
-        }
-        return true;
     }
 
     /** Recarga pronta e mana suficiente? Se sim, gasta e começa a recarga. */
@@ -176,19 +166,15 @@ public final class StarMagic {
     /** Igual, mas com a recarga guardada em {@code key} (cada variação tem a sua) e mostrada no slot {@code slot}. */
     private static boolean pay(ServerPlayer p, int key, int slot, double mana, int cooldown) {
         int spell = key;
-        if (!ready(p, spell)) return false;
+        if (!COOLDOWNS.ready(p, spell)) return false;
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return false;
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
+        COOLDOWNS.start(p, spell, cooldown);
         Payloads.cooldown(p, slot, cooldown);
         return true;
-    }
-
-    private static void sound(ServerLevel level, Vec3 at, net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
-        level.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, volume, pitch);
     }
 
     private static void fx(ServerLevel level, Payloads.StarFx payload) {
@@ -221,9 +207,9 @@ public final class StarMagic {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 at = aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
         spawnStar(p, at);
-        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
-        sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
+        Fx.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
+        Fx.sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_placed", starsOf(p).size(), maxStars(p), String.format(java.util.Locale.ROOT, "%.1f", brilliance(p)));
     }
 
     // ---------- \u00d3rbita (Shift 1) ----------
@@ -268,9 +254,9 @@ public final class StarMagic {
         ORBITS.put(p.getUUID(), o);
         for (int i = 0; i < 4; i++) o.slots[i] = spawnOrbitStar(p, i);
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + p.getBbHeight(), p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
-        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
-        sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_orbit_on", String.format(java.util.Locale.ROOT, "%.1f", Config.ORBIT_MANA.get()));
+        Fx.sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
+        Fx.sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_orbit_on", String.format(java.util.Locale.ROOT, "%.1f", Config.ORBIT_MANA.get()));
     }
 
     private static Star spawnOrbitStar(ServerPlayer p, int slot) {
@@ -296,7 +282,7 @@ public final class StarMagic {
             fx(level, new Payloads.StarFx(FX_REMOVE, x.id, x.ownerEntity, x.at, x.at, x.color, 0));
         }
         setFlight(p, false);
-        if (message != null) bar(p, ChatFormatting.GRAY, message);
+        if (message != null) Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     /** Uma estrela da \u00f3rbita saiu (quebrou ou foi gasta num Quartil): a posi\u00e7\u00e3o espera para ganhar outra. */
@@ -352,7 +338,7 @@ public final class StarMagic {
                 if (x == null) {
                     if (now >= o.regenAt[i]) {                              // a estrela volta
                         o.slots[i] = spawnOrbitStar(p, i);
-                        sound(level, o.slots[i].at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 2.0F);
+                        Fx.sound(level, o.slots[i].at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 2.0F);
                     }
                     continue;
                 }
@@ -378,10 +364,10 @@ public final class StarMagic {
                 orbitLost(best, now);
                 fx(level, new Payloads.StarFx(FX_REMOVE, best.id, best.ownerEntity, best.at, best.at, best.color, 1));
                 level.sendParticles(ParticleTypes.END_ROD, best.at.x, best.at.y, best.at.z, 14, 0.2D, 0.2D, 0.2D, 0.1D);
-                sound(level, best.at, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.6F);
+                Fx.sound(level, best.at, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.6F);
             }
             setFlight(p, o.alive() == 4);
-            if (o.alive() < 4 && p.getAbilities().flying && now % 20 == 0) bar(p, ChatFormatting.GRAY, "star_orbit_broken", o.alive());
+            if (o.alive() < 4 && p.getAbilities().flying && now % 20 == 0) Messages.bar(p, ChatFormatting.GRAY, "star_orbit_broken", o.alive());
         }
     }
 
@@ -413,7 +399,7 @@ public final class StarMagic {
         float damage = Config.f(Config.FALLING_DAMAGE) * brilliance(p);
         FALLS.add(new Fall(p.getUUID(), level.dimension(), at, level.getGameTime() + FALL_TICKS, damage));
         fx(level, new Payloads.StarFx(FX_FALL, 0, p.getId(), at, at, COLORS[nextColor++ % COLORS.length], FALL_TICKS));
-        sound(level, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.0F, 0.6F);
+        Fx.sound(level, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.0F, 0.6F);
     }
 
     private static void impact(MinecraftServer server, Fall f) {
@@ -423,7 +409,7 @@ public final class StarMagic {
         double r = Config.FALLING_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(f.at(), f.at()).inflate(r))) {
             if (!e.isAlive() || e.distanceToSqr(f.at()) > r * r) continue;
-            if (p != null && (e == p || !canHurt(p, e))) continue;
+            if (p != null && (e == p || !Combat.canHurt(p, e))) continue;
             var source = p != null ? p.damageSources().indirectMagic(p, p) : level.damageSources().magic();
             e.hurtServer(level, source, f.damage());
             Vec3 push = e.position().subtract(f.at()).multiply(1, 0, 1);
@@ -432,8 +418,8 @@ public final class StarMagic {
         level.sendParticles(ParticleTypes.END_ROD, f.at().x, f.at().y + 0.3D, f.at().z, 40, 0.4D, 0.3D, 0.4D, 0.25D);
         level.sendParticles(ParticleTypes.FIREWORK, f.at().x, f.at().y + 0.5D, f.at().z, 30, 0.3D, 0.3D, 0.3D, 0.2D);
         level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFD9C8FF), f.at().x, f.at().y + 0.5D, f.at().z, 1, 0, 0, 0, 0);
-        sound(level, f.at(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.4F, 0.8F);
-        sound(level, f.at(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 0.7F);
+        Fx.sound(level, f.at(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.4F, 0.8F);
+        Fx.sound(level, f.at(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 0.7F);
     }
 
     // ---------- Quartis (slots 2 a 4): gastam estrelas ----------
@@ -452,7 +438,7 @@ public final class StarMagic {
         List<Star> mine = starsOf(p);
         mine.removeIf(s -> s.at.distanceToSqr(p.position()) > r * r);
         if (mine.size() < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, mine.size());
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, mine.size());
             return null;
         }
         // primeiro as estrelas colocadas no mundo (das mais perto para as mais longe); s\u00f3 se faltar, as da \u00f3rbita
@@ -485,7 +471,7 @@ public final class StarMagic {
         Vec3 dir = d.scale(1.0D / len);
         int hits = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1.0D),
-                e -> e != p && e.isAlive() && canHurt(p, e))) {
+                e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
             Vec3 c = e.position().add(0, e.getBbHeight() * 0.5D, 0);
             double along = c.subtract(from).dot(dir);
             if (along < 0 || along > len) continue;
@@ -501,7 +487,7 @@ public final class StarMagic {
     private static void hasta(ServerPlayer p, boolean major) {
         int n = major ? quartileCost(p) * 2 : quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         if (!pay(p, major ? HASTA + 20 : HASTA, HASTA, major ? Config.HASTA_MAJOR_MANA.get() : Config.HASTA_MANA.get(),
@@ -518,24 +504,24 @@ public final class StarMagic {
         beamDamage(p, origin, end, major ? 1.2D : 0.7D, damage);
         fx(level, new Payloads.StarFx(FX_LANCE, major ? 1 : 0, p.getId(), origin, end, major ? 0xFFFFFF : COLORS[nextColor % COLORS.length], major ? 16 : 12));
         level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, major ? 50 : 25, 0.4D, 0.4D, 0.4D, 0.15D);
-        sound(level, origin, SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.8F);
-        sound(level, origin, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.8F, 1.6F);
-        if (major) sound(level, end, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, 0.7F);
+        Fx.sound(level, origin, SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.8F);
+        Fx.sound(level, origin, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.8F, 1.6F);
+        if (major) Fx.sound(level, end, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, 0.7F);
     }
 
     /** Shift: cada uma das 4 estrelas atira num inimigo diferente perto da mira. */
     private static void hastaSplit(ServerPlayer p) {
         int n = quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
         Vec3 aim = aimTarget(p, Config.HASTA_RANGE.get());
         List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, new AABB(aim, aim).inflate(8.0D),
-                e -> e != p && e.isAlive() && canHurt(p, e) && !(e instanceof Player)));
+                e -> e != p && e.isAlive() && Combat.canHurt(p, e) && !(e instanceof Player)));
         if (targets.isEmpty()) {
-            bar(p, ChatFormatting.GRAY, "star_no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "star_no_target");
             return;
         }
         if (!pay(p, HASTA + 10, HASTA, Config.HASTA_MANA.get(), Config.HASTA_COOLDOWN.get())) return;
@@ -550,7 +536,7 @@ public final class StarMagic {
             fx(level, new Payloads.StarFx(FX_LANCE, 2, p.getId(), s.at, c, s.color, 10));
             level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 8, 0.2D, 0.3D, 0.2D, 0.06D);
         }
-        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.8F);
+        Fx.sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 1.8F);
     }
 
     private static int starsInReach(ServerPlayer p) {
@@ -564,7 +550,7 @@ public final class StarMagic {
     private static void whip(ServerPlayer p, boolean pull) {
         int n = quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         if (!pay(p, pull ? FLAGELLUM + 10 : FLAGELLUM, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
@@ -577,7 +563,7 @@ public final class StarMagic {
         look = look.normalize();
         float damage = Config.f(Config.WHIP_DAMAGE) * brilliance(p);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 2.5D, r),
-                e -> e != p && e.isAlive() && canHurt(p, e))) {
+                e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
             Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
             double dist = d.length();
             if (dist > r + e.getBbWidth() * 0.5D || dist < 1.0E-3D) continue;
@@ -590,8 +576,8 @@ public final class StarMagic {
         }
         int sweep = level.getRandom().nextBoolean() ? 1 : -1;
         fx(level, new Payloads.StarFx(FX_WHIP, sweep, p.getId(), hand, look.scale(r), COLORS[nextColor % COLORS.length], 8));
-        sound(level, hand, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
-        sound(level, hand, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 2.0F);
+        Fx.sound(level, hand, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
+        Fx.sound(level, hand, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 2.0F);
     }
 
     /** Alt: o chicote laça o alvo da mira e o prende por alguns segundos. */
@@ -603,16 +589,16 @@ public final class StarMagic {
     private static void lasso(ServerPlayer p) {
         int n = quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
         double range = Config.LASSO_RANGE.get();
         var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, eye.add(dir.scale(range)),
                 p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
-                e -> e instanceof LivingEntity le && le != p && le.isAlive() && canHurt(p, le), range * range);
+                e -> e instanceof LivingEntity le && le != p && le.isAlive() && Combat.canHurt(p, le), range * range);
         if (hit == null || !(hit.getEntity() instanceof LivingEntity target)) {
-            bar(p, ChatFormatting.GRAY, "star_no_target");
+            Messages.bar(p, ChatFormatting.GRAY, "star_no_target");
             return;
         }
         if (!pay(p, FLAGELLUM + 20, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
@@ -625,8 +611,8 @@ public final class StarMagic {
         target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
         target.needsSync = true;
         fx(level, new Payloads.StarFx(FX_LASSO, target.getId(), p.getId(), c, c, COLORS[nextColor % COLORS.length], ticks));
-        sound(level, c, SoundEvents.CHAIN_PLACE, 1.0F, 1.4F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_lasso", target.getDisplayName(), Config.LASSO_SECONDS.get());
+        Fx.sound(level, c, SoundEvents.CHAIN_PLACE, 1.0F, 1.4F);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_lasso", target.getDisplayName(), Config.LASSO_SECONDS.get());
     }
 
     /** Laçados: ficam parados (sem andar nem pular) e um anel de estrelas gira em volta deles. */
@@ -699,7 +685,7 @@ public final class StarMagic {
     private static void shield(ServerPlayer p, boolean reflect) {
         int n = quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         if (!pay(p, reflect ? SCUTUM + 20 : SCUTUM, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
@@ -709,21 +695,21 @@ public final class StarMagic {
         Vec3 center = p.position().add(look.scale(1.6D));
         takeStars(p, n, center.add(0, 1.4D, 0));
         addShield(p, center, look, 2.0D, 3.0D, reflect);
-        bar(p, ChatFormatting.LIGHT_PURPLE, reflect ? "star_shield_reflect" : "star_shield", Config.SCUTUM_SECONDS.get());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, reflect ? "star_shield_reflect" : "star_shield", Config.SCUTUM_SECONDS.get());
     }
 
     /** Shift: uma caixa de barreiras em volta do aliado da mira (ou de você, se não mirar em ninguém). */
     private static void shieldAlly(ServerPlayer p) {
         int n = quartileCost(p);
         if (starsInReach(p) < n) {
-            bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
+            Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
         Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
         double range = 24.0D;
         var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, eye.add(dir.scale(range)),
                 p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
-                e -> e instanceof LivingEntity le && le != p && le.isAlive() && ally(p, le), range * range);
+                e -> e instanceof LivingEntity le && le != p && le.isAlive() && Combat.ally(p, le), range * range);
         LivingEntity who = hit != null && hit.getEntity() instanceof LivingEntity le ? le : p;
         if (!pay(p, SCUTUM + 10, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
         Vec3 c = who.position();
@@ -731,11 +717,7 @@ public final class StarMagic {
         double h = Math.max(1.2D, who.getBbWidth() * 0.5D + 0.8D);
         Vec3[] dirs = { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 0, 1), new Vec3(0, 0, -1) };
         for (Vec3 d : dirs) addShield(p, c.add(d.scale(h)), d, h, who.getBbHeight() + 0.8D, false);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_shield_ally", who.getDisplayName(), Config.SCUTUM_SECONDS.get());
-    }
-
-    private static boolean ally(ServerPlayer p, LivingEntity e) {
-        return e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_shield_ally", who.getDisplayName(), Config.SCUTUM_SECONDS.get());
     }
 
     private static void addShield(ServerPlayer p, Vec3 center, Vec3 normal, double half, double height, boolean reflect) {
@@ -747,13 +729,13 @@ public final class StarMagic {
         int color = reflect ? 0xFFFFFF : COLORS[nextColor++ % COLORS.length];
         fx(level, new Payloads.StarFx(FX_SHIELD, s.id, (int) Math.round(half * 100) * 1000 + (int) Math.round(height * 100), center,
                 normal, color, Config.SCUTUM_SECONDS.get() * 20));
-        sound(level, center, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
+        Fx.sound(level, center, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
     }
 
     private static void breakShield(ServerLevel level, Shield s) {
         SHIELDS.remove(s);
         fx(level, new Payloads.StarFx(FX_SHIELD_OFF, s.id, 1, s.center, s.normal, 0, 0));
-        sound(level, s.center, SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 1.2F);
+        Fx.sound(level, s.center, SoundEvents.AMETHYST_BLOCK_BREAK, 1.2F, 1.2F);
         level.sendParticles(ParticleTypes.END_ROD, s.center.x, s.center.y + s.height * 0.5D, s.center.z, 30, s.half * 0.5D, s.height * 0.3D, s.half * 0.5D, 0.1D);
     }
 
@@ -782,7 +764,7 @@ public final class StarMagic {
                     proj.discard();
                 }
                 level.sendParticles(ParticleTypes.END_ROD, hit.x, hit.y, hit.z, 6, 0.1D, 0.1D, 0.1D, 0.05D);
-                sound(level, hit, SoundEvents.AMETHYST_CLUSTER_HIT, 1.0F, 1.6F);
+                Fx.sound(level, hit, SoundEvents.AMETHYST_CLUSTER_HIT, 1.0F, 1.6F);
             }
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy)) {
                 Vec3 d = e.position().subtract(s.center);
@@ -807,7 +789,7 @@ public final class StarMagic {
             if (src instanceof ServerPlayer sp && sp.getUUID().equals(s.owner)) continue;          // o dono atravessa
             event.setCanceled(true);
             s.hp -= event.getAmount();
-            sound(level, b, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 1.4F);
+            Fx.sound(level, b, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 1.4F);
             if (s.hp <= 0) breakShield(level, s);
             return;
         }
@@ -820,7 +802,7 @@ public final class StarMagic {
     private static void conjunction(ServerPlayer p, boolean farthest) {
         List<Star> mine = starsOf(p);
         if (mine.isEmpty()) {
-            bar(p, ChatFormatting.GRAY, "star_none");
+            Messages.bar(p, ChatFormatting.GRAY, "star_none");
             return;
         }
         Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
@@ -844,7 +826,7 @@ public final class StarMagic {
             }
         }
         if (target == null) {
-            bar(p, ChatFormatting.GRAY, farthest ? "star_too_far" : "star_aim");
+            Messages.bar(p, ChatFormatting.GRAY, farthest ? "star_too_far" : "star_aim");
             return;
         }
         if (!pay(p, CONJUNCTION, Config.CONJUNCTION_MANA.get(), Config.CONJUNCTION_COOLDOWN.get())) return;
@@ -853,7 +835,7 @@ public final class StarMagic {
         Vec3 from = p.position();
         level.sendParticles(ParticleTypes.END_ROD, from.x, from.y + 1.0D, from.z, 20, 0.3D, 0.6D, 0.3D, 0.05D);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, from.x, from.y + 1.0D, from.z, 30, 0.3D, 0.6D, 0.3D, 0.1D);
-        sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
+        Fx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
         // escapa do congelamento do tempo (a magia do espaço das estrelas não fica presa)
         boolean freed = p.hasEffect(ChronoBubble.STASIS);
         if (freed) p.removeEffect(ChronoBubble.STASIS);
@@ -861,8 +843,8 @@ public final class StarMagic {
         p.fallDistance = 0.0F;
         fx(level, new Payloads.StarFx(FX_BEAM, target.id, p.getId(), from.add(0, 1.0D, 0), target.at, target.color, 8));
         level.sendParticles(ParticleTypes.END_ROD, dest.x, dest.y + 1.0D, dest.z, 24, 0.3D, 0.6D, 0.3D, 0.08D);
-        sound(level, dest, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 2.0F);
-        if (freed) bar(p, ChatFormatting.LIGHT_PURPLE, "star_escaped");
+        Fx.sound(level, dest, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 2.0F);
+        if (freed) Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_escaped");
     }
 
     /** O chão logo abaixo da estrela onde o jogador cabe; se não houver (vazio), fica pendurado sob a estrela. */
@@ -883,15 +865,9 @@ public final class StarMagic {
 
     // ---------- alvos ----------
 
-    private static boolean canHurt(ServerPlayer p, LivingEntity e) {
-        if (e instanceof Player victim) return p.canHarmPlayer(victim);
-        if (e instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner())) return false;
-        return true;
-    }
-
     /** Um inimigo que a estrela ataca sozinha: monstros, ou mobs que estão atacando o dono (nunca jogadores). */
     private static boolean hostile(ServerPlayer owner, LivingEntity e) {
-        if (!e.isAlive() || e instanceof Player || !canHurt(owner, e)) return false;
+        if (!e.isAlive() || e instanceof Player || !Combat.canHurt(owner, e)) return false;
         if (e instanceof net.minecraft.world.entity.monster.Enemy) return true;
         return e instanceof Mob mob && mob.getTarget() == owner;
     }
@@ -986,7 +962,7 @@ public final class StarMagic {
         best.hurtServer(level, owner.damageSources().indirectMagic(owner, owner), Config.f(Config.STAR_DAMAGE) * brilliance(owner));
         fx(level, new Payloads.StarFx(FX_BEAM, s.id, s.ownerEntity, s.at, to, s.color, 6));
         level.sendParticles(ParticleTypes.END_ROD, to.x, to.y, to.z, 4, 0.15D, 0.15D, 0.15D, 0.03D);
-        sound(level, s.at, SoundEvents.AMETHYST_CLUSTER_HIT, 0.6F, 1.8F);
+        Fx.sound(level, s.at, SoundEvents.AMETHYST_CLUSTER_HIT, 0.6F, 1.8F);
     }
 
     private static void remove(ServerLevel level, Star s, boolean burst) {
@@ -1028,9 +1004,9 @@ public final class StarMagic {
         Garden g = new Garden(nextId++, p.getUUID(), level.dimension(), p.position(), r, level.getGameTime() + ticks);
         GARDENS.add(g);
         fx(level, new Payloads.StarFx(FX_GARDEN, g.id(), (int) Math.round(r * 100), g.center(), g.center(), 0, (int) ticks));
-        sound(level, g.center(), SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
-        sound(level, g.center(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.6F);
-        bar(p, ChatFormatting.LIGHT_PURPLE, "star_garden", Config.GARDEN_SECONDS.get());
+        Fx.sound(level, g.center(), SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
+        Fx.sound(level, g.center(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.6F);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_garden", Config.GARDEN_SECONDS.get());
     }
 
     private static void gardenTick(MinecraftServer server) {
@@ -1047,10 +1023,10 @@ public final class StarMagic {
             double r = g.radius();
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g.center(), g.center()).inflate(r),
                     e -> e.isAlive() && e.distanceToSqr(g.center()) <= r * r)) {
-                if (e == owner || ally(owner, e)) {
+                if (e == owner || Combat.ally(owner, e)) {
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 40, 0, true, true), owner);
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 40, 0, true, true), owner);
-                } else if (canHurt(owner, e)) {
+                } else if (Combat.canHurt(owner, e)) {
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 40, 0, true, true), owner);
                     e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 0, true, true), owner);
                 }
@@ -1097,7 +1073,7 @@ public final class StarMagic {
     }
 
     static void forget(UUID player) {
-        READY.remove(player);
+        COOLDOWNS.forget(player);
         ORBITS.remove(player);
     }
 
@@ -1108,7 +1084,7 @@ public final class StarMagic {
         SHIELDS.clear();
         BOUND.clear();
         FALLS.clear();
-        READY.clear();
+        COOLDOWNS.clear();
     }
 
     /** Antimagia: apaga estrelas, Quartis Escudo e Jardins Estelares que estão na área anulada. Devolve quantos. */

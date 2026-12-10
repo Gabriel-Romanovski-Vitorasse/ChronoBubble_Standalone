@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -118,7 +119,7 @@ public final class AntimagicMagic {
         }
         if (DRAWS.containsKey(p.getUUID())) return;                  // já tem uma saindo
         if (!roomFor(p)) {
-            bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
             return;
         }
         DRAWS.put(p.getUUID(), new long[] { sword, level.getGameTime() + DRAW_TICKS });
@@ -158,7 +159,7 @@ public final class AntimagicMagic {
         ServerLevel level = (ServerLevel) p.level();
         ItemStack held = p.getMainHandItem();
         if (!roomFor(p)) {
-            bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
             return;
         }
         boolean dual = blackForm(p) && held.getItem() instanceof AntimagicSwordItem && !held.is(item);
@@ -166,7 +167,7 @@ public final class AntimagicMagic {
             ItemStack off = p.getOffhandItem();
             if (!off.isEmpty() && !(off.getItem() instanceof AntimagicSwordItem)) {
                 if (p.getInventory().getFreeSlot() < 0) {
-                    bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
+                    Messages.bar(p, ChatFormatting.GRAY, "antimagic_hands_full");
                     return;
                 }
                 p.getInventory().add(off.copyAndClear());
@@ -181,7 +182,7 @@ public final class AntimagicMagic {
         }
         others(level, p, DARK, p.getX(), p.getY() + 1.1D, p.getZ(), 6, 0.3D, 0.4D, 0.3D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
-        bar(p, ChatFormatting.DARK_RED, "antimagic_sword_" + NAMES[sword]);
+        Messages.bar(p, ChatFormatting.DARK_RED, "antimagic_sword_" + NAMES[sword]);
     }
 
     /** Golpes de combo: o último golpe de cada mão e se o golpe que está chegando é o da mão esquerda. */
@@ -300,7 +301,7 @@ public final class AntimagicMagic {
             return;
         }
         if (energy(p) < Config.BLACK_FORM_MIN.get() && !p.isCreative()) {
-            bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.BLACK_FORM_MIN.get());
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.BLACK_FORM_MIN.get());
             return;
         }
         BLACK.add(p.getUUID());
@@ -309,7 +310,7 @@ public final class AntimagicMagic {
         others(level, p, ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 12, 0.4D, 0.8D, 0.4D, 0.05D);
         level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 16, 0.6D, 0.9D, 0.6D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.35F, 1.4F);
-        bar(p, ChatFormatting.DARK_RED, "antimagic_black_on");
+        Messages.bar(p, ChatFormatting.DARK_RED, "antimagic_black_on");
     }
 
     private static void blackFormOff(ServerPlayer p, String message) {
@@ -319,7 +320,7 @@ public final class AntimagicMagic {
         p.removeEffect(MobEffects.SPEED);
         p.removeEffect(MobEffects.JUMP_BOOST);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 8, 0.4D, 0.7D, 0.4D, 0.02D);
-        bar(p, ChatFormatting.GRAY, message);
+        Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     private static void aura(ServerPlayer p, boolean on) {
@@ -353,11 +354,11 @@ public final class AntimagicMagic {
             return;
         }
         if (!Boolean.TRUE.equals(p.getData(ChronoBubble.DEVIL_CONTRACT))) {
-            bar(p, ChatFormatting.GRAY, "antimagic_union_locked");
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_union_locked");
             return;
         }
         if (energy(p) < Config.UNION_MIN.get() && !p.isCreative()) {
-            bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.UNION_MIN.get());
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.UNION_MIN.get());
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
@@ -370,7 +371,7 @@ public final class AntimagicMagic {
         level.sendParticles(DARK, p.getX(), p.getY() + 1.0D, p.getZ(), 24, 1.0D, 1.0D, 1.0D, 0.0D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.5F, 0.9F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 0.7F);
-        bar(p, ChatFormatting.DARK_RED, "antimagic_union_on");
+        Messages.bar(p, ChatFormatting.DARK_RED, "antimagic_union_on");
     }
 
     private static void unionOff(ServerPlayer p, String message) {
@@ -382,7 +383,7 @@ public final class AntimagicMagic {
         p.removeEffect(MobEffects.JUMP_BOOST);
         p.removeEffect(MobEffects.RESISTANCE);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0D, p.getZ(), 10, 0.5D, 0.8D, 0.5D, 0.02D);
-        bar(p, ChatFormatting.GRAY, message);
+        Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     private static void setFlight(ServerPlayer p, boolean on) {
@@ -510,10 +511,6 @@ public final class AntimagicMagic {
         for (ServerPlayer o : level.players()) {
             if (o != self && o.distanceToSqr(x, y, z) < 64 * 64) level.sendParticles(o, opt, false, false, x, y, z, count, dx, dy, dz, speed);
         }
-    }
-
-    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
     }
 
     static void forget(UUID player) {
