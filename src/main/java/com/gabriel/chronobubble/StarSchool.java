@@ -25,11 +25,11 @@ final class StarSchool implements MagicSchool {
 
     @Override
     public void forget(UUID player) {
-        StarMagic.forget(player);
+        StarGarden.forget(player);
     }
 
     @Override
     public void clear() {
-        StarMagic.clear();
+        StarGarden.clear();
     }
 }
