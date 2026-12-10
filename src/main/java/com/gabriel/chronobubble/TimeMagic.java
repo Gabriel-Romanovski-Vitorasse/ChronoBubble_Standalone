@@ -115,7 +115,7 @@ public final class TimeMagic {
     public static float manaRegen(Player p) {
         float regen = Config.f(Config.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(Config.ROBE_REGEN_BONUS) : 0.0F));
         if (StarMagic.starMagic(p)) return regen * StarMagic.brilliance(p);     // Brilho Estelar
-        return light(p) ? regen * LightMagic.radiance(p) : regen;
+        return light(p) ? regen * LightStored.radiance(p) : regen;
     }
 
     /** Time que uma magia custa de verdade (as vestes d\u00e3o desconto). */

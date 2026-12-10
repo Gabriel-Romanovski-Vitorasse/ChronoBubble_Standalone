@@ -297,7 +297,7 @@ public final class Payloads {
             if (ctx.player() instanceof ServerPlayer sp && MagicSchools.of(sp) instanceof MagicSchool school) school.onRelease(sp, p.spell());
         }));
         r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
+            if (ctx.player() instanceof ServerPlayer sp && g.on()) LightGliding.startGlide(sp);
         }));
         r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());

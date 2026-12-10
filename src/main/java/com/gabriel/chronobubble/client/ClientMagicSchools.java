@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.AntimagicMagic;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.LightMagic;
+import com.gabriel.chronobubble.LightStored;
 import com.gabriel.chronobubble.LightningSpells;
 import com.gabriel.chronobubble.Magic;
 import com.gabriel.chronobubble.StarMagic;
@@ -129,7 +130,7 @@ final class ClientMagicSchools {
 
         public void hud(GuiGraphicsExtractor g, Font font, Player p, TimeData d, int x, int y, int w) {
             Hud.mana(g, font, p, d, x, y, w);
-            float r = LightMagic.radiance(p);
+            float r = LightStored.radiance(p);
             float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
             Hud.second(g, font, Component.translatable("hud.chrono_bubble.radiance", Hud.oneDecimal(r)), 0xFFFFE9A8,
                     hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A, x, y, w);

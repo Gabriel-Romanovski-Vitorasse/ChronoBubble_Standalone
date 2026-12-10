@@ -15,12 +15,12 @@ final class LightSchool implements MagicSchool {
 
     @Override
     public void onCast(ServerPlayer p, int spell, int mode) {
-        LightMagic.onCast(p, spell, mode);
+        LightStored.onCast(p, spell, mode);
     }
 
     @Override
     public void onRelease(ServerPlayer p, int spell) {
-        LightMagic.onRelease(p, spell);
+        LightSpear.onRelease(p, spell);
     }
 
     @Override
@@ -40,6 +40,6 @@ final class LightSchool implements MagicSchool {
 
     @Override
     public void sendState(ServerPlayer viewer, Entity target) {
-        LightMagic.sendState(viewer, target);
+        LightForm.sendState(viewer, target);
     }
 }
