@@ -61,6 +61,22 @@ public class ChronoBubble {
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<StasisOrb>> STASIS_ORB = ENTITIES.registerEntityType("stasis_orb",
             StasisOrb::new, MobCategory.MISC, b -> b.sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
+    /** Mobs da Masmorra Arcana (veja dungeon.DungeonMobs). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gabriel.chronobubble.dungeon.DungeonMobs.RunicSentinel>> RUNIC_SENTINEL =
+            ENTITIES.registerEntityType("runic_sentinel", com.gabriel.chronobubble.dungeon.DungeonMobs.RunicSentinel::new, MobCategory.MONSTER,
+                    b -> b.sized(0.6F, 1.95F).clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gabriel.chronobubble.dungeon.DungeonMobs.ManaWraith>> MANA_WRAITH =
+            ENTITIES.registerEntityType("mana_wraith", com.gabriel.chronobubble.dungeon.DungeonMobs.ManaWraith::new, MobCategory.MONSTER,
+                    b -> b.sized(0.4F, 0.8F).fireImmune().clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gabriel.chronobubble.dungeon.DungeonMobs.RenegadeMage>> RENEGADE_MAGE =
+            ENTITIES.registerEntityType("renegade_mage", com.gabriel.chronobubble.dungeon.DungeonMobs.RenegadeMage::new, MobCategory.MONSTER,
+                    b -> b.sized(0.6F, 1.95F).clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gabriel.chronobubble.dungeon.DungeonMobs.WanderingBlade>> WANDERING_BLADE =
+            ENTITIES.registerEntityType("wandering_blade", com.gabriel.chronobubble.dungeon.DungeonMobs.WanderingBlade::new, MobCategory.MONSTER,
+                    b -> b.sized(0.6F, 1.99F).clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight>> RUNIC_KNIGHT =
+            ENTITIES.registerEntityType("runic_knight", com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight::new, MobCategory.MONSTER,
+                    b -> b.sized(0.7F, 2.4F).fireImmune().clientTrackingRange(8));
     /** Espada de luz (Espadas do Julgamento). */
     public static final DeferredHolder<EntityType<?>, EntityType<LightSword>> LIGHT_SWORD_ENTITY = ENTITIES.registerEntityType("light_sword",
             LightSword::new, MobCategory.MISC, b -> b.sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(2));
@@ -102,6 +118,17 @@ public class ChronoBubble {
     /** Grimório Negro de cinco folhas: desperta a Antimagia. */
     public static final DeferredItem<TimeGrimoire> BLACK_GRIMOIRE = ITEMS.registerItem("antimagic_grimoire",
             props -> new TimeGrimoire(props, Magic.ANTIMAGIC), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    /** Ovos de spawn dos mobs da Masmorra Arcana. */
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> RUNIC_SENTINEL_EGG = ITEMS.registerItem("runic_sentinel_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(RUNIC_SENTINEL.get()));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> MANA_WRAITH_EGG = ITEMS.registerItem("mana_wraith_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(MANA_WRAITH.get()));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> RENEGADE_MAGE_EGG = ITEMS.registerItem("renegade_mage_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(RENEGADE_MAGE.get()));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> WANDERING_BLADE_EGG = ITEMS.registerItem("wandering_blade_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(WANDERING_BLADE.get()));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> RUNIC_KNIGHT_EGG = ITEMS.registerItem("runic_knight_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(RUNIC_KNIGHT.get()));
     /** Grim\u00f3rio da Luz: feixes, teleporte de luz e cura (recurso: Radi\u00e2ncia). */
     public static final DeferredItem<TimeGrimoire> LIGHT_GRIMOIRE = ITEMS.registerItem("light_grimoire",
             props -> new TimeGrimoire(props, Magic.LIGHT), () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -174,6 +201,13 @@ public class ChronoBubble {
         container.registerConfig(ModConfig.Type.SYNCED, Config.SERVER_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
         modBus.addListener(Payloads::register);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
+            e.put(RUNIC_SENTINEL.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RunicSentinel.attributes().build());
+            e.put(MANA_WRAITH.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.ManaWraith.attributes().build());
+            e.put(RENEGADE_MAGE.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RenegadeMage.attributes().build());
+            e.put(WANDERING_BLADE.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.WanderingBlade.attributes().build());
+            e.put(RUNIC_KNIGHT.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight.attributes().build());
+        });
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
         TimeResurrection.register(NeoForge.EVENT_BUS);
@@ -192,6 +226,13 @@ public class ChronoBubble {
                 e.accept(BLACK_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
+            }
+            if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+                e.accept(RUNIC_SENTINEL_EGG.get());
+                e.accept(MANA_WRAITH_EGG.get());
+                e.accept(RENEGADE_MAGE_EGG.get());
+                e.accept(WANDERING_BLADE_EGG.get());
+                e.accept(RUNIC_KNIGHT_EGG.get());
             }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(DEMON_DWELLER_SWORD.get());

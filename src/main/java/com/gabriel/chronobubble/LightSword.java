@@ -161,7 +161,7 @@ public class LightSword extends ThrowableItemProjectile {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel level) || !(hit.getEntity() instanceof LivingEntity target) || target == getOwner()) return;
         Entity owner = getOwner();
-        LightMagic.lightDamage(target, damageSources().indirectMagic(this, owner == null ? this : owner), damage,
+        LightStored.lightDamage(target, damageSources().indirectMagic(this, owner == null ? this : owner), damage,
                 owner instanceof ServerPlayer p ? p : null);
         level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 10, 0.2D, 0.3D, 0.2D, 0.1D);
     }

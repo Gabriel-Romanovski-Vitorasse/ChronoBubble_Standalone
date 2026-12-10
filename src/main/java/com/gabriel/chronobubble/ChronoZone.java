@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -53,20 +54,20 @@ public final class ChronoZone {
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.ZONE_MANA_PER_SECOND), 0)) {
-            TimeSteal.bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         ACTIVE.add(p.getUUID());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Zone(p.getId(), true));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.8F, 0.8F);
-        TimeSteal.bar(p, ChatFormatting.AQUA, "zone_on");
+        Messages.bar(p, ChatFormatting.AQUA, "zone_on");
     }
 
     private static void off(ServerPlayer p, String message) {
         ACTIVE.remove(p.getUUID());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Zone(p.getId(), false));
         release(p.getUUID());
-        if (message != null) TimeSteal.bar(p, ChatFormatting.GRAY, message);
+        if (message != null) Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     /** Solta os projéteis presos pela zona de {@code owner} (voltam a cair). */

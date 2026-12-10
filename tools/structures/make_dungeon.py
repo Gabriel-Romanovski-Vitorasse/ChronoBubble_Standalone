@@ -171,7 +171,11 @@ class Piece:
             if (x, y, z) in self.jigsaws:
                 b["nbt"] = self.jigsaws[(x, y, z)]
             if name == "spawner":
-                b["nbt"] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": {"id": "minecraft:" + props.pop("_mob", "zombie")}}}
+                # _mob: um ou mais ids separados por vírgula ("zombie" vira "minecraft:zombie"); com mais de um, o
+                # spawner sorteia entre eles a cada leva
+                mobs = [m if ":" in m else "minecraft:" + m for m in props.pop("_mob", "zombie").split(",")]
+                b["nbt"] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": {"id": mobs[0]}},
+                            "SpawnPotentials": [{"data": {"entity": {"id": m}}, "weight": 1} for m in mobs]}
             blist.append(b)
         root = {"DataVersion": DATA_VERSION, "size": [self.w, self.h, self.d], "palette": palette, "blocks": blist, "entities": []}
         os.makedirs(OUT, exist_ok=True)
@@ -327,6 +331,7 @@ def trap_room():
             p.put(x, y, 12, "iron_bars")
     p.light(2, 1, 7)
     p.light(12, 1, 7)
+    p.put(7, 5, 11, "spawner", _mob="chrono_bubble:mana_wraith")         # espectros voando sobre o fosso
     p.room_doors("ns")
     return p
 
@@ -360,7 +365,7 @@ def monster_room():
     """Monstros: uma jaula com um spawner no meio, pilares para se esconder e ossos e teias pelo chão."""
     p = Piece("monster_room", R, H, R, seed=71)
     p.room_shell("nsew")
-    p.put(7, 2, 7, "spawner", _mob="skeleton")
+    p.put(7, 2, 7, "spawner", _mob="chrono_bubble:wandering_blade,chrono_bubble:runic_knight,chrono_bubble:runic_sentinel")
     p.put(7, 1, 7, "chiseled_polished_blackstone")
     for x in (5, 9):                                                     # jaula
         for z in range(5, 10):

@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,34 +48,15 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onIncomingDamage);
         bus.addListener(ServerEvents::onLogout);
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-            TimeRot.tick(e.getServer());
-            TimeArts.tick(e.getServer());
-            ChronoZone.tick(e.getServer());
-            Sustain.tick(e.getServer());
-            LightningMagic.tick(e.getServer());
-            LightMagic.tick(e.getServer());
-            StarMagic.tick(e.getServer());
-            AntimagicMagic.tick(e.getServer());
+            MagicSchools.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
-            TimeRot.clear();
-            TimeArts.clear();
-            AntimagicMagic.clear();
-            TimeAging.clear();
-            ChronoZone.clear();
-            Sustain.clear();
-            LightningMagic.clear();
-            LightMagic.clear();
-            StarMagic.clear();
+            MagicSchools.clear();
         });
     }
 
     static int stasisTicks() {
         return (int) Math.round(Config.STASIS_SECONDS.get() * 20.0D);
-    }
-
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
     }
 
     // ---------- mana e Time ----------
@@ -85,7 +67,7 @@ public final class ServerEvents {
         if (!TimeMagic.hasMagic(p)) return;                                    // sem grim\u00f3rio, nada de mana
         TimeData d = TimeMagic.get(p);
         if (TimeMagic.antimagic(p)) {                                          // Antimagia: sem mana nenhuma
-            if (d.mana() != 0.0F) TimeMagic.set(p, new TimeData(0.0F, d.time(), d.magic(), d.charge()));
+            if (d.mana() != 0.0F) TimeMagic.set(p, d.withMana(0.0F));
             return;
         }
         // com um sustentado ativo, a mana n\u00e3o volta (sen\u00e3o ele nunca acabaria por falta de mana)
@@ -99,7 +81,7 @@ public final class ServerEvents {
         }
         // tirar o manto corta a mana extra (o set() limita ao m\u00e1ximo)
         if (mana != d.mana() || time != d.time() || charge != d.charge() || d.mana() > TimeMagic.maxMana(p)) {
-            TimeMagic.set(p, new TimeData(mana, time, d.magic(), charge));
+            TimeMagic.set(p, new TimeData(mana, time, d.magic(), charge, d.blackEnergy()));
         }
     }
 
@@ -121,7 +103,7 @@ public final class ServerEvents {
         TimeData d = TimeMagic.get(p);
         if (d.charge() < Config.MAX_CHARGE.get()) {
             TimeMagic.set(p, d.withCharge(Config.MAX_CHARGE.get()));
-            bar(p, ChatFormatting.YELLOW, "charge_struck");
+            Messages.bar(p, ChatFormatting.YELLOW, "charge_struck");
             ((net.minecraft.server.level.ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                     p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.3D);
         }
@@ -132,23 +114,23 @@ public final class ServerEvents {
 
     static void armPunch(ServerPlayer p) {
         if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         long until = p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D);
         PUNCH_ARMED.put(p.getUUID(), until);
-        bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
+        Messages.bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
     }
 
     static void throwOrb(ServerPlayer p, boolean sustained) {
         long now = p.level().getGameTime();
         Long ready = THROW_READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
@@ -172,7 +154,7 @@ public final class ServerEvents {
         if (p.level().getGameTime() > until) return;                          // passou do tempo
         if (target.hasEffect(ChronoBubble.STASIS)) return;
         if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_time");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get());
@@ -233,10 +215,7 @@ public final class ServerEvents {
     /** Quem passa a ver uma entidade já congelada recebe o estado dela. */
     private static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer v) {
-            ChronoZone.sendState(v, event.getTarget());
-            LightningMagic.sendState(v, event.getTarget());
-            LightMagic.sendState(v, event.getTarget());
-            AntimagicMagic.sendState(v, event.getTarget());
+            MagicSchools.sendState(v, event.getTarget());
             MatterGolem.sendBlock(event.getTarget(), v);
         }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
@@ -287,15 +266,6 @@ public final class ServerEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PUNCH_ARMED.remove(event.getEntity().getUUID());
         THROW_READY.remove(event.getEntity().getUUID());
-        TimeSteal.forget(event.getEntity().getUUID());
-        TimeHop.forget(event.getEntity().getUUID());
-        TimeArts.forget(event.getEntity().getUUID());
-        Sustain.forget(event.getEntity().getUUID());
-        LightningMagic.forget(event.getEntity().getUUID());
-        TransmutationMagic.forget(event.getEntity().getUUID());
-        LightMagic.forget(event.getEntity().getUUID());
-        StarMagic.forget(event.getEntity().getUUID());
-        AntimagicMagic.forget(event.getEntity().getUUID());
-        if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) MagicSchools.forget(sp);
     }
 }

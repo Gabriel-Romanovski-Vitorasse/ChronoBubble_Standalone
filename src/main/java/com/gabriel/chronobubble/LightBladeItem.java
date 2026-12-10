@@ -46,10 +46,10 @@ public class LightBladeItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-        if (owner instanceof Player pl && LightMagic.bladeTick(pl, stack, level.getGameTime())) return;   // vai para a bainha
+        if (owner instanceof Player pl && LightScabbard.bladeTick(pl, stack, level.getGameTime())) return;   // vai para a bainha
         if (expired(stack, level.getGameTime()) || !(owner instanceof Player p) || !TimeMagic.light(p)) {
             stack.setCount(0);
-            if (owner instanceof Player pl) LightMagic.scabbardGone(pl);
+            if (owner instanceof Player pl) LightScabbard.scabbardGone(pl);
             level.sendParticles(ParticleTypes.END_ROD, owner.getX(), owner.getY() + 1.0D, owner.getZ(), 20, 0.3D, 0.5D, 0.3D, 0.05D);
             level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 1.6F);
             if (owner instanceof Player p) p.sendOverlayMessage(Component.translatable("msg.chrono_bubble.light_blade_gone"));

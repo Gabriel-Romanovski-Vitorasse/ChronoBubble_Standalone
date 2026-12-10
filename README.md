@@ -260,8 +260,18 @@ poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. A
   perdida** (baú de livros), **cofre** (baús de tesouro atrás de uma grade), **armadilhas** (fosso de magma, passarela e
   flechas), **curva** com desabamento e outros cruzamentos; passagens que sobram são fechadas por uma parede.
 
-Por enquanto as salas são só a estrutura, com loot e spawners do jogo. Os selos, a chave do cofre, os mobs arcanos, o
-chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
+**Mobs da masmorra** (cada um usa o corpo de um mob do jogo, com textura própria; ovos de spawn no criativo):
+
+| Mob | Base | Como é |
+|---|---|---|
+| **Sentinela Rúnica** | zumbi | pedra viva: 40 de vida, armadura 10, lenta e difícil de empurrar; magia faz metade do dano |
+| **Espectro de Mana** | vex | atravessa paredes; cada golpe bebe 25 de mana de quem tem magia |
+| **Mago Renegado** | evocador | presas mágicas do chão e espíritos invocados |
+| **Lâmina Errante** | esqueleto | rápida, luta de espada |
+| **Cavaleiro Rúnico** | esqueleto wither | 50 de vida, armadura 12, espada de ferro e o wither do golpe |
+
+A sala de monstros sorteia Lâminas, Cavaleiros e Sentinelas; a sala de armadilhas tem Espectros voando sobre o fosso.
+Os selos, a chave do cofre, o chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
 
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como

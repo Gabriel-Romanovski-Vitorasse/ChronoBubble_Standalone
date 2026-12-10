@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -29,21 +30,13 @@ public final class TimeSteal {
     private TimeSteal() {
     }
 
-    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
-    static String seconds(double s) {
-        return String.format(Locale.ROOT, "%.1f", s);
-    }
-
     static void arm(ServerPlayer p) {
         if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_PUNCH_MANA), 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         ARMED.put(p.getUUID(), p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D));
-        bar(p, ChatFormatting.AQUA, "steal_armed", seconds(Config.PUNCH_ARMED_SECONDS.get()));
+        Messages.bar(p, ChatFormatting.AQUA, "steal_armed", Messages.seconds(Config.PUNCH_ARMED_SECONDS.get()));
     }
 
     /** O soco armado acertou: dano extra (mágico) e Time para quem bateu. */
@@ -51,7 +44,7 @@ public final class TimeSteal {
         Long until = ARMED.remove(p.getUUID());
         if (until == null || p.level().getGameTime() > until) return;
         if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_PUNCH_MANA), 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.STEAL_PUNCH_MANA), 0);
@@ -65,11 +58,11 @@ public final class TimeSteal {
         long now = p.level().getGameTime();
         Long ready = THROW_READY.get(p.getUUID());
         if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", seconds((ready - now) / 20.0D));
+            Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
         if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_THROW_MANA), 0)) {
-            bar(p, ChatFormatting.RED, "no_mana");
+            Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
         TimeMagic.spend(p, Config.f(Config.STEAL_THROW_MANA), 0);
@@ -91,7 +84,7 @@ public final class TimeSteal {
         int time = StealRules.timeFor(drain, Config.f(Config.STEAL_TIME_PER_HP));
         gain(p, time);
         stealParticles(level, target, 20);
-        bar(p, ChatFormatting.AQUA, "steal_gain", time);
+        Messages.bar(p, ChatFormatting.AQUA, "steal_gain", time);
     }
 
     static void gain(ServerPlayer p, int time) {

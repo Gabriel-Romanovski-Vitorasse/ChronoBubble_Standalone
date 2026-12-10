@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -73,7 +74,7 @@ public class SwallowtailItem extends Item {
         if (level.isClientSide() || !(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
         if (!TimeMagic.awakened(p)) {
-            bar(p, ChatFormatting.GRAY, "not_awakened");
+            Messages.bar(p, ChatFormatting.GRAY, "not_awakened");
             return InteractionResult.FAIL;
         }
         int cap = Config.SWALLOW_CAPACITY.get(), step = Config.SWALLOW_TRANSFER.get();
@@ -83,22 +84,18 @@ public class SwallowtailItem extends Item {
         int amount = withdraw ? Math.min(step, Math.min(have, Config.MAX_TIME.get() - d.time()))
                 : Math.min(step, Math.min(d.time(), cap - have));
         if (amount <= 0) {
-            bar(p, ChatFormatting.GRAY, withdraw ? (have <= 0 ? "swallow_empty" : "swallow_player_full")
+            Messages.bar(p, ChatFormatting.GRAY, withdraw ? (have <= 0 ? "swallow_empty" : "swallow_player_full")
                     : (have >= cap ? "swallow_full" : "swallow_no_time"));
             return InteractionResult.FAIL;
         }
         setStored(stack, have + (withdraw ? -amount : amount));
         TimeMagic.set(p, d.withTime(d.time() + (withdraw ? amount : -amount)));
         p.getCooldowns().addCooldown(stack, 4);
-        bar(p, withdraw ? ChatFormatting.GREEN : ChatFormatting.AQUA, withdraw ? "swallow_withdraw" : "swallow_deposit",
+        Messages.bar(p, withdraw ? ChatFormatting.GREEN : ChatFormatting.AQUA, withdraw ? "swallow_withdraw" : "swallow_deposit",
                 stored(stack), cap, amount);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.7F, withdraw ? 1.5F : 0.8F);
         ((ServerLevel) level).sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2D, p.getZ(), 12, 0.4D, 0.4D, 0.4D, 0.5D);
         return InteractionResult.SUCCESS;
-    }
-
-    private static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
     }
 
     @Override

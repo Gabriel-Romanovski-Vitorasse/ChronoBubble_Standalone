@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,7 +89,7 @@ public final class AlchemyMagic {
         BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(RANGE)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, p));
         if (hit.getType() == HitResult.Type.MISS) {
-            TransmutationMagic.bar(p, ChatFormatting.GRAY, "alchemy_nothing");
+            Messages.bar(p, ChatFormatting.GRAY, "alchemy_nothing");
             return;
         }
         BlockPos center = hit.getBlockPos();
@@ -104,13 +105,13 @@ public final class AlchemyMagic {
             results.add(result);
         }
         if (targets.isEmpty()) {
-            TransmutationMagic.bar(p, ChatFormatting.GRAY, "alchemy_nothing");
+            Messages.bar(p, ChatFormatting.GRAY, "alchemy_nothing");
             return;
         }
         if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, Config.ALCHEMY_MANA.get(), Config.ALCHEMY_COOLDOWN.get())) return;
         for (int i = 0; i < targets.size(); i++) place(level, targets.get(i), results.get(i));
         effects(level, Vec3.atCenterOf(center), targets.size());
-        TransmutationMagic.bar(p, ChatFormatting.LIGHT_PURPLE, "alchemy_done", targets.size());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "alchemy_done", targets.size());
     }
 
     /** No que este bloco vira (ou null se ele não muda). */
@@ -178,13 +179,13 @@ public final class AlchemyMagic {
 
     private static void build(ServerPlayer p, ServerLevel level, List<BlockPos> targets, BlockState block, double mana, String msg) {
         if (targets.isEmpty()) {
-            TransmutationMagic.bar(p, ChatFormatting.GRAY, "alchemy_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "alchemy_blocked");
             return;
         }
         if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, mana, Config.ALCHEMY_COOLDOWN.get())) return;
         for (BlockPos pos : targets) place(level, pos, block);
         effects(level, Vec3.atCenterOf(targets.get(targets.size() / 2)), targets.size());
-        TransmutationMagic.bar(p, ChatFormatting.LIGHT_PURPLE, msg);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, msg);
     }
 
     // ---------- guardar e desfazer ----------

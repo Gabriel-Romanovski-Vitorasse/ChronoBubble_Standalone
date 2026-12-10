@@ -1,5 +1,9 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Cooldowns;
+import com.gabriel.chronobubble.common.Combat;
+import com.gabriel.chronobubble.common.Fx;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,7 +55,7 @@ import java.util.UUID;
 public final class AntimagicArts {
     private static final DustParticleOptions DARK = new DustParticleOptions(0x1A1420, 0.9F);
     private static final DustParticleOptions RED = new DustParticleOptions(0x8A1020, 0.7F);
-    private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
+    private static final Cooldowns COOLDOWNS = new Cooldowns();
     /** Postura de bloqueio da Matadora: até quando. */
     private static final Map<UUID, Long> GUARD = new HashMap<>();
     /** Habitadora pronta para absorver: até quando. */
@@ -95,8 +99,8 @@ public final class AntimagicArts {
         long until = p.level().getGameTime() + Config.GUARD_SECONDS.get() * 20L;
         GUARD.put(p.getUUID(), until);
         p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Config.GUARD_SECONDS.get() * 20, 1, false, false, true));
-        sound(p, SoundEvents.ANVIL_PLACE, 0.6F, 0.6F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_guard", Config.GUARD_SECONDS.get());
+        Fx.sound(p, SoundEvents.ANVIL_PLACE, 0.6F, 0.6F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_guard", Config.GUARD_SECONDS.get());
     }
 
     private static void slam(ServerPlayer p) {
@@ -106,7 +110,7 @@ public final class AntimagicArts {
         Vec3 c = p.position();
         int undone = Negation.area(level, c.add(0, 1.0D, 0), r, p);
         double hr = r * 0.6D;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(hr, 2.0D, hr), e -> canHurt(p, e))) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(hr, 2.0D, hr), e -> isTarget(p, e))) {
             if (e.distanceToSqr(p) > hr * hr) continue;
             e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(Config.SLAM_DAMAGE));
             Vec3 push = e.position().subtract(c).normalize().scale(0.8D);
@@ -117,9 +121,9 @@ public final class AntimagicArts {
             level.sendParticles(DARK, c.x + Math.cos(a) * r, c.y + 0.2D, c.z + Math.sin(a) * r, 2, 0.1D, 0.1D, 0.1D, 0.0D);
         }
         level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.3D, c.z, 2, 0.5D, 0.1D, 0.5D, 0.0D);
-        sound(p, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 0.6F);
-        sound(p, SoundEvents.ANVIL_LAND, 0.8F, 0.5F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_slam", undone);
+        Fx.sound(p, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 0.6F);
+        Fx.sound(p, SoundEvents.ANVIL_LAND, 0.8F, 0.5F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_slam", undone);
     }
 
     // ---------------------------------------------------------------- Habitadora
@@ -127,22 +131,22 @@ public final class AntimagicArts {
     private static void absorb(ServerPlayer p) {
         if (!pay(p, 3, Config.ABSORB_COST.get(), 20)) return;
         ABSORB.put(p.getUUID(), p.level().getGameTime() + Config.ABSORB_SECONDS.get() * 20L);
-        sound(p, SoundEvents.ENDER_EYE_DEATH, 0.8F, 0.5F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_absorb", Config.ABSORB_SECONDS.get());
+        Fx.sound(p, SoundEvents.ENDER_EYE_DEATH, 0.8F, 0.5F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_absorb", Config.ABSORB_SECONDS.get());
     }
 
     private static void release(ServerPlayer p) {
         Float stored = STORED.get(p.getUUID());
         if (stored == null || stored <= 0.0F) {
-            AntimagicMagic.bar(p, ChatFormatting.GRAY, "anti_release_empty");
+            Messages.bar(p, ChatFormatting.GRAY, "anti_release_empty");
             return;
         }
         if (!pay(p, 4, Config.RELEASE_COST.get(), Config.RELEASE_COOLDOWN.get())) return;
         STORED.remove(p.getUUID());
         float dmg = Math.max(6.0F, stored * Config.f(Config.RELEASE_MULTIPLIER));
         int hit = slash(p, Config.RELEASE_RANGE.get(), dmg, 99, true);
-        sound(p, SoundEvents.WITHER_SHOOT, 0.8F, 0.6F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_release", String.format(java.util.Locale.ROOT, "%.0f", dmg), hit);
+        Fx.sound(p, SoundEvents.WITHER_SHOOT, 0.8F, 0.6F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_release", String.format(java.util.Locale.ROOT, "%.0f", dmg), hit);
     }
 
     // ---------------------------------------------------------------- Destruidora
@@ -162,9 +166,9 @@ public final class AntimagicArts {
         target.clearFire();
         Negation.puff(level, target.position().add(0, target.getBbHeight() * 0.5D, 0));
         level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 2, 0.3D, 0.3D, 0.3D, 0.0D);
-        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
+        Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
         if (n > 0) AntimagicMagic.addEnergy(p, n * Config.ANTI_NEGATE_GAIN.get());
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_cut", target.getDisplayName(), n);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_cut", target.getDisplayName(), n);
     }
 
     private static void fan(ServerPlayer p) {
@@ -176,7 +180,7 @@ public final class AntimagicArts {
         Vec3 eye = p.position().add(0, 1.0D, 0);
         int undone = Negation.area(level, eye.add(flat.scale(r * 0.5D)), r * 0.6D, p);
         int hit = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> canHurt(p, e))) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> isTarget(p, e))) {
             Vec3 to = e.position().subtract(p.position());
             Vec3 toFlat = new Vec3(to.x, 0, to.z);
             if (toFlat.lengthSqr() > r * r || toFlat.lengthSqr() > 1.0E-4D && toFlat.normalize().dot(flat) < 0.5D) continue;   // 120 graus
@@ -195,8 +199,8 @@ public final class AntimagicArts {
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
             }
         }
-        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.5F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_fan", hit, undone);
+        Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.5F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_fan", hit, undone);
     }
 
     // ---------------------------------------------------------------- Katana Retalhadora
@@ -205,7 +209,7 @@ public final class AntimagicArts {
         if (!pay(p, 7, Config.WAVE_COST.get(), Config.WAVE_COOLDOWN.get())) return;
         float dmg = Config.f(Config.WAVE_DAMAGE);
         slash(p, Config.WAVE_RANGE.get(), dmg, 3, true);
-        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
+        Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
     }
 
     private static void draw(ServerPlayer p) {
@@ -215,12 +219,12 @@ public final class AntimagicArts {
         Vec3 from = p.position();
         Vec3 dest = dashTarget(p, dist);
         if (dest == null) {
-            AntimagicMagic.bar(p, ChatFormatting.GRAY, "anti_dash_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "anti_dash_blocked");
             return;
         }
         AABB path = p.getBoundingBox().expandTowards(dest.subtract(from)).inflate(0.8D);
         Set<LivingEntity> hit = new HashSet<>();
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, e -> canHurt(p, e))) hit.add(e);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, e -> isTarget(p, e))) hit.add(e);
         p.teleportTo(dest.x, dest.y, dest.z);
         p.fallDistance = 0.0F;
         for (LivingEntity e : hit) {
@@ -232,9 +236,9 @@ public final class AntimagicArts {
             Vec3 at = from.lerp(dest, t).add(0, 1.0D, 0);
             level.sendParticles(DARK, at.x, at.y, at.z, 1, 0.1D, 0.3D, 0.1D, 0.0D);
         }
-        sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.8F);
-        sound(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, 1.6F);
-        AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_dash", hit.size());
+        Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.8F);
+        Fx.sound(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, 1.6F);
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_dash", hit.size());
     }
 
     private static Vec3 dashTarget(ServerPlayer p, double dist) {
@@ -272,7 +276,7 @@ public final class AntimagicArts {
             if (((int) (d / 0.75D)) % 3 == 0) level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
             if (negate && ((int) (d / 0.75D)) % 2 == 0) Negation.area(level, at, 1.2D, p);
             if (done.size() >= maxHits) continue;
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(0.6D), e -> canHurt(p, e))) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(0.6D), e -> isTarget(p, e))) {
                 if (done.size() >= maxHits || !done.add(e)) continue;
                 e.hurtServer(level, p.damageSources().playerAttack(p), damage);
                 level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.2D, 0.3D, 0.2D, 0.0D);
@@ -298,9 +302,9 @@ public final class AntimagicArts {
             STORED.put(p.getUUID(), stored);
             if (src.getDirectEntity() != null && src.getDirectEntity() != src.getEntity()) src.getDirectEntity().discard();
             Negation.puff(level, p.position().add(0, 1.0D, 0));
-            sound(p, SoundEvents.ENDER_EYE_DEATH, 1.0F, 0.4F);
+            Fx.sound(p, SoundEvents.ENDER_EYE_DEATH, 1.0F, 0.4F);
             AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
-            AntimagicMagic.bar(p, ChatFormatting.DARK_RED, "anti_absorbed", String.format(java.util.Locale.ROOT, "%.0f", stored));
+            Messages.bar(p, ChatFormatting.DARK_RED, "anti_absorbed", String.format(java.util.Locale.ROOT, "%.0f", stored));
             return;
         }
         Long guardUntil = GUARD.get(p.getUUID());
@@ -315,7 +319,7 @@ public final class AntimagicArts {
             Vec3 at = p.getEyePosition().add(look.scale(0.8D));
             Negation.puff(level, at);
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.2D, 0.2D, 0.2D, 0.2D);
-            sound(p, SoundEvents.ANVIL_PLACE, 0.7F, 1.4F);
+            Fx.sound(p, SoundEvents.ANVIL_PLACE, 0.7F, 1.4F);
             AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
         }
     }
@@ -347,43 +351,32 @@ public final class AntimagicArts {
         }
     }
 
+    /** Alvo de um golpe: vivo, não é o próprio mago e pode ser ferido por ele. */
+    private static boolean isTarget(ServerPlayer p, LivingEntity e) {
+        return e != p && e.isAlive() && Combat.canHurt(p, e);
+    }
+
     private static boolean pay(ServerPlayer p, int key, int cost, int cooldown) {
-        long now = p.level().getGameTime();
-        Map<Integer, Long> ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
-        Long at = ready.get(key);
-        if (at != null && now < at) {
-            AntimagicMagic.bar(p, ChatFormatting.GRAY, "cooldown", TimeSteal.seconds((at - now) / 20.0D));
-            return false;
-        }
+        if (!COOLDOWNS.ready(p, key)) return false;
         int real = AntimagicMagic.blackForm(p) ? cost / 2 : cost;               // Modo Negro: metade da energia
         if (!p.isCreative() && AntimagicMagic.energy(p) < real) {
-            AntimagicMagic.bar(p, ChatFormatting.GRAY, "anti_no_energy", real);
+            Messages.bar(p, ChatFormatting.GRAY, "anti_no_energy", real);
             return false;
         }
         if (!p.isCreative()) AntimagicMagic.addEnergy(p, -real);
-        ready.put(key, now + cooldown);
+        COOLDOWNS.start(p, key, cooldown);
         return true;
     }
 
-    private static boolean canHurt(ServerPlayer p, LivingEntity e) {
-        if (e == p || !e.isAlive()) return false;
-        if (e instanceof Player victim) return p.canHarmPlayer(victim);
-        return !(e instanceof OwnableEntity pet && p.equals(pet.getOwner()));
-    }
-
-    private static void sound(ServerPlayer p, net.minecraft.sounds.SoundEvent s, float vol, float pitch) {
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, vol, pitch);
-    }
-
     static void forget(UUID id) {
-        READY.remove(id);
+        COOLDOWNS.forget(id);
         GUARD.remove(id);
         ABSORB.remove(id);
         STORED.remove(id);
     }
 
     static void clear() {
-        READY.clear();
+        COOLDOWNS.clear();
         GUARD.clear();
         ABSORB.clear();
         STORED.clear();

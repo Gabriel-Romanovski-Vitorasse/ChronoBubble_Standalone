@@ -76,6 +76,7 @@ public final class ChronoBubbleClient {
                 {
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
                     e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
+                    DungeonRenderers.register(e);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
@@ -350,49 +351,7 @@ public final class ChronoBubbleClient {
             x = g.guiWidth() - w - 6;
             y = 6 + effectRows(mc);                                        // abaixo dos \u00edcones de efeito do jogo
         }
-        if (TimeMagic.antimagic(mc.player)) {                                // Antimagia: sem mana, s\u00f3 a Energia Negra
-            int max = Config.ANTI_MAX_ENERGY.get();
-            g.text(font, Component.translatable("hud.chrono_bubble.black_energy"), x, y, 0xFFE07A86, true);
-            bar(g, x, y + 10, w, d.charge() / (float) max, 0xFF9A1B2C);
-            g.text(font, Component.translatable("hud.chrono_bubble.black_energy_value", d.charge(), max), x, y + 16, 0xFFE07A86, true);
-            return;
-        }
-        float maxMana = TimeMagic.maxMana(mc.player);
-        int maxTime = Config.MAX_TIME.get();
-        g.text(font, Component.translatable("hud.chrono_bubble.mana", Math.round(d.mana()), Math.round(maxMana)), x, y, 0xFF9FD3FF, true);
-        bar(g, x, y + 10, w, d.mana() / maxMana, 0xFF4F9BFF);
-        if (com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(mc.player))) return;   // s\u00f3 mana
-        if (TimeMagic.light(mc.player)) {                                    // Radi\u00e2ncia (luz), em dourado
-            float r = com.gabriel.chronobubble.LightMagic.radiance(mc.player);
-            float lo = Config.f(Config.RADIANCE_DARK), hi = Config.f(Config.RADIANCE_BRIGHT);
-            g.text(font, Component.translatable("hud.chrono_bubble.radiance", String.format(java.util.Locale.ROOT, "%.1f", r)), x, y + 18, 0xFFFFE9A8, true);
-            bar(g, x, y + 28, w, hi > lo ? (r - lo) / (hi - lo) : 1.0F, 0xFFFFC93A);
-            return;
-        }
-        if (com.gabriel.chronobubble.StarMagic.starMagic(mc.player)) {      // Brilho Estelar e estrelas no ar, em lil\u00e1s
-            float b = com.gabriel.chronobubble.StarMagic.brilliance(mc.player);
-            float lo = Config.f(Config.BRILLIANCE_HIDDEN), hi = Config.f(Config.BRILLIANCE_NIGHT);
-            // os n\u00fameros v\u00eam do servidor (sincronizados a cada 2 s); antes do primeiro aviso, a conta local
-            int max = ClientStarFx.hudMax > 0 ? ClientStarFx.hudMax : Config.STAR_MAX.get() + (TimeMagic.leggings(mc.player) ? 2 : 0);
-            // a contagem \u00e9 a local (na hora), j\u00e1 limpa das estrelas fantasma pela sincroniza\u00e7\u00e3o
-            int orbit = ClientStarFx.orbitOf(mc.player.getId());
-            int placed = ClientStarFx.countOf(mc.player.getId());
-            g.text(font, Component.translatable("hud.chrono_bubble.brilliance", String.format(java.util.Locale.ROOT, "%.1f", b)), x, y + 18, 0xFFD9C8FF, true);
-            bar(g, x, y + 28, w, hi > lo ? (b - lo) / (hi - lo) : 1.0F, 0xFFA97BFF);
-            // embaixo da barra: estrelas no mundo e, com a \u00f3rbita ligada, as da \u00f3rbita
-            Component stars = Component.translatable("hud.chrono_bubble.stars", placed, max);
-            if (orbit >= 0) stars = Component.empty().append(stars).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
-            g.text(font, stars, x, y + 34, 0xFFD9C8FF, true);
-            return;
-        }
-        if (TimeMagic.lightning(mc.player)) {                                // Carga (rel\u00e2mpago), em ciano
-            int maxCharge = Config.MAX_CHARGE.get();
-            g.text(font, Component.translatable("hud.chrono_bubble.charge", d.charge(), maxCharge), x, y + 18, 0xFF9FF6FF, true);
-            bar(g, x, y + 28, w, d.charge() / (float) maxCharge, 0xFF4FE6FF);
-            return;
-        }
-        g.text(font, Component.translatable("hud.chrono_bubble.time", d.time(), maxTime), x, y + 18, 0xFFFFD98A, true);
-        bar(g, x, y + 28, w, d.time() / (float) maxTime, 0xFFE8B23A);
+        ClientMagicSchools.of(mc.player).hud(g, font, mc.player, d, x, y, w);
     }
 
     /** Altura ocupada pelos \u00edcones de efeito no canto superior direito (uma linha de bons, outra de ruins). */
@@ -406,8 +365,4 @@ public final class ChronoBubbleClient {
         return bad ? 52 : good ? 26 : 0;
     }
 
-    private static void bar(GuiGraphicsExtractor g, int x, int y, int w, float fraction, int color) {
-        g.fill(x, y, x + w, y + 4, 0x90000000);
-        g.fill(x, y, x + Math.round(w * Math.max(0.0F, Math.min(1.0F, fraction))), y + 4, color);
-    }
 }

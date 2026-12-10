@@ -1,5 +1,7 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Cooldowns;
+import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +40,7 @@ import java.util.UUID;
  */
 public final class LightningMagic {
     /** Jogador -> magia -> tick em que a recarga acaba. */
-    private static final Map<UUID, Map<Integer, Long>> READY = new HashMap<>();
+    private static final Cooldowns COOLDOWNS = new Cooldowns();
     /** Jogador -> até quando ainda dá para fazer o segundo dash (Shift) sem recarga. */
     private static final Map<UUID, Long> SECOND_DASH = new HashMap<>();
     /** Quem está com o Manto de Raios ligado. */
@@ -58,26 +60,26 @@ public final class LightningMagic {
     static void onCast(ServerPlayer p, int spell, int mode) {
         switch (spell) {
             case LightningSpells.DISCHARGE -> {
-                if (mode == Payloads.SHIFT) LightningArts.tenjolia(p);
-                else if (mode == Payloads.ALT) LightningArts.astrauza(p);
+                if (mode == Payloads.SHIFT) LightningHoming.tenjolia(p);
+                else if (mode == Payloads.ALT) LightningSky.astrauza(p);
                 else bolt(p);
             }
             case LightningSpells.FLASH_STEP -> {
-                if (mode == Payloads.ALT && mantleOn(p)) LightningArts.keraunos(p);     // com o Manto: Keraunos
+                if (mode == Payloads.ALT && mantleOn(p)) LightningCharge.keraunos(p);     // com o Manto: Keraunos
                 else if (mode == Payloads.ALT) dash(p, true, false);
                 else dash(p, false, mode == Payloads.SHIFT);
             }
             case LightningSpells.MANTLE -> {
-                if (mode == Payloads.SHIFT) LightningArts.downOrb(p);
-                else if (mode == Payloads.ALT) LightningArts.barrage(p);
+                if (mode == Payloads.SHIFT) LightningOrbs.downOrb(p);
+                else if (mode == Payloads.ALT) LightningOrbs.barrage(p);
                 else toggleMantle(p);
             }
             case LightningSpells.STATIC_FIELD -> {
-                if (mode == Payloads.ALT) LightningArts.salimStart(p);
+                if (mode == Payloads.ALT) LightningOrbs.salimStart(p);
                 else toggleField(p, mode == Payloads.SHIFT);
             }
             case LightningSpells.STORM -> {
-                if (mode == Payloads.SHIFT) LightningArts.nadaras(p);
+                if (mode == Payloads.SHIFT) LightningCircles.nadaras(p);
                 else storm(p, mode == Payloads.ALT);
             }
             default -> {
@@ -87,21 +89,12 @@ public final class LightningMagic {
 
     // ---------- custo, recarga e mensagens ----------
 
-    static void bar(ServerPlayer p, ChatFormatting color, String key, Object... args) {
-        p.sendOverlayMessage(Component.translatable("msg.chrono_bubble." + key, args).withStyle(color));
-    }
-
     /** Confere a recarga e o custo; se der, gasta e começa a recarga. A recarga é por magia (slot), não por modo. */
     static boolean pay(ServerPlayer p, int spell, double mana, int charge, int cooldown) {
-        long now = p.level().getGameTime();
-        Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(spell);
-        if (ready != null && now < ready) {
-            bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
-            return false;
-        }
+        if (!COOLDOWNS.ready(p, spell)) return false;
         if (TimeMagic.leggings(p)) charge = Math.round(charge * (1.0F - Config.f(Config.LEGS_TIME_DISCOUNT)));   // Vestes: menos Carga
         if (!TimeMagic.canAffordCharge(p, (float) mana, charge)) {
-            bar(p, ChatFormatting.RED, "no_mana_or_charge");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return false;
         }
         TimeMagic.spendCharge(p, (float) mana, charge);
@@ -110,7 +103,7 @@ public final class LightningMagic {
     }
 
     private static void startCooldown(ServerPlayer p, int spell, int cooldown) {
-        READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(spell, p.level().getGameTime() + cooldown);
+        COOLDOWNS.start(p, spell, cooldown);
         Payloads.cooldown(p, spell, cooldown);
     }
 
@@ -193,7 +186,7 @@ public final class LightningMagic {
         }
         Vec3 dest = destination(p, Config.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));   // Botas: dash mais longo
         if (dest == null) {
-            bar(p, ChatFormatting.GRAY, "dash_blocked");
+            Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
@@ -248,7 +241,7 @@ public final class LightningMagic {
             return;
         }
         if (!TimeMagic.canAffordCharge(p, Config.f(Config.MANTLE_MANA), Config.MANTLE_CHARGE.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_charge");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return;
         }
         MANTLE.add(p.getUUID());
@@ -258,7 +251,7 @@ public final class LightningMagic {
         ServerLevel level = (ServerLevel) p.level();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.5D, 0.8D, 0.5D, 0.4D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7F, 1.2F);
-        bar(p, ChatFormatting.AQUA, "mantle_on");
+        Messages.bar(p, ChatFormatting.AQUA, "mantle_on");
     }
 
     private static void mantleOff(ServerPlayer p, String message) {
@@ -266,7 +259,7 @@ public final class LightningMagic {
         removeModifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_ID);
         removeModifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID);
         aura(p, AURA_MANTLE, false);
-        if (message != null) bar(p, ChatFormatting.GRAY, message);
+        if (message != null) Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     private static void modifier(ServerPlayer p, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
@@ -299,19 +292,19 @@ public final class LightningMagic {
             return;
         }
         if (!TimeMagic.canAffordCharge(p, Config.f(Config.FIELD_MANA), Config.FIELD_CHARGE.get())) {
-            bar(p, ChatFormatting.RED, "no_mana_or_charge");
+            Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return;
         }
         FIELD.put(p.getUUID(), deflect);
         aura(p, AURA_FIELD, true);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6F, 1.9F);
-        bar(p, ChatFormatting.AQUA, deflect ? "field_on_deflect" : "field_on");
+        Messages.bar(p, ChatFormatting.AQUA, deflect ? "field_on_deflect" : "field_on");
     }
 
     private static void fieldOff(ServerPlayer p, String message) {
         if (FIELD.remove(p.getUUID()) == null) return;
         aura(p, AURA_FIELD, false);
-        if (message != null) bar(p, ChatFormatting.GRAY, message);
+        if (message != null) Messages.bar(p, ChatFormatting.GRAY, message);
     }
 
     // ---------- Tempestade ----------
@@ -323,19 +316,15 @@ public final class LightningMagic {
             return;
         }
         if (sustained) {
-            Long ready = READY.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).get(LightningSpells.STORM);
-            if (ready != null && p.level().getGameTime() < ready) {
-                bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - p.level().getGameTime()) / 20.0D));
-                return;
-            }
+            if (!COOLDOWNS.ready(p, LightningSpells.STORM)) return;
             if (!TimeMagic.canAffordCharge(p, Config.f(Config.STORM_MANA), Config.STORM_SUSTAIN_CHARGE.get())) {
-                bar(p, ChatFormatting.RED, "no_mana_or_charge");
+                Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
                 return;
             }
             TimeMagic.spendCharge(p, Config.f(Config.STORM_MANA), 0);
             STORM.put(p.getUUID(), new int[] { -1, (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
             PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, true));
-            bar(p, ChatFormatting.AQUA, "storm_sustained");
+            Messages.bar(p, ChatFormatting.AQUA, "storm_sustained");
         } else {
             if (!pay(p, LightningSpells.STORM, Config.STORM_MANA.get(), Config.STORM_CHARGE.get(), Config.STORM_COOLDOWN.get())) return;
             STORM.put(p.getUUID(), new int[] { Config.STORM_BOLTS.get(), (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
@@ -348,7 +337,7 @@ public final class LightningMagic {
         if (st != null && st[0] < 0) {
             PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, false));
             if (cooldown) startCooldown(p, LightningSpells.STORM, Config.STORM_SUSTAIN_COOLDOWN.get());
-            bar(p, ChatFormatting.GRAY, "storm_off");
+            Messages.bar(p, ChatFormatting.GRAY, "storm_off");
         }
     }
 
@@ -409,7 +398,7 @@ public final class LightningMagic {
             if (st != null && (now - st[1]) % (st[0] < 0 ? Math.max(Config.STORM_INTERVAL.get(), 8) : Config.STORM_INTERVAL.get()) == 0) {
                 if (st[0] < 0) {
                     if (!TimeMagic.canAffordCharge(p, 0, Config.STORM_SUSTAIN_CHARGE.get())) {
-                        bar(p, ChatFormatting.RED, "no_mana_or_charge");
+                        Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
                         stopStorm(p, true);
                         continue;
                     }
@@ -474,7 +463,7 @@ public final class LightningMagic {
     }
 
     static void forget(UUID player) {
-        READY.remove(player);
+        COOLDOWNS.forget(player);
         SECOND_DASH.remove(player);
         MANTLE.remove(player);
         FIELD.remove(player);
@@ -483,7 +472,7 @@ public final class LightningMagic {
     }
 
     static void clear() {
-        READY.clear();
+        COOLDOWNS.clear();
         SECOND_DASH.clear();
         MANTLE.clear();
         FIELD.clear();

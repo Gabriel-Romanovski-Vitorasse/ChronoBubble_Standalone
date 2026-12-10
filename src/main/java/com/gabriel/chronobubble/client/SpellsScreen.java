@@ -30,44 +30,22 @@ public final class SpellsScreen extends Screen {
     private int px, py, pw, ph, scroll, contentHeight;
     private final List<Button> tabs = new ArrayList<>();
 
-    /** A magia do jogador quando o menu abriu (tempo ou rel\u00e2mpago): muda a lista, os \u00edcones e os textos. */
-    private final boolean bolt;
+    /** A magia do jogador quando o menu abriu: dá as abas, os ícones e os textos. */
+    private final ClientMagicSchool school;
 
     public SpellsScreen() {
         super(Component.translatable("menu.chrono_bubble.title_" + TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player)));
-        this.bolt = lightningPlayer();
-        this.frog = com.gabriel.chronobubble.Magic.TRANSMUTATION.equals(TimeMagic.magic(net.minecraft.client.Minecraft.getInstance().player));
-        this.light = TimeMagic.light(net.minecraft.client.Minecraft.getInstance().player);
-        this.star = com.gabriel.chronobubble.StarMagic.starMagic(net.minecraft.client.Minecraft.getInstance().player);
-        this.anti = TimeMagic.antimagic(net.minecraft.client.Minecraft.getInstance().player);
+        this.school = ClientMagicSchools.of(net.minecraft.client.Minecraft.getInstance().player);
     }
 
-    /** Magia da Estrela. */
-    private final boolean star;
-    /** Antimagia (Grim\u00f3rio Negro). */
-    private final boolean anti;
-
-    /** Magia da transmuta\u00e7\u00e3o (por enquanto, s\u00f3 o Feiti\u00e7o do Sapo). */
-    private final boolean frog;
-    /** Magia da luz. */
-    private final boolean light;
-
-    /** Quantas abas (magias) mostrar. */
+    /** Quantas abas (habilidades) mostrar. */
     private int tabCount() {
-        return frog ? CombatBar.TRANSMUTATION_NAMES.length : light ? CombatBar.LIGHT_READY : 5;
+        return school.spellCount();
     }
 
-    private static boolean lightningPlayer() {
-        return TimeMagic.lightning(net.minecraft.client.Minecraft.getInstance().player);
-    }
-
-    /** Nome (chave) da magia no slot l\u00f3gico {@code spell}, da magia do jogador. */
+    /** Nome (chave) da habilidade no slot lógico {@code spell}. */
     private String spellName(int spell) {
-        if (frog) return CombatBar.TRANSMUTATION_NAMES[Math.min(spell, CombatBar.TRANSMUTATION_NAMES.length - 1)];
-        if (light) return com.gabriel.chronobubble.LightMagic.NAMES[spell];
-        if (star) return com.gabriel.chronobubble.StarMagic.NAMES[spell];
-        if (anti) return com.gabriel.chronobubble.AntimagicMagic.NAMES[spell];
-        return bolt ? LightningSpells.nameOf(spell) : CombatSlots.nameOf(spell);
+        return school.spellName(spell);
     }
 
     @Override
@@ -132,7 +110,7 @@ public final class SpellsScreen extends Screen {
         g.text(font, Component.translatable("spell.chrono_bubble." + name + ".name").withStyle(ChatFormatting.BOLD), x + 32, y + 3, 0xFF9FE6FF, true);
         g.text(font, slotLine(), x + 32, y + 15, 0xFFB8C4D8, false);
         y += 32;
-        for (Entry e : anti ? antiEntries(selected) : frog ? frogEntries(selected) : light ? lightEntries(selected) : star ? starEntries(selected) : bolt ? lightningEntries(selected) : entries(selected)) {
+        for (Entry e : school.entries(selected)) {
             if (e.header != null) {
                 y += 3;
                 g.text(font, e.header, x, y, 0xFFFFD98A, true);
@@ -156,7 +134,7 @@ public final class SpellsScreen extends Screen {
         return Component.translatable("menu.chrono_bubble.no_slot");
     }
 
-    private record Entry(Component header, Component text) {
+    record Entry(Component header, Component text) {
     }
 
     private static String n(ModConfigSpec.DoubleValue v) {
@@ -192,7 +170,7 @@ public final class SpellsScreen extends Screen {
      * Magias do rel\u00e2mpago: descri\u00e7\u00e3o e como usar. Os n\u00fameros (custo, dano, recarga) entram quando cada magia
      * ficar pronta; por enquanto o menu avisa que ela chega na pr\u00f3xima etapa.
      */
-    private static List<Entry> frogEntries(int spell) {
+    static List<Entry> frogEntries(int spell) {
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
         switch (spell) {
@@ -239,7 +217,7 @@ public final class SpellsScreen extends Screen {
     }
 
     /** Magias da luz: descri\u00e7\u00e3o, como usar e a Radi\u00e2ncia. */
-    private static List<Entry> lightEntries(int spell) {
+    static List<Entry> lightEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.LightMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
@@ -280,7 +258,7 @@ public final class SpellsScreen extends Screen {
     }
 
     /** Magias da Estrela: descri\u00e7\u00e3o, como usar e o Brilho Estelar. */
-    private static List<Entry> antiEntries(int spell) {
+    static List<Entry> antiEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.AntimagicMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key");
         List<Entry> list = new ArrayList<>();
@@ -319,7 +297,7 @@ public final class SpellsScreen extends Screen {
         return list;
     }
 
-    private static List<Entry> starEntries(int spell) {
+    static List<Entry> starEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.StarMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
@@ -355,7 +333,7 @@ public final class SpellsScreen extends Screen {
         return list;
     }
 
-    private static List<Entry> lightningEntries(int spell) {
+    static List<Entry> lightningEntries(int spell) {
         String k = "spell.chrono_bubble." + LightningSpells.nameOf(spell) + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();
@@ -403,7 +381,7 @@ public final class SpellsScreen extends Screen {
     }
 
     /** O texto de cada magia, com os valores da config. */
-    private static List<Entry> entries(int spell) {
+    static List<Entry> entries(int spell) {
         String k = "spell.chrono_bubble." + CombatSlots.nameOf(spell) + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
         List<Entry> list = new ArrayList<>();

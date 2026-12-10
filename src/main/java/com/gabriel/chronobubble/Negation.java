@@ -52,7 +52,7 @@ public final class Negation {
      * os efeitos mágicos das criaturas (menos de quem anulou). Devolve quantas coisas desfez.
      */
     static int area(ServerLevel level, Vec3 c, double r, ServerPlayer by) {
-        int n = ChronoZone.negate(level, c, r) + StarMagic.negate(level, c, r) + LightMagic.negate(level, c, r)
+        int n = ChronoZone.negate(level, c, r) + StarGarden.negate(level, c, r) + LightMagic.negate(level, c, r)
                 + LightningArts.negate(level, c, r);
         AABB box = new AABB(c, c).inflate(r);
         for (Entity e : level.getEntities((Entity) null, box, e -> e.position().distanceToSqr(c) <= r * r)) {
