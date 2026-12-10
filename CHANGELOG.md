@@ -8,6 +8,8 @@
   - `ChronoBubbleClient` dividido em `ClientRenderers`, `ClientPayloads`, `WorldEffects` e `Hud`;
   - testes novos para o combo e o dano contra demônios da Antimagia, as recargas e a conversão dos saves antigos.
 - `mod_version` do `gradle.properties` (usado sem git) atualizado para a versão atual.
+- README atualizado: as seis magias na introdução, Estrela no altar, todos os comandos de teste, seções da config,
+  testes e um resumo da organização do código.
 
 ## 2.4.7 (não lançado)
 
