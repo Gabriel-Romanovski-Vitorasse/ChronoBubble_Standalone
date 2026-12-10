@@ -81,7 +81,7 @@ public class TimeGrimoire extends Item {
         level.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.0D, p.getZ(), 80, 0.6D, 0.9D, 0.6D, 1.0D);
         level.sendParticles(bolt ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(),
                 bolt ? 60 : 20, 0.4D, 0.6D, 0.4D, bolt ? 0.4D : 0.05D);
-        if (anti) TimeMagic.set(p, TimeMagic.get(p).withBlackEnergy(Config.ANTI_MAX_ENERGY.get()));   // a Energia Negra começa cheia
+        if (anti) TimeMagic.set(p, TimeMagic.get(p).withBlackEnergy(AntimagicConfig.ANTI_MAX_ENERGY.get()));   // a Energia Negra começa cheia
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_" + magic).withStyle(bolt ? ChatFormatting.YELLOW : Magic.LIGHT.equals(magic) ? ChatFormatting.GOLD
                 : Magic.STAR.equals(magic) ? ChatFormatting.LIGHT_PURPLE : anti ? ChatFormatting.DARK_RED : ChatFormatting.AQUA));
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_hint").withStyle(ChatFormatting.GRAY));

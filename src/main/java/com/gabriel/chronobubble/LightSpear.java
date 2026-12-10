@@ -66,7 +66,7 @@ public final class LightSpear {
 
     /** Para onde a lan\u00e7a aponta: o alvo na mira, o bloco olhado ou o ponto no alcance. */
     static Vec3 spearAim(ServerPlayer p) {
-        double range = Config.LIGHT_ARROW_RANGE.get();
+        double range = LightConfig.LIGHT_ARROW_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
         if (target != null) return target.position().add(0, target.getBbHeight() * 0.55D, 0);
         Vec3 eye = p.getEyePosition();
@@ -78,10 +78,10 @@ public final class LightSpear {
     static void holdSpear(ServerPlayer p) {
         LightSword old = HELD.get(p.getUUID());
         if (old != null && old.isAlive()) return;                          // j\u00e1 est\u00e1 segurando uma
-        if (!pay(p, ARROW, Config.LIGHT_ARROW_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
+        if (!pay(p, ARROW, LightConfig.LIGHT_ARROW_MANA.get(), LightConfig.LIGHT_ARROW_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 at = spearAnchor(p);
-        LightSword spear = new LightSword(level, p, at.x, at.y, at.z, Config.HELD_SPEAR_DAMAGE.get().floatValue());
+        LightSword spear = new LightSword(level, p, at.x, at.y, at.z, LightConfig.HELD_SPEAR_DAMAGE.get().floatValue());
         spear.hold();
         spear.aimFrom(at, spearAim(p));
         level.addFreshEntity(spear);
@@ -95,7 +95,7 @@ public final class LightSpear {
 
     static double chargedDamage(int heldTicks) {
         double f = Math.min(1.0D, heldTicks / (double) SPEAR_CHARGE);
-        return Config.HELD_SPEAR_MIN_DAMAGE.get() + (Config.HELD_SPEAR_DAMAGE.get() - Config.HELD_SPEAR_MIN_DAMAGE.get()) * f;
+        return LightConfig.HELD_SPEAR_MIN_DAMAGE.get() + (LightConfig.HELD_SPEAR_DAMAGE.get() - LightConfig.HELD_SPEAR_MIN_DAMAGE.get()) * f;
     }
 
     /** Soltou a tecla: a lan\u00e7a segurada dispara para a mira. */
@@ -153,8 +153,8 @@ public final class LightSpear {
             Messages.bar(p, ChatFormatting.GRAY, "light_blade_hands_full");
             return;
         }
-        if (!pay(p, ARROW, Config.BLADE_MANA.get(), Config.BLADE_COOLDOWN.get())) return;
-        ItemStack blade = LightBladeItem.make(p.level().getGameTime(), Config.BLADE_SECONDS.get() * 20);
+        if (!pay(p, ARROW, LightConfig.BLADE_MANA.get(), LightConfig.BLADE_COOLDOWN.get())) return;
+        ItemStack blade = LightBladeItem.make(p.level().getGameTime(), LightConfig.BLADE_SECONDS.get() * 20);
         if (!held.isEmpty() && !refresh) inv.add(held.copyAndClear());           // o que estava na m\u00e3o vai para a mochila
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, blade);
         if (SHEATHING.remove(p.getUUID()) != null) scabbardAura(p, AURA_SHEATHING, false);   // sacou de novo no meio
@@ -163,7 +163,7 @@ public final class LightSpear {
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 30, 0.4D, 0.6D, 0.4D, 0.08D);
         Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.8F);
         Fx.sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 1.6F);
-        Messages.bar(p, ChatFormatting.GOLD, "light_blade_on", Config.BLADE_SECONDS.get(), String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
+        Messages.bar(p, ChatFormatting.GOLD, "light_blade_on", LightConfig.BLADE_SECONDS.get(), String.format(java.util.Locale.ROOT, "%.1f", radiance(p)));
     }
 
     /** Golpe com a Espada de Luz: o dano base da config vezes a Radi\u00e2ncia de agora. Jogada no ch\u00e3o, ela some. */
@@ -174,9 +174,9 @@ public final class LightSpear {
         if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) return;
         // o golpe chega com o dano base (6, como a espada de ferro) j\u00e1 ajustado pela recarga e pelo cr\u00edtico; a Radi\u00e2ncia
         // soma at\u00e9 BLADE_DAMAGE a mais (nada no escuro, tudo na luz m\u00e1xima) e o Fulgor soma por cima
-        float dark = Config.f(Config.RADIANCE_DARK), bright = Config.f(Config.RADIANCE_BRIGHT);
+        float dark = Config.f(LightConfig.RADIANCE_DARK), bright = Config.f(LightConfig.RADIANCE_BRIGHT);
         float lit = bright > dark ? Mth.clamp((radiance(p) - dark) / (bright - dark), 0.0F, 1.0F) : 1.0F;
-        float mult = (1.0F + Config.f(Config.BLADE_DAMAGE) / 6.0F * lit) * (1.0F + Config.f(Config.FULGOR_DAMAGE) * fulgor(p));
+        float mult = (1.0F + Config.f(LightConfig.BLADE_DAMAGE) / 6.0F * lit) * (1.0F + Config.f(LightConfig.FULGOR_DAMAGE) * fulgor(p));
         event.setAmount(event.getAmount() * mult);
         LivingEntity t = event.getEntity();
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, t.getX(), t.getY() + t.getBbHeight() * 0.5D, t.getZ(), 8, 0.2D, 0.3D, 0.2D, 0.08D);

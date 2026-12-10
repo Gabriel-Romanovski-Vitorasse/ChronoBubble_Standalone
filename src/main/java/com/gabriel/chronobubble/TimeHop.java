@@ -32,7 +32,7 @@ public final class TimeHop {
             Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.HOP_MANA), Config.HOP_TIME.get())) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.HOP_MANA), TimeConfig.HOP_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
@@ -41,9 +41,9 @@ public final class TimeHop {
             Messages.bar(p, ChatFormatting.GRAY, "hop_blocked");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.HOP_MANA), Config.HOP_TIME.get());
-        READY.put(p.getUUID(), now + Config.HOP_COOLDOWN_TICKS.get());
-        Payloads.cooldown(p, Payloads.HOP, Config.HOP_COOLDOWN_TICKS.get());
+        TimeMagic.spend(p, Config.f(TimeConfig.HOP_MANA), TimeConfig.HOP_TIME.get());
+        READY.put(p.getUUID(), now + TimeConfig.HOP_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.HOP, TimeConfig.HOP_COOLDOWN_TICKS.get());
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.Ghost(from.x, from.y + p.getBbHeight() * 0.5D, from.z,
@@ -62,10 +62,10 @@ public final class TimeHop {
         if (flat.lengthSqr() < 1.0E-4D) return null;
         flat = flat.normalize();
         Vec3 start = p.position().add(0.0D, 0.1D, 0.0D);
-        Vec3 end = start.add(flat.scale(Config.HOP_DISTANCE.get()));
+        Vec3 end = start.add(flat.scale(TimeConfig.HOP_DISTANCE.get()));
         HitResult wall = p.level().clip(new ClipContext(start.add(0.0D, p.getEyeHeight() * 0.5D, 0.0D),
                 end.add(0.0D, p.getEyeHeight() * 0.5D, 0.0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        double dist = wall.getType() == HitResult.Type.MISS ? Config.HOP_DISTANCE.get()
+        double dist = wall.getType() == HitResult.Type.MISS ? TimeConfig.HOP_DISTANCE.get()
                 : wall.getLocation().distanceTo(start.add(0.0D, p.getEyeHeight() * 0.5D, 0.0D)) - 0.8D;
         for (double d = dist; d >= 1.0D; d -= 0.5D) {
             Vec3 at = start.add(flat.scale(d));

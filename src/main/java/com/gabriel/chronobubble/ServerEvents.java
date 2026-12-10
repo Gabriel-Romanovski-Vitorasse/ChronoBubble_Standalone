@@ -56,7 +56,7 @@ public final class ServerEvents {
     }
 
     static int stasisTicks() {
-        return (int) Math.round(Config.STASIS_SECONDS.get() * 20.0D);
+        return (int) Math.round(TimeConfig.STASIS_SECONDS.get() * 20.0D);
     }
 
     // ---------- mana e Time ----------
@@ -74,8 +74,8 @@ public final class ServerEvents {
         float mana = d.mana() + (Sustain.active(p) ? 0.0F : TimeMagic.manaRegen(p) * 0.5F);
         int time = d.time(), charge = d.charge();
         if (TimeMagic.awakened(p)) {
-            int every = Config.TIME_REGEN_TICKS.get();
-            time += every > 0 && p.tickCount % every < 10 ? (TimeMagic.star(p) ? Config.STAR_TIME_REGEN.get() : 1) : 0;
+            int every = CoreConfig.TIME_REGEN_TICKS.get();
+            time += every > 0 && p.tickCount % every < 10 ? (TimeMagic.star(p) ? CoreConfig.STAR_TIME_REGEN.get() : 1) : 0;
         } else if (TimeMagic.lightning(p)) {
             charge += chargeGain(p);
         }
@@ -87,10 +87,10 @@ public final class ServerEvents {
 
     /** Carga ganha neste meio segundo: volta devagar sozinha e bem mais r\u00e1pido na chuva. */
     private static int chargeGain(ServerPlayer p) {
-        int every = Config.CHARGE_REGEN_TICKS.get();
+        int every = LightningConfig.CHARGE_REGEN_TICKS.get();
         if (every <= 0) return 0;
         boolean rain = p.level().isRainingAt(p.blockPosition()) || p.level().isRainingAt(p.blockPosition().above());
-        float perHalfSecond = 10.0F / every * (rain ? Config.CHARGE_RAIN_MULTIPLIER.get() : 1)
+        float perHalfSecond = 10.0F / every * (rain ? LightningConfig.CHARGE_RAIN_MULTIPLIER.get() : 1)
                 * (TimeMagic.star(p) ? 2.0F : 1.0F);                              // Estrela do Rei Mago: Carga 2x
         int whole = (int) perHalfSecond;
         return whole + (p.getRandom().nextFloat() < perHalfSecond - whole ? 1 : 0);
@@ -98,11 +98,11 @@ public final class ServerEvents {
 
     /** Raio de verdade em quem tem a magia do rel\u00e2mpago: n\u00e3o machuca nem p\u00f5e fogo, e enche a Carga. */
     private static void onStruckByLightning(net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || !Config.CHARGE_FROM_LIGHTNING.get() || !TimeMagic.lightning(p)) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || !LightningConfig.CHARGE_FROM_LIGHTNING.get() || !TimeMagic.lightning(p)) return;
         event.setCanceled(true);
         TimeData d = TimeMagic.get(p);
-        if (d.charge() < Config.MAX_CHARGE.get()) {
-            TimeMagic.set(p, d.withCharge(Config.MAX_CHARGE.get()));
+        if (d.charge() < LightningConfig.MAX_CHARGE.get()) {
+            TimeMagic.set(p, d.withCharge(LightningConfig.MAX_CHARGE.get()));
             Messages.bar(p, ChatFormatting.YELLOW, "charge_struck");
             ((net.minecraft.server.level.ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                     p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.4D, 0.8D, 0.4D, 0.3D);
@@ -113,13 +113,13 @@ public final class ServerEvents {
     // ---------- Chrono Stasis ----------
 
     static void armPunch(ServerPlayer p) {
-        if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.PUNCH_MANA), TimeConfig.PUNCH_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
-        long until = p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D);
+        long until = p.level().getGameTime() + Math.round(TimeConfig.PUNCH_ARMED_SECONDS.get() * 20.0D);
         PUNCH_ARMED.put(p.getUUID(), until);
-        Messages.bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", Config.PUNCH_ARMED_SECONDS.get()));
+        Messages.bar(p, ChatFormatting.AQUA, "punch_armed", String.format(java.util.Locale.ROOT, "%.1f", TimeConfig.PUNCH_ARMED_SECONDS.get()));
     }
 
     static void throwOrb(ServerPlayer p, boolean sustained) {
@@ -129,16 +129,16 @@ public final class ServerEvents {
             Messages.bar(p, ChatFormatting.GRAY, "cooldown", String.format(java.util.Locale.ROOT, "%.1f", (ready - now) / 20.0D));
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get())) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.THROW_MANA), TimeConfig.THROW_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.THROW_MANA), Config.THROW_TIME.get());
-        THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
-        Payloads.cooldown(p, Payloads.STASIS, Config.THROW_COOLDOWN_TICKS.get());
+        TimeMagic.spend(p, Config.f(TimeConfig.THROW_MANA), TimeConfig.THROW_TIME.get());
+        THROW_READY.put(p.getUUID(), now + TimeConfig.THROW_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STASIS, TimeConfig.THROW_COOLDOWN_TICKS.get());
         StasisOrb orb = new StasisOrb(p.level(), p);
         orb.sustained = sustained;
-        orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);
+        orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(TimeConfig.THROW_SPEED), 0.5F);
         p.level().addFreshEntity(orb);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_PEARL_THROW, SoundSource.PLAYERS, 0.8F, 1.3F);
     }
@@ -153,11 +153,11 @@ public final class ServerEvents {
         PUNCH_ARMED.remove(p.getUUID());
         if (p.level().getGameTime() > until) return;                          // passou do tempo
         if (target.hasEffect(ChronoBubble.STASIS)) return;
-        if (!TimeMagic.canAfford(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get())) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.PUNCH_MANA), TimeConfig.PUNCH_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.PUNCH_MANA), Config.PUNCH_TIME.get());
+        TimeMagic.spend(p, Config.f(TimeConfig.PUNCH_MANA), TimeConfig.PUNCH_TIME.get());
         target.addEffect(new MobEffectInstance(ChronoBubble.STASIS, stasisTicks()), p);
         if (target.hasEffect(ChronoBubble.STASIS)) TimeAging.mark(target, p);
     }
@@ -232,11 +232,11 @@ public final class ServerEvents {
                 && (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
                 || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK))
                 && event.getSource().getEntity() instanceof LivingEntity attacker && attacker != sp) {
-            attacker.hurtServer((net.minecraft.server.level.ServerLevel) sp.level(), sp.damageSources().indirectMagic(sp, sp), Config.f(Config.ROBE_SHOCK_DAMAGE));
+            attacker.hurtServer((net.minecraft.server.level.ServerLevel) sp.level(), sp.damageSources().indirectMagic(sp, sp), Config.f(CoreConfig.ROBE_SHOCK_DAMAGE));
             ((net.minecraft.server.level.ServerLevel) sp.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                     attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.5D, attacker.getZ(), 12, 0.3D, 0.4D, 0.3D, 0.2D);
         }
-        if (target instanceof ServerPlayer sp && Config.BOOTS_NO_FALL.get() && TimeMagic.boots(sp)
+        if (target instanceof ServerPlayer sp && CoreConfig.BOOTS_NO_FALL.get() && TimeMagic.boots(sp)
                 && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
             event.setCanceled(true);
             return;

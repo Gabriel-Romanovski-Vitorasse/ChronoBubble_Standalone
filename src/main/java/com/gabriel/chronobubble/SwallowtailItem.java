@@ -38,7 +38,7 @@ public class SwallowtailItem extends Item {
     }
 
     public static void setStored(ItemStack stack, int value) {
-        int cap = Config.SWALLOW_CAPACITY.get();
+        int cap = TimeConfig.SWALLOW_CAPACITY.get();
         int v = Math.max(0, Math.min(cap, value));
         stack.set(ChronoBubble.STORED_TIME.get(), v);
         // o modelo do item muda conforme enche (items/swallowtail.json lê este número)
@@ -77,11 +77,11 @@ public class SwallowtailItem extends Item {
             Messages.bar(p, ChatFormatting.GRAY, "not_awakened");
             return InteractionResult.FAIL;
         }
-        int cap = Config.SWALLOW_CAPACITY.get(), step = Config.SWALLOW_TRANSFER.get();
+        int cap = TimeConfig.SWALLOW_CAPACITY.get(), step = TimeConfig.SWALLOW_TRANSFER.get();
         int have = stored(stack);
         TimeData d = TimeMagic.get(p);
         boolean withdraw = p.isShiftKeyDown();
-        int amount = withdraw ? Math.min(step, Math.min(have, Config.MAX_TIME.get() - d.time()))
+        int amount = withdraw ? Math.min(step, Math.min(have, CoreConfig.MAX_TIME.get() - d.time()))
                 : Math.min(step, Math.min(d.time(), cap - have));
         if (amount <= 0) {
             Messages.bar(p, ChatFormatting.GRAY, withdraw ? (have <= 0 ? "swallow_empty" : "swallow_player_full")
@@ -100,15 +100,15 @@ public class SwallowtailItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_stored", stored(stack), Config.SWALLOW_CAPACITY.get()).withStyle(ChatFormatting.AQUA));
-        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_deposit", Config.SWALLOW_TRANSFER.get()).withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_withdraw", Config.SWALLOW_TRANSFER.get()).withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_resurrection", Config.RESURRECTION_MIN_TIME.get()).withStyle(ChatFormatting.DARK_AQUA));
+        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_stored", stored(stack), TimeConfig.SWALLOW_CAPACITY.get()).withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_deposit", TimeConfig.SWALLOW_TRANSFER.get()).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_withdraw", TimeConfig.SWALLOW_TRANSFER.get()).withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("msg.chrono_bubble.swallow_tip_resurrection", TimeConfig.RESURRECTION_MIN_TIME.get()).withStyle(ChatFormatting.DARK_AQUA));
     }
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return stored(stack) >= Config.RESURRECTION_MIN_TIME.get();
+        return stored(stack) >= TimeConfig.RESURRECTION_MIN_TIME.get();
     }
 
     @Override
@@ -118,11 +118,11 @@ public class SwallowtailItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * stored(stack) / Math.max(1, Config.SWALLOW_CAPACITY.get()));
+        return Math.round(13.0F * stored(stack) / Math.max(1, TimeConfig.SWALLOW_CAPACITY.get()));
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return stored(stack) >= Config.RESURRECTION_MIN_TIME.get() ? 0xFFD98A : 0x4FD0FF;
+        return stored(stack) >= TimeConfig.RESURRECTION_MIN_TIME.get() ? 0xFFD98A : 0x4FD0FF;
     }
 }

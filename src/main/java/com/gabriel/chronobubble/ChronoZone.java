@@ -53,7 +53,7 @@ public final class ChronoZone {
             off(p, "zone_off");
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.ZONE_MANA_PER_SECOND), 0)) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.ZONE_MANA_PER_SECOND), 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
@@ -85,7 +85,7 @@ public final class ChronoZone {
 
     static void tick(MinecraftServer server) {
         if (ACTIVE.isEmpty() && HELD.isEmpty()) return;
-        double radius = Config.ZONE_RADIUS.get();
+        double radius = TimeConfig.ZONE_RADIUS.get();
         for (UUID id : new HashSet<>(ACTIVE)) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null || !p.isAlive()) {
@@ -96,7 +96,7 @@ public final class ChronoZone {
             ServerLevel level = (ServerLevel) p.level();
             long now = level.getGameTime();
             if (now % 10 == 0) {
-                float cost = Config.f(Config.ZONE_MANA_PER_SECOND) * 0.5F;
+                float cost = Config.f(TimeConfig.ZONE_MANA_PER_SECOND) * 0.5F;
                 if (!TimeMagic.canAfford(p, cost, 0)) {
                     off(p, "zone_no_mana");
                     continue;
@@ -110,7 +110,7 @@ public final class ChronoZone {
                 if (proj.position().distanceToSqr(c) > radius * radius) continue;
                 HELD.put(proj.getId(), new Held(proj, id, now));
                 proj.setNoGravity(true);
-                PacketDistributor.sendToPlayersTrackingEntity(proj, new Payloads.Stasis(proj.getId(), Config.ZONE_DISSOLVE_TICKS.get()));
+                PacketDistributor.sendToPlayersTrackingEntity(proj, new Payloads.Stasis(proj.getId(), TimeConfig.ZONE_DISSOLVE_TICKS.get()));
             }
         }
         // projéteis presos: parados no ar até se desfazerem
@@ -120,7 +120,7 @@ public final class ChronoZone {
             if (!proj.isAlive()) { it.remove(); continue; }
             proj.setDeltaMovement(Vec3.ZERO);
             if (!(proj.level() instanceof ServerLevel level)) continue;
-            if (level.getGameTime() - h.since >= Config.ZONE_DISSOLVE_TICKS.get()) {
+            if (level.getGameTime() - h.since >= TimeConfig.ZONE_DISSOLVE_TICKS.get()) {
                 PacketDistributor.sendToPlayersTrackingEntity(proj, new Payloads.Stasis(proj.getId(), 0));
                 level.sendParticles(ParticleTypes.END_ROD, proj.getX(), proj.getY(), proj.getZ(), 8, 0.1D, 0.1D, 0.1D, 0.05D);
                 level.playSound(null, proj.getX(), proj.getY(), proj.getZ(), ChronoBubble.STASIS_END.get(), SoundSource.PLAYERS, 0.5F, 1.8F);
@@ -136,7 +136,7 @@ public final class ChronoZone {
      */
     public static Vec3 clipLight(net.minecraft.world.level.Level level, Vec3 from, Vec3 to, Entity caster) {
         if (ACTIVE.isEmpty() || !(level instanceof ServerLevel sl)) return null;
-        double r = Config.ZONE_RADIUS.get();
+        double r = TimeConfig.ZONE_RADIUS.get();
         Vec3 d = to.subtract(from);
         double len = d.length();
         if (len < 1.0E-6D) return null;
@@ -164,7 +164,7 @@ public final class ChronoZone {
     /** O ponto est\u00e1 dentro da Zona do Tempo de outro jogador (n\u00e3o de {@code caster})? */
     public static boolean insideOtherZone(net.minecraft.world.level.Level level, Vec3 at, java.util.UUID caster) {
         if (ACTIVE.isEmpty() || !(level instanceof ServerLevel sl)) return false;
-        double r = Config.ZONE_RADIUS.get();
+        double r = TimeConfig.ZONE_RADIUS.get();
         for (UUID id : ACTIVE) {
             if (id.equals(caster)) continue;
             ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(id);
@@ -202,7 +202,7 @@ public final class ChronoZone {
     /** Antimagia: desliga as Zonas do Tempo cuja esfera encosta na área anulada. Devolve quantas. */
     static int negate(net.minecraft.server.level.ServerLevel level, Vec3 center, double r) {
         int n = 0;
-        double reach = r + Config.ZONE_RADIUS.get();
+        double reach = r + TimeConfig.ZONE_RADIUS.get();
         for (ServerPlayer p : level.players()) {
             if (!ACTIVE.contains(p.getUUID()) || p.position().distanceToSqr(center) > reach * reach) continue;
             off(p, "zone_negated");

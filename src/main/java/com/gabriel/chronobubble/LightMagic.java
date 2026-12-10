@@ -174,7 +174,7 @@ public final class LightMagic {
         }
         TimeMagic.spendCharge(p, (float) mana, 0);
         if (TimeMagic.leggings(p)) cooldown = Math.round(cooldown * 0.8F);    // Vestes: recargas 20% mais curtas
-        cooldown = Math.round(cooldown * (1.0F - Config.f(Config.FULGOR_COOLDOWN) * fulgor(p)));   // Fulgor: recargas mais curtas
+        cooldown = Math.round(cooldown * (1.0F - Config.f(LightConfig.FULGOR_COOLDOWN) * fulgor(p)));   // Fulgor: recargas mais curtas
         COOLDOWNS.start(p, spell, cooldown);
         Payloads.cooldown(p, spell, cooldown);
         gainFulgor(p);
@@ -212,7 +212,7 @@ public final class LightMagic {
                     return true;
                 }
                 for (int i = 0; i < 8; i++) {                                 // aviso: um c\u00edrculo dourado no ch\u00e3o
-                    double a = level.getGameTime() * 0.3D + i * Math.PI / 4.0D, r = Config.PILLAR_RADIUS.get();
+                    double a = level.getGameTime() * 0.3D + i * Math.PI / 4.0D, r = LightConfig.PILLAR_RADIUS.get();
                     level.sendParticles(ParticleTypes.WAX_OFF, pl.at().x + Math.cos(a) * r, pl.at().y + 0.2D, pl.at().z + Math.sin(a) * r, 1, 0, 0, 0, 0);
                 }
                 return false;

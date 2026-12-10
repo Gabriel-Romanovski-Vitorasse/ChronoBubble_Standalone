@@ -95,24 +95,24 @@ public final class AntimagicArts {
     // ---------------------------------------------------------------- Matadora
 
     private static void guard(ServerPlayer p) {
-        if (!pay(p, 1, Config.GUARD_COST.get(), 20)) return;
-        long until = p.level().getGameTime() + Config.GUARD_SECONDS.get() * 20L;
+        if (!pay(p, 1, AntimagicConfig.GUARD_COST.get(), 20)) return;
+        long until = p.level().getGameTime() + AntimagicConfig.GUARD_SECONDS.get() * 20L;
         GUARD.put(p.getUUID(), until);
-        p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Config.GUARD_SECONDS.get() * 20, 1, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, AntimagicConfig.GUARD_SECONDS.get() * 20, 1, false, false, true));
         Fx.sound(p, SoundEvents.ANVIL_PLACE, 0.6F, 0.6F);
-        Messages.bar(p, ChatFormatting.DARK_RED, "anti_guard", Config.GUARD_SECONDS.get());
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_guard", AntimagicConfig.GUARD_SECONDS.get());
     }
 
     private static void slam(ServerPlayer p) {
-        if (!pay(p, 2, Config.SLAM_COST.get(), Config.SLAM_COOLDOWN.get())) return;
+        if (!pay(p, 2, AntimagicConfig.SLAM_COST.get(), AntimagicConfig.SLAM_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.SLAM_RADIUS.get();
+        double r = AntimagicConfig.SLAM_RADIUS.get();
         Vec3 c = p.position();
         int undone = Negation.area(level, c.add(0, 1.0D, 0), r, p);
         double hr = r * 0.6D;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(hr, 2.0D, hr), e -> isTarget(p, e))) {
             if (e.distanceToSqr(p) > hr * hr) continue;
-            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(Config.SLAM_DAMAGE));
+            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(AntimagicConfig.SLAM_DAMAGE));
             Vec3 push = e.position().subtract(c).normalize().scale(0.8D);
             e.push(push.x, 0.35D, push.z);
         }
@@ -129,10 +129,10 @@ public final class AntimagicArts {
     // ---------------------------------------------------------------- Habitadora
 
     private static void absorb(ServerPlayer p) {
-        if (!pay(p, 3, Config.ABSORB_COST.get(), 20)) return;
-        ABSORB.put(p.getUUID(), p.level().getGameTime() + Config.ABSORB_SECONDS.get() * 20L);
+        if (!pay(p, 3, AntimagicConfig.ABSORB_COST.get(), 20)) return;
+        ABSORB.put(p.getUUID(), p.level().getGameTime() + AntimagicConfig.ABSORB_SECONDS.get() * 20L);
         Fx.sound(p, SoundEvents.ENDER_EYE_DEATH, 0.8F, 0.5F);
-        Messages.bar(p, ChatFormatting.DARK_RED, "anti_absorb", Config.ABSORB_SECONDS.get());
+        Messages.bar(p, ChatFormatting.DARK_RED, "anti_absorb", AntimagicConfig.ABSORB_SECONDS.get());
     }
 
     private static void release(ServerPlayer p) {
@@ -141,10 +141,10 @@ public final class AntimagicArts {
             Messages.bar(p, ChatFormatting.GRAY, "anti_release_empty");
             return;
         }
-        if (!pay(p, 4, Config.RELEASE_COST.get(), Config.RELEASE_COOLDOWN.get())) return;
+        if (!pay(p, 4, AntimagicConfig.RELEASE_COST.get(), AntimagicConfig.RELEASE_COOLDOWN.get())) return;
         STORED.remove(p.getUUID());
-        float dmg = Math.max(6.0F, stored * Config.f(Config.RELEASE_MULTIPLIER));
-        int hit = slash(p, Config.RELEASE_RANGE.get(), dmg, 99, true);
+        float dmg = Math.max(6.0F, stored * Config.f(AntimagicConfig.RELEASE_MULTIPLIER));
+        int hit = slash(p, AntimagicConfig.RELEASE_RANGE.get(), dmg, 99, true);
         Fx.sound(p, SoundEvents.WITHER_SHOOT, 0.8F, 0.6F);
         Messages.bar(p, ChatFormatting.DARK_RED, "anti_release", String.format(java.util.Locale.ROOT, "%.0f", dmg), hit);
     }
@@ -152,8 +152,8 @@ public final class AntimagicArts {
     // ---------------------------------------------------------------- Destruidora
 
     private static void cutAlly(ServerPlayer p) {
-        if (!pay(p, 5, Config.CUT_COST.get(), Config.CUT_COOLDOWN.get())) return;
-        LivingEntity target = TimeRot.targetInSight(p, Config.CUT_RANGE.get());
+        if (!pay(p, 5, AntimagicConfig.CUT_COST.get(), AntimagicConfig.CUT_COOLDOWN.get())) return;
+        LivingEntity target = TimeRot.targetInSight(p, AntimagicConfig.CUT_RANGE.get());
         if (target == null || !(target instanceof Player || target instanceof OwnableEntity pet && p.equals(pet.getOwner()))) target = p;
         ServerLevel level = (ServerLevel) p.level();
         int n = Negation.entity(target);
@@ -167,14 +167,14 @@ public final class AntimagicArts {
         Negation.puff(level, target.position().add(0, target.getBbHeight() * 0.5D, 0));
         level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 2, 0.3D, 0.3D, 0.3D, 0.0D);
         Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
-        if (n > 0) AntimagicMagic.addEnergy(p, n * Config.ANTI_NEGATE_GAIN.get());
+        if (n > 0) AntimagicMagic.addEnergy(p, n * AntimagicConfig.ANTI_NEGATE_GAIN.get());
         Messages.bar(p, ChatFormatting.DARK_RED, "anti_cut", target.getDisplayName(), n);
     }
 
     private static void fan(ServerPlayer p) {
-        if (!pay(p, 6, Config.FAN_COST.get(), Config.FAN_COOLDOWN.get())) return;
+        if (!pay(p, 6, AntimagicConfig.FAN_COST.get(), AntimagicConfig.FAN_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.FAN_RADIUS.get();
+        double r = AntimagicConfig.FAN_RADIUS.get();
         Vec3 look = p.getViewVector(1.0F);
         Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
         Vec3 eye = p.position().add(0, 1.0D, 0);
@@ -184,7 +184,7 @@ public final class AntimagicArts {
             Vec3 to = e.position().subtract(p.position());
             Vec3 toFlat = new Vec3(to.x, 0, to.z);
             if (toFlat.lengthSqr() > r * r || toFlat.lengthSqr() > 1.0E-4D && toFlat.normalize().dot(flat) < 0.5D) continue;   // 120 graus
-            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(Config.FAN_DAMAGE));
+            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(AntimagicConfig.FAN_DAMAGE));
             hit++;
         }
         for (int i = -6; i <= 6; i++) {                                          // o leque negro
@@ -206,16 +206,16 @@ public final class AntimagicArts {
     // ---------------------------------------------------------------- Katana Retalhadora
 
     private static void wave(ServerPlayer p) {
-        if (!pay(p, 7, Config.WAVE_COST.get(), Config.WAVE_COOLDOWN.get())) return;
-        float dmg = Config.f(Config.WAVE_DAMAGE);
-        slash(p, Config.WAVE_RANGE.get(), dmg, 3, true);
+        if (!pay(p, 7, AntimagicConfig.WAVE_COST.get(), AntimagicConfig.WAVE_COOLDOWN.get())) return;
+        float dmg = Config.f(AntimagicConfig.WAVE_DAMAGE);
+        slash(p, AntimagicConfig.WAVE_RANGE.get(), dmg, 3, true);
         Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.4F);
     }
 
     private static void draw(ServerPlayer p) {
-        if (!pay(p, 8, Config.DRAW_COST.get(), Config.DRAW_COOLDOWN.get())) return;
+        if (!pay(p, 8, AntimagicConfig.DRAW_COST.get(), AntimagicConfig.DRAW_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double dist = Config.DRAW_DISTANCE.get() + (AntimagicMagic.blackForm(p) ? 4.0D : 0.0D);
+        double dist = AntimagicConfig.DRAW_DISTANCE.get() + (AntimagicMagic.blackForm(p) ? 4.0D : 0.0D);
         Vec3 from = p.position();
         Vec3 dest = dashTarget(p, dist);
         if (dest == null) {
@@ -228,7 +228,7 @@ public final class AntimagicArts {
         p.teleportTo(dest.x, dest.y, dest.z);
         p.fallDistance = 0.0F;
         for (LivingEntity e : hit) {
-            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(Config.DRAW_DAMAGE));
+            e.hurtServer(level, p.damageSources().playerAttack(p), Config.f(AntimagicConfig.DRAW_DAMAGE));
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 1, 0, 0, 0, 0);
             level.sendParticles(RED, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 3, 0.2D, 0.3D, 0.2D, 0.0D);
         }
@@ -298,12 +298,12 @@ public final class AntimagicArts {
         if (absorbUntil != null && now < absorbUntil && AntimagicMagic.holds(p, ChronoBubble.DEMON_DWELLER_SWORD.get())) {
             event.setCanceled(true);
             ABSORB.remove(p.getUUID());
-            float stored = Math.min(Config.f(Config.ABSORB_CAP), STORED.getOrDefault(p.getUUID(), 0.0F) + event.getAmount());
+            float stored = Math.min(Config.f(AntimagicConfig.ABSORB_CAP), STORED.getOrDefault(p.getUUID(), 0.0F) + event.getAmount());
             STORED.put(p.getUUID(), stored);
             if (src.getDirectEntity() != null && src.getDirectEntity() != src.getEntity()) src.getDirectEntity().discard();
             Negation.puff(level, p.position().add(0, 1.0D, 0));
             Fx.sound(p, SoundEvents.ENDER_EYE_DEATH, 1.0F, 0.4F);
-            AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
+            AntimagicMagic.addEnergy(p, AntimagicConfig.ANTI_NEGATE_GAIN.get());
             Messages.bar(p, ChatFormatting.DARK_RED, "anti_absorbed", String.format(java.util.Locale.ROOT, "%.0f", stored));
             return;
         }
@@ -320,7 +320,7 @@ public final class AntimagicArts {
             Negation.puff(level, at);
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.2D, 0.2D, 0.2D, 0.2D);
             Fx.sound(p, SoundEvents.ANVIL_PLACE, 0.7F, 1.4F);
-            AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
+            AntimagicMagic.addEnergy(p, AntimagicConfig.ANTI_NEGATE_GAIN.get());
         }
     }
 
@@ -342,7 +342,7 @@ public final class AntimagicArts {
                 if (to.lengthSqr() > 1.0E-4D && to.normalize().dot(look) < 0.25D) continue;
                 Negation.puff(level, e.position());
                 e.discard();
-                AntimagicMagic.addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
+                AntimagicMagic.addEnergy(p, AntimagicConfig.ANTI_NEGATE_GAIN.get());
             }
             if (level.getGameTime() % 3 == 0) {                                 // a lâmina de pé, na frente
                 Vec3 at = eye.add(look.scale(0.9D));
