@@ -294,8 +294,7 @@ public final class Payloads {
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp && TimeMagic.light(sp)) LightMagic.onRelease(sp, p.spell());
-            if (ctx.player() instanceof ServerPlayer sp && TimeMagic.lightning(sp)) LightningArts.onRelease(sp, p.spell());
+            if (ctx.player() instanceof ServerPlayer sp && MagicSchools.of(sp) instanceof MagicSchool school) school.onRelease(sp, p.spell());
         }));
         r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && g.on()) LightMagic.startGlide(sp);
@@ -328,56 +327,13 @@ public final class Payloads {
                         .withStyle(net.minecraft.ChatFormatting.GREEN));
                 return;
             }
-            if (TimeMagic.antimagic(p)) {
-                AntimagicMagic.onCast(p, cast.spell(), cast.mode());
-                return;
-            }
-            if (Magic.TRANSMUTATION.equals(TimeMagic.magic(p))) {
-                TransmutationMagic.onCast(p, cast.spell(), cast.mode());
-                return;
-            }
-            if (TimeMagic.lightning(p)) {
-                LightningMagic.onCast(p, cast.spell(), cast.mode());
-                return;
-            }
-            if (TimeMagic.light(p)) {
-                LightMagic.onCast(p, cast.spell(), cast.mode());
-                return;
-            }
-            if (StarMagic.starMagic(p)) {
-                StarMagic.onCast(p, cast.spell(), cast.mode());
-                return;
-            }
-            if (!TimeMagic.awakened(p)) {
+            MagicSchool school = MagicSchools.of(p);
+            if (school == null) {
                 p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
                 return;
             }
-            // lan\u00e7ar de novo um sustentado que j\u00e1 est\u00e1 ativo solta ele (Alt no Stasis, Shift no Grigora)
-            if ((cast.spell() == STASIS && cast.mode() == ALT || cast.spell() == GRIGORA && cast.mode() == SHIFT)
-                    && Sustain.active(p, cast.spell())) {
-                Sustain.stop(p, cast.spell());
-                return;
-            }
-            if (cast.spell() == STASIS) {
-                if (cast.mode() == SHIFT) ServerEvents.throwOrb(p, false);
-                else if (cast.mode() == ALT) ServerEvents.throwOrb(p, true);
-                else ServerEvents.armPunch(p);
-            } else if (cast.spell() == HOP) {
-                if (cast.mode() == SHIFT) TimeArts.accelerate(p);
-                else if (cast.mode() == ALT) TimeArts.decay(p);
-                else TimeHop.cast(p);
-            } else if (cast.spell() == ZONE) {
-                if (cast.mode() == SHIFT) TimeArts.reversal(p);
-                else ChronoZone.toggle(p);
-            } else if (cast.spell() == GRIGORA) {
-                if (cast.mode() == ALT) TimeArts.anastasis(p);
-                else Sustain.grigora(p, cast.mode() == SHIFT);
-            } else if (cast.spell() == STEAL) {
-                if (cast.mode() == SHIFT) TimeSteal.throwOrb(p);
-                else if (cast.mode() == ALT) TimeRot.cast(p);
-                else TimeSteal.arm(p);
-            }
+            school.onCast(p, cast.spell(), cast.mode());
         });
     }
 }

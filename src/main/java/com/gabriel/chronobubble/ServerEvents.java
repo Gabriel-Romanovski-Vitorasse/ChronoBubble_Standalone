@@ -48,25 +48,10 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onIncomingDamage);
         bus.addListener(ServerEvents::onLogout);
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-            TimeRot.tick(e.getServer());
-            TimeArts.tick(e.getServer());
-            ChronoZone.tick(e.getServer());
-            Sustain.tick(e.getServer());
-            LightningMagic.tick(e.getServer());
-            LightMagic.tick(e.getServer());
-            StarMagic.tick(e.getServer());
-            AntimagicMagic.tick(e.getServer());
+            MagicSchools.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
-            TimeRot.clear();
-            TimeArts.clear();
-            AntimagicMagic.clear();
-            TimeAging.clear();
-            ChronoZone.clear();
-            Sustain.clear();
-            LightningMagic.clear();
-            LightMagic.clear();
-            StarMagic.clear();
+            MagicSchools.clear();
         });
     }
 
@@ -230,10 +215,7 @@ public final class ServerEvents {
     /** Quem passa a ver uma entidade já congelada recebe o estado dela. */
     private static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer v) {
-            ChronoZone.sendState(v, event.getTarget());
-            LightningMagic.sendState(v, event.getTarget());
-            LightMagic.sendState(v, event.getTarget());
-            AntimagicMagic.sendState(v, event.getTarget());
+            MagicSchools.sendState(v, event.getTarget());
             MatterGolem.sendBlock(event.getTarget(), v);
         }
         if (!(event.getTarget() instanceof LivingEntity target) || !(event.getEntity() instanceof ServerPlayer viewer)) return;
@@ -284,15 +266,6 @@ public final class ServerEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PUNCH_ARMED.remove(event.getEntity().getUUID());
         THROW_READY.remove(event.getEntity().getUUID());
-        TimeSteal.forget(event.getEntity().getUUID());
-        TimeHop.forget(event.getEntity().getUUID());
-        TimeArts.forget(event.getEntity().getUUID());
-        Sustain.forget(event.getEntity().getUUID());
-        LightningMagic.forget(event.getEntity().getUUID());
-        TransmutationMagic.forget(event.getEntity().getUUID());
-        LightMagic.forget(event.getEntity().getUUID());
-        StarMagic.forget(event.getEntity().getUUID());
-        AntimagicMagic.forget(event.getEntity().getUUID());
-        if (event.getEntity() instanceof ServerPlayer sp) ChronoZone.forget(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) MagicSchools.forget(sp);
     }
 }
