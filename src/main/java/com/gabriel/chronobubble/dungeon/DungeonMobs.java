@@ -86,7 +86,7 @@ public final class DungeonMobs {
             boolean hit = super.doHurtTarget(level, target);
             if (hit && target instanceof ServerPlayer p && TimeMagic.hasMagic(p) && !TimeMagic.antimagic(p)) {
                 TimeData d = TimeMagic.get(p);                            // bebe a mana
-                TimeMagic.set(p, new TimeData(d.mana() - 25.0F, d.time(), d.magic(), d.charge()));
+                TimeMagic.set(p, d.withMana(d.mana() - 25.0F));
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.WITCH, p.getX(), p.getY() + 1.2D, p.getZ(), 6, 0.3D, 0.4D, 0.3D, 0.0D);
             }
             return hit;

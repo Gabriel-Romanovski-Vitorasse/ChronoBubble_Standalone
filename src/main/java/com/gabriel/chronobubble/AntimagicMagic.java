@@ -229,14 +229,14 @@ public final class AntimagicMagic {
     // ---------------------------------------------------------------- Energia Negra
 
     static int energy(net.minecraft.world.entity.player.Player p) {
-        return TimeMagic.get(p).charge();
+        return TimeMagic.get(p).blackEnergy();
     }
 
     static void addEnergy(ServerPlayer p, int amount) {
         TimeData d = TimeMagic.get(p);
         int max = Config.ANTI_MAX_ENERGY.get();
-        int now = Math.max(0, Math.min(max, d.charge() + amount));
-        if (now != d.charge()) TimeMagic.set(p, d.withCharge(now));
+        int now = Math.max(0, Math.min(max, d.blackEnergy() + amount));
+        if (now != d.blackEnergy()) TimeMagic.set(p, d.withBlackEnergy(now));
     }
 
     /** Golpes dados com uma espada da Antimagia e golpes recebidos enchem a Energia Negra. */

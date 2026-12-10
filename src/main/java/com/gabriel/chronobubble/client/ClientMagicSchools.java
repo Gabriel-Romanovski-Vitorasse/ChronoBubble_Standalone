@@ -185,8 +185,8 @@ final class ClientMagicSchools {
         public void hud(GuiGraphicsExtractor g, Font font, Player p, TimeData d, int x, int y, int w) {
             int max = Config.ANTI_MAX_ENERGY.get();                            // sem mana: só a Energia Negra
             g.text(font, Component.translatable("hud.chrono_bubble.black_energy"), x, y, 0xFFE07A86, true);
-            Hud.bar(g, x, y + 10, w, d.charge() / (float) max, 0xFF9A1B2C);
-            g.text(font, Component.translatable("hud.chrono_bubble.black_energy_value", d.charge(), max), x, y + 16, 0xFFE07A86, true);
+            Hud.bar(g, x, y + 10, w, d.blackEnergy() / (float) max, 0xFF9A1B2C);
+            g.text(font, Component.translatable("hud.chrono_bubble.black_energy_value", d.blackEnergy(), max), x, y + 16, 0xFFE07A86, true);
         }
     }
 }

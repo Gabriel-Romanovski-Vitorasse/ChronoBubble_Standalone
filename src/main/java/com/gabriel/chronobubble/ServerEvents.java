@@ -67,7 +67,7 @@ public final class ServerEvents {
         if (!TimeMagic.hasMagic(p)) return;                                    // sem grim\u00f3rio, nada de mana
         TimeData d = TimeMagic.get(p);
         if (TimeMagic.antimagic(p)) {                                          // Antimagia: sem mana nenhuma
-            if (d.mana() != 0.0F) TimeMagic.set(p, new TimeData(0.0F, d.time(), d.magic(), d.charge()));
+            if (d.mana() != 0.0F) TimeMagic.set(p, d.withMana(0.0F));
             return;
         }
         // com um sustentado ativo, a mana n\u00e3o volta (sen\u00e3o ele nunca acabaria por falta de mana)
@@ -81,7 +81,7 @@ public final class ServerEvents {
         }
         // tirar o manto corta a mana extra (o set() limita ao m\u00e1ximo)
         if (mana != d.mana() || time != d.time() || charge != d.charge() || d.mana() > TimeMagic.maxMana(p)) {
-            TimeMagic.set(p, new TimeData(mana, time, d.magic(), charge));
+            TimeMagic.set(p, new TimeData(mana, time, d.magic(), charge, d.blackEnergy()));
         }
     }
 

@@ -16,10 +16,9 @@ public final class TimeMagic {
     public static void set(ServerPlayer p, TimeData data) {
         float mana = Math.max(0.0F, Math.min(maxMana(p), data.mana()));
         int time = Math.max(0, Math.min(Config.MAX_TIME.get(), data.time()));
-        // o mesmo campo guarda a Carga (relâmpago) e a Energia Negra (antimagia), cada uma com o seu máximo
-        int maxCharge = Magic.ANTIMAGIC.equals(data.magic()) ? Config.ANTI_MAX_ENERGY.get() : Config.MAX_CHARGE.get();
-        int charge = Math.max(0, Math.min(maxCharge, data.charge()));
-        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.magic(), charge));
+        int charge = Math.max(0, Math.min(Config.MAX_CHARGE.get(), data.charge()));
+        int black = Math.max(0, Math.min(Config.ANTI_MAX_ENERGY.get(), data.blackEnergy()));
+        p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.magic(), charge, black));
         p.syncData(ChronoBubble.TIME_DATA.get());
     }
 
@@ -77,7 +76,7 @@ public final class TimeMagic {
     public static void spendCharge(ServerPlayer p, float mana, int charge) {
         if (p.isCreative()) return;
         TimeData d = get(p);
-        set(p, new TimeData(d.mana() - mana, d.time(), d.magic(), d.charge() - charge));
+        set(p, new TimeData(d.mana() - mana, d.time(), d.magic(), d.charge() - charge, d.blackEnergy()));
     }
 
     // Conjunto do Rei Mago: cada pe\u00e7a vale para qualquer magia, mas o b\u00f4nus depende de qual (veja o README).
@@ -135,6 +134,6 @@ public final class TimeMagic {
     public static void spend(ServerPlayer p, float mana, int time) {
         if (p.isCreative()) return;
         TimeData d = get(p);
-        set(p, new TimeData(d.mana() - mana, d.time() - timeCost(p, time), d.magic(), d.charge()));
+        set(p, new TimeData(d.mana() - mana, d.time() - timeCost(p, time), d.magic(), d.charge(), d.blackEnergy()));
     }
 }
