@@ -20,7 +20,7 @@ final class LightningSchool implements MagicSchool {
 
     @Override
     public void onRelease(ServerPlayer p, int spell) {
-        LightningArts.onRelease(p, spell);
+        LightningOrbs.onRelease(p, spell);
     }
 
     @Override

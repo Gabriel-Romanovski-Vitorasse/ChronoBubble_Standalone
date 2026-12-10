@@ -60,26 +60,26 @@ public final class LightningMagic {
     static void onCast(ServerPlayer p, int spell, int mode) {
         switch (spell) {
             case LightningSpells.DISCHARGE -> {
-                if (mode == Payloads.SHIFT) LightningArts.tenjolia(p);
-                else if (mode == Payloads.ALT) LightningArts.astrauza(p);
+                if (mode == Payloads.SHIFT) LightningHoming.tenjolia(p);
+                else if (mode == Payloads.ALT) LightningSky.astrauza(p);
                 else bolt(p);
             }
             case LightningSpells.FLASH_STEP -> {
-                if (mode == Payloads.ALT && mantleOn(p)) LightningArts.keraunos(p);     // com o Manto: Keraunos
+                if (mode == Payloads.ALT && mantleOn(p)) LightningCharge.keraunos(p);     // com o Manto: Keraunos
                 else if (mode == Payloads.ALT) dash(p, true, false);
                 else dash(p, false, mode == Payloads.SHIFT);
             }
             case LightningSpells.MANTLE -> {
-                if (mode == Payloads.SHIFT) LightningArts.downOrb(p);
-                else if (mode == Payloads.ALT) LightningArts.barrage(p);
+                if (mode == Payloads.SHIFT) LightningOrbs.downOrb(p);
+                else if (mode == Payloads.ALT) LightningOrbs.barrage(p);
                 else toggleMantle(p);
             }
             case LightningSpells.STATIC_FIELD -> {
-                if (mode == Payloads.ALT) LightningArts.salimStart(p);
+                if (mode == Payloads.ALT) LightningOrbs.salimStart(p);
                 else toggleField(p, mode == Payloads.SHIFT);
             }
             case LightningSpells.STORM -> {
-                if (mode == Payloads.SHIFT) LightningArts.nadaras(p);
+                if (mode == Payloads.SHIFT) LightningCircles.nadaras(p);
                 else storm(p, mode == Payloads.ALT);
             }
             default -> {
