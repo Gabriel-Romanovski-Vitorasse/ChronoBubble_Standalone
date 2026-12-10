@@ -68,7 +68,7 @@ public final class Negation {
         }
         if (n > 0) {
             level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.5F);
-            if (by != null) AntimagicMagic.addEnergy(by, n * Config.ANTI_NEGATE_GAIN.get());
+            if (by != null) AntimagicMagic.addEnergy(by, n * AntimagicConfig.ANTI_NEGATE_GAIN.get());
         }
         return n;
     }

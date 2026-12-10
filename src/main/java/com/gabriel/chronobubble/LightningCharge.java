@@ -43,7 +43,7 @@ public final class LightningCharge {
 
     /** Vira relâmpago sobre cinco anéis de runa e atravessa até o fim do caminho, ferindo tudo (mais longe e mais forte). */
     static void keraunos(ServerPlayer p) {
-        if (!LightningMagic.pay(p, LightningSpells.FLASH_STEP, Config.PIERCE_MANA.get(), Config.KERAUNOS_CHARGE.get(), Config.PIERCE_COOLDOWN.get())) return;
+        if (!LightningMagic.pay(p, LightningSpells.FLASH_STEP, LightningConfig.PIERCE_MANA.get(), LightningConfig.KERAUNOS_CHARGE.get(), LightningConfig.PIERCE_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
         for (int ring = 0; ring < 5; ring++) {                               // cinco anéis de runa sob os pés
@@ -53,7 +53,7 @@ public final class LightningCharge {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x + Math.cos(a) * r, y, from.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
             }
         }
-        Vec3 dest = LightningMagic.destination(p, Config.DASH_DISTANCE.get() * Config.KERAUNOS_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));
+        Vec3 dest = LightningMagic.destination(p, LightningConfig.DASH_DISTANCE.get() * LightningConfig.KERAUNOS_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));
         if (dest == null) {
             Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
@@ -61,7 +61,7 @@ public final class LightningCharge {
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
         AABB path = p.getBoundingBox().expandTowards(dest.subtract(from)).inflate(1.0D);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, e -> e != p && e.isAlive() && !e.isSpectator())) {
-            LightningMagic.shock(p, e, Config.KERAUNOS_DAMAGE.get());
+            LightningMagic.shock(p, e, LightningConfig.KERAUNOS_DAMAGE.get());
             Vec3 push = e.position().subtract(from).multiply(1, 0, 1);
             if (push.lengthSqr() > 1.0E-4D) e.push(push.normalize().scale(0.6D).add(0, 0.3D, 0));
         }

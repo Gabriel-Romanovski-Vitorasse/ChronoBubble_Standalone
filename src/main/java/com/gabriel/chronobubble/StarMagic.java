@@ -128,10 +128,10 @@ public final class StarMagic {
 
     static float rawBrilliance(Player p) {
         Level level = p.level();
-        if (level.dimension() == Level.END) return Config.f(Config.BRILLIANCE_NIGHT);           // o céu do End é só estrelas
-        if (!level.dimensionType().hasSkyLight()) return Config.f(Config.BRILLIANCE_HIDDEN);    // Nether
-        if (!level.canSeeSky(BlockPos.containing(p.getEyePosition()))) return Config.f(Config.BRILLIANCE_HIDDEN);
-        return level.isDarkOutside() ? Config.f(Config.BRILLIANCE_NIGHT) : Config.f(Config.BRILLIANCE_DAY);
+        if (level.dimension() == Level.END) return Config.f(StarConfig.BRILLIANCE_NIGHT);           // o céu do End é só estrelas
+        if (!level.dimensionType().hasSkyLight()) return Config.f(StarConfig.BRILLIANCE_HIDDEN);    // Nether
+        if (!level.canSeeSky(BlockPos.containing(p.getEyePosition()))) return Config.f(StarConfig.BRILLIANCE_HIDDEN);
+        return level.isDarkOutside() ? Config.f(StarConfig.BRILLIANCE_NIGHT) : Config.f(StarConfig.BRILLIANCE_DAY);
     }
 
     // ---------- lançar ----------
@@ -201,16 +201,16 @@ public final class StarMagic {
 
     /** Quantas estrelas o jogador pode ter ao mesmo tempo. */
     static int maxStars(ServerPlayer p) {
-        return Config.STAR_MAX.get() + (TimeMagic.leggings(p) ? 2 : 0);       // Vestes: +2 estrelas
+        return StarConfig.STAR_MAX.get() + (TimeMagic.leggings(p) ? 2 : 0);       // Vestes: +2 estrelas
     }
 
     // ---------- Estrela (slot 1) ----------
 
     /** Tecla: uma estrela no ponto da mira. */
     static void placeStar(ServerPlayer p) {
-        if (!pay(p, STAR, Config.STAR_MANA.get(), Config.STAR_COOLDOWN.get())) return;
+        if (!pay(p, STAR, StarConfig.STAR_MANA.get(), StarConfig.STAR_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 at = aimPoint(p, Config.STAR_RANGE.get(), 0.9D);
+        Vec3 at = aimPoint(p, StarConfig.STAR_RANGE.get(), 0.9D);
         spawnStar(p, at);
         Fx.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F + level.getRandom().nextFloat() * 0.3F);
         Fx.sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
@@ -288,7 +288,7 @@ public final class StarMagic {
 
     /** A estrela atira um feixe no inimigo mais perto que ela enxerga. */
     static void shoot(ServerLevel level, ServerPlayer owner, Star s, long now) {
-        double r = Config.STAR_SHOT_RANGE.get();
+        double r = StarConfig.STAR_SHOT_RANGE.get();
         LivingEntity best = null;
         double bestD = r * r;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(s.at, s.at).inflate(r), e -> hostile(owner, e))) {
@@ -304,7 +304,7 @@ public final class StarMagic {
             s.nextShot = now + 5;                                              // ninguém: olha de novo logo
             return;
         }
-        int every = Config.STAR_SHOT_TICKS.get();
+        int every = StarConfig.STAR_SHOT_TICKS.get();
         s.nextShot = now + (inGarden(owner, s.at) ? Math.max(1, every / 2) : every);   // no Jardim Estelar: o dobro de feixes
         Vec3 to = best.position().add(0, best.getBbHeight() * 0.5D, 0);
         Vec3 zone = ChronoZone.clipLight(level, s.at, to, owner);                // a Zona do Tempo de outro segura o feixe
@@ -313,7 +313,7 @@ public final class StarMagic {
             fx(level, new Payloads.StarFx(FX_BEAM, s.id, s.ownerEntity, s.at, zone, s.color, 6));
             return;
         }
-        best.hurtServer(level, owner.damageSources().indirectMagic(owner, owner), Config.f(Config.STAR_DAMAGE) * brilliance(owner));
+        best.hurtServer(level, owner.damageSources().indirectMagic(owner, owner), Config.f(StarConfig.STAR_DAMAGE) * brilliance(owner));
         fx(level, new Payloads.StarFx(FX_BEAM, s.id, s.ownerEntity, s.at, to, s.color, 6));
         level.sendParticles(ParticleTypes.END_ROD, to.x, to.y, to.z, 4, 0.15D, 0.15D, 0.15D, 0.03D);
         Fx.sound(level, s.at, SoundEvents.AMETHYST_CLUSTER_HIT, 0.6F, 1.8F);

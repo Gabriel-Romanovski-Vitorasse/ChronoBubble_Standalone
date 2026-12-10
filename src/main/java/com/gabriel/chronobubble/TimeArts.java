@@ -115,7 +115,7 @@ public final class TimeArts {
     }
 
     private static void prune(Deque<long[]> d, long now) {
-        long window = Config.REVERSAL_WINDOW_SECONDS.get() * 20L;
+        long window = TimeConfig.REVERSAL_WINDOW_SECONDS.get() * 20L;
         while (!d.isEmpty() && now - d.peekFirst()[0] > window) d.removeFirst();
         while (d.size() > 200) d.removeFirst();
     }
@@ -143,7 +143,7 @@ public final class TimeArts {
     }
 
     private static void pruneBad(Deque<Bad> d, long now) {
-        long window = Config.REVERSAL_WINDOW_SECONDS.get() * 20L;
+        long window = TimeConfig.REVERSAL_WINDOW_SECONDS.get() * 20L;
         while (!d.isEmpty() && now - d.peekFirst().at > window) d.removeFirst();
         while (d.size() > 64) d.removeFirst();
     }
@@ -195,15 +195,15 @@ public final class TimeArts {
 
     static void reversal(ServerPlayer p) {
         if (!ready(p, REVERSAL_READY)) return;
-        LivingEntity target = TimeRot.targetInSight(p, Config.REVERSAL_REACH.get());
+        LivingEntity target = TimeRot.targetInSight(p, TimeConfig.REVERSAL_REACH.get());
         if (target == null || !Combat.ally(p, target)) target = p;
         if (!hasPast(target)) {
             Messages.bar(p, ChatFormatting.GRAY, "reversal_nothing");
             return;
         }
-        if (!pay(p, Config.f(Config.REVERSAL_MANA), Config.REVERSAL_TIME.get())) return;
-        REVERSAL_READY.put(p.getUUID(), p.level().getGameTime() + Config.REVERSAL_COOLDOWN_TICKS.get());
-        float[] undone = undo(target, Config.f(Config.REVERSAL_CAP));
+        if (!pay(p, Config.f(TimeConfig.REVERSAL_MANA), TimeConfig.REVERSAL_TIME.get())) return;
+        REVERSAL_READY.put(p.getUUID(), p.level().getGameTime() + TimeConfig.REVERSAL_COOLDOWN_TICKS.get());
+        float[] undone = undo(target, Config.f(TimeConfig.REVERSAL_CAP));
         ServerLevel level = (ServerLevel) p.level();
         clockCircle(level, target.position(), Math.max(1.0D, target.getBbWidth() + 0.5D), CLOCK_BACK, 30, target);
         level.sendParticles(GOLD, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 30,
@@ -218,12 +218,12 @@ public final class TimeArts {
 
     static void decay(ServerPlayer p) {
         if (!ready(p, DECAY_READY)) return;
-        double reach = Config.DECAY_REACH.get();
+        double reach = TimeConfig.DECAY_REACH.get();
         LivingEntity target = TimeRot.targetInSight(p, reach);
         ServerLevel level = (ServerLevel) p.level();
         if (target != null) {
             if (target instanceof AgeableMob baby && baby.isBaby()) {
-                if (!pay(p, Config.f(Config.DECAY_MANA), Config.DECAY_TIME.get())) return;
+                if (!pay(p, Config.f(TimeConfig.DECAY_MANA), TimeConfig.DECAY_TIME.get())) return;
                 baby.setAge(0);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
                         15, 0.4D, 0.4D, 0.4D, 0.0D);
@@ -236,11 +236,11 @@ public final class TimeArts {
                 Messages.bar(p, ChatFormatting.GRAY, "no_target");
                 return;
             }
-            if (!pay(p, Config.f(Config.DECAY_MANA), Config.DECAY_TIME.get())) return;
-            int ticks = Config.DECAY_SECONDS.get() * 20;
+            if (!pay(p, Config.f(TimeConfig.DECAY_MANA), TimeConfig.DECAY_TIME.get())) return;
+            int ticks = TimeConfig.DECAY_SECONDS.get() * 20;
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1), p);
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1), p);
-            target.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.f(Config.DECAY_DAMAGE));
+            target.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.f(TimeConfig.DECAY_DAMAGE));
             level.sendParticles(ParticleTypes.ASH, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 60,
                     target.getBbWidth() * 0.5D, target.getBbHeight() * 0.4D, target.getBbWidth() * 0.5D, 0.0D);
             level.sendParticles(ParticleTypes.WHITE_ASH, target.getX(), target.getY() + target.getBbHeight() * 0.7D, target.getZ(), 40,
@@ -259,7 +259,7 @@ public final class TimeArts {
             return;
         }
         List<BlockPos> plants = new ArrayList<>();
-        int r = Config.DECAY_GROW_RADIUS.get();
+        int r = TimeConfig.DECAY_GROW_RADIUS.get();
         for (BlockPos pos : BlockPos.betweenClosed(bh.getBlockPos().offset(-r, -1, -r), bh.getBlockPos().offset(r, 1, r))) {
             BlockState s = level.getBlockState(pos);
             if (s.getBlock() instanceof BonemealableBlock bm && !(s.getBlock() instanceof net.minecraft.world.level.block.GrassBlock)
@@ -271,10 +271,10 @@ public final class TimeArts {
             Messages.bar(p, ChatFormatting.GRAY, "decay_nothing");
             return;
         }
-        if (!pay(p, Config.f(Config.DECAY_MANA), Config.DECAY_TIME.get())) return;
+        if (!pay(p, Config.f(TimeConfig.DECAY_MANA), TimeConfig.DECAY_TIME.get())) return;
         int grown = 0;
         for (BlockPos pos : plants) {
-            for (int i = 0; i < Config.DECAY_GROW_STEPS.get(); i++) {
+            for (int i = 0; i < TimeConfig.DECAY_GROW_STEPS.get(); i++) {
                 BlockState s = level.getBlockState(pos);
                 if (!(s.getBlock() instanceof BonemealableBlock bm) || !bm.isValidBonemealTarget(level, pos, s, BonemealSource.INTERACTION)) break;
                 bm.performBonemeal(level, level.getRandom(), pos, s, BonemealSource.INTERACTION);
@@ -289,7 +289,7 @@ public final class TimeArts {
     }
 
     private static void finishDecay(ServerPlayer p, ServerLevel level, Vec3 at) {
-        DECAY_READY.put(p.getUUID(), level.getGameTime() + Config.DECAY_COOLDOWN_TICKS.get());
+        DECAY_READY.put(p.getUUID(), level.getGameTime() + TimeConfig.DECAY_COOLDOWN_TICKS.get());
         level.playSound(null, at.x, at.y, at.z, ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.8F, 0.5F);
     }
 
@@ -297,16 +297,16 @@ public final class TimeArts {
 
     static void accelerate(ServerPlayer p) {
         if (!ready(p, ACCEL_READY)) return;
-        if (!pay(p, Config.f(Config.ACCEL_MANA), Config.ACCEL_TIME.get())) return;
-        ACCEL_READY.put(p.getUUID(), p.level().getGameTime() + Config.ACCEL_COOLDOWN_TICKS.get());
-        int ticks = Config.ACCEL_SECONDS.get() * 20, amp = Config.ACCEL_LEVEL.get() - 1;
+        if (!pay(p, Config.f(TimeConfig.ACCEL_MANA), TimeConfig.ACCEL_TIME.get())) return;
+        ACCEL_READY.put(p.getUUID(), p.level().getGameTime() + TimeConfig.ACCEL_COOLDOWN_TICKS.get());
+        int ticks = TimeConfig.ACCEL_SECONDS.get() * 20, amp = TimeConfig.ACCEL_LEVEL.get() - 1;
         p.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, amp), p);
         p.addEffect(new MobEffectInstance(MobEffects.HASTE, ticks, amp), p);
         ServerLevel level = (ServerLevel) p.level();
         clockCircle(level, p.position(), 1.3D, CLOCK_FORWARD, 40, p);
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 20, 0.3D, 0.5D, 0.3D, 0.08D);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 0.7F, 2.0F);
-        Messages.bar(p, ChatFormatting.GOLD, "accelerate", Config.ACCEL_SECONDS.get());
+        Messages.bar(p, ChatFormatting.GOLD, "accelerate", TimeConfig.ACCEL_SECONDS.get());
     }
 
     /** Rastro dourado enquanto a Aceleração dura (chamado a cada tick do servidor). */
@@ -315,8 +315,8 @@ public final class TimeArts {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             Long ready = ACCEL_READY.get(p.getUUID());
             if (ready == null) continue;
-            long since = p.level().getGameTime() - (ready - Config.ACCEL_COOLDOWN_TICKS.get());
-            if (since < 0 || since > Config.ACCEL_SECONDS.get() * 20L || !p.hasEffect(MobEffects.SPEED)) continue;
+            long since = p.level().getGameTime() - (ready - TimeConfig.ACCEL_COOLDOWN_TICKS.get());
+            if (since < 0 || since > TimeConfig.ACCEL_SECONDS.get() * 20L || !p.hasEffect(MobEffects.SPEED)) continue;
             ((ServerLevel) p.level()).sendParticles(GOLD, p.getX(), p.getY() + 0.6D, p.getZ(), 2, 0.25D, 0.4D, 0.25D, 0.0D);
         }
     }
@@ -326,8 +326,8 @@ public final class TimeArts {
     static void anastasis(ServerPlayer p) {
         if (!ready(p, ANASTASIS_READY)) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.ANASTASIS_RADIUS.get() + (TimeMagic.fullSet(p) ? 4.0D : 0.0D);
-        long now = level.getGameTime(), memory = Config.ANASTASIS_MEMORY_SECONDS.get() * 20L;
+        double r = TimeConfig.ANASTASIS_RADIUS.get() + (TimeMagic.fullSet(p) ? 4.0D : 0.0D);
+        long now = level.getGameTime(), memory = TimeConfig.ANASTASIS_MEMORY_SECONDS.get() * 20L;
         Vec3 center = p.position();
         List<Lost> list = LOST.getOrDefault(level.dimension(), List.of());
         // o estado mais antigo de cada lugar (se explodiu duas vezes, volta ao original)
@@ -342,20 +342,20 @@ public final class TimeArts {
             Messages.bar(p, ChatFormatting.GRAY, "anastasis_nothing");
             return;
         }
-        if (!pay(p, Config.f(Config.ANASTASIS_MANA), Config.ANASTASIS_TIME.get())) return;
-        ANASTASIS_READY.put(p.getUUID(), now + Config.ANASTASIS_COOLDOWN_TICKS.get());
+        if (!pay(p, Config.f(TimeConfig.ANASTASIS_MANA), TimeConfig.ANASTASIS_TIME.get())) return;
+        ANASTASIS_READY.put(p.getUUID(), now + TimeConfig.ANASTASIS_COOLDOWN_TICKS.get());
         List<Lost> blocks = new ArrayList<>(back.values());
         blocks.sort(Comparator.comparingDouble(l -> l.pos.distToCenterSqr(center)));
         list.removeIf(l -> back.containsKey(l.pos));
         if (!blocks.isEmpty()) RESTORES.add(new Restore(level.dimension(), blocks, center));
-        float cap = Config.f(Config.REVERSAL_CAP);
+        float cap = Config.f(TimeConfig.REVERSAL_CAP);
         for (LivingEntity e : allies) {
             undo(e, cap);
             level.sendParticles(GOLD, e.getX(), e.getY() + e.getBbHeight() * 0.5D, e.getZ(), 20, 0.4D, 0.5D, 0.4D, 0.0D);
         }
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 96.0D,
-                new Payloads.Anastasis(center.x, center.y, center.z, (float) r, Config.ANASTASIS_TICKS.get() + 20));
-        clockCircle(level, center, r, CLOCK_BACK, Config.ANASTASIS_TICKS.get() + 20, null);
+                new Payloads.Anastasis(center.x, center.y, center.z, (float) r, TimeConfig.ANASTASIS_TICKS.get() + 20));
+        clockCircle(level, center, r, CLOCK_BACK, TimeConfig.ANASTASIS_TICKS.get() + 20, null);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 0.6F);
         level.playSound(null, center.x, center.y, center.z, ChronoBubble.STASIS_START.get(), SoundSource.PLAYERS, 1.5F, 0.5F);
         Messages.bar(p, ChatFormatting.GOLD, "anastasis", blocks.size(), allies.size());
@@ -372,7 +372,7 @@ public final class TimeArts {
                 it.remove();
                 continue;
             }
-            int per = Math.max(1, (int) Math.ceil(r.blocks.size() / (double) Config.ANASTASIS_TICKS.get()));
+            int per = Math.max(1, (int) Math.ceil(r.blocks.size() / (double) TimeConfig.ANASTASIS_TICKS.get()));
             for (int i = 0; i < per && r.next < r.blocks.size(); i++) {
                 Lost l = r.blocks.get(r.next++);
                 BlockState now = level.getBlockState(l.pos);
@@ -392,7 +392,7 @@ public final class TimeArts {
     /** Esquece o que já passou do tempo (golpes velhos e blocos de explosões antigas). */
     private static void cleanup(MinecraftServer server) {
         long now = server.overworld().getGameTime();
-        long memory = Config.ANASTASIS_MEMORY_SECONDS.get() * 20L;
+        long memory = TimeConfig.ANASTASIS_MEMORY_SECONDS.get() * 20L;
         HURT.values().removeIf(d -> {
             prune(d, now);
             return d.isEmpty();
