@@ -22,17 +22,17 @@ public class WizardKingArmor extends Item {
         String k = "item.chrono_bubble.wizard_king_" + piece + ".";
         // o que vale para todas as magias
         if (piece.equals("robe")) {
-            builder.accept(Component.translatable(k + "all", Math.round(Config.ROBE_MANA_BONUS.get()), Math.round(Config.ROBE_REGEN_BONUS.get() * 100.0D))
+            builder.accept(Component.translatable(k + "all", Math.round(CoreConfig.ROBE_MANA_BONUS.get()), Math.round(CoreConfig.ROBE_REGEN_BONUS.get() * 100.0D))
                     .withStyle(ChatFormatting.AQUA));
         } else if (piece.equals("boots")) {
             builder.accept(Component.translatable(k + "all").withStyle(ChatFormatting.AQUA));
         }
         // o b\u00f4nus de cada magia, com a cor dela
-        int discount = (int) Math.round(Config.LEGS_TIME_DISCOUNT.get() * 100.0D);
+        int discount = (int) Math.round(CoreConfig.LEGS_TIME_DISCOUNT.get() * 100.0D);
         Object arg = switch (piece) {
-            case "star" -> Config.STAR_TIME_REGEN.get();
+            case "star" -> CoreConfig.STAR_TIME_REGEN.get();
             case "leggings" -> discount;
-            case "robe" -> Config.ROBE_SHOCK_DAMAGE.get();
+            case "robe" -> CoreConfig.ROBE_SHOCK_DAMAGE.get();
             default -> "";
         };
         builder.accept(Component.translatable(k + "time", arg).withStyle(ChatFormatting.DARK_AQUA));

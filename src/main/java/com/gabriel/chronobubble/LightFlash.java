@@ -57,16 +57,16 @@ public final class LightFlash {
      * se quebrar), ele se parte num clar\u00e3o que fere, cega e atordoa os inimigos em volta.
      */
     static void bell(ServerPlayer p) {
-        if (!pay(p, FLASH, Config.BELL_MANA.get(), Config.BELL_COOLDOWN.get())) return;
+        if (!pay(p, FLASH, LightConfig.BELL_MANA.get(), LightConfig.BELL_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 at = p.position();
-        Bell b = new Bell(p.getUUID(), level.dimension(), at, level.getGameTime() + Config.BELL_SECONDS.get() * 20L,
-                Config.BELL_HP.get().floatValue(), nextBellId++);
+        Bell b = new Bell(p.getUUID(), level.dimension(), at, level.getGameTime() + LightConfig.BELL_SECONDS.get() * 20L,
+                LightConfig.BELL_HP.get().floatValue(), nextBellId++);
         BELLS.add(b);
-        fx(level, new Payloads.LightFx(0, b.id, at, (float) BELL_RADIUS, Config.BELL_SECONDS.get() * 20));
+        fx(level, new Payloads.LightFx(0, b.id, at, (float) BELL_RADIUS, LightConfig.BELL_SECONDS.get() * 20));
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.6F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 1.4F);
-        Messages.bar(p, ChatFormatting.GOLD, "light_bell_on", Config.BELL_SECONDS.get());
+        Messages.bar(p, ChatFormatting.GOLD, "light_bell_on", LightConfig.BELL_SECONDS.get());
     }
 
     /** Avisa os jogadores perto para desenharem um efeito de luz. */
@@ -80,11 +80,11 @@ public final class LightFlash {
         if (level == null) return;
         fx(level, new Payloads.LightFx(0, b.id, b.at, (float) BELL_RADIUS, 0));
         ServerPlayer p = server.getPlayerList().getPlayer(b.owner);
-        double r = Config.FLASH_RADIUS.get();
-        int ticks = Config.FLASH_SECONDS.get() * 20;
+        double r = LightConfig.FLASH_RADIUS.get();
+        int ticks = LightConfig.FLASH_SECONDS.get() * 20;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(b.at, b.at).inflate(r, 3.0D, r), LivingEntity::isAlive)) {
             if (p == null || e == p || Combat.ally(p, e) || !Combat.canHurt(p, e)) continue;
-            lightDamage(e, p.damageSources().indirectMagic(p, p), Config.BELL_BURST_DAMAGE.get().floatValue(), p);
+            lightDamage(e, p.damageSources().indirectMagic(p, p), LightConfig.BELL_BURST_DAMAGE.get().floatValue(), p);
             if (e instanceof Player) {
                 e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0), p);
             } else {
@@ -201,16 +201,16 @@ public final class LightFlash {
             Messages.bar(p, ChatFormatting.GRAY, "light_pillar_sky");
             return;
         }
-        if (!pay(p, FLASH, Config.PILLAR_MANA.get(), Config.PILLAR_COOLDOWN.get())) return;
+        if (!pay(p, FLASH, LightConfig.PILLAR_MANA.get(), LightConfig.PILLAR_COOLDOWN.get())) return;
         PILLARS.add(new Pillar(p.getUUID(), at, level.getGameTime() + 20, variant));
-        fx(level, new Payloads.LightFx(1, variant, at, Config.PILLAR_RADIUS.get().floatValue(), 20));
+        fx(level, new Payloads.LightFx(1, variant, at, LightConfig.PILLAR_RADIUS.get().floatValue(), 20));
         level.playSound(null, at.x, at.y, at.z, variant == 1 ? SoundEvents.BLAZE_SHOOT : SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.8F);
     }
 
     static void firePillar(ServerPlayer p, Vec3 at, int variant) {
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.PILLAR_RADIUS.get();
-        float damage = Config.PILLAR_DAMAGE.get().floatValue() * (variant == 1 ? 0.8F : variant == 2 ? 0.9F : 1.0F);
+        double r = LightConfig.PILLAR_RADIUS.get();
+        float damage = LightConfig.PILLAR_DAMAGE.get().floatValue() * (variant == 1 ? 0.8F : variant == 2 ? 0.9F : 1.0F);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r, 4.0D, r), e -> e != p && e.isAlive())) {
             if (Combat.ally(p, e) && !(e instanceof Player) || !Combat.canHurt(p, e)) continue;
             lightDamage(e, p.damageSources().indirectMagic(p, p), damage, p);

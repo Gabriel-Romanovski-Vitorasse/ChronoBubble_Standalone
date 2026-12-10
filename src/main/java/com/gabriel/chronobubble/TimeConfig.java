@@ -1,0 +1,181 @@
+package com.gabriel.chronobubble;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Regras da magia do Tempo (Stasis, Time Steal, Time Hop, Zona, Grigora, artes, Swallowtail e Ressurreição). Montada por {@link Config}, no mesmo arquivo de config (as chaves não mudaram). */
+public final class TimeConfig {
+    public static ModConfigSpec.DoubleValue STASIS_SECONDS;
+    public static ModConfigSpec.DoubleValue PUNCH_MANA;
+    public static ModConfigSpec.IntValue PUNCH_TIME;
+    public static ModConfigSpec.DoubleValue PUNCH_ARMED_SECONDS;
+    public static ModConfigSpec.DoubleValue THROW_MANA;
+    public static ModConfigSpec.IntValue THROW_TIME;
+    public static ModConfigSpec.IntValue THROW_COOLDOWN_TICKS;
+    public static ModConfigSpec.DoubleValue THROW_SPEED;
+    public static ModConfigSpec.DoubleValue STEAL_PUNCH_MANA;
+    public static ModConfigSpec.DoubleValue STEAL_PUNCH_DAMAGE;
+    public static ModConfigSpec.IntValue STEAL_PUNCH_TIME;
+    public static ModConfigSpec.DoubleValue STEAL_THROW_MANA;
+    public static ModConfigSpec.DoubleValue STEAL_THROW_FRACTION;
+    public static ModConfigSpec.DoubleValue STEAL_THROW_CAP;
+    public static ModConfigSpec.DoubleValue STEAL_TIME_PER_HP;
+    public static ModConfigSpec.DoubleValue ROT_MANA;
+    public static ModConfigSpec.DoubleValue ROT_DAMAGE;
+    public static ModConfigSpec.IntValue ROT_TIME;
+    public static ModConfigSpec.DoubleValue ROT_SECONDS;
+    public static ModConfigSpec.DoubleValue ROT_REACH;
+    public static ModConfigSpec.IntValue ROT_COOLDOWN_TICKS;
+    public static ModConfigSpec.BooleanValue AGING_ENABLED;
+    public static ModConfigSpec.BooleanValue AGING_PLAYERS;
+    public static ModConfigSpec.DoubleValue AGING_TIME_PER_HP;
+    public static ModConfigSpec.DoubleValue AGING_BOSS_FRACTION;
+    public static ModConfigSpec.DoubleValue HOP_DISTANCE;
+    public static ModConfigSpec.DoubleValue HOP_MANA;
+    public static ModConfigSpec.IntValue HOP_TIME;
+    public static ModConfigSpec.IntValue HOP_COOLDOWN_TICKS;
+    public static ModConfigSpec.DoubleValue ZONE_RADIUS;
+    public static ModConfigSpec.DoubleValue ZONE_MANA_PER_SECOND;
+    public static ModConfigSpec.IntValue ZONE_DISSOLVE_TICKS;
+    public static ModConfigSpec.DoubleValue GRIGORA_RADIUS;
+    public static ModConfigSpec.DoubleValue GRIGORA_MANA;
+    public static ModConfigSpec.IntValue GRIGORA_TIME;
+    public static ModConfigSpec.IntValue GRIGORA_COOLDOWN_TICKS;
+    public static ModConfigSpec.IntValue REVERSAL_WINDOW_SECONDS;
+    public static ModConfigSpec.DoubleValue REVERSAL_CAP;
+    public static ModConfigSpec.DoubleValue REVERSAL_REACH;
+    public static ModConfigSpec.DoubleValue REVERSAL_MANA;
+    public static ModConfigSpec.IntValue REVERSAL_TIME;
+    public static ModConfigSpec.IntValue REVERSAL_COOLDOWN_TICKS;
+    public static ModConfigSpec.DoubleValue DECAY_REACH;
+    public static ModConfigSpec.DoubleValue DECAY_DAMAGE;
+    public static ModConfigSpec.IntValue DECAY_SECONDS;
+    public static ModConfigSpec.IntValue DECAY_GROW_RADIUS;
+    public static ModConfigSpec.IntValue DECAY_GROW_STEPS;
+    public static ModConfigSpec.DoubleValue DECAY_MANA;
+    public static ModConfigSpec.IntValue DECAY_TIME;
+    public static ModConfigSpec.IntValue DECAY_COOLDOWN_TICKS;
+    public static ModConfigSpec.IntValue ACCEL_SECONDS;
+    public static ModConfigSpec.IntValue ACCEL_LEVEL;
+    public static ModConfigSpec.DoubleValue ACCEL_MANA;
+    public static ModConfigSpec.IntValue ACCEL_TIME;
+    public static ModConfigSpec.IntValue ACCEL_COOLDOWN_TICKS;
+    public static ModConfigSpec.DoubleValue ANASTASIS_RADIUS;
+    public static ModConfigSpec.IntValue ANASTASIS_MEMORY_SECONDS;
+    public static ModConfigSpec.IntValue ANASTASIS_TICKS;
+    public static ModConfigSpec.DoubleValue ANASTASIS_MANA;
+    public static ModConfigSpec.IntValue ANASTASIS_TIME;
+    public static ModConfigSpec.IntValue ANASTASIS_COOLDOWN_TICKS;
+    public static ModConfigSpec.DoubleValue SUSTAIN_MANA_PER_SECOND;
+    public static ModConfigSpec.DoubleValue SUSTAIN_RANGE;
+    public static ModConfigSpec.IntValue SWALLOW_CAPACITY;
+    public static ModConfigSpec.IntValue SWALLOW_TRANSFER;
+    public static ModConfigSpec.IntValue RESURRECTION_MIN_TIME;
+    public static ModConfigSpec.IntValue RESURRECTION_PROTECTION_SECONDS;
+    public static ModConfigSpec.BooleanValue RESURRECTION_ENABLED;
+
+    private TimeConfig() {
+    }
+
+    static void artifacts(ModConfigSpec.Builder s) {
+        s.comment("Swallowtail: artefato que armazena Time (clique direito guarda, Shift + clique direito devolve)").push("swallowtail");
+        SWALLOW_CAPACITY = s.comment("Capacidade de Time armazenado").defineInRange("capacity", 5000, 1, 10000000);
+        SWALLOW_TRANSFER = s.comment("Time que passa por clique").defineInRange("transfer_per_use", 100, 1, 100000);
+        s.pop();
+        s.comment("Ressurrei\u00e7\u00e3o do Tempo: ao morrer com Swallowtails guardando Time suficiente, o jogador volta e TODO o Time delas \u00e9 gasto").push("resurrection");
+        RESURRECTION_ENABLED = s.comment("Ligada").define("enabled", true);
+        RESURRECTION_MIN_TIME = s.comment("Time m\u00ednimo guardado nas Swallowtails (somadas) para ressuscitar").defineInRange("min_time", 1500, 1, 10000000);
+        RESURRECTION_PROTECTION_SECONDS = s.comment("Segundos de prote\u00e7\u00e3o depois de voltar (resist\u00eancia, regenera\u00e7\u00e3o e resist\u00eancia ao fogo)").defineInRange("protection_seconds", 5, 0, 120);
+        s.pop();
+    }
+
+    static void spells(ModConfigSpec.Builder s) {
+        s.comment("Chrono Stasis: tecla de Chrono Stasis arma o soco; com Shift, arremessa a esfera").push("stasis");
+        STASIS_SECONDS = s.comment("Duração do congelamento (s)").defineInRange("seconds", 5.0, 0.5, 600.0);
+        PUNCH_MANA = s.comment("Mana gasta pelo soco").defineInRange("punch_mana", 15.0, 0.0, 100000.0);
+        PUNCH_TIME = s.comment("Time gasto pelo soco").defineInRange("punch_time", 20, 0, 1000000);
+        PUNCH_ARMED_SECONDS = s.comment("Quanto tempo o soco fica armado esperando o acerto (s)").defineInRange("punch_armed_seconds", 5.0, 0.5, 60.0);
+        THROW_MANA = s.comment("Mana gasta pelo arremesso").defineInRange("throw_mana", 15.0, 0.0, 100000.0);
+        THROW_TIME = s.comment("Time gasto pelo arremesso").defineInRange("throw_time", 20, 0, 1000000);
+        THROW_COOLDOWN_TICKS = s.comment("Recarga do arremesso (ticks)").defineInRange("throw_cooldown_ticks", 60, 0, 6000);
+        THROW_SPEED = s.comment("Velocidade da esfera").defineInRange("throw_speed", 1.6, 0.2, 5.0);
+        s.pop();
+        s.comment("Time Steal: tecla de Time Steal arma o soco; Shift arremessa a esfera; Alt apodrece o alvo na mira").push("steal");
+        STEAL_PUNCH_MANA = s.comment("Mana gasta pelo soco").defineInRange("punch_mana", 10.0, 0.0, 100000.0);
+        STEAL_PUNCH_DAMAGE = s.comment("Dano extra do soco").defineInRange("punch_damage", 4.0, 0.0, 1000.0);
+        STEAL_PUNCH_TIME = s.comment("Time ganho pelo soco").defineInRange("punch_time", 15, 0, 1000000);
+        STEAL_THROW_MANA = s.comment("Mana gasta pela esfera").defineInRange("throw_mana", 15.0, 0.0, 100000.0);
+        STEAL_THROW_FRACTION = s.comment("Fra\u00e7\u00e3o da vida atual que a esfera drena").defineInRange("throw_fraction", 0.5, 0.0, 1.0);
+        STEAL_THROW_CAP = s.comment("Vida m\u00e1xima drenada pela esfera").defineInRange("throw_cap", 10.0, 0.0, 1000.0);
+        STEAL_TIME_PER_HP = s.comment("Time ganho por ponto de vida drenado pela esfera").defineInRange("time_per_hp", 2.0, 0.0, 1000.0);
+        ROT_MANA = s.comment("Mana gasta pelo apodrecimento").defineInRange("rot_mana", 20.0, 0.0, 100000.0);
+        ROT_DAMAGE = s.comment("Dano total do apodrecimento").defineInRange("rot_damage", 8.0, 0.0, 1000.0);
+        ROT_TIME = s.comment("Time total ganho com o apodrecimento").defineInRange("rot_time", 20, 0, 1000000);
+        ROT_SECONDS = s.comment("Dura\u00e7\u00e3o do apodrecimento (s)").defineInRange("rot_seconds", 3.0, 0.5, 60.0);
+        ROT_REACH = s.comment("Alcance do apodrecimento (blocos)").defineInRange("rot_reach", 6.0, 1.0, 64.0);
+        ROT_COOLDOWN_TICKS = s.comment("Recarga do apodrecimento (ticks)").defineInRange("rot_cooldown_ticks", 100, 0, 6000);
+        s.pop();
+        s.comment("Time Hop (tecla de Time Hop): salto curto no tempo para frente").push("hop");
+        HOP_DISTANCE = s.comment("Dist\u00e2ncia m\u00e1xima do salto (blocos)").defineInRange("distance", 8.0, 1.0, 64.0);
+        HOP_MANA = s.comment("Mana gasta").defineInRange("mana", 10.0, 0.0, 100000.0);
+        HOP_TIME = s.comment("Time gasto").defineInRange("time", 15, 0, 1000000);
+        HOP_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 40, 0, 6000);
+        s.pop();
+        s.comment("Zona do tempo (tecla de zona liga/desliga): esfera em volta do jogador que para os proj\u00e9teis e os desfaz").push("zone");
+        ZONE_RADIUS = s.comment("Raio da zona (blocos)").defineInRange("radius", 4.0, 1.0, 32.0);
+        ZONE_MANA_PER_SECOND = s.comment("Mana gasta por segundo com a zona ligada").defineInRange("mana_per_second", 3.0, 0.0, 10000.0);
+        ZONE_DISSOLVE_TICKS = s.comment("Quanto tempo um proj\u00e9til fica parado antes de se desfazer (ticks)").defineInRange("dissolve_ticks", 40, 1, 6000);
+        s.pop();
+        s.comment("Chrono Stasis Grigora (tecla de Grigora): congela todos em volta; com Shift, sustentado").push("grigora");
+        GRIGORA_RADIUS = s.comment("Raio (blocos)").defineInRange("radius", 6.0, 1.0, 32.0);
+        GRIGORA_MANA = s.comment("Mana gasta").defineInRange("mana", 40.0, 0.0, 100000.0);
+        GRIGORA_TIME = s.comment("Time gasto").defineInRange("time", 60, 0, 1000000);
+        GRIGORA_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 200, 0, 72000);
+        s.pop();
+        s.comment("Revers\u00e3o do Tempo (Shift + Zona): cura o aliado na mira (ou voc\u00ea) pela vida perdida nos \u00faltimos segundos").push("reversal");
+        REVERSAL_WINDOW_SECONDS = s.comment("Quantos segundos para tr\u00e1s a revers\u00e3o alcan\u00e7a (vale tamb\u00e9m para a Chrono Anastasis)").defineInRange("window_seconds", 10, 1, 120);
+        REVERSAL_CAP = s.comment("Vida m\u00e1xima devolvida por alvo").defineInRange("cap", 20.0, 0.0, 1000.0);
+        REVERSAL_REACH = s.comment("Alcance da mira (blocos)").defineInRange("reach", 12.0, 1.0, 64.0);
+        REVERSAL_MANA = s.comment("Mana gasta").defineInRange("mana", 25.0, 0.0, 100000.0);
+        REVERSAL_TIME = s.comment("Time gasto").defineInRange("time", 40, 0, 1000000);
+        REVERSAL_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 200, 0, 72000);
+        s.pop();
+        s.comment("Decad\u00eancia Temporal (Alt + Time Hop): o alvo na mira envelhece; filhotes crescem; plantas crescem").push("decay");
+        DECAY_REACH = s.comment("Alcance da mira (blocos)").defineInRange("reach", 10.0, 1.0, 64.0);
+        DECAY_DAMAGE = s.comment("Dano nos monstros").defineInRange("damage", 6.0, 0.0, 1000.0);
+        DECAY_SECONDS = s.comment("Dura\u00e7\u00e3o da fraqueza e da lentid\u00e3o (s)").defineInRange("seconds", 6, 1, 600);
+        DECAY_GROW_RADIUS = s.comment("Raio das plantas que crescem em volta do bloco olhado").defineInRange("grow_radius", 1, 0, 8);
+        DECAY_GROW_STEPS = s.comment("Quantas vezes cada planta cresce (como farinha de osso)").defineInRange("grow_steps", 8, 1, 64);
+        DECAY_MANA = s.comment("Mana gasta").defineInRange("mana", 20.0, 0.0, 100000.0);
+        DECAY_TIME = s.comment("Time gasto").defineInRange("time", 25, 0, 1000000);
+        DECAY_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 80, 0, 72000);
+        s.pop();
+        s.comment("Acelera\u00e7\u00e3o (Shift + Time Hop): Velocidade e Pressa por alguns segundos").push("acceleration");
+        ACCEL_SECONDS = s.comment("Dura\u00e7\u00e3o (s)").defineInRange("seconds", 8, 1, 600);
+        ACCEL_LEVEL = s.comment("N\u00edvel da Velocidade e da Pressa").defineInRange("level", 2, 1, 5);
+        ACCEL_MANA = s.comment("Mana gasta").defineInRange("mana", 20.0, 0.0, 100000.0);
+        ACCEL_TIME = s.comment("Time gasto").defineInRange("time", 30, 0, 1000000);
+        ACCEL_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 300, 0, 72000);
+        s.pop();
+    }
+
+    static void extras(ModConfigSpec.Builder s) {
+        s.comment("Chrono Anastasis (Alt + Grigora): os blocos que explos\u00f5es destru\u00edram voltam e os aliados recuperam a vida recente").push("anastasis");
+        ANASTASIS_RADIUS = s.comment("Raio da c\u00fapula (blocos)").defineInRange("radius", 16.0, 2.0, 64.0);
+        ANASTASIS_MEMORY_SECONDS = s.comment("Por quanto tempo as explos\u00f5es s\u00e3o lembradas (s)").defineInRange("memory_seconds", 60, 5, 3600);
+        ANASTASIS_TICKS = s.comment("Em quantos ticks os blocos voltam").defineInRange("restore_ticks", 40, 1, 1200);
+        ANASTASIS_MANA = s.comment("Mana gasta").defineInRange("mana", 80.0, 0.0, 100000.0);
+        ANASTASIS_TIME = s.comment("Time gasto").defineInRange("time", 200, 0, 1000000);
+        ANASTASIS_COOLDOWN_TICKS = s.comment("Recarga (ticks)").defineInRange("cooldown_ticks", 1200, 0, 72000);
+        s.pop();
+        s.comment("Sustentado (Alt + Chrono Stasis arremessado, Shift + Grigora): os alvos ficam congelados at\u00e9 desligar a combat bar, lan\u00e7ar de novo do mesmo jeito ou acabar a mana (que n\u00e3o regenera enquanto durar)").push("sustain");
+        SUSTAIN_MANA_PER_SECOND = s.comment("Mana gasta por segundo por alvo segurado").defineInRange("mana_per_second", 5.0, 0.0, 10000.0);
+        SUSTAIN_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima at\u00e9 o alvo (blocos)").defineInRange("range", 24.0, 2.0, 128.0);
+        s.pop();
+        s.comment("Tempo avan\u00e7ado: quando o Chrono Stasis acaba sozinho, quem congelou paga Time pela vida do alvo; se o Time cobre a vida toda, o alvo vira p\u00f3. Chefes s\u00f3 levam dano").push("aging");
+        AGING_ENABLED = s.define("enabled", true);
+        AGING_PLAYERS = s.comment("Jogadores tamb\u00e9m envelhecem").define("players", true);
+        AGING_TIME_PER_HP = s.comment("Time por ponto de vida do alvo").defineInRange("time_per_hp", 3.0, 0.1, 1000.0);
+        AGING_BOSS_FRACTION = s.comment("Dano m\u00e1ximo em chefes, em fra\u00e7\u00e3o da vida m\u00e1xima").defineInRange("boss_fraction", 0.2, 0.0, 1.0);
+        s.pop();
+    }
+}

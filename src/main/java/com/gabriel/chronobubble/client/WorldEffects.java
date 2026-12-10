@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble.client;
 
+import com.gabriel.chronobubble.TimeConfig;
 import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.Config;
 import com.gabriel.chronobubble.Payloads;
@@ -70,7 +71,7 @@ final class WorldEffects {
             if (e == null) continue;
             float age = mc.level.getGameTime() + partial - z.getValue();
             float entry = com.gabriel.chronobubble.BubbleFx.clamp01(age / com.gabriel.chronobubble.BubbleFx.ENTRY_TICKS);
-            float radius = Config.f(Config.ZONE_RADIUS) * (Config.BUBBLE_ENTRY.get() ? com.gabriel.chronobubble.BubbleFx.easeOutBack(entry) : entry);
+            float radius = Config.f(TimeConfig.ZONE_RADIUS) * (Config.BUBBLE_ENTRY.get() ? com.gabriel.chronobubble.BubbleFx.easeOutBack(entry) : entry);
             if (radius < 0.05F) continue;
             Vec3 pos = e.getPosition(partial);
             stack.pushPose();

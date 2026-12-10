@@ -234,8 +234,8 @@ public final class AntimagicMagic {
 
     static void addEnergy(ServerPlayer p, int amount) {
         TimeData d = TimeMagic.get(p);
-        int max = Config.ANTI_MAX_ENERGY.get();
-        int now = Math.max(0, Math.min(max, d.blackEnergy() + amount));
+        int max = AntimagicConfig.ANTI_MAX_ENERGY.get();
+        int now = AntimagicRules.clampEnergy(d.blackEnergy(), amount, max);
         if (now != d.blackEnergy()) TimeMagic.set(p, d.withBlackEnergy(now));
     }
 
@@ -244,14 +244,14 @@ public final class AntimagicMagic {
         if (event.getEntity().level().isClientSide()) return;
         if (event.getSource().getEntity() instanceof ServerPlayer p && has(p) && p.getMainHandItem().getItem() instanceof AntimagicSwordItem
                 && event.getSource().getDirectEntity() == p) {
-            addEnergy(p, Config.ANTI_HIT_GAIN.get());
+            addEnergy(p, AntimagicConfig.ANTI_HIT_GAIN.get());
             LAST_FIGHT.put(p.getUUID(), p.level().getGameTime());
             // o golpe corta a magia do alvo (efeitos, sustentados, golens) e o que estiver colado nele (zona, forma de luz...)
             var target = event.getEntity();
             Negation.area((ServerLevel) p.level(), target.position().add(0, target.getBbHeight() * 0.5D, 0), 1.2D, p);
         }
         if (event.getEntity() instanceof ServerPlayer p && has(p) && event.getHealthDamage() > 0.0F) {
-            addEnergy(p, Config.ANTI_HURT_GAIN.get());
+            addEnergy(p, AntimagicConfig.ANTI_HURT_GAIN.get());
             LAST_FIGHT.put(p.getUUID(), p.level().getGameTime());
         }
     }
@@ -271,10 +271,11 @@ public final class AntimagicMagic {
         if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
             long now = p.level().getGameTime();
             boolean offhand = OFFHAND_HIT.remove(p.getUUID());
-            long last = offhand ? LAST_MAIN.getOrDefault(p.getUUID(), -100L) : LAST_OFF.getOrDefault(p.getUUID(), -100L);
+            long last = offhand ? LAST_MAIN.getOrDefault(p.getUUID(), AntimagicRules.NEVER)
+                    : LAST_OFF.getOrDefault(p.getUUID(), AntimagicRules.NEVER);
             (offhand ? LAST_OFF : LAST_MAIN).put(p.getUUID(), now);
-            if (blackForm(p) && now - last <= Config.COMBO_WINDOW.get()) {
-                event.setAmount(event.getAmount() * (1.0F + Config.f(Config.COMBO_BONUS)));
+            if (AntimagicRules.isCombo(blackForm(p), now, last, AntimagicConfig.COMBO_WINDOW.get())) {
+                event.setAmount(event.getAmount() * AntimagicRules.comboMultiplier(Config.f(AntimagicConfig.COMBO_BONUS)));
                 var t = event.getEntity();
                 ((ServerLevel) p.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, t.getX(), t.getY() + t.getBbHeight() * 0.7D, t.getZ(), 1, 0, 0, 0, 0);
                 ((ServerLevel) p.level()).sendParticles(RED_RING, t.getX(), t.getY() + t.getBbHeight() * 0.6D, t.getZ(), 3, 0.25D, 0.25D, 0.25D, 0.0D);
@@ -282,7 +283,8 @@ public final class AntimagicMagic {
         }
         var type = event.getEntity().getType().builtInRegistryHolder();
         if (!type.is(DEMONIC)) return;
-        float mult = Config.f(type.is(DEMONIC_BOSS) ? Config.ANTI_BOSS_MULTIPLIER : Config.ANTI_DEMON_MULTIPLIER);
+        float mult = AntimagicRules.demonMultiplier(true, type.is(DEMONIC_BOSS),
+                Config.f(AntimagicConfig.ANTI_DEMON_MULTIPLIER), Config.f(AntimagicConfig.ANTI_BOSS_MULTIPLIER));
         event.setAmount(event.getAmount() * mult);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.DAMAGE_INDICATOR, event.getEntity().getX(),
                 event.getEntity().getY() + event.getEntity().getBbHeight() * 0.6D, event.getEntity().getZ(), 3, 0.2D, 0.2D, 0.2D, 0.1D);
@@ -300,8 +302,8 @@ public final class AntimagicMagic {
             blackFormOff(p, "antimagic_black_off");
             return;
         }
-        if (energy(p) < Config.BLACK_FORM_MIN.get() && !p.isCreative()) {
-            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.BLACK_FORM_MIN.get());
+        if (energy(p) < AntimagicConfig.BLACK_FORM_MIN.get() && !p.isCreative()) {
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", AntimagicConfig.BLACK_FORM_MIN.get());
             return;
         }
         BLACK.add(p.getUUID());
@@ -357,8 +359,8 @@ public final class AntimagicMagic {
             Messages.bar(p, ChatFormatting.GRAY, "antimagic_union_locked");
             return;
         }
-        if (energy(p) < Config.UNION_MIN.get() && !p.isCreative()) {
-            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", Config.UNION_MIN.get());
+        if (energy(p) < AntimagicConfig.UNION_MIN.get() && !p.isCreative()) {
+            Messages.bar(p, ChatFormatting.GRAY, "antimagic_black_low", AntimagicConfig.UNION_MIN.get());
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
@@ -421,10 +423,10 @@ public final class AntimagicMagic {
                 e -> e instanceof StasisOrb || e instanceof LightSword || e instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile)) {
             Negation.puff(level, e.position());
             e.discard();
-            addEnergy(p, Config.ANTI_NEGATE_GAIN.get());
+            addEnergy(p, AntimagicConfig.ANTI_NEGATE_GAIN.get());
         }
-        if (t % Config.UNION_ORBIT_INTERVAL.get() == 0) {
-            double r = Config.UNION_ORBIT_RANGE.get();
+        if (t % AntimagicConfig.UNION_ORBIT_INTERVAL.get() == 0) {
+            double r = AntimagicConfig.UNION_ORBIT_RANGE.get();
             int i = 0;
             for (AntimagicSwordItem sw : orbiting(p)) {
                 final int k = i++;
@@ -432,7 +434,7 @@ public final class AntimagicMagic {
                                 e -> e != p && e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy).stream()
                         .sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).skip(k).findFirst().orElse(null);
                 if (target == null) continue;
-                target.hurtServer(level, p.damageSources().indirectMagic(p, p), (float) ((sw.damage + 1.0D) * Config.UNION_ORBIT_FRACTION.get()));
+                target.hurtServer(level, p.damageSources().indirectMagic(p, p), (float) ((sw.damage + 1.0D) * AntimagicConfig.UNION_ORBIT_FRACTION.get()));
                 Vec3 from = p.position().add(0, 1.2D, 0), to = target.position().add(0, target.getBbHeight() * 0.5D, 0);
                 for (double d = 0; d <= 1.0D; d += 0.15D) {
                     Vec3 at = from.lerp(to, d);
@@ -442,11 +444,11 @@ public final class AntimagicMagic {
             }
         }
         if (t % 20 == 0) {
-            p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, Config.UNION_STRENGTH.get() - 1, false, false, true));
-            p.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, Config.UNION_SPEED.get() - 1, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, AntimagicConfig.UNION_STRENGTH.get() - 1, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, AntimagicConfig.UNION_SPEED.get() - 1, false, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 1, false, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, false, false, true));
-            if (!p.isCreative()) addEnergy(p, -Config.UNION_COST.get());
+            if (!p.isCreative()) addEnergy(p, -AntimagicConfig.UNION_COST.get());
             if (energy(p) <= 0 && !p.isCreative()) unionOff(p, "antimagic_union_empty");
         }
     }
@@ -492,16 +494,16 @@ public final class AntimagicMagic {
                     if (t % 16 == 0) level.sendParticles(p, DARK, false, false, p.getX(), p.getY() + 0.3D, p.getZ(), 1, 0.5D, 0.2D, 0.5D, 0.0D);
                 }
                 if (t % 20 == 0) {
-                    p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, Config.BLACK_FORM_STRENGTH.get() - 1, false, false, true));
-                    p.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, Config.BLACK_FORM_SPEED.get() - 1, false, false, true));
+                    p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, AntimagicConfig.BLACK_FORM_STRENGTH.get() - 1, false, false, true));
+                    p.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, AntimagicConfig.BLACK_FORM_SPEED.get() - 1, false, false, true));
                     p.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 0, false, false, true));
-                    if (!p.isCreative()) addEnergy(p, -Config.BLACK_FORM_COST.get());
+                    if (!p.isCreative()) addEnergy(p, -AntimagicConfig.BLACK_FORM_COST.get());
                     LAST_FIGHT.put(p.getUUID(), level.getGameTime());
                     if (energy(p) <= 0 && !p.isCreative()) blackFormOff(p, "antimagic_black_empty");
                 }
                 continue;
             }
-            if (t % 20 == 0) addEnergy(p, Config.ANTI_REGEN.get());           // fora da Forma Negra, a energia volta sozinha
+            if (t % 20 == 0) addEnergy(p, AntimagicConfig.ANTI_REGEN.get());           // fora da Forma Negra, a energia volta sozinha
         }
     }
 

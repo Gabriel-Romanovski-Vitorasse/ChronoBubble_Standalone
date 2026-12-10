@@ -1,5 +1,12 @@
 package com.gabriel.chronobubble.client;
 
+import com.gabriel.chronobubble.AntimagicConfig;
+import com.gabriel.chronobubble.TimeConfig;
+import com.gabriel.chronobubble.StarConfig;
+import com.gabriel.chronobubble.LightConfig;
+import com.gabriel.chronobubble.TransmutationConfig;
+import com.gabriel.chronobubble.LightningConfig;
+import com.gabriel.chronobubble.CoreConfig;
 import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CombatSlots;
 import com.gabriel.chronobubble.Config;
@@ -176,38 +183,38 @@ public final class SpellsScreen extends Screen {
         switch (spell) {
             case 1 -> {
                 list.add(new Entry(null, t("spell.chrono_bubble.disguise.desc")));
-                list.add(new Entry(key, t("spell.chrono_bubble.disguise.normal_n", n(Config.HEX_RANGE), n(Config.DISGUISE_SECONDS),
-                        n(Config.DISGUISE_MANA), sec(Config.DISGUISE_COOLDOWN))));
+                list.add(new Entry(key, t("spell.chrono_bubble.disguise.normal_n", n(TransmutationConfig.HEX_RANGE), n(TransmutationConfig.DISGUISE_SECONDS),
+                        n(TransmutationConfig.DISGUISE_MANA), sec(TransmutationConfig.DISGUISE_COOLDOWN))));
                 list.add(new Entry(shift, t("spell.chrono_bubble.disguise.shift_n")));
                 list.add(new Entry(alt, t("spell.chrono_bubble.disguise.alt_n")));
                 list.add(new Entry(t("menu.chrono_bubble.disguise_powers"), t("menu.chrono_bubble.disguise_powers_text")));
             }
             case 2 -> {
                 list.add(new Entry(null, t("spell.chrono_bubble.size.desc")));
-                list.add(new Entry(key, t("spell.chrono_bubble.size.normal_n", n(Config.SIZE_SECONDS), n(Config.SIZE_MANA), sec(Config.SIZE_COOLDOWN))));
-                list.add(new Entry(shift, t("spell.chrono_bubble.size.shift_n", n(Config.SIZE_SECONDS), n(Config.SIZE_MANA))));
-                list.add(new Entry(alt, t("spell.chrono_bubble.size.alt_n", n(Config.SHRINK_SECONDS), n(Config.SHRINK_MANA))));
+                list.add(new Entry(key, t("spell.chrono_bubble.size.normal_n", n(TransmutationConfig.SIZE_SECONDS), n(TransmutationConfig.SIZE_MANA), sec(TransmutationConfig.SIZE_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.size.shift_n", n(TransmutationConfig.SIZE_SECONDS), n(TransmutationConfig.SIZE_MANA))));
+                list.add(new Entry(alt, t("spell.chrono_bubble.size.alt_n", n(TransmutationConfig.SHRINK_SECONDS), n(TransmutationConfig.SHRINK_MANA))));
             }
             case 3 -> {
                 list.add(new Entry(null, t("spell.chrono_bubble.alchemy.desc")));
-                list.add(new Entry(key, t("spell.chrono_bubble.alchemy.normal_n", n(Config.ALCHEMY_RADIUS), n(Config.ALCHEMY_SECONDS),
-                        n(Config.ALCHEMY_MANA), sec(Config.ALCHEMY_COOLDOWN))));
-                list.add(new Entry(shift, t("spell.chrono_bubble.alchemy.shift_n", n(Config.BRIDGE_LENGTH), n(Config.BRIDGE_MANA))));
-                list.add(new Entry(alt, t("spell.chrono_bubble.alchemy.alt_n", n(Config.WALL_MANA))));
+                list.add(new Entry(key, t("spell.chrono_bubble.alchemy.normal_n", n(TransmutationConfig.ALCHEMY_RADIUS), n(TransmutationConfig.ALCHEMY_SECONDS),
+                        n(TransmutationConfig.ALCHEMY_MANA), sec(TransmutationConfig.ALCHEMY_COOLDOWN))));
+                list.add(new Entry(shift, t("spell.chrono_bubble.alchemy.shift_n", n(TransmutationConfig.BRIDGE_LENGTH), n(TransmutationConfig.BRIDGE_MANA))));
+                list.add(new Entry(alt, t("spell.chrono_bubble.alchemy.alt_n", n(TransmutationConfig.WALL_MANA))));
                 list.add(new Entry(t("menu.chrono_bubble.alchemy_rules"), t("menu.chrono_bubble.alchemy_rules_text")));
             }
             case 4 -> {
                 list.add(new Entry(null, t("spell.chrono_bubble.matter_golem.desc")));
-                list.add(new Entry(key, t("spell.chrono_bubble.matter_golem.normal_n", n(Config.GOLEM_SECONDS), n(Config.GOLEM_MANA),
-                        sec(Config.GOLEM_COOLDOWN))));
+                list.add(new Entry(key, t("spell.chrono_bubble.matter_golem.normal_n", n(TransmutationConfig.GOLEM_SECONDS), n(TransmutationConfig.GOLEM_MANA),
+                        sec(TransmutationConfig.GOLEM_COOLDOWN))));
                 list.add(new Entry(shift, t("spell.chrono_bubble.matter_golem.shift_n")));
                 list.add(new Entry(alt, t("spell.chrono_bubble.matter_golem.alt_n")));
                 list.add(new Entry(t("menu.chrono_bubble.golem_kinds"), t("menu.chrono_bubble.golem_kinds_text")));
             }
             default -> {
                 list.add(new Entry(null, t("spell.chrono_bubble.frog_hex.desc")));
-                list.add(new Entry(key, t("spell.chrono_bubble.frog_hex.normal_n", n(Config.HEX_RANGE), n(Config.HEX_MOB_SECONDS),
-                        n(Config.HEX_PLAYER_SECONDS), n(Config.HEX_MANA), sec(Config.HEX_COOLDOWN))));
+                list.add(new Entry(key, t("spell.chrono_bubble.frog_hex.normal_n", n(TransmutationConfig.HEX_RANGE), n(TransmutationConfig.HEX_MOB_SECONDS),
+                        n(TransmutationConfig.HEX_PLAYER_SECONDS), n(TransmutationConfig.HEX_MANA), sec(TransmutationConfig.HEX_COOLDOWN))));
                 list.add(new Entry(t("menu.chrono_bubble.frog_form"), t("menu.chrono_bubble.frog_form_text")));
             }
         }
@@ -223,37 +230,37 @@ public final class SpellsScreen extends Screen {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.LightMagic.ARROW) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.HELD_SPEAR_MIN_DAMAGE), n(Config.HELD_SPEAR_DAMAGE), n(Config.LIGHT_ARROW_RANGE),
-                    n(Config.LIGHT_ARROW_MANA), sec(Config.LIGHT_ARROW_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.SPEAR_COUNT), n(Config.LIGHT_ARROW_DAMAGE), n(Config.VOLLEY_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.BLADE_SECONDS), n(Config.BLADE_DAMAGE), n(Config.RADIANCE_DARK),
-                    n(Config.RADIANCE_BRIGHT), n(Config.BLADE_MANA), sec(Config.BLADE_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(LightConfig.HELD_SPEAR_MIN_DAMAGE), n(LightConfig.HELD_SPEAR_DAMAGE), n(LightConfig.LIGHT_ARROW_RANGE),
+                    n(LightConfig.LIGHT_ARROW_MANA), sec(LightConfig.LIGHT_ARROW_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(LightConfig.SPEAR_COUNT), n(LightConfig.LIGHT_ARROW_DAMAGE), n(LightConfig.VOLLEY_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(LightConfig.BLADE_SECONDS), n(LightConfig.BLADE_DAMAGE), n(LightConfig.RADIANCE_DARK),
+                    n(LightConfig.RADIANCE_BRIGHT), n(LightConfig.BLADE_MANA), sec(LightConfig.BLADE_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.LightMagic.STEP) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.LIGHT_STEP_RANGE), n(Config.LIGHT_STEP_MANA), sec(Config.LIGHT_STEP_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.BEHIND_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.REFLEX_SECONDS), n(Config.REFLEX_DODGES), n(Config.REFLEX_MANA), sec(Config.REFLEX_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(LightConfig.LIGHT_STEP_RANGE), n(LightConfig.LIGHT_STEP_MANA), sec(LightConfig.LIGHT_STEP_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(LightConfig.BEHIND_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(LightConfig.REFLEX_SECONDS), n(LightConfig.REFLEX_DODGES), n(LightConfig.REFLEX_MANA), sec(LightConfig.REFLEX_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.LightMagic.SWORDS) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.SWORDS_COUNT), n(Config.SWORDS_RANGE), n(Config.SWORDS_DAMAGE),
-                    n(Config.SWORDS_SECONDS), n(Config.SWORDS_MANA), sec(Config.SWORDS_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.RAIN_COUNT), n(Config.SWORDS_DAMAGE), n(Config.RAIN_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.SHIELD_SECONDS), n(Config.SHIELD_MANA))));
+            list.add(new Entry(key, t(k + "normal_n", n(LightConfig.SWORDS_COUNT), n(LightConfig.SWORDS_RANGE), n(LightConfig.SWORDS_DAMAGE),
+                    n(LightConfig.SWORDS_SECONDS), n(LightConfig.SWORDS_MANA), sec(LightConfig.SWORDS_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(LightConfig.RAIN_COUNT), n(LightConfig.SWORDS_DAMAGE), n(LightConfig.RAIN_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(LightConfig.SHIELD_SECONDS), n(LightConfig.SHIELD_MANA))));
         } else if (spell == com.gabriel.chronobubble.LightMagic.HEAL) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.HEAL_AMOUNT), n(Config.HEAL_MANA), sec(Config.HEAL_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.HEAL_RADIUS), n(Config.HEAL_AROUND_AMOUNT), n(Config.HEAL_AROUND_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.HEAL_RADIUS), n(Config.PURIFY_DAMAGE), n(Config.PURIFY_MANA), sec(Config.PURIFY_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(LightConfig.HEAL_AMOUNT), n(LightConfig.HEAL_MANA), sec(LightConfig.HEAL_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(LightConfig.HEAL_RADIUS), n(LightConfig.HEAL_AROUND_AMOUNT), n(LightConfig.HEAL_AROUND_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(LightConfig.HEAL_RADIUS), n(LightConfig.PURIFY_DAMAGE), n(LightConfig.PURIFY_MANA), sec(LightConfig.PURIFY_COOLDOWN))));
         } else {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.FORM_START_MANA), n(Config.FORM_MANA), n(Config.SOLAR_RADIUS),
-                    n(Config.SOLAR_DAMAGE), n(Config.SOLAR_DAMAGE_PER_FULGOR), n(Config.SOLAR_HEAL), n(Config.SOLAR_HEAL_PER_FULGOR),
-                    sec(Config.FORM_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.BELL_SECONDS), n(Config.BELL_HP), n(Config.BELL_BURST_DAMAGE),
-                    n(Config.FLASH_RADIUS), n(Config.FLASH_SECONDS), n(Config.BELL_MANA), sec(Config.BELL_COOLDOWN))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.PILLAR_DAMAGE), n(Config.PILLAR_RADIUS), n(Config.PILLAR_MANA), sec(Config.PILLAR_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(LightConfig.FORM_START_MANA), n(LightConfig.FORM_MANA), n(LightConfig.SOLAR_RADIUS),
+                    n(LightConfig.SOLAR_DAMAGE), n(LightConfig.SOLAR_DAMAGE_PER_FULGOR), n(LightConfig.SOLAR_HEAL), n(LightConfig.SOLAR_HEAL_PER_FULGOR),
+                    sec(LightConfig.FORM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(LightConfig.BELL_SECONDS), n(LightConfig.BELL_HP), n(LightConfig.BELL_BURST_DAMAGE),
+                    n(LightConfig.FLASH_RADIUS), n(LightConfig.FLASH_SECONDS), n(LightConfig.BELL_MANA), sec(LightConfig.BELL_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(LightConfig.PILLAR_DAMAGE), n(LightConfig.PILLAR_RADIUS), n(LightConfig.PILLAR_MANA), sec(LightConfig.PILLAR_COOLDOWN))));
         }
-        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", pct(Config.FULGOR_DAMAGE), pct(Config.FULGOR_COOLDOWN))));
-        list.add(new Entry(t("menu.chrono_bubble.light_time"), t("menu.chrono_bubble.light_time_text", n(Config.STORED_LIGHT_CAP))));
+        list.add(new Entry(t("menu.chrono_bubble.light_form"), t("menu.chrono_bubble.light_form_text", pct(LightConfig.FULGOR_DAMAGE), pct(LightConfig.FULGOR_COOLDOWN))));
+        list.add(new Entry(t("menu.chrono_bubble.light_time"), t("menu.chrono_bubble.light_time_text", n(LightConfig.STORED_LIGHT_CAP))));
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_light",
-                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.RADIANCE_DARK), n(Config.RADIANCE_BRIGHT))));
+                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(LightConfig.RADIANCE_DARK), n(LightConfig.RADIANCE_BRIGHT))));
         return list;
     }
 
@@ -264,36 +271,36 @@ public final class SpellsScreen extends Screen {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.AntimagicMagic.BLACK_FORM) {
-            list.add(new Entry(key, t(k + "normal", n(Config.BLACK_FORM_MIN), n(Config.BLACK_FORM_STRENGTH), n(Config.BLACK_FORM_SPEED),
-                    n(Config.BLACK_FORM_COST), String.valueOf(Math.round(Config.COMBO_BONUS.get() * 100)))));
-            list.add(new Entry(t("menu.chrono_bubble.shift"), t(k + "shift", n(Config.UNION_MIN), n(Config.UNION_STRENGTH), n(Config.UNION_SPEED),
-                    n(Config.UNION_COST), n(Config.UNION_ORBIT_RANGE))));
+            list.add(new Entry(key, t(k + "normal", n(AntimagicConfig.BLACK_FORM_MIN), n(AntimagicConfig.BLACK_FORM_STRENGTH), n(AntimagicConfig.BLACK_FORM_SPEED),
+                    n(AntimagicConfig.BLACK_FORM_COST), String.valueOf(Math.round(AntimagicConfig.COMBO_BONUS.get() * 100)))));
+            list.add(new Entry(t("menu.chrono_bubble.shift"), t(k + "shift", n(AntimagicConfig.UNION_MIN), n(AntimagicConfig.UNION_STRENGTH), n(AntimagicConfig.UNION_SPEED),
+                    n(AntimagicConfig.UNION_COST), n(AntimagicConfig.UNION_ORBIT_RANGE))));
         } else {
             Component shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
             list.add(new Entry(key, t(k + "normal")));
             switch (spell) {
                 case com.gabriel.chronobubble.AntimagicMagic.SLAYER -> {
-                    list.add(new Entry(shift, t(k + "shift", n(Config.GUARD_SECONDS), n(Config.GUARD_COST))));
-                    list.add(new Entry(alt, t(k + "alt", n(Config.SLAM_RADIUS), n(Config.SLAM_DAMAGE), n(Config.SLAM_COST), sec(Config.SLAM_COOLDOWN))));
+                    list.add(new Entry(shift, t(k + "shift", n(AntimagicConfig.GUARD_SECONDS), n(AntimagicConfig.GUARD_COST))));
+                    list.add(new Entry(alt, t(k + "alt", n(AntimagicConfig.SLAM_RADIUS), n(AntimagicConfig.SLAM_DAMAGE), n(AntimagicConfig.SLAM_COST), sec(AntimagicConfig.SLAM_COOLDOWN))));
                 }
                 case com.gabriel.chronobubble.AntimagicMagic.DWELLER -> {
-                    list.add(new Entry(shift, t(k + "shift", n(Config.ABSORB_SECONDS), n(Config.ABSORB_CAP), n(Config.ABSORB_COST))));
-                    list.add(new Entry(alt, t(k + "alt", n(Config.RELEASE_MULTIPLIER), n(Config.RELEASE_RANGE), n(Config.RELEASE_COST), sec(Config.RELEASE_COOLDOWN))));
+                    list.add(new Entry(shift, t(k + "shift", n(AntimagicConfig.ABSORB_SECONDS), n(AntimagicConfig.ABSORB_CAP), n(AntimagicConfig.ABSORB_COST))));
+                    list.add(new Entry(alt, t(k + "alt", n(AntimagicConfig.RELEASE_MULTIPLIER), n(AntimagicConfig.RELEASE_RANGE), n(AntimagicConfig.RELEASE_COST), sec(AntimagicConfig.RELEASE_COOLDOWN))));
                 }
                 case com.gabriel.chronobubble.AntimagicMagic.DESTROYER -> {
-                    list.add(new Entry(shift, t(k + "shift", n(Config.CUT_RANGE), n(Config.CUT_COST), sec(Config.CUT_COOLDOWN))));
-                    list.add(new Entry(alt, t(k + "alt", n(Config.FAN_RADIUS), n(Config.FAN_DAMAGE), n(Config.FAN_COST), sec(Config.FAN_COOLDOWN))));
+                    list.add(new Entry(shift, t(k + "shift", n(AntimagicConfig.CUT_RANGE), n(AntimagicConfig.CUT_COST), sec(AntimagicConfig.CUT_COOLDOWN))));
+                    list.add(new Entry(alt, t(k + "alt", n(AntimagicConfig.FAN_RADIUS), n(AntimagicConfig.FAN_DAMAGE), n(AntimagicConfig.FAN_COST), sec(AntimagicConfig.FAN_COOLDOWN))));
                 }
                 default -> {
-                    list.add(new Entry(shift, t(k + "shift", n(Config.WAVE_DAMAGE), n(Config.WAVE_RANGE), n(Config.WAVE_COST), sec(Config.WAVE_COOLDOWN))));
-                    list.add(new Entry(alt, t(k + "alt", n(Config.DRAW_DISTANCE), n(Config.DRAW_DAMAGE), n(Config.DRAW_COST), sec(Config.DRAW_COOLDOWN))));
+                    list.add(new Entry(shift, t(k + "shift", n(AntimagicConfig.WAVE_DAMAGE), n(AntimagicConfig.WAVE_RANGE), n(AntimagicConfig.WAVE_COST), sec(AntimagicConfig.WAVE_COOLDOWN))));
+                    list.add(new Entry(alt, t(k + "alt", n(AntimagicConfig.DRAW_DISTANCE), n(AntimagicConfig.DRAW_DAMAGE), n(AntimagicConfig.DRAW_COST), sec(AntimagicConfig.DRAW_COOLDOWN))));
                 }
             }
-            list.add(new Entry(t("menu.chrono_bubble.antimagic_negate"), t("menu.chrono_bubble.antimagic_negate_text", n(Config.ANTI_NEGATE_GAIN))));
+            list.add(new Entry(t("menu.chrono_bubble.antimagic_negate"), t("menu.chrono_bubble.antimagic_negate_text", n(AntimagicConfig.ANTI_NEGATE_GAIN))));
         }
-        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(Config.ANTI_MAX_ENERGY),
-                n(Config.ANTI_HIT_GAIN), n(Config.ANTI_HURT_GAIN), n(Config.ANTI_REGEN),
-                n(Config.ANTI_DEMON_MULTIPLIER), n(Config.ANTI_BOSS_MULTIPLIER))));
+        list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(AntimagicConfig.ANTI_MAX_ENERGY),
+                n(AntimagicConfig.ANTI_HIT_GAIN), n(AntimagicConfig.ANTI_HURT_GAIN), n(AntimagicConfig.ANTI_REGEN),
+                n(AntimagicConfig.ANTI_DEMON_MULTIPLIER), n(AntimagicConfig.ANTI_BOSS_MULTIPLIER))));
         return list;
     }
 
@@ -303,33 +310,33 @@ public final class SpellsScreen extends Screen {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry(null, t(k + "desc")));
         if (spell == com.gabriel.chronobubble.StarMagic.STAR) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.STAR_RANGE), n(Config.STAR_SECONDS), n(Config.STAR_MAX), n(Config.STAR_SHOT_RANGE),
-                    n(Config.STAR_DAMAGE), sec(Config.STAR_SHOT_TICKS), n(Config.STAR_MANA))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.CONSTELLATION_MANA), n(Config.ORBIT_MANA), sec(Config.ORBIT_REGEN), n(Config.FLIGHT_MANA))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.FALLING_DAMAGE), n(Config.FALLING_RADIUS), n(Config.FALLING_MANA), sec(Config.FALLING_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(StarConfig.STAR_RANGE), n(StarConfig.STAR_SECONDS), n(StarConfig.STAR_MAX), n(StarConfig.STAR_SHOT_RANGE),
+                    n(StarConfig.STAR_DAMAGE), sec(StarConfig.STAR_SHOT_TICKS), n(StarConfig.STAR_MANA))));
+            list.add(new Entry(shift, t(k + "shift_n", n(StarConfig.CONSTELLATION_MANA), n(StarConfig.ORBIT_MANA), sec(StarConfig.ORBIT_REGEN), n(StarConfig.FLIGHT_MANA))));
+            list.add(new Entry(alt, t(k + "alt_n", n(StarConfig.FALLING_DAMAGE), n(StarConfig.FALLING_RADIUS), n(StarConfig.FALLING_MANA), sec(StarConfig.FALLING_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.StarMagic.CONJUNCTION) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.CONJUNCTION_RANGE), n(Config.CONJUNCTION_MANA), sec(Config.CONJUNCTION_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(StarConfig.CONJUNCTION_RANGE), n(StarConfig.CONJUNCTION_MANA), sec(StarConfig.CONJUNCTION_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n")));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.GARDEN_RADIUS), n(Config.GARDEN_SECONDS), n(Config.GARDEN_MANA), sec(Config.GARDEN_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(StarConfig.GARDEN_RADIUS), n(StarConfig.GARDEN_SECONDS), n(StarConfig.GARDEN_MANA), sec(StarConfig.GARDEN_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.StarMagic.HASTA) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.HASTA_DAMAGE), n(Config.HASTA_RANGE), n(Config.HASTA_MANA), sec(Config.HASTA_COOLDOWN))));
-            list.add(new Entry(shift, t(k + "shift_n", n(Config.HASTA_SPLIT_DAMAGE))));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.HASTA_MAJOR_MANA), sec(Config.HASTA_MAJOR_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(StarConfig.HASTA_DAMAGE), n(StarConfig.HASTA_RANGE), n(StarConfig.HASTA_MANA), sec(StarConfig.HASTA_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(StarConfig.HASTA_SPLIT_DAMAGE))));
+            list.add(new Entry(alt, t(k + "alt_n", n(StarConfig.HASTA_MAJOR_MANA), sec(StarConfig.HASTA_MAJOR_COOLDOWN))));
         } else if (spell == com.gabriel.chronobubble.StarMagic.FLAGELLUM) {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.WHIP_RADIUS), n(Config.WHIP_DAMAGE), n(Config.WHIP_MANA), sec(Config.WHIP_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(StarConfig.WHIP_RADIUS), n(StarConfig.WHIP_DAMAGE), n(StarConfig.WHIP_MANA), sec(StarConfig.WHIP_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n")));
-            list.add(new Entry(alt, t(k + "alt_n", n(Config.LASSO_RANGE), n(Config.LASSO_SECONDS))));
+            list.add(new Entry(alt, t(k + "alt_n", n(StarConfig.LASSO_RANGE), n(StarConfig.LASSO_SECONDS))));
         } else {
-            list.add(new Entry(key, t(k + "normal_n", n(Config.SCUTUM_HP), n(Config.SCUTUM_SECONDS), n(Config.SCUTUM_MANA), sec(Config.SCUTUM_COOLDOWN))));
+            list.add(new Entry(key, t(k + "normal_n", n(StarConfig.SCUTUM_HP), n(StarConfig.SCUTUM_SECONDS), n(StarConfig.SCUTUM_MANA), sec(StarConfig.SCUTUM_COOLDOWN))));
             list.add(new Entry(shift, t(k + "shift_n")));
             list.add(new Entry(alt, t(k + "alt_n")));
         }
         if (spell >= com.gabriel.chronobubble.StarMagic.HASTA && spell <= com.gabriel.chronobubble.StarMagic.SCUTUM) {
-            list.add(new Entry(t("menu.chrono_bubble.quartile"), t("menu.chrono_bubble.quartile_text", n(Config.QUARTILE_RANGE))));
+            list.add(new Entry(t("menu.chrono_bubble.quartile"), t("menu.chrono_bubble.quartile_text", n(StarConfig.QUARTILE_RANGE))));
         }
         var p = minecraftPlayer();
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_star",
-                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(Config.BRILLIANCE_NIGHT), n(Config.BRILLIANCE_DAY), n(Config.BRILLIANCE_HIDDEN))));
+                fmt(TimeMagic.maxMana(p)), fmt(TimeMagic.manaRegen(p)), n(StarConfig.BRILLIANCE_NIGHT), n(StarConfig.BRILLIANCE_DAY), n(StarConfig.BRILLIANCE_HIDDEN))));
         return list;
     }
 
@@ -340,43 +347,43 @@ public final class SpellsScreen extends Screen {
         list.add(new Entry(null, t(k + "desc")));
         switch (spell) {
             case LightningSpells.DISCHARGE -> {
-                list.add(new Entry(key, t(k + "normal_n", n(Config.BOLT_RANGE), n(Config.BOLT_DAMAGE), n(Config.BOLT_MANA), n(Config.BOLT_CHARGE), sec(Config.BOLT_COOLDOWN))));
-                list.add(new Entry(shift, t(k + "shift_n", n(Config.TENJOLIA_DAMAGE), n(Config.TENJOLIA_RANGE), n(Config.TENJOLIA_MANA), n(Config.TENJOLIA_CHARGE), sec(Config.TENJOLIA_COOLDOWN))));
-                list.add(new Entry(alt, t(k + "alt_n", sec(Config.SKY_WARN_TICKS), n(Config.SKY_RANGE), n(Config.SKY_DAMAGE), n(Config.SKY_RADIUS), n(Config.SKY_MANA), n(Config.SKY_CHARGE), sec(Config.SKY_COOLDOWN))));
+                list.add(new Entry(key, t(k + "normal_n", n(LightningConfig.BOLT_RANGE), n(LightningConfig.BOLT_DAMAGE), n(LightningConfig.BOLT_MANA), n(LightningConfig.BOLT_CHARGE), sec(LightningConfig.BOLT_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(LightningConfig.TENJOLIA_DAMAGE), n(LightningConfig.TENJOLIA_RANGE), n(LightningConfig.TENJOLIA_MANA), n(LightningConfig.TENJOLIA_CHARGE), sec(LightningConfig.TENJOLIA_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", sec(LightningConfig.SKY_WARN_TICKS), n(LightningConfig.SKY_RANGE), n(LightningConfig.SKY_DAMAGE), n(LightningConfig.SKY_RADIUS), n(LightningConfig.SKY_MANA), n(LightningConfig.SKY_CHARGE), sec(LightningConfig.SKY_COOLDOWN))));
             }
             case LightningSpells.FLASH_STEP -> {
-                list.add(new Entry(key, t(k + "normal_n", n(Config.DASH_DISTANCE), n(Config.DASH_MANA), n(Config.DASH_CHARGE), sec(Config.DASH_COOLDOWN))));
-                list.add(new Entry(shift, t(k + "shift_n", sec(Config.DOUBLE_DASH_WINDOW))));
-                list.add(new Entry(alt, t(k + "alt_n", n(Config.PIERCE_DAMAGE), n(Config.PIERCE_MANA), n(Config.PIERCE_CHARGE), sec(Config.PIERCE_COOLDOWN),
-                        n(Config.KERAUNOS_DAMAGE), n(Config.KERAUNOS_CHARGE))));
+                list.add(new Entry(key, t(k + "normal_n", n(LightningConfig.DASH_DISTANCE), n(LightningConfig.DASH_MANA), n(LightningConfig.DASH_CHARGE), sec(LightningConfig.DASH_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", sec(LightningConfig.DOUBLE_DASH_WINDOW))));
+                list.add(new Entry(alt, t(k + "alt_n", n(LightningConfig.PIERCE_DAMAGE), n(LightningConfig.PIERCE_MANA), n(LightningConfig.PIERCE_CHARGE), sec(LightningConfig.PIERCE_COOLDOWN),
+                        n(LightningConfig.KERAUNOS_DAMAGE), n(LightningConfig.KERAUNOS_CHARGE))));
             }
             case LightningSpells.MANTLE -> {
-                list.add(new Entry(key, t(k + "normal_n", pct(Config.MANTLE_SPEED), pct(Config.MANTLE_ATTACK_SPEED),
-                        n(Config.MANTLE_PUNCH_DAMAGE), n(Config.MANTLE_MANA), n(Config.MANTLE_CHARGE))));
-                list.add(new Entry(shift, t(k + "shift_n", n(Config.ORB_DAMAGE), n(Config.ORB_PULL_RADIUS), n(Config.ORB_MANA), n(Config.ORB_CHARGE), sec(Config.ORB_COOLDOWN))));
-                list.add(new Entry(alt, t(k + "alt_n", n(Config.BARRAGE_COUNT), n(Config.BARRAGE_CHARGE), sec(Config.BARRAGE_COOLDOWN))));
+                list.add(new Entry(key, t(k + "normal_n", pct(LightningConfig.MANTLE_SPEED), pct(LightningConfig.MANTLE_ATTACK_SPEED),
+                        n(LightningConfig.MANTLE_PUNCH_DAMAGE), n(LightningConfig.MANTLE_MANA), n(LightningConfig.MANTLE_CHARGE))));
+                list.add(new Entry(shift, t(k + "shift_n", n(LightningConfig.ORB_DAMAGE), n(LightningConfig.ORB_PULL_RADIUS), n(LightningConfig.ORB_MANA), n(LightningConfig.ORB_CHARGE), sec(LightningConfig.ORB_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(LightningConfig.BARRAGE_COUNT), n(LightningConfig.BARRAGE_CHARGE), sec(LightningConfig.BARRAGE_COOLDOWN))));
             }
             case LightningSpells.STATIC_FIELD -> {
-                list.add(new Entry(key, t(k + "normal_n", n(Config.FIELD_RADIUS), n(Config.FIELD_DAMAGE), n(Config.FIELD_MANA), n(Config.FIELD_CHARGE))));
+                list.add(new Entry(key, t(k + "normal_n", n(LightningConfig.FIELD_RADIUS), n(LightningConfig.FIELD_DAMAGE), n(LightningConfig.FIELD_MANA), n(LightningConfig.FIELD_CHARGE))));
                 list.add(new Entry(shift, t(k + "shift_n")));
-                list.add(new Entry(alt, t(k + "alt_n", sec(Config.SALIM_CHARGE_TICKS), n(Config.SALIM_MIN_DAMAGE), n(Config.SALIM_MAX_DAMAGE), n(Config.SALIM_RADIUS),
-                        n(Config.SALIM_MANA), n(Config.SALIM_CHARGE), sec(Config.SALIM_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", sec(LightningConfig.SALIM_CHARGE_TICKS), n(LightningConfig.SALIM_MIN_DAMAGE), n(LightningConfig.SALIM_MAX_DAMAGE), n(LightningConfig.SALIM_RADIUS),
+                        n(LightningConfig.SALIM_MANA), n(LightningConfig.SALIM_CHARGE), sec(LightningConfig.SALIM_COOLDOWN))));
             }
             case LightningSpells.STORM -> {
-                list.add(new Entry(key, t(k + "normal_n", n(Config.STORM_BOLTS), n(Config.STORM_RADIUS), n(Config.STORM_DAMAGE),
-                        n(Config.STORM_MANA), n(Config.STORM_CHARGE), sec(Config.STORM_COOLDOWN))));
-                list.add(new Entry(shift, t(k + "shift_n", n(Config.NADARAS_CIRCLES), n(Config.NADARAS_DAMAGE), n(Config.NADARAS_MANA), n(Config.NADARAS_CHARGE), sec(Config.NADARAS_COOLDOWN))));
-                list.add(new Entry(alt, t(k + "alt_n", n(Config.STORM_SUSTAIN_CHARGE), sec(Config.STORM_SUSTAIN_COOLDOWN))));
+                list.add(new Entry(key, t(k + "normal_n", n(LightningConfig.STORM_BOLTS), n(LightningConfig.STORM_RADIUS), n(LightningConfig.STORM_DAMAGE),
+                        n(LightningConfig.STORM_MANA), n(LightningConfig.STORM_CHARGE), sec(LightningConfig.STORM_COOLDOWN))));
+                list.add(new Entry(shift, t(k + "shift_n", n(LightningConfig.NADARAS_CIRCLES), n(LightningConfig.NADARAS_DAMAGE), n(LightningConfig.NADARAS_MANA), n(LightningConfig.NADARAS_CHARGE), sec(LightningConfig.NADARAS_COOLDOWN))));
+                list.add(new Entry(alt, t(k + "alt_n", n(LightningConfig.STORM_SUSTAIN_CHARGE), sec(LightningConfig.STORM_SUSTAIN_COOLDOWN))));
             }
             default -> {
             }
         }
         if (spell != LightningSpells.MANTLE) {
-            list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(Config.WET_MULTIPLIER), n(Config.CHARGE_PER_HIT))));
+            list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(LightningConfig.WET_MULTIPLIER), n(LightningConfig.CHARGE_PER_HIT))));
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_lightning",
-                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_CHARGE),
-                sec(Config.CHARGE_REGEN_TICKS), n(Config.CHARGE_RAIN_MULTIPLIER))));
+                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(LightningConfig.MAX_CHARGE),
+                sec(LightningConfig.CHARGE_REGEN_TICKS), n(LightningConfig.CHARGE_RAIN_MULTIPLIER))));
         return list;
     }
 
@@ -388,35 +395,35 @@ public final class SpellsScreen extends Screen {
         list.add(new Entry(null, t(k + "desc")));
         switch (spell) {
             case Payloads.STASIS -> {
-                list.add(new Entry(key, t(k + "normal", n(Config.PUNCH_ARMED_SECONDS), n(Config.STASIS_SECONDS), n(Config.PUNCH_MANA), n(Config.PUNCH_TIME))));
-                list.add(new Entry(shift, t(k + "shift", n(Config.THROW_MANA), n(Config.THROW_TIME), sec(Config.THROW_COOLDOWN_TICKS))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.SUSTAIN_MANA_PER_SECOND), n(Config.SUSTAIN_RANGE))));
-                if (Config.AGING_ENABLED.get()) list.add(new Entry(t("menu.chrono_bubble.aging"), t(k + "aging", n(Config.AGING_TIME_PER_HP))));
+                list.add(new Entry(key, t(k + "normal", n(TimeConfig.PUNCH_ARMED_SECONDS), n(TimeConfig.STASIS_SECONDS), n(TimeConfig.PUNCH_MANA), n(TimeConfig.PUNCH_TIME))));
+                list.add(new Entry(shift, t(k + "shift", n(TimeConfig.THROW_MANA), n(TimeConfig.THROW_TIME), sec(TimeConfig.THROW_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(TimeConfig.SUSTAIN_MANA_PER_SECOND), n(TimeConfig.SUSTAIN_RANGE))));
+                if (TimeConfig.AGING_ENABLED.get()) list.add(new Entry(t("menu.chrono_bubble.aging"), t(k + "aging", n(TimeConfig.AGING_TIME_PER_HP))));
             }
             case Payloads.STEAL -> {
-                list.add(new Entry(key, t(k + "normal", n(Config.STEAL_PUNCH_DAMAGE), n(Config.STEAL_PUNCH_TIME), n(Config.STEAL_PUNCH_MANA))));
-                list.add(new Entry(shift, t(k + "shift", pct(Config.STEAL_THROW_FRACTION), n(Config.STEAL_THROW_CAP), n(Config.STEAL_TIME_PER_HP), n(Config.STEAL_THROW_MANA), sec(Config.THROW_COOLDOWN_TICKS))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.ROT_REACH), n(Config.ROT_DAMAGE), n(Config.ROT_SECONDS), n(Config.ROT_TIME), n(Config.ROT_MANA), sec(Config.ROT_COOLDOWN_TICKS))));
+                list.add(new Entry(key, t(k + "normal", n(TimeConfig.STEAL_PUNCH_DAMAGE), n(TimeConfig.STEAL_PUNCH_TIME), n(TimeConfig.STEAL_PUNCH_MANA))));
+                list.add(new Entry(shift, t(k + "shift", pct(TimeConfig.STEAL_THROW_FRACTION), n(TimeConfig.STEAL_THROW_CAP), n(TimeConfig.STEAL_TIME_PER_HP), n(TimeConfig.STEAL_THROW_MANA), sec(TimeConfig.THROW_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(TimeConfig.ROT_REACH), n(TimeConfig.ROT_DAMAGE), n(TimeConfig.ROT_SECONDS), n(TimeConfig.ROT_TIME), n(TimeConfig.ROT_MANA), sec(TimeConfig.ROT_COOLDOWN_TICKS))));
             }
             case Payloads.HOP -> {
-                list.add(new Entry(key, t(k + "normal", n(Config.HOP_DISTANCE), n(Config.HOP_MANA), n(Config.HOP_TIME), sec(Config.HOP_COOLDOWN_TICKS))));
-                list.add(new Entry(shift, t(k + "shift", n(Config.ACCEL_SECONDS), n(Config.ACCEL_LEVEL), n(Config.ACCEL_MANA), n(Config.ACCEL_TIME), sec(Config.ACCEL_COOLDOWN_TICKS))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.DECAY_REACH), n(Config.DECAY_DAMAGE), n(Config.DECAY_SECONDS), n(Config.DECAY_GROW_RADIUS), n(Config.DECAY_MANA), n(Config.DECAY_TIME), sec(Config.DECAY_COOLDOWN_TICKS))));
+                list.add(new Entry(key, t(k + "normal", n(TimeConfig.HOP_DISTANCE), n(TimeConfig.HOP_MANA), n(TimeConfig.HOP_TIME), sec(TimeConfig.HOP_COOLDOWN_TICKS))));
+                list.add(new Entry(shift, t(k + "shift", n(TimeConfig.ACCEL_SECONDS), n(TimeConfig.ACCEL_LEVEL), n(TimeConfig.ACCEL_MANA), n(TimeConfig.ACCEL_TIME), sec(TimeConfig.ACCEL_COOLDOWN_TICKS))));
+                list.add(new Entry(alt, t(k + "alt", n(TimeConfig.DECAY_REACH), n(TimeConfig.DECAY_DAMAGE), n(TimeConfig.DECAY_SECONDS), n(TimeConfig.DECAY_GROW_RADIUS), n(TimeConfig.DECAY_MANA), n(TimeConfig.DECAY_TIME), sec(TimeConfig.DECAY_COOLDOWN_TICKS))));
             }
             case Payloads.ZONE -> {
-                list.add(new Entry(key, t(k + "normal", n(Config.ZONE_RADIUS), sec(Config.ZONE_DISSOLVE_TICKS), n(Config.ZONE_MANA_PER_SECOND))));
-                list.add(new Entry(shift, t(k + "shift", n(Config.REVERSAL_REACH), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.REVERSAL_MANA), n(Config.REVERSAL_TIME), sec(Config.REVERSAL_COOLDOWN_TICKS))));
+                list.add(new Entry(key, t(k + "normal", n(TimeConfig.ZONE_RADIUS), sec(TimeConfig.ZONE_DISSOLVE_TICKS), n(TimeConfig.ZONE_MANA_PER_SECOND))));
+                list.add(new Entry(shift, t(k + "shift", n(TimeConfig.REVERSAL_REACH), n(TimeConfig.REVERSAL_WINDOW_SECONDS), n(TimeConfig.REVERSAL_CAP), n(TimeConfig.REVERSAL_MANA), n(TimeConfig.REVERSAL_TIME), sec(TimeConfig.REVERSAL_COOLDOWN_TICKS))));
             }
             case Payloads.GRIGORA -> {
-                list.add(new Entry(key, t(k + "normal", n(Config.GRIGORA_RADIUS), n(Config.STASIS_SECONDS), n(Config.GRIGORA_MANA), n(Config.GRIGORA_TIME), sec(Config.GRIGORA_COOLDOWN_TICKS))));
-                list.add(new Entry(shift, t(k + "shift", n(Config.SUSTAIN_MANA_PER_SECOND))));
-                list.add(new Entry(alt, t(k + "alt", n(Config.ANASTASIS_RADIUS), n(Config.ANASTASIS_MEMORY_SECONDS), n(Config.REVERSAL_WINDOW_SECONDS), n(Config.REVERSAL_CAP), n(Config.ANASTASIS_MANA), n(Config.ANASTASIS_TIME), sec(Config.ANASTASIS_COOLDOWN_TICKS))));
+                list.add(new Entry(key, t(k + "normal", n(TimeConfig.GRIGORA_RADIUS), n(TimeConfig.STASIS_SECONDS), n(TimeConfig.GRIGORA_MANA), n(TimeConfig.GRIGORA_TIME), sec(TimeConfig.GRIGORA_COOLDOWN_TICKS))));
+                list.add(new Entry(shift, t(k + "shift", n(TimeConfig.SUSTAIN_MANA_PER_SECOND))));
+                list.add(new Entry(alt, t(k + "alt", n(TimeConfig.ANASTASIS_RADIUS), n(TimeConfig.ANASTASIS_MEMORY_SECONDS), n(TimeConfig.REVERSAL_WINDOW_SECONDS), n(TimeConfig.REVERSAL_CAP), n(TimeConfig.ANASTASIS_MANA), n(TimeConfig.ANASTASIS_TIME), sec(TimeConfig.ANASTASIS_COOLDOWN_TICKS))));
             }
             default -> {
             }
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_text",
-                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(Config.MAX_TIME), sec(Config.TIME_REGEN_TICKS))));
+                fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(CoreConfig.MAX_TIME), sec(CoreConfig.TIME_REGEN_TICKS))));
         return list;
     }
 }

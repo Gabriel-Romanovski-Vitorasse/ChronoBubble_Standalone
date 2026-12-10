@@ -28,7 +28,7 @@ public final class TimeAging {
     }
 
     static void mark(LivingEntity target, ServerPlayer caster) {
-        if (Config.AGING_ENABLED.get()) CASTER.put(target.getUUID(), caster.getUUID());
+        if (TimeConfig.AGING_ENABLED.get()) CASTER.put(target.getUUID(), caster.getUUID());
     }
 
     static void forget(LivingEntity target) {
@@ -42,16 +42,16 @@ public final class TimeAging {
     /** O Chrono Stasis acabou sozinho em {@code target}. */
     static void expired(LivingEntity target) {
         UUID casterId = CASTER.remove(target.getUUID());
-        if (casterId == null || !Config.AGING_ENABLED.get() || !target.isAlive()) return;
-        if (target instanceof Player && !Config.AGING_PLAYERS.get()) return;
+        if (casterId == null || !TimeConfig.AGING_ENABLED.get() || !target.isAlive()) return;
+        if (target instanceof Player && !TimeConfig.AGING_PLAYERS.get()) return;
         if (!(target.level() instanceof ServerLevel level)) return;
         ServerPlayer caster = level.getServer().getPlayerList().getPlayer(casterId);
         if (caster == null || !caster.isAlive() || caster == target) return;
 
         float health = target.getHealth() + target.getAbsorptionAmount();
         int time = caster.isCreative() ? Integer.MAX_VALUE / 2 : TimeMagic.get(caster).time();
-        AgingRule.Result r = AgingRule.resolve(health, target.getMaxHealth(), time, Config.f(Config.AGING_TIME_PER_HP),
-                isBoss(target), Config.f(Config.AGING_BOSS_FRACTION), true);
+        AgingRule.Result r = AgingRule.resolve(health, target.getMaxHealth(), time, Config.f(TimeConfig.AGING_TIME_PER_HP),
+                isBoss(target), Config.f(TimeConfig.AGING_BOSS_FRACTION), true);
         if (r.timeCost <= 0) {
             Messages.bar(caster, ChatFormatting.GRAY, "aging_no_time", target.getDisplayName());
             return;

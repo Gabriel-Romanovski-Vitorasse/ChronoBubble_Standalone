@@ -15,9 +15,9 @@ public final class TimeMagic {
 
     public static void set(ServerPlayer p, TimeData data) {
         float mana = Math.max(0.0F, Math.min(maxMana(p), data.mana()));
-        int time = Math.max(0, Math.min(Config.MAX_TIME.get(), data.time()));
-        int charge = Math.max(0, Math.min(Config.MAX_CHARGE.get(), data.charge()));
-        int black = Math.max(0, Math.min(Config.ANTI_MAX_ENERGY.get(), data.blackEnergy()));
+        int time = Math.max(0, Math.min(CoreConfig.MAX_TIME.get(), data.time()));
+        int charge = Math.max(0, Math.min(LightningConfig.MAX_CHARGE.get(), data.charge()));
+        int black = Math.max(0, Math.min(AntimagicConfig.ANTI_MAX_ENERGY.get(), data.blackEnergy()));
         p.setData(ChronoBubble.TIME_DATA, new TimeData(mana, time, data.magic(), charge, black));
         p.syncData(ChronoBubble.TIME_DATA.get());
     }
@@ -28,7 +28,7 @@ public final class TimeMagic {
      */
     public static String magic(Player p) {
         String m = get(p).magic();
-        return m.isEmpty() && !Config.REQUIRE_GRIMOIRE.get() ? Magic.TIME : m;
+        return m.isEmpty() && !CoreConfig.REQUIRE_GRIMOIRE.get() ? Magic.TIME : m;
     }
 
     /** J\u00e1 despertou alguma magia (tempo, rel\u00e2mpago...)? */
@@ -108,12 +108,12 @@ public final class TimeMagic {
 
     /** Mana m\u00e1xima do jogador: a da config, mais o b\u00f4nus do manto. */
     public static float maxMana(Player p) {
-        return Config.f(Config.MAX_MANA) + (robe(p) ? Config.f(Config.ROBE_MANA_BONUS) : 0.0F);
+        return Config.f(CoreConfig.MAX_MANA) + (robe(p) ? Config.f(CoreConfig.ROBE_MANA_BONUS) : 0.0F);
     }
 
     /** Mana recuperada por segundo: a da config, mais o b\u00f4nus do manto. */
     public static float manaRegen(Player p) {
-        float regen = Config.f(Config.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(Config.ROBE_REGEN_BONUS) : 0.0F));
+        float regen = Config.f(CoreConfig.MANA_REGEN) * (1.0F + (robe(p) ? Config.f(CoreConfig.ROBE_REGEN_BONUS) : 0.0F));
         if (StarMagic.starMagic(p)) return regen * StarMagic.brilliance(p);     // Brilho Estelar
         return light(p) ? regen * LightStored.radiance(p) : regen;
     }
@@ -121,7 +121,7 @@ public final class TimeMagic {
     /** Time que uma magia custa de verdade (as vestes d\u00e3o desconto). */
     public static int timeCost(Player p, int time) {
         if (time <= 0 || !leggings(p)) return time;
-        return Math.round(time * (1.0F - Config.f(Config.LEGS_TIME_DISCOUNT)));
+        return Math.round(time * (1.0F - Config.f(CoreConfig.LEGS_TIME_DISCOUNT)));
     }
 
     /** Tem mana e Time suficientes? */
