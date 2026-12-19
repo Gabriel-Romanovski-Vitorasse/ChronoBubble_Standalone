@@ -23,11 +23,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -120,29 +118,89 @@ final class SpatialCut {
         Vec3 dir = flat(p);
         if (dir == null) return;
         int max = SpatialConfig.STEP_RANGE.get();
-        int d = SpatialShapes.stepDistance(passable(p, dir, max), max);
+        StepPlan plan = plan(p, dir, max);
+        int d = SpatialShapes.stepDistance(plan.passable, max);
         if (d == 0) {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_no_room");
             return;
         }
         if (!SpatialMagic.pay(p, KEY_STEP, SpatialMagic.CUT, SpatialConfig.STEP_MANA.get(), SpatialConfig.STEP_COOLDOWN.get())) return;
-        move(p, dir, d, true);
+        move(p, plan, d, true);
     }
 
     /**
-     * Leva o mago {@code d} blocos na direção {@code dir}: apaga os blocos do caminho, fere quem estava nele (se
+     * O passo planejado: para cada bloco à frente (1 a max), onde o mago fica (no centro do bloco, na mesma altura), se
+     * ele cabe ali e quais blocos o corte precisa apagar para ele caber.
+     */
+    private static final class StepPlan {
+        final boolean[] passable;
+        final Vec3[] dest;
+        final List<List<BlockPos>> clear = new ArrayList<>();
+
+        StepPlan(int max) {
+            passable = new boolean[max];
+            dest = new Vec3[max];
+        }
+    }
+
+    /**
+     * Planeja o passo: o corpo inteiro do mago (a caixa dele, no centro de cada bloco à frente) tem que caber, apagando
+     * só blocos que o corte pode apagar; dentro dos limites de altura e da borda do mundo; sem lava nos pés nem embaixo.
+     */
+    private static StepPlan plan(ServerPlayer p, Vec3 dir, int max) {
+        ServerLevel level = (ServerLevel) p.level();
+        StepPlan plan = new StepPlan(max);
+        Map<BlockPos, Boolean> erasable = new HashMap<>();
+        double y = p.getY(), h = p.getBbHeight(), half = p.getBbWidth() / 2.0D;
+        int[] cells = SpatialShapes.bodyCells(y, h);
+        for (int i = 1; i <= max; i++) {
+            BlockPos column = BlockPos.containing(p.position().add(dir.scale(i)));
+            Vec3 dest = new Vec3(column.getX() + 0.5D, y, column.getZ() + 0.5D);
+            AABB box = new AABB(dest.x - half, y, dest.z - half, dest.x + half, y + h, dest.z + half);
+            List<BlockPos> clear = new ArrayList<>();
+            boolean ok = level.getWorldBorder().isWithinBounds(box);
+            for (int cy = cells[0]; ok && cy <= cells[1]; cy++) {
+                BlockPos pos = new BlockPos(column.getX(), cy, column.getZ());
+                if (!level.isInWorldBounds(pos)) {
+                    ok = false;
+                    break;
+                }
+                BlockState st = level.getBlockState(pos);
+                if (st.is(net.minecraft.world.level.block.Blocks.LAVA)) ok = false;
+                else if (collides(level, pos, st, box)) {
+                    ok = erasable.computeIfAbsent(pos, q -> SpatialErase.canErase(p, level, q));
+                    clear.add(pos);
+                }
+            }
+            if (ok && level.getBlockState(column.atY(cells[0] - 1)).is(net.minecraft.world.level.block.Blocks.LAVA)) ok = false;
+            plan.passable[i - 1] = ok;
+            plan.dest[i - 1] = dest;
+            plan.clear.add(clear);
+        }
+        return plan;
+    }
+
+    /** O bloco em {@code pos} encosta na caixa (ou tem líquido)? */
+    private static boolean collides(ServerLevel level, BlockPos pos, BlockState st, AABB box) {
+        if (!st.getFluidState().isEmpty()) return true;
+        for (AABB part : st.getCollisionShape(level, pos).toAabbs()) {
+            if (part.move(pos).intersects(box)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Leva o mago {@code d} blocos pelo passo planejado: apaga os blocos do caminho, fere quem estava nele (se
      * {@code hurt}) e desenha o passo.
      */
-    private static void move(ServerPlayer p, Vec3 dir, int d, boolean hurt) {
+    private static void move(ServerPlayer p, StepPlan plan, int d, boolean hurt) {
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 from = p.position(), dest = from.add(dir.scale(d));
+        Vec3 from = p.position(), dest = plan.dest[d - 1];
         List<BlockPos> path = new ArrayList<>();
-        for (int i = 1; i <= d; i++) {
-            BlockPos feet = BlockPos.containing(from.add(dir.scale(i)));
-            path.add(feet);
-            path.add(feet.above());
-        }
+        for (int i = 0; i < d; i++) path.addAll(plan.clear.get(i));
         SpatialErase.erase(p, level, path, path.size());
+        AABB arrive = p.getBoundingBox().move(dest.subtract(from));
+        if (!level.noCollision(p, arrive)) return;                         // algo mudou no caminho: não teleporta para dentro da parede
         if (hurt) {
             boolean hit = false;
             AABB box = new AABB(from, dest).inflate(0.6D, 0.0D, 0.6D).expandTowards(0, p.getBbHeight(), 0);
@@ -165,31 +223,6 @@ final class SpatialCut {
         Vec3 look = p.getViewVector(1.0F);
         Vec3 flat = new Vec3(look.x, 0, look.z);
         return flat.lengthSqr() < 1.0E-4D ? null : flat.normalize();
-    }
-
-    /**
-     * Para cada bloco à frente (1 a {@code max}), se o mago pode ficar ali: os dois blocos do corpo vazios ou que o corte
-     * pode apagar, o chão de baixo não é lava e dentro dos limites de altura do mundo.
-     */
-    private static boolean[] passable(ServerPlayer p, Vec3 dir, int max) {
-        ServerLevel level = (ServerLevel) p.level();
-        boolean[] out = new boolean[max];
-        Set<BlockPos> seen = new HashSet<>();
-        for (int i = 1; i <= max; i++) {
-            BlockPos feet = BlockPos.containing(p.position().add(dir.scale(i)));
-            boolean ok = level.isInWorldBounds(feet) && level.isInWorldBounds(feet.above())
-                    && open(p, level, feet, seen) && open(p, level, feet.above(), seen)
-                    && !level.getBlockState(feet.below()).is(net.minecraft.world.level.block.Blocks.LAVA)
-                    && !level.getBlockState(feet).is(net.minecraft.world.level.block.Blocks.LAVA);
-            out[i - 1] = ok;
-        }
-        return out;
-    }
-
-    private static boolean open(ServerPlayer p, ServerLevel level, BlockPos pos, Set<BlockPos> seen) {
-        BlockState s = level.getBlockState(pos);
-        if (s.getCollisionShape(level, pos).isEmpty() && s.getFluidState().isEmpty()) return true;
-        return seen.add(pos) && SpatialErase.canErase(p, level, pos);
     }
 
     // ---------------------------------------------------------------- sequência (Alt)
@@ -217,8 +250,9 @@ final class SpatialCut {
             Vec3 dir = flat(p);
             int stepMax = (int) Math.round(SpatialConfig.SEQUENCE_STEP.get());
             if (dir != null && stepMax > 0) {
-                int d = SpatialShapes.stepDistance(passable(p, dir, stepMax), stepMax);
-                if (d > 0) move(p, dir, d, false);
+                StepPlan plan = plan(p, dir, stepMax);
+                int d = SpatialShapes.stepDistance(plan.passable, stepMax);
+                if (d > 0) move(p, plan, d, false);
             }
             s.left--;
             s.next = p.level().getGameTime() + SpatialConfig.SEQUENCE_INTERVAL.get();

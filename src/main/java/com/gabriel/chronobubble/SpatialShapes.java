@@ -63,4 +63,9 @@ public final class SpatialShapes {
         }
         return d;
     }
+
+    /** As camadas de blocos (y mínimo e máximo) que um corpo com os pés em {@code y} e altura {@code height} ocupa. */
+    public static int[] bodyCells(double y, double height) {
+        return new int[] { (int) Math.floor(y), (int) Math.floor(y + height - 1.0E-4D) };
+    }
 }

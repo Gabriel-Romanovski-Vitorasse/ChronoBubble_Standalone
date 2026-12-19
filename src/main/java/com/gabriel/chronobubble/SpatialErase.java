@@ -39,7 +39,7 @@ final class SpatialErase {
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty()) return false;
         if (state.getDestroySpeed(level, pos) < 0.0F) return false;
-        if (!level.mayInteract(p, pos)) return false;
+        if (!p.mayBuild() || !level.mayInteract(p, pos)) return false;                  // aventura e proteção de spawn
         if (level.structureManager().getStructureWithPieceAt(pos, PROTECTED).isValid()) return false;
         return !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, p)).isCanceled();
     }

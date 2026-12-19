@@ -21,4 +21,21 @@ class RestorePacingTest {
         assertTrue(RestorePacing.canRestore(false, true));
         assertFalse(RestorePacing.canRestore(false, false));
     }
+
+    @Test
+    void unloadedChunkWaitsInsteadOfLosingTheBlock() {
+        assertEquals(RestorePacing.Decision.WAIT, RestorePacing.decide(false, true, false, false));
+    }
+
+    @Test
+    void entityInsideTheBlockWaits() {
+        assertEquals(RestorePacing.Decision.WAIT, RestorePacing.decide(true, true, false, true));
+    }
+
+    @Test
+    void occupiedSpotIsSkippedAndFreeSpotRestored() {
+        assertEquals(RestorePacing.Decision.SKIP, RestorePacing.decide(true, false, false, false));
+        assertEquals(RestorePacing.Decision.RESTORE, RestorePacing.decide(true, true, false, false));
+        assertEquals(RestorePacing.Decision.RESTORE, RestorePacing.decide(true, false, true, false));
+    }
 }

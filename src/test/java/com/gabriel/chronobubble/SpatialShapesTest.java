@@ -33,4 +33,11 @@ class SpatialShapesTest {
         assertEquals(2, SpatialShapes.stepDistance(new boolean[] { true, true, true }, 2));
         assertEquals(0, SpatialShapes.stepDistance(new boolean[0], 10));
     }
+
+    @Test
+    void bodyCellsCoverTheWholeBox() {
+        assertArrayEquals(new int[] { 64, 66 }, SpatialShapes.bodyCells(64.9375, 1.8));   // em cima de um caminho: a cabeça chega no 66
+        assertArrayEquals(new int[] { 65, 66 }, SpatialShapes.bodyCells(65.0, 1.8));
+        assertArrayEquals(new int[] { -3, -2 }, SpatialShapes.bodyCells(-3.0, 1.8));
+    }
 }
