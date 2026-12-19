@@ -33,8 +33,12 @@ final class SpatialSchool implements MagicSchool {
         SpaceFragments.forget(player);
     }
 
+    /** O servidor está fechando: os blocos apagados voltam na hora (não pode ficar buraco). */
     @Override
     public void clear() {
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) SpatialErase.RESTORE.restoreAll(server);
+        SpatialErase.RESTORE.clear();
         SpatialMagic.COOLDOWNS.clear();
         SpaceFragments.clear();
     }

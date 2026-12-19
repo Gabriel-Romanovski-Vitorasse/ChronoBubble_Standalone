@@ -260,6 +260,25 @@ public final class Payloads {
         }
     }
 
+    /**
+     * Efeito da Magia Espacial: {@link #CUT} (corte de a até b), {@link #STEP} (passo de a até b) ou {@link #SEAM}
+     * (um bloco apagado voltando em a). {@code owner} é o id da entidade de quem lançou (-1 se nenhuma).
+     */
+    public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
+            implements CustomPacketPayload {
+        public static final int CUT = 0, STEP = 1, SEAM = 2;
+        public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
+        public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialFx::a, net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialFx::b,
+                ByteBufCodecs.VAR_INT, SpatialFx::ticks, SpatialFx::new);
+
+        @Override
+        public Type<SpatialFx> type() {
+            return TYPE;
+        }
+    }
+
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
         public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
@@ -328,6 +347,7 @@ public final class Payloads {
         r.playToClient(StarFx.TYPE, StarFx.CODEC);
         r.playToClient(StarSync.TYPE, StarSync.CODEC);
         r.playToClient(SpatialFragments.TYPE, SpatialFragments.CODEC);
+        r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
