@@ -18,6 +18,7 @@ public final class MagicSchools {
         register(new LightSchool());
         register(new StarSchool());
         register(new AntimagicSchool());
+        register(new SpatialSchool());
     }
 
     private MagicSchools() {

@@ -2,6 +2,7 @@ package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.AntimagicConfig;
 import com.gabriel.chronobubble.TimeConfig;
+import com.gabriel.chronobubble.SpatialConfig;
 import com.gabriel.chronobubble.StarConfig;
 import com.gabriel.chronobubble.LightConfig;
 import com.gabriel.chronobubble.TransmutationConfig;
@@ -301,6 +302,26 @@ public final class SpellsScreen extends Screen {
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_antimagic", n(AntimagicConfig.ANTI_MAX_ENERGY),
                 n(AntimagicConfig.ANTI_HIT_GAIN), n(AntimagicConfig.ANTI_HURT_GAIN), n(AntimagicConfig.ANTI_REGEN),
                 n(AntimagicConfig.ANTI_DEMON_MULTIPLIER), n(AntimagicConfig.ANTI_BOSS_MULTIPLIER))));
+        return list;
+    }
+
+    /** Magia Espacial: o Corte está pronto; as outras chegam nas próximas etapas. */
+    static List<Entry> spatialEntries(int spell) {
+        String k = "spell.chrono_bubble." + com.gabriel.chronobubble.SpatialMagic.NAMES[spell] + ".";
+        Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
+        List<Entry> list = new ArrayList<>();
+        list.add(new Entry(null, t(k + "desc")));
+        if (spell == com.gabriel.chronobubble.SpatialMagic.CUT) {
+            list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.CUT_DAMAGE), n(SpatialConfig.CUT_RANGE),
+                    Math.round(SpatialConfig.CUT_PIERCE.get() * 100), n(SpatialConfig.CUT_MANA), sec(SpatialConfig.CUT_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", n(SpatialConfig.STEP_RANGE), n(SpatialConfig.STEP_MANA), sec(SpatialConfig.STEP_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.SEQUENCE_BASE), n(SpatialConfig.SEQUENCE_MAX_EXTRA),
+                    n(SpatialConfig.SEQUENCE_MANA), sec(SpatialConfig.SEQUENCE_COOLDOWN))));
+            list.add(new Entry(t("menu.chrono_bubble.spatial_fragments"), t("menu.chrono_bubble.spatial_fragments_text",
+                    n(SpatialConfig.FRAGMENTS_MAX), n(SpatialConfig.SEQUENCE_MAX_EXTRA), n(SpatialConfig.ERASE_RETURN_SECONDS))));
+        } else {
+            list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.spatial_soon_text")));
+        }
         return list;
     }
 

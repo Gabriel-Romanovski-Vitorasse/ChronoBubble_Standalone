@@ -12,6 +12,8 @@ import com.gabriel.chronobubble.LightMagic;
 import com.gabriel.chronobubble.LightStored;
 import com.gabriel.chronobubble.LightningSpells;
 import com.gabriel.chronobubble.Magic;
+import com.gabriel.chronobubble.SpatialConfig;
+import com.gabriel.chronobubble.SpatialMagic;
 import com.gabriel.chronobubble.StarMagic;
 import com.gabriel.chronobubble.TimeData;
 import com.gabriel.chronobubble.TimeMagic;
@@ -30,7 +32,7 @@ final class ClientMagicSchools {
     private static final ClientMagicSchool TIME = new TimeView();
 
     static {
-        for (ClientMagicSchool s : List.of(TIME, new LightningView(), new TransmutationView(), new LightView(), new StarView(), new AntimagicView())) {
+        for (ClientMagicSchool s : List.of(TIME, new LightningView(), new TransmutationView(), new LightView(), new StarView(), new AntimagicView(), new SpatialView())) {
             SCHOOLS.put(s.id(), s);
         }
     }
@@ -170,6 +172,38 @@ final class ClientMagicSchools {
             Component stars = Component.translatable("hud.chrono_bubble.stars", ClientStarFx.countOf(p.getId()), max);
             if (orbit >= 0) stars = Component.empty().append(stars).append(Component.translatable("hud.chrono_bubble.orbit", orbit));
             g.text(font, stars, x, y + 34, 0xFFD9C8FF, true);
+        }
+    }
+
+    // ---------------------------------------------------------------- Espaço
+
+    private static final class SpatialView implements ClientMagicSchool {
+        public String id() {
+            return Magic.SPATIAL;
+        }
+
+        public String spellName(int spell) {
+            return SpatialMagic.NAMES[Math.min(spell, 4)];
+        }
+
+        public List<SpellsScreen.Entry> entries(int spell) {
+            return SpellsScreen.spatialEntries(spell);
+        }
+
+        /** Mana e, embaixo, um quadradinho por Fragmento de Espaço (cheio ciano os que tem, vazio cinza os outros). */
+        public void hud(GuiGraphicsExtractor g, Font font, Player p, TimeData d, int x, int y, int w) {
+            Hud.mana(g, font, p, d, x, y, w);
+            int max = ClientSpatialFx.maxOf(p.getId());
+            if (max <= 0) max = SpatialConfig.FRAGMENTS_MAX.get();
+            int have = ClientSpatialFx.fragmentsOf(p.getId());
+            g.text(font, Component.translatable("hud.chrono_bubble.fragments"), x, y + 18, 0xFFA8EEFF, true);
+            int size = 7, gap = 2;
+            for (int i = 0; i < max; i++) {
+                int sx = x + i * (size + gap), sy = y + 28;
+                g.fill(sx, sy, sx + size, sy + size, 0x90000000);
+                g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, i < have ? 0xFF7FE8FF : 0xFF3A4048);
+                if (i < have) g.fill(sx + 1, sy + 1, sx + 3, sy + 3, 0xFFF0FCFF);       // brilho do vidro
+            }
         }
     }
 

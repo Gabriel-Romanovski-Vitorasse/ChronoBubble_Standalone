@@ -1,0 +1,58 @@
+package com.gabriel.chronobubble;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Valores da Magia Espacial (seção {@code [spatial]} da config sincronizada). */
+public final class SpatialConfig {
+    public static ModConfigSpec.DoubleValue CUT_MANA;
+    public static ModConfigSpec.DoubleValue CUT_DAMAGE;
+    public static ModConfigSpec.DoubleValue CUT_RANGE;
+    public static ModConfigSpec.DoubleValue CUT_PIERCE;
+    public static ModConfigSpec.IntValue CUT_COOLDOWN;
+    public static ModConfigSpec.IntValue CUT_ERASE_LIMIT;
+    public static ModConfigSpec.DoubleValue STEP_MANA;
+    public static ModConfigSpec.IntValue STEP_RANGE;
+    public static ModConfigSpec.IntValue STEP_COOLDOWN;
+    public static ModConfigSpec.DoubleValue SEQUENCE_MANA;
+    public static ModConfigSpec.IntValue SEQUENCE_BASE;
+    public static ModConfigSpec.IntValue SEQUENCE_MAX_EXTRA;
+    public static ModConfigSpec.DoubleValue SEQUENCE_STEP;
+    public static ModConfigSpec.IntValue SEQUENCE_INTERVAL;
+    public static ModConfigSpec.IntValue SEQUENCE_COOLDOWN;
+    public static ModConfigSpec.IntValue FRAGMENTS_MAX;
+    public static ModConfigSpec.IntValue FRAGMENTS_GRACE;
+    public static ModConfigSpec.IntValue FRAGMENTS_DECAY_INTERVAL;
+    public static ModConfigSpec.BooleanValue ERASE_BLOCKS;
+    public static ModConfigSpec.IntValue ERASE_RETURN_SECONDS;
+    public static ModConfigSpec.IntValue ERASE_RETURN_SPREAD;
+
+    private SpatialConfig() {
+    }
+
+    static void define(ModConfigSpec.Builder s) {
+        s.comment("Magia Espacial: cortes que recortam o espa\u00e7o (e os blocos, que voltam sozinhos) e os Fragmentos de Espa\u00e7o")
+                .push("spatial");
+        CUT_MANA = s.comment("Mana do Corte Espacial").defineInRange("cut_mana", 12.0, 0.0, 1000.0);
+        CUT_DAMAGE = s.comment("Dano do Corte Espacial").defineInRange("cut_damage", 7.0, 0.0, 1000.0);
+        CUT_RANGE = s.comment("Alcance do Corte Espacial (blocos)").defineInRange("cut_range", 5.0, 1.0, 32.0);
+        CUT_PIERCE = s.comment("Parte do dano que ignora a armadura (0 a 1)").defineInRange("cut_pierce", 0.5, 0.0, 1.0);
+        CUT_COOLDOWN = s.comment("Recarga do Corte Espacial (ticks)").defineInRange("cut_cooldown", 16, 0, 72000);
+        CUT_ERASE_LIMIT = s.comment("Blocos que um corte pode apagar").defineInRange("cut_erase_limit", 6, 0, 64);
+        STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
+        STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
+        STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);
+        SEQUENCE_MANA = s.comment("Mana da Sequ\u00eancia (Alt)").defineInRange("sequence_mana", 30.0, 0.0, 1000.0);
+        SEQUENCE_BASE = s.comment("Cortes da Sequ\u00eancia sem fragmentos").defineInRange("sequence_base", 3, 1, 20);
+        SEQUENCE_MAX_EXTRA = s.comment("Cortes a mais da Sequ\u00eancia (um por Fragmento de Espa\u00e7o gasto)").defineInRange("sequence_max_extra", 3, 0, 20);
+        SEQUENCE_STEP = s.comment("Passo a cada corte da Sequ\u00eancia (blocos)").defineInRange("sequence_step", 3.0, 0.0, 10.0);
+        SEQUENCE_INTERVAL = s.comment("Ticks entre os cortes da Sequ\u00eancia").defineInRange("sequence_interval", 6, 1, 100);
+        SEQUENCE_COOLDOWN = s.comment("Recarga da Sequ\u00eancia (ticks)").defineInRange("sequence_cooldown", 120, 0, 72000);
+        FRAGMENTS_MAX = s.comment("M\u00e1ximo de Fragmentos de Espa\u00e7o").defineInRange("fragments_max", 9, 1, 64);
+        FRAGMENTS_GRACE = s.comment("Ticks sem acertar antes dos fragmentos come\u00e7arem a sumir").defineInRange("fragments_grace", 160, 0, 72000);
+        FRAGMENTS_DECAY_INTERVAL = s.comment("Ticks entre cada fragmento que some fora de luta").defineInRange("fragments_decay_interval", 200, 1, 72000);
+        ERASE_BLOCKS = s.comment("Os cortes apagam blocos (que voltam sozinhos)").define("erase_blocks", true);
+        ERASE_RETURN_SECONDS = s.comment("Segundos at\u00e9 os blocos apagados come\u00e7arem a voltar").defineInRange("erase_return_seconds", 30, 1, 3600);
+        ERASE_RETURN_SPREAD = s.comment("Ticks em que os blocos de um corte voltam, um por um").defineInRange("erase_return_spread", 40, 1, 1200);
+        s.pop();
+    }
+}

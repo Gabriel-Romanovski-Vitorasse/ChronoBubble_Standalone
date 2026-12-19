@@ -35,7 +35,8 @@ final class GrimoireEvents {
                         .then(magicLiteral(Magic.TRANSMUTATION))
                         .then(magicLiteral(Magic.LIGHT))
                         .then(magicLiteral(Magic.STAR))
-                        .then(magicLiteral(Magic.ANTIMAGIC)))
+                        .then(magicLiteral(Magic.ANTIMAGIC))
+                        .then(magicLiteral(Magic.SPATIAL)))
                 .then(Commands.literal("contract")                              // teste: dá (ou tira) o contrato da Antimagia
                         .executes(c -> contract(c, c.getSource().getPlayerOrException(), true))
                         .then(Commands.argument("player", EntityArgument.player())

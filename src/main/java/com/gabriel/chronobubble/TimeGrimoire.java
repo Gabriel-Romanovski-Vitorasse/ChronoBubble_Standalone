@@ -71,6 +71,12 @@ public class TimeGrimoire extends Item {
             level.sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1.0D, p.getZ(), 80, 0.6D, 1.0D, 0.6D, 0.1D);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, p.getX(), p.getY() + 0.5D, p.getZ(), 40, 0.8D, 0.4D, 0.8D, 0.02D);
         }
+        boolean spatial = Magic.SPATIAL.equals(magic);
+        if (spatial) {                                                      // espa\u00e7o: vidro se partindo e um brilho ciano
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
+            level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFF7FE8FF), p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
+        }
         if (Magic.LIGHT.equals(magic)) {                                    // luz: clar\u00e3o dourado
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF4C8), p.getX(), p.getY() + 1.0D, p.getZ(), 1, 0, 0, 0, 0);
@@ -83,7 +89,7 @@ public class TimeGrimoire extends Item {
                 bolt ? 60 : 20, 0.4D, 0.6D, 0.4D, bolt ? 0.4D : 0.05D);
         if (anti) TimeMagic.set(p, TimeMagic.get(p).withBlackEnergy(AntimagicConfig.ANTI_MAX_ENERGY.get()));   // a Energia Negra começa cheia
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_" + magic).withStyle(bolt ? ChatFormatting.YELLOW : Magic.LIGHT.equals(magic) ? ChatFormatting.GOLD
-                : Magic.STAR.equals(magic) ? ChatFormatting.LIGHT_PURPLE : anti ? ChatFormatting.DARK_RED : ChatFormatting.AQUA));
+                : Magic.STAR.equals(magic) ? ChatFormatting.LIGHT_PURPLE : spatial ? ChatFormatting.DARK_AQUA : anti ? ChatFormatting.DARK_RED : ChatFormatting.AQUA));
         p.sendSystemMessage(Component.translatable("msg.chrono_bubble.awakened_hint").withStyle(ChatFormatting.GRAY));
     }
 
