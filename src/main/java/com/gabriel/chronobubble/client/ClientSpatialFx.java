@@ -31,6 +31,12 @@ final class ClientSpatialFx {
     private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
     }
 
+    /** Um efeito de corte, passo ou bloco voltando ({@link com.gabriel.chronobubble.Payloads.SpatialFx}). */
+    private record Fx(int kind, Vec3 a, Vec3 b, float born, int ticks, long seed) {
+    }
+
+    private static final List<Fx> EFFECTS = new ArrayList<>();
+
     private ClientSpatialFx() {
     }
 
@@ -52,10 +58,16 @@ final class ClientSpatialFx {
 
     static void clear() {
         FRAGMENTS.clear();
+        EFFECTS.clear();
+    }
+
+    static void handle(int kind, Vec3 a, Vec3 b, int ticks, long now) {
+        if (EFFECTS.size() > 200) EFFECTS.remove(0);
+        EFFECTS.add(new Fx(kind, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -65,7 +77,89 @@ final class ClientSpatialFx {
             if (owner == null) continue;
             fragments(quads, owner.getPosition(partial), owner.getBbHeight(), e.getValue()[0], t, cam);
         }
+        for (java.util.Iterator<Fx> it = EFFECTS.iterator(); it.hasNext(); ) {
+            Fx f = it.next();
+            float k = (t - f.born()) / f.ticks();
+            if (k >= 1.0F) {
+                it.remove();
+                continue;
+            }
+            if (k < 0.0F) continue;
+            switch (f.kind()) {
+                case com.gabriel.chronobubble.Payloads.SpatialFx.CUT -> cutFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
+                default -> seamFx(quads, f, k, cam);
+            }
+        }
         flush(stack, out, cam, quads);
+    }
+
+    /** Quanto a fenda está aberta: abre rápido (30% do tempo) e fecha devagar. */
+    private static float open(float k) {
+        return k < 0.3F ? k / 0.3F : 1.0F - (k - 0.3F) / 0.7F;
+    }
+
+    /**
+     * A fenda: uma lente de a até b, de frente para a câmera, em camadas (borda branca, vidro ciano, roxo e o vazio no
+     * miolo), mais cacos de vidro que se soltam e voam para os lados.
+     */
+    private static void cutFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float o = open(k), fade = k < 0.7F ? 1.0F : 1.0F - (k - 0.7F) / 0.3F;
+        float w = 0.32F * o;
+        lens(quads, f.a(), f.b(), w, argb((int) (255 * fade), WHITE), cam, 0.0D);
+        lens(quads, f.a(), f.b(), w * 0.8F, argb((int) (230 * fade), CYAN), cam, 0.01D);
+        lens(quads, f.a(), f.b(), w * 0.56F, argb((int) (255 * fade), PURPLE), cam, 0.02D);
+        lens(quads, f.a(), f.b(), w * 0.38F, argb((int) (255 * fade), VOID), cam, 0.03D);
+        java.util.Random r = new java.util.Random(f.seed());
+        Vec3 d = f.b().subtract(f.a());
+        for (int i = 0; i < 8; i++) {
+            Vec3 at = f.a().add(d.scale(0.15D + 0.7D * r.nextDouble()));
+            Vec3 vel = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6D + 0.3D, r.nextGaussian()).normalize().scale(0.9D * k);
+            float spin = (float) (r.nextDouble() * 6.0D) + k * 9.0F;
+            cube(quads, at.add(vel), 0.05F + 0.03F * r.nextFloat(), spin, spin * 0.6F, argb((int) (170 * fade), GLASS),
+                    argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
+    /** O passo: uma fenda em pé na saída e outra na chegada, ligadas por uma linha fina de vidro. */
+    private static void stepFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float o = open(k), fade = 1.0F - k;
+        for (Vec3 c : new Vec3[] { f.a(), f.b() }) {
+            Vec3 lo = c.add(0, -0.95D, 0), hi = c.add(0, 0.95D, 0);
+            lens(quads, lo, hi, 0.22F * o, argb((int) (255 * fade), WHITE), cam, 0.0D);
+            lens(quads, lo, hi, 0.16F * o, argb((int) (230 * fade), CYAN), cam, 0.01D);
+            lens(quads, lo, hi, 0.10F * o, argb((int) (255 * fade), VOID), cam, 0.02D);
+        }
+        ribbon(quads, f.a(), f.b(), 0.12F, argb((int) (110 * fade), CYAN), cam);
+        ribbon(quads, f.a(), f.b(), 0.04F, argb((int) (230 * fade), WHITE), cam);
+    }
+
+    /** Um bloco voltando: um cubo de vidro ciano piscando em volta dele. */
+    private static void seamFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float pulse = (float) Math.sin(k * Math.PI);
+        cube(quads, f.a(), 0.505F, 0.0F, 0.0F, argb((int) (60 * pulse), CYAN), argb((int) (230 * pulse), WHITE), cam);
+    }
+
+    /** Lente de a até b (larga no meio, fina nas pontas), de frente para a câmera; {@code lift} puxa para perto dela. */
+    private static void lens(List<Quad> quads, Vec3 a, Vec3 b, float width, int argb, Vec3 cam, double lift) {
+        if ((argb >>> 24) < 3 || width <= 0.001F) return;
+        Vec3 mid = a.add(b).scale(0.5D);
+        Vec3 toCam = cam.subtract(mid).normalize();
+        Vec3 side = b.subtract(a).cross(toCam);
+        if (side.lengthSqr() < 1.0E-9D) return;
+        side = side.normalize();
+        Vec3 shift = toCam.scale(lift);
+        int n = 10;
+        Vec3 prevUp = a.add(shift), prevDown = prevUp;
+        for (int i = 1; i <= n; i++) {
+            double tt = i / (double) n;
+            double w = Math.sin(tt * Math.PI) * width;
+            Vec3 c = a.add(b.subtract(a).scale(tt)).add(shift);
+            Vec3 up = c.add(side.scale(w)), down = c.subtract(side.scale(w));
+            add(quads, prevUp, up, down, prevDown, argb, cam);
+            prevUp = up;
+            prevDown = down;
+        }
     }
 
     /** Os fragmentos: cubinhos de vidro girando em volta do peito, cada um tombando no próprio eixo. */
