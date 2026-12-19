@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.BlockRestore;
 import com.gabriel.chronobubble.common.Combat;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
@@ -65,7 +66,8 @@ public final class TimeArts {
     /** Blocos destruídos por explosões, por dimensão (para a Chrono Anastasis). */
     private static final Map<ResourceKey<Level>, List<Lost>> LOST = new HashMap<>();
     /** Restaurações em andamento: os blocos voltam aos poucos, do centro para fora. */
-    private static final List<Restore> RESTORES = new ArrayList<>();
+    /** Os blocos da Chrono Anastasis voltando. */
+    static final BlockRestore RESTORE = new BlockRestore();
     private static final Map<UUID, Long> REVERSAL_READY = new HashMap<>(), DECAY_READY = new HashMap<>(),
             ACCEL_READY = new HashMap<>(), ANASTASIS_READY = new HashMap<>();
     /** Dourado das partículas de relógio. */
@@ -77,19 +79,6 @@ public final class TimeArts {
     }
 
     private record Lost(BlockPos pos, BlockState state, long at) {
-    }
-
-    private static final class Restore {
-        final ResourceKey<Level> dim;
-        final List<Lost> blocks;
-        final Vec3 center;
-        int next;
-
-        Restore(ResourceKey<Level> dim, List<Lost> blocks, Vec3 center) {
-            this.dim = dim;
-            this.blocks = blocks;
-            this.center = center;
-        }
     }
 
     private TimeArts() {
@@ -347,7 +336,14 @@ public final class TimeArts {
         List<Lost> blocks = new ArrayList<>(back.values());
         blocks.sort(Comparator.comparingDouble(l -> l.pos.distToCenterSqr(center)));
         list.removeIf(l -> back.containsKey(l.pos));
-        if (!blocks.isEmpty()) RESTORES.add(new Restore(level.dimension(), blocks, center));
+        List<BlockRestore.Saved> saved = new ArrayList<>();
+        for (Lost l : blocks) saved.add(new BlockRestore.Saved(l.pos, l.state));
+        RESTORE.schedule(level.dimension(), saved, now, TimeConfig.ANASTASIS_TICKS.get(), (lvl, b) -> {
+            takeDrop(lvl, b);
+            if (lvl.getRandom().nextInt(3) == 0) {
+                lvl.sendParticles(GOLD, b.pos().getX() + 0.5D, b.pos().getY() + 0.5D, b.pos().getZ() + 0.5D, 2, 0.3D, 0.3D, 0.3D, 0.0D);
+            }
+        });
         float cap = Config.f(TimeConfig.REVERSAL_CAP);
         for (LivingEntity e : allies) {
             undo(e, cap);
@@ -364,29 +360,7 @@ public final class TimeArts {
     static void tick(MinecraftServer server) {
         accelTrail(server);
         if (server.getTickCount() % 200 == 0) cleanup(server);
-        if (RESTORES.isEmpty()) return;
-        for (Iterator<Restore> it = RESTORES.iterator(); it.hasNext(); ) {
-            Restore r = it.next();
-            ServerLevel level = server.getLevel(r.dim);
-            if (level == null) {
-                it.remove();
-                continue;
-            }
-            int per = Math.max(1, (int) Math.ceil(r.blocks.size() / (double) TimeConfig.ANASTASIS_TICKS.get()));
-            for (int i = 0; i < per && r.next < r.blocks.size(); i++) {
-                Lost l = r.blocks.get(r.next++);
-                BlockState now = level.getBlockState(l.pos);
-                // só volta onde ficou vazio (ar, fogo, água ou planta que se substitui); nada é apagado
-                if (!now.isAir() && !now.canBeReplaced()) continue;
-                if (!level.isLoaded(l.pos)) continue;
-                level.setBlock(l.pos, l.state, Block.UPDATE_ALL);
-                takeDrop(level, l);
-                if (level.getRandom().nextInt(3) == 0) {
-                    level.sendParticles(GOLD, l.pos.getX() + 0.5D, l.pos.getY() + 0.5D, l.pos.getZ() + 0.5D, 2, 0.3D, 0.3D, 0.3D, 0.0D);
-                }
-            }
-            if (r.next >= r.blocks.size()) it.remove();
-        }
+        RESTORE.tick(server);
     }
 
     /** Esquece o que já passou do tempo (golpes velhos e blocos de explosões antigas). */
@@ -409,10 +383,10 @@ public final class TimeArts {
     }
 
     /** O bloco que voltou "puxa" de volta o item que tinha caído na explosão (assim não dá para duplicar). */
-    private static void takeDrop(ServerLevel level, Lost l) {
-        Item item = l.state.getBlock().asItem();
+    private static void takeDrop(ServerLevel level, BlockRestore.Saved l) {
+        Item item = l.state().getBlock().asItem();
         if (item == net.minecraft.world.item.Items.AIR) return;
-        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(l.pos).inflate(8.0D),
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(l.pos()).inflate(8.0D),
                 d -> d.isAlive() && d.getItem().is(item))) {
             drop.getItem().shrink(1);
             if (drop.getItem().isEmpty()) drop.discard();
@@ -468,7 +442,7 @@ public final class TimeArts {
         HURT.clear();
         BAD.clear();
         LOST.clear();
-        RESTORES.clear();
+        RESTORE.clear();
         REVERSAL_READY.clear();
         DECAY_READY.clear();
         ACCEL_READY.clear();
