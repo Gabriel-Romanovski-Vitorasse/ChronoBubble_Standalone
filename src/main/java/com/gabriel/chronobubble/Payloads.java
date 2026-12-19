@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "20";
+    public static final String VERSION = "21";
 
     private Payloads() {
     }
@@ -247,6 +247,19 @@ public final class Payloads {
         }
     }
 
+    /** Fragmentos de Espaço de um mago (para o HUD e a órbita). */
+    public record SpatialFragments(int entity, int count, int max) implements CustomPacketPayload {
+        public static final Type<SpatialFragments> TYPE = new Type<>(ChronoBubble.id("spatial_fragments"));
+        public static final StreamCodec<ByteBuf, SpatialFragments> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialFragments::entity, ByteBufCodecs.VAR_INT, SpatialFragments::count,
+                ByteBufCodecs.VAR_INT, SpatialFragments::max, SpatialFragments::new);
+
+        @Override
+        public Type<SpatialFragments> type() {
+            return TYPE;
+        }
+    }
+
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
         public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
@@ -314,6 +327,7 @@ public final class Payloads {
         r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
         r.playToClient(StarFx.TYPE, StarFx.CODEC);
         r.playToClient(StarSync.TYPE, StarSync.CODEC);
+        r.playToClient(SpatialFragments.TYPE, SpatialFragments.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);

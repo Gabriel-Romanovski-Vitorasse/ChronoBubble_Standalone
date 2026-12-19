@@ -40,5 +40,6 @@ public final class SpatialMagic {
     }
 
     static void tick(MinecraftServer server) {
+        SpaceFragments.tick(server);
     }
 }

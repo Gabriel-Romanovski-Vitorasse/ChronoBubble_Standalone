@@ -23,12 +23,19 @@ final class SpatialSchool implements MagicSchool {
     }
 
     @Override
+    public void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
+        SpaceFragments.sendState(viewer, target);
+    }
+
+    @Override
     public void forget(UUID player) {
         SpatialMagic.COOLDOWNS.forget(player);
+        SpaceFragments.forget(player);
     }
 
     @Override
     public void clear() {
         SpatialMagic.COOLDOWNS.clear();
+        SpaceFragments.clear();
     }
 }
