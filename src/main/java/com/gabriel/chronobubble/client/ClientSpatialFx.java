@@ -1,6 +1,7 @@
 package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.ChronoBubble;
+import com.gabriel.chronobubble.CutTimeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -32,7 +33,7 @@ final class ClientSpatialFx {
     }
 
     /** Um efeito de corte, passo ou bloco voltando ({@link com.gabriel.chronobubble.Payloads.SpatialFx}). */
-    private record Fx(int kind, Vec3 a, Vec3 b, float born, int ticks, long seed) {
+    private record Fx(int kind, int owner, Vec3 a, Vec3 b, float born, int ticks, long seed) {
     }
 
     private static final List<Fx> EFFECTS = new ArrayList<>();
@@ -61,9 +62,9 @@ final class ClientSpatialFx {
         EFFECTS.clear();
     }
 
-    static void handle(int kind, Vec3 a, Vec3 b, int ticks, long now) {
+    static void handle(int kind, int owner, Vec3 a, Vec3 b, int ticks, long now) {
         if (EFFECTS.size() > 200) EFFECTS.remove(0);
-        EFFECTS.add(new Fx(kind, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
+        EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
@@ -86,7 +87,9 @@ final class ClientSpatialFx {
             }
             if (k < 0.0F) continue;
             switch (f.kind()) {
-                case com.gabriel.chronobubble.Payloads.SpatialFx.CUT -> cutFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.CUT -> cutFx(quads, f, t - f.born(), cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.TENSION -> tensionFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.MARK -> markFx(quads, f, k, partial, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
                 default -> seamFx(quads, f, k, cam);
             }
@@ -100,25 +103,169 @@ final class ClientSpatialFx {
     }
 
     /**
-     * A fenda: uma lente de a até b, de frente para a câmera, em camadas (borda branca, vidro ciano, roxo e o vazio no
-     * miolo), mais cacos de vidro que se soltam e voam para os lados.
+     * A tensão (antes do estalo): um fio-guia fino se traça da mão até o fim do corte, rachaduras em zigue-zague brotam
+     * dele, o ar ondula em anéis em volta da mão e um quadro de vidro gira e se fecha nela.
      */
-    private static void cutFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
-        float o = open(k), fade = k < 0.7F ? 1.0F : 1.0F - (k - 0.7F) / 0.3F;
-        float w = 0.32F * o;
-        lens(quads, f.a(), f.b(), w, argb((int) (255 * fade), WHITE), cam, 0.0D);
-        lens(quads, f.a(), f.b(), w * 0.8F, argb((int) (230 * fade), CYAN), cam, 0.01D);
-        lens(quads, f.a(), f.b(), w * 0.56F, argb((int) (255 * fade), PURPLE), cam, 0.02D);
-        lens(quads, f.a(), f.b(), w * 0.38F, argb((int) (255 * fade), VOID), cam, 0.03D);
+    private static void tensionFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float grow = CutTimeline.grow(k);
+        Vec3 tip = f.a().add(f.b().subtract(f.a()).scale(grow));
+        ribbon(quads, f.a(), tip, 0.10F, argb((int) (70 * k), CYAN), cam);
+        ribbon(quads, f.a(), tip, 0.018F, argb((int) (130 + 120 * k), WHITE), cam);
+        cracks(quads, f, grow * k, (int) (90 + 150 * k), cam);
+        Vec3 dir = f.b().subtract(f.a()).normalize();
+        for (int i = 0; i < 3; i++) {
+            float fade = (1.0F - i / 3.0F) * (0.4F + 0.6F * k);
+            ring(quads, f.a(), dir, 0.14D + i * 0.11D + k * 0.08D, 0.018F, argb((int) (170 * fade), CYAN), cam);
+        }
+        square(quads, f.a(), dir, 0.45D * (1.0F - k) + 0.09D, k * 2.4D, 0.022F, argb((int) (230 * k), WHITE), cam);
+    }
+
+    /**
+     * O corte, em ticks desde o estalo ({@link CutTimeline}): o clarão; o espaço deslizando (dois painéis de vidro
+     * desalinhados dos lados da linha); a fenda em camadas com a borda serrilhada tremendo; cacos voando; cubinhos se
+     * soltando da fenda e subindo; o fechamento em zíper das pontas para o centro; e a cicatriz que some.
+     */
+    private static void cutFx(List<Quad> quads, Fx f, float t, Vec3 cam) {
+        Vec3 a = f.a(), b = f.b(), d = b.subtract(a);
+        Vec3 side = side(a, b, cam);
+        // a cicatriz fica por baixo de tudo
+        float scar = CutTimeline.scar(t);
+        if (scar > 0.0F) ribbon(quads, a, b, 0.022F, argb((int) (150 * scar), CYAN), cam);
+        // o espaço deslizando: um painel de cada lado, deslocados em sentidos opostos ao longo do corte
+        float shear = CutTimeline.shear(t);
+        if (shear > 0.02F && side != null) {
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 off = d.normalize().scale(s * 0.14D * shear), out = side.scale(s * 0.55D);
+                Vec3 p0 = a.add(d.scale(0.02D)).add(off), p1 = a.add(d.scale(0.98D)).add(off);
+                add(quads, p0, p1, p1.add(out), p0.add(out), argb((int) (45 * shear), GLASS), cam);
+                ribbon(quads, p0.add(out), p1.add(out), 0.02F, argb((int) (120 * shear), WHITE), cam);
+                ribbon(quads, p0, p0.add(out), 0.02F, argb((int) (120 * shear), WHITE), cam);
+                ribbon(quads, p1, p1.add(out), 0.02F, argb((int) (120 * shear), WHITE), cam);
+            }
+        }
+        // a fenda (fecha das pontas para o centro)
+        float ext = CutTimeline.extent(t), w = 0.32F * CutTimeline.width(t);
+        if (ext > 0.01F && w > 0.001F) {
+            Vec3 ra = a.add(d.scale(0.5D - 0.5D * ext)), rb = a.add(d.scale(0.5D + 0.5D * ext));
+            long flicker = f.seed() + (long) (t / 2.0F);
+            float jag = t > CutTimeline.SNAP ? 0.35F : 0.0F;
+            jagged(quads, ra, rb, w * 1.25F, argb(255, WHITE), cam, 0.0D, jag, flicker);
+            jagged(quads, ra, rb, w, argb(230, CYAN), cam, 0.01D, jag, flicker + 1);
+            jagged(quads, ra, rb, w * 0.7F, argb(255, PURPLE), cam, 0.02D, jag * 0.5F, flicker + 2);
+            lens(quads, ra, rb, w * 0.45F, argb(255, VOID), cam, 0.03D);
+            if (t < CutTimeline.OPEN_END + 4) {
+                float c = t < CutTimeline.OPEN_END ? 1.0F : 1.0F - (t - CutTimeline.OPEN_END) / 4.0F;
+                cracks(quads, f, 1.0F, (int) (200 * c), cam);
+            }
+        }
+        // o clarão do estalo
+        float flash = CutTimeline.flash(t);
+        if (flash > 0.0F) {
+            ribbon(quads, a, b, 0.40F * flash, argb((int) (110 * flash), CYAN), cam);
+            ribbon(quads, a, b, 0.12F * flash + 0.02F, argb((int) (255 * flash), WHITE), cam);
+        }
         java.util.Random r = new java.util.Random(f.seed());
-        Vec3 d = f.b().subtract(f.a());
-        for (int i = 0; i < 8; i++) {
-            Vec3 at = f.a().add(d.scale(0.15D + 0.7D * r.nextDouble()));
-            Vec3 vel = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6D + 0.3D, r.nextGaussian()).normalize().scale(0.9D * k);
-            float spin = (float) (r.nextDouble() * 6.0D) + k * 9.0F;
-            cube(quads, at.add(vel), 0.05F + 0.03F * r.nextFloat(), spin, spin * 0.6F, argb((int) (170 * fade), GLASS),
+        // cacos de vidro voando para os lados
+        if (t < CutTimeline.SHEAR_END) {
+            float k = t / CutTimeline.SHEAR_END, fade = 1.0F - k;
+            for (int i = 0; i < 9; i++) {
+                Vec3 at = a.add(d.scale(0.15D + 0.7D * r.nextDouble()));
+                Vec3 vel = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6D + 0.3D, r.nextGaussian()).normalize().scale(1.1D * k);
+                float spin = (float) (r.nextDouble() * 6.0D) + k * 9.0F;
+                cube(quads, at.add(vel).add(0, -0.4D * k * k, 0), 0.05F + 0.03F * r.nextFloat(), spin, spin * 0.6F,
+                        argb((int) (170 * fade), GLASS), argb((int) (230 * fade), WHITE), cam);
+            }
+        }
+        // cubinhos se soltando da fenda e subindo devagar
+        r = new java.util.Random(f.seed() * 7L + 3L);
+        for (int i = 0; i < 5; i++) {
+            Vec3 at = a.add(d.scale(0.2D + 0.6D * r.nextDouble()));
+            float age = t - (3 + i * 3);
+            if (age < 0.0F || age > 18.0F) continue;
+            float fade = 1.0F - age / 18.0F;
+            cube(quads, at.add(0, age * 0.035D, 0), 0.06F, age * 0.12F + i, age * 0.08F, argb((int) (90 * fade), CYAN),
                     argb((int) (230 * fade), WHITE), cam);
         }
+    }
+
+    /** A marca em quem levou o corte: uma rachadura atravessando o corpo e um quadrado de vidro, seguindo a criatura. */
+    private static void markFx(List<Quad> quads, Fx f, float k, float partial, Vec3 cam) {
+        var level = Minecraft.getInstance().level;
+        Entity e = level == null ? null : level.getEntity(f.owner());
+        Vec3 c = e == null ? f.a() : e.getPosition(partial).add(0, e.getBbHeight() * 0.5D, 0);
+        float fade = 1.0F - k;
+        Vec3 dir = f.b().lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : f.b().normalize();
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : side.normalize();
+        java.util.Random r = new java.util.Random(f.seed());
+        Vec3 toCam = cam.subtract(c).normalize().scale(0.5D);
+        Vec3 prev = c.add(toCam).add(side.scale(-0.45D));
+        for (int i = 1; i <= 4; i++) {
+            Vec3 next = c.add(toCam).add(side.scale(-0.45D + 0.9D * i / 4.0D)).add(0, (r.nextDouble() - 0.5D) * 0.25D, 0);
+            ribbon(quads, prev, next, 0.05F, argb((int) (110 * fade), CYAN), cam);
+            ribbon(quads, prev, next, 0.018F, argb((int) (240 * fade), WHITE), cam);
+            prev = next;
+        }
+        square(quads, c.add(toCam), cam.subtract(c).normalize(), 0.12D + 0.1D * k, k * 1.5D, 0.02F, argb((int) (200 * fade), CYAN), cam);
+    }
+
+    /** Rachaduras em zigue-zague brotando da linha a→b, para os dois lados ({@code grow} de 0 a 1 é o tamanho). */
+    private static void cracks(List<Quad> quads, Fx f, float grow, int alpha, Vec3 cam) {
+        if (alpha < 3 || grow <= 0.01F) return;
+        Vec3 side = side(f.a(), f.b(), cam);
+        if (side == null) return;
+        Vec3 d = f.b().subtract(f.a()), along = d.normalize();
+        java.util.Random r = new java.util.Random(f.seed() * 13L + 5L);
+        for (int i = 0; i < 7; i++) {
+            double tt = 0.12D + i * 0.12D + (r.nextDouble() - 0.5D) * 0.06D;
+            double dirSide = i % 2 == 0 ? 1.0D : -1.0D;
+            double len = (0.25D + 0.25D * r.nextDouble()) * grow;
+            Vec3 p = f.a().add(d.scale(tt));
+            for (int s = 0; s < 3; s++) {
+                double ang = (r.nextDouble() - 0.5D) * 1.4D;
+                Vec3 q = p.add(side.scale(dirSide * Math.cos(ang) * len / 3)).add(along.scale(Math.sin(ang) * len / 3));
+                ribbon(quads, p, q, 0.016F, argb(alpha, WHITE), cam);
+                p = q;
+            }
+        }
+    }
+
+    /** Anel no plano perpendicular a {@code normal}. */
+    private static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
+        Vec3[] basis = basis(normal);
+        int n = 18;
+        Vec3 prev = null;
+        for (int i = 0; i <= n; i++) {
+            double a = i * Math.PI * 2 / n;
+            Vec3 p = c.add(basis[0].scale(Math.cos(a) * radius)).add(basis[1].scale(Math.sin(a) * radius));
+            if (prev != null) ribbon(quads, prev, p, width, argb, cam);
+            prev = p;
+        }
+    }
+
+    /** Quadrado (só a moldura) no plano perpendicular a {@code normal}, girado {@code angle}. */
+    private static void square(List<Quad> quads, Vec3 c, Vec3 normal, double half, double angle, float width, int argb, Vec3 cam) {
+        Vec3[] basis = basis(normal);
+        Vec3[] v = new Vec3[4];
+        for (int i = 0; i < 4; i++) {
+            double a = angle + i * Math.PI / 2;
+            v[i] = c.add(basis[0].scale(Math.cos(a) * half * Math.sqrt(2))).add(basis[1].scale(Math.sin(a) * half * Math.sqrt(2)));
+        }
+        for (int i = 0; i < 4; i++) ribbon(quads, v[i], v[(i + 1) % 4], width, argb, cam);
+    }
+
+    /** Dois vetores unitários perpendiculares a {@code n} (e entre si). */
+    private static Vec3[] basis(Vec3 n) {
+        Vec3 u = n.normalize();
+        Vec3 ref = Math.abs(u.y) < 0.9D ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+        Vec3 x = u.cross(ref).normalize();
+        return new Vec3[] { x, u.cross(x).normalize() };
+    }
+
+    /** O lado da linha a→b de frente para a câmera (null se a linha aponta para a câmera). */
+    private static Vec3 side(Vec3 a, Vec3 b, Vec3 cam) {
+        Vec3 s = b.subtract(a).cross(cam.subtract(a.add(b).scale(0.5D)));
+        return s.lengthSqr() < 1.0E-9D ? null : s.normalize();
     }
 
     /** O passo: uma fenda em pé na saída e outra na chegada, ligadas por uma linha fina de vidro. */
@@ -142,20 +289,27 @@ final class ClientSpatialFx {
 
     /** Lente de a até b (larga no meio, fina nas pontas), de frente para a câmera; {@code lift} puxa para perto dela. */
     private static void lens(List<Quad> quads, Vec3 a, Vec3 b, float width, int argb, Vec3 cam, double lift) {
+        jagged(quads, a, b, width, argb, cam, lift, 0.0F, 0L);
+    }
+
+    /** Lente com a borda serrilhada ({@code jag} 0 = lisa), como espaço rachando; {@code seed} muda o serrilhado. */
+    private static void jagged(List<Quad> quads, Vec3 a, Vec3 b, float width, int argb, Vec3 cam, double lift, float jag, long seed) {
         if ((argb >>> 24) < 3 || width <= 0.001F) return;
+        java.util.Random r = new java.util.Random(seed);
         Vec3 mid = a.add(b).scale(0.5D);
         Vec3 toCam = cam.subtract(mid).normalize();
         Vec3 side = b.subtract(a).cross(toCam);
         if (side.lengthSqr() < 1.0E-9D) return;
         side = side.normalize();
         Vec3 shift = toCam.scale(lift);
-        int n = 10;
+        int n = jag > 0.0F ? 16 : 10;
         Vec3 prevUp = a.add(shift), prevDown = prevUp;
         for (int i = 1; i <= n; i++) {
             double tt = i / (double) n;
             double w = Math.sin(tt * Math.PI) * width;
+            double j1 = i == n ? 1.0D : 1.0D + jag * (r.nextDouble() - 0.5D), j2 = i == n ? 1.0D : 1.0D + jag * (r.nextDouble() - 0.5D);
             Vec3 c = a.add(b.subtract(a).scale(tt)).add(shift);
-            Vec3 up = c.add(side.scale(w)), down = c.subtract(side.scale(w));
+            Vec3 up = c.add(side.scale(w * j1)), down = c.subtract(side.scale(w * j2));
             add(quads, prevUp, up, down, prevDown, argb, cam);
             prevUp = up;
             prevDown = down;

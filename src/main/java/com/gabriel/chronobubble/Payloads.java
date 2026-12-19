@@ -266,7 +266,7 @@ public final class Payloads {
      */
     public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
             implements CustomPacketPayload {
-        public static final int CUT = 0, STEP = 1, SEAM = 2;
+        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4;
         public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
         public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,

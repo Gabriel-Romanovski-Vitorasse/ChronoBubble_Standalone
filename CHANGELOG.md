@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.0 (não lançado)
+
+- **Corte Espacial mais detalhado:** agora tem uma construção.
+  - **Tensão** (0,25 s): um fio-guia se traça até o fim do corte, rachaduras brotam dele, o ar ondula em volta da mão
+    e um quadro de vidro se fecha nela. A mira fica presa onde você lançou.
+  - **Estalo:** o dano sai aqui (quem saiu da frente durante a tensão escapa). Clarão, o espaço desliza (dois
+    painéis de vidro desalinhados), cacos voam.
+  - **Fenda aberta** com a borda serrilhada tremendo e cubinhos se soltando; depois **fecha em zíper** das pontas
+    para o centro e deixa uma **cicatriz** que some.
+  - Quem é atingido fica com uma marca de rachadura por meio segundo.
+  - Config nova `cut_windup` (ticks de tensão, padrão 5; 0 = corte na hora). A sequência (Alt) continua sem tensão.
+- Prévia: `tools/previews/spatial_cut_phases_preview.py`.
+
 ## 2.4.9 (não lançado)
 
 - **Magia Espacial, etapa 1:** o **Grimório do Espaço** (no altar da Torre e no criativo) e o **Corte Espacial**:

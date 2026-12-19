@@ -48,7 +48,7 @@ final class ClientPayloads {
             });
             e.register(Payloads.SpatialFx.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
+                if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.owner(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
             });
             e.register(Payloads.SpatialFragments.TYPE, (p, ctx) -> ClientSpatialFx.setFragments(p.entity(), p.count(), p.max()));
             e.register(Payloads.StarSync.TYPE, (p, ctx) -> {
