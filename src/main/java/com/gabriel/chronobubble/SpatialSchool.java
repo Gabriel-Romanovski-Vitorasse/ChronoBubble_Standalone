@@ -31,6 +31,7 @@ final class SpatialSchool implements MagicSchool {
     public void forget(UUID player) {
         SpatialMagic.COOLDOWNS.forget(player);
         SpaceFragments.forget(player);
+        SpatialCut.forget(player);
     }
 
     /** O servidor está fechando: os blocos apagados voltam na hora (não pode ficar buraco). */
@@ -41,5 +42,6 @@ final class SpatialSchool implements MagicSchool {
         SpatialErase.RESTORE.clear();
         SpatialMagic.COOLDOWNS.clear();
         SpaceFragments.clear();
+        SpatialCut.clear();
     }
 }

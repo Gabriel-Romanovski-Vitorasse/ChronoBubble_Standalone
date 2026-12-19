@@ -483,5 +483,7 @@
   "spell.chrono_bubble.space_dominion.name": "Domínio do Espaço",
   "spell.chrono_bubble.space_dominion.desc": "Uma barreira que apaga projéteis, o poder de dissipar magias e de levar alguém para um ponto marcado.",
   "spell.chrono_bubble.heaven_third.name": "Terço do Céu",
-  "spell.chrono_bubble.heaven_third.desc": "Uma entidade gigante de vidro e luz que domina uma área, expulsa a magia inimiga e pode apagar tudo no alcance."
+  "spell.chrono_bubble.heaven_third.desc": "Uma entidade gigante de vidro e luz que domina uma área, expulsa a magia inimiga e pode apagar tudo no alcance.",
+  "death.attack.spatial_cut": "%1$s foi recortado do espaço",
+  "death.attack.spatial_cut.player": "%1$s foi recortado do espaço por %2$s"
 }

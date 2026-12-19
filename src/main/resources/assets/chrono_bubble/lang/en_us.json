@@ -483,5 +483,7 @@
   "spell.chrono_bubble.space_dominion.name": "Space Dominion",
   "spell.chrono_bubble.space_dominion.desc": "A barrier that erases projectiles, the power to dispel magic and to take someone to a marked point.",
   "spell.chrono_bubble.heaven_third.name": "Heaven's Third",
-  "spell.chrono_bubble.heaven_third.desc": "A giant entity of glass and light that rules an area, casts out enemy magic and can erase everything in its reach."
+  "spell.chrono_bubble.heaven_third.desc": "A giant entity of glass and light that rules an area, casts out enemy magic and can erase everything in its reach.",
+  "death.attack.spatial_cut": "%1$s was cut out of space",
+  "death.attack.spatial_cut.player": "%1$s was cut out of space by %2$s"
 }

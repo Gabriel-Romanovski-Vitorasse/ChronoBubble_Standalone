@@ -23,7 +23,8 @@ public final class SpatialMagic {
     }
 
     static void onCast(ServerPlayer p, int spell, int mode) {
-        Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
+        if (spell == CUT) SpatialCut.cast(p, mode);
+        else Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
     }
 
     /** Recarga pronta e mana suficiente? Se sim, gasta e começa a recarga (guardada em {@code key}, mostrada no {@code slot}). */
@@ -41,6 +42,7 @@ public final class SpatialMagic {
 
     static void tick(MinecraftServer server) {
         SpaceFragments.tick(server);
+        SpatialCut.tick(server);
         SpatialErase.tick(server);
     }
 }
