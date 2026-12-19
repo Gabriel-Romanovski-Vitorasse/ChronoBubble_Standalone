@@ -24,7 +24,7 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
 - O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
-  **Grimório do Relâmpago**, o **Grimório da Transmutação**, o **Grimório da Luz** e o **Grimório da Estrela**. O
+  **Grimório do Relâmpago**, o **Grimório da Transmutação**, o **Grimório da Luz**, o **Grimório da Estrela** e o **Grimório do Espaço**. O
   **Grimório Negro** (Antimagia) não sai do altar. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`);
@@ -209,6 +209,27 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
   e Velocidade, os inimigos com Fraqueza e Lentidão e as suas estrelas atiram o dobro (60 de mana, recarga de 60 s).
 - **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
   ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
+
+## Grimório do Espaço — Magia Espacial (em construção)
+
+A sétima magia: **recortar e quebrar o espaço**. Os cortes se abrem como vidro ciano e branco, com o vazio roxo-negro
+dentro, e recortam também os blocos do caminho, que **voltam sozinhos** depois de 30 s. Usa mana e, além dela, os
+**Fragmentos de Espaço**: cada corte que acerta solta um cubinho de vidro que gira em volta do mago (até 9, no HUD em
+quadradinhos); fora de luta eles somem devagar.
+
+| Tecla | Magia |
+|---|---|
+| 1 | **Corte Espacial:** corte à frente (7 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
+| 2 | **Orbes do Arcanjo** (próxima etapa) |
+| 3 | **Sacrifício do Cubo** (próxima etapa) |
+| 4 | **Domínio do Espaço** (próxima etapa) |
+| 5 | **Terço do Céu** (próxima etapa) |
+
+- **Blocos apagados:** somem sem soltar item e sem mexer nos vizinhos (tochas e areia ficam no lugar, a água não
+  entra), e voltam um por um com um brilho de vidro. Se alguém puser um bloco no buraco, o original não apaga o novo.
+  Nunca apaga baús e blocos com conteúdo, bedrock, líquidos, blocos da Torre dos Grimórios e da Masmorra Arcana, nem
+  onde o jogador não poderia quebrar. Se o servidor fechar antes, tudo volta na hora. `erase_blocks = false` desliga.
+- O plano completo está em `docs/superpowers/specs/2026-12-19-magia-espacial-design.md`.
 
 ## Grimório Negro — Antimagia (em construção)
 
@@ -408,7 +429,7 @@ A barra mostra as 5 magias de quem a está usando (as de cada magia estão nas s
 - `chrono_bubble-synced.toml` (regras, iguais para todos): mana, Time, custos, duração, recarga. Separado em seções:
   `[resources]`, as magias do Tempo (`[stasis]`, `[steal]`, `[aging]`, `[hop]`, `[zone]`, `[grigora]`, `[sustain]`,
   `[reversal]`, `[decay]`, `[acceleration]`, `[anastasis]`), `[grimoire]`, `[wizard_king]`, `[swallowtail]`,
-  `[resurrection]`, `[lightning]`, `[transmutation]`, `[light]`, `[star]` e `[antimagic]`.
+  `[resurrection]`, `[lightning]`, `[transmutation]`, `[light]`, `[star]`, `[antimagic]` e `[spatial]`.
 - `config/chrono_bubble-client.toml` (só visual): entrada, ondas, quebra, segundo anel, tamanho da bolha, HUD,
   posição das barras de mana e Time (`hud_position`: `top_right`, padrão, ou `top_left`), combat bar e o grimório 3D (`grimoire_3d`, `grimoire_side`, `grimoire_height`, `grimoire_front`, `grimoire_scale`).
 

@@ -1,0 +1,40 @@
+package com.gabriel.chronobubble;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SpatialRulesTest {
+    @Test
+    void blendArmorMixesRawAndArmoredDamage() {
+        assertEquals(10F, SpatialRules.blendArmor(10F, 4F, 1F), 1e-6F);
+        assertEquals(4F, SpatialRules.blendArmor(10F, 4F, 0F), 1e-6F);
+        assertEquals(7F, SpatialRules.blendArmor(10F, 4F, 0.5F), 1e-6F);
+        assertEquals(10F, SpatialRules.blendArmor(10F, 4F, 3F), 1e-6F);
+        assertEquals(4F, SpatialRules.blendArmor(10F, 4F, -1F), 1e-6F);
+    }
+
+    @Test
+    void sequenceGetsExtraCutsFromFragments() {
+        assertEquals(3, SpatialRules.sequenceCuts(0, 3, 3));
+        assertEquals(5, SpatialRules.sequenceCuts(2, 3, 3));
+        assertEquals(6, SpatialRules.sequenceCuts(9, 3, 3));
+        assertEquals(3, SpatialRules.sequenceCuts(-1, 3, 3));
+    }
+
+    @Test
+    void fragmentsStopAtMax() {
+        assertEquals(9, SpatialRules.fragmentsAfterHit(9, 9));
+        assertEquals(1, SpatialRules.fragmentsAfterHit(0, 9));
+    }
+
+    @Test
+    void fragmentsDecayOnlyOutOfCombatOnTheInterval() {
+        assertFalse(SpatialRules.decays(100, 50, 160, 200));
+        assertTrue(SpatialRules.decays(50 + 160 + 200, 50, 160, 200));
+        assertFalse(SpatialRules.decays(50 + 160 + 199, 50, 160, 200));
+        assertFalse(SpatialRules.decays(50 + 160, 50, 160, 200));
+    }
+}

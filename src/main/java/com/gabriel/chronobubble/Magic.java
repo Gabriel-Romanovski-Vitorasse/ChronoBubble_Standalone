@@ -10,6 +10,8 @@ public final class Magic {
     public static final String STAR = "star";
     /** Antimagia (Grimório Negro): sem mana, espadas e Modo Negro; recurso: Energia Negra. */
     public static final String ANTIMAGIC = "antimagic";
+    /** Espaço (Grimório do Espaço): cortes que recortam o espaço; recurso extra: Fragmentos de Espaço. */
+    public static final String SPATIAL = "spatial";
 
     private Magic() {
     }

@@ -36,6 +36,7 @@ public final class Config {
         TimeConfig.spells(s);
         AntimagicConfig.define(s);
         TimeConfig.extras(s);
+        SpatialConfig.define(s);
         SERVER_SPEC = s.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();

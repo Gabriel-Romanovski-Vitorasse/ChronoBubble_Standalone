@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4.9 (não lançado)
+
+- **Magia Espacial, etapa 1:** o **Grimório do Espaço** (no altar da Torre e no criativo) e o **Corte Espacial**:
+  corte à frente que ignora parte da armadura, **corte e passo** (Shift) e **sequência** de cortes (Alt).
+  - Os cortes apagam blocos, que voltam sozinhos depois de 30 s (sem duplicar itens; protegidos: baús, bedrock,
+    líquidos, as estruturas do mod e áreas protegidas). Config `[spatial]`.
+  - **Fragmentos de Espaço:** cubinhos de vidro girando em volta do mago, no HUD como quadradinhos.
+  - Visual desenhado por geometria (fendas de vidro com o vazio roxo dentro), sem partículas.
+  - Os outros 4 slots aparecem no menu como "em breve".
+- A parte da Chrono Anastasis que devolve blocos virou uma peça comum (`common/BlockRestore`).
+
 ## 2.4.8 (não lançado)
 
 - **Refatoração (SOLID/Clean Code), passos 6 a 8** — nada muda no jogo:

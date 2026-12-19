@@ -1,4 +1,4 @@
-"""Grimórios em forma de livro (Relâmpago, Transmutação e Luz): textura do modelo 3D e ícone do item.
+"""Grimórios em forma de livro (Relâmpago, Transmutação, Luz, Antimagia e Espaço): textura do modelo 3D e ícone do item.
 
 Uso (na raiz do repositório): python3 tools/textures/make_book_grimoires.py
 Relâmpago: azul-gelo com selo de raio. Transmutação: verde-musgo com detalhes rosa e um selo de olhinhos de sapo.
@@ -22,6 +22,8 @@ PALETTES = {
     "light": ((246, 240, 222), (226, 214, 184), (255, 252, 240), (255, 214, 92), (196, 146, 44), (255, 236, 140), (150, 104, 30)),
     # Grimório Negro (Antimagia): capa negra gasta, moldura de ferro escuro e um trevo de cinco folhas vermelho-escuro
     "antimagic": ((30, 28, 34), (18, 16, 22), (46, 42, 52), (96, 92, 104), (54, 52, 60), (176, 30, 44), (10, 8, 12)),
+    # Grimório do Espaço: capa branco-gelo como vidro, moldura ciano, selo de cubo com o vazio roxo no miolo
+    "spatial": ((226, 240, 248), (196, 220, 236), (246, 252, 255), (127, 232, 255), (64, 150, 196), (150, 80, 230), (28, 14, 48)),
 }
 EMBLEM = "lightning"
 ICE, ICE_D, ICE_L, SILVER, SILVER_D, CYAN, DEEP = PALETTES["lightning"]
@@ -55,6 +57,13 @@ def cover(w, h, front=True):
                 fx, fy = cx + 3 * __import__("math").cos(a), cy + 3 * __import__("math").sin(a)
                 d.ellipse([fx - 1.5, fy - 1.5, fx + 1.5, fy + 1.5], fill=CYAN + (255,))
             d.point((cx, cy), fill=(255, 120, 120, 255))
+        elif EMBLEM == "spatial":                                           # cubo de vidro com o vazio roxo dentro
+            d.polygon([(cx, cy - 5), (cx + 4, cy - 3), (cx + 4, cy + 2), (cx, cy + 4), (cx - 4, cy + 2), (cx - 4, cy - 3)],
+                      outline=SILVER + (255,))
+            d.line([(cx - 4, cy - 3), (cx, cy - 1), (cx + 4, cy - 3)], fill=SILVER + (255,))
+            d.line([(cx, cy - 1), (cx, cy + 4)], fill=SILVER + (255,))
+            d.point((cx - 2, cy + 1), fill=CYAN + (255,))
+            d.point((cx + 2, cy + 1), fill=CYAN + (255,))
         elif EMBLEM == "transmutation":                                     # olhinhos de sapo
             for ex in (cx - 3, cx + 1):
                 d.ellipse([ex, cy - 2, ex + 2, cy + 0], fill=(250, 250, 240, 255))
@@ -122,6 +131,11 @@ def model_texture():
             t.putpixel((x0 + cx, cy), (255, 255, 255, 255))
         if EMBLEM == "light":                                               # selo: um solzinho
             for (x, y) in ((2, 4), (3, 4), (2, 5), (3, 5), (2, 2), (3, 7), (1, 3), (4, 6), (4, 3), (1, 6)):
+                t.putpixel((x0 + x, y), CYAN + (255,))
+        elif EMBLEM == "spatial":                                           # selo: cubinho com miolo roxo
+            for (x, y) in ((2, 2), (3, 2), (1, 3), (4, 3), (1, 4), (4, 4), (1, 5), (4, 5), (1, 6), (4, 6), (2, 7), (3, 7)):
+                t.putpixel((x0 + x, y), SILVER_D + (255,))
+            for (x, y) in ((2, 4), (3, 4), (2, 5), (3, 5)):
                 t.putpixel((x0 + x, y), CYAN + (255,))
         elif EMBLEM == "transmutation":                                     # selo: dois olhinhos e a boca
             for (x, y, c) in ((1, 3, (250, 250, 240)), (4, 3, (250, 250, 240)), (1, 4, (20, 20, 20)), (4, 4, (20, 20, 20)),
@@ -198,6 +212,8 @@ def make(name):
             d.line([(sx, sy + K * 1.2), (sx + K * 2.4, sy + K * 1.2)], fill=CYAN + (255,), width=K // 2)
         elif name == "transmutation":
             d.ellipse([sx, sy, sx + K * 2.5, sy + K * 2.5], outline=CYAN + (255,), width=K // 2)
+        elif name == "spatial":                                                 # caquinhos de vidro
+            d.polygon([(sx, sy + K), (sx + K * 1.5, sy), (sx + K * 2.5, sy + K * 1.8), (sx + K, sy + K * 2.6)], fill=SILVER + (255,))
         elif name == "antimagic":                                               # fiapos de aura negra
             d.ellipse([sx, sy, sx + K * 2, sy + K * 2], fill=(14, 10, 16, 255))
         else:

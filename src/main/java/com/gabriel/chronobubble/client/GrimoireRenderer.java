@@ -49,6 +49,7 @@ final class GrimoireRenderer {
             com.gabriel.chronobubble.Magic.TRANSMUTATION, Book.of("transmutation", 0x9BE870),
             com.gabriel.chronobubble.Magic.LIGHT, Book.of("light", 0xFFE27A),
             com.gabriel.chronobubble.Magic.STAR, Book.of("star", 0xB98CFF),
+            com.gabriel.chronobubble.Magic.SPATIAL, Book.of("spatial", 0x7FE8FF),
             com.gabriel.chronobubble.Magic.ANTIMAGIC, Book.of("antimagic", 0x8A1020));
     /** O modelo de livro do pr\u00f3prio jogo (o da mesa de encantamento), com a nossa textura. */
     private static net.minecraft.client.model.object.book.BookModel bookModel;
