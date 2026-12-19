@@ -90,14 +90,14 @@ public final class StarShield {
             Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
-        if (!pay(p, reflect ? SCUTUM + 20 : SCUTUM, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
+        if (!pay(p, reflect ? SCUTUM + 20 : SCUTUM, SCUTUM, StarConfig.SCUTUM_MANA.get(), StarConfig.SCUTUM_COOLDOWN.get())) return;
         Vec3 look = p.getViewVector(1.0F).multiply(1, 0, 1);
         if (look.lengthSqr() < 1.0E-4D) look = new Vec3(0, 0, 1);
         look = look.normalize();
         Vec3 center = p.position().add(look.scale(1.6D));
         takeStars(p, n, center.add(0, 1.4D, 0));
         addShield(p, center, look, 2.0D, 3.0D, reflect);
-        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, reflect ? "star_shield_reflect" : "star_shield", Config.SCUTUM_SECONDS.get());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, reflect ? "star_shield_reflect" : "star_shield", StarConfig.SCUTUM_SECONDS.get());
     }
 
     /** Shift: uma caixa de barreiras em volta do aliado da mira (ou de você, se não mirar em ninguém). */
@@ -113,24 +113,24 @@ public final class StarShield {
                 p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
                 e -> e instanceof LivingEntity le && le != p && le.isAlive() && Combat.ally(p, le), range * range);
         LivingEntity who = hit != null && hit.getEntity() instanceof LivingEntity le ? le : p;
-        if (!pay(p, SCUTUM + 10, SCUTUM, Config.SCUTUM_MANA.get(), Config.SCUTUM_COOLDOWN.get())) return;
+        if (!pay(p, SCUTUM + 10, SCUTUM, StarConfig.SCUTUM_MANA.get(), StarConfig.SCUTUM_COOLDOWN.get())) return;
         Vec3 c = who.position();
         takeStars(p, n, c.add(0, 1.4D, 0));
         double h = Math.max(1.2D, who.getBbWidth() * 0.5D + 0.8D);
         Vec3[] dirs = { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 0, 1), new Vec3(0, 0, -1) };
         for (Vec3 d : dirs) addShield(p, c.add(d.scale(h)), d, h, who.getBbHeight() + 0.8D, false);
-        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_shield_ally", who.getDisplayName(), Config.SCUTUM_SECONDS.get());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_shield_ally", who.getDisplayName(), StarConfig.SCUTUM_SECONDS.get());
     }
 
     static void addShield(ServerPlayer p, Vec3 center, Vec3 normal, double half, double height, boolean reflect) {
         ServerLevel level = (ServerLevel) p.level();
-        long until = level.getGameTime() + Config.SCUTUM_SECONDS.get() * 20L;
+        long until = level.getGameTime() + StarConfig.SCUTUM_SECONDS.get() * 20L;
         Shield s = new Shield(nextId++, p.getUUID(), level.dimension(), center, normal, half, height, until, reflect,
-                Config.f(Config.SCUTUM_HP) * brilliance(p));
+                Config.f(StarConfig.SCUTUM_HP) * brilliance(p));
         SHIELDS.add(s);
         int color = reflect ? 0xFFFFFF : COLORS[nextColor++ % COLORS.length];
         fx(level, new Payloads.StarFx(FX_SHIELD, s.id, (int) Math.round(half * 100) * 1000 + (int) Math.round(height * 100), center,
-                normal, color, Config.SCUTUM_SECONDS.get() * 20));
+                normal, color, StarConfig.SCUTUM_SECONDS.get() * 20));
         Fx.sound(level, center, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
     }
 

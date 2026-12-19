@@ -24,14 +24,24 @@ public final class Cooldowns {
 
     /** Ticks que faltam (0 se já está pronta). */
     public long remaining(ServerPlayer p, int key) {
-        Map<Integer, Long> m = until.get(p.getUUID());
+        return remaining(p.getUUID(), key, p.level().getGameTime());
+    }
+
+    /** Ticks que faltam para {@code player} no tick {@code now} (0 se já está pronta). */
+    public long remaining(UUID player, int key, long now) {
+        Map<Integer, Long> m = until.get(player);
         Long at = m == null ? null : m.get(key);
-        return at == null ? 0 : Math.max(0, at - p.level().getGameTime());
+        return at == null ? 0 : Math.max(0, at - now);
     }
 
     /** Começa a recarga de {@code ticks} a partir de agora. */
     public void start(ServerPlayer p, int key, int ticks) {
-        until.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(key, p.level().getGameTime() + ticks);
+        start(p.getUUID(), key, p.level().getGameTime(), ticks);
+    }
+
+    /** Começa a recarga de {@code ticks} a partir do tick {@code now}. */
+    public void start(UUID player, int key, long now, int ticks) {
+        until.computeIfAbsent(player, k -> new HashMap<>()).put(key, now + ticks);
     }
 
     public void forget(UUID player) {

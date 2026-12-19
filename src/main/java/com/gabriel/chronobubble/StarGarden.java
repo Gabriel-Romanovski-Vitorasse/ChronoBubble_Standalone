@@ -63,10 +63,10 @@ public final class StarGarden {
      * a magia do Tempo, vem com o segundo grim\u00f3rio.)
      */
     static void garden(ServerPlayer p) {
-        if (!pay(p, CONJUNCTION + 20, CONJUNCTION, Config.GARDEN_MANA.get(), Config.GARDEN_COOLDOWN.get())) return;
+        if (!pay(p, CONJUNCTION + 20, CONJUNCTION, StarConfig.GARDEN_MANA.get(), StarConfig.GARDEN_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.GARDEN_RADIUS.get() * Math.max(0.8F, brilliance(p));
-        long ticks = Config.GARDEN_SECONDS.get() * 20L;
+        double r = StarConfig.GARDEN_RADIUS.get() * Math.max(0.8F, brilliance(p));
+        long ticks = StarConfig.GARDEN_SECONDS.get() * 20L;
         GARDENS.removeIf(g -> {                                              // um jardim por mago
             if (!g.owner().equals(p.getUUID())) return false;
             fx(level, new Payloads.StarFx(FX_GARDEN_OFF, g.id(), p.getId(), g.center(), g.center(), 0, 0));
@@ -77,7 +77,7 @@ public final class StarGarden {
         fx(level, new Payloads.StarFx(FX_GARDEN, g.id(), (int) Math.round(r * 100), g.center(), g.center(), 0, (int) ticks));
         Fx.sound(level, g.center(), SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
         Fx.sound(level, g.center(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.6F);
-        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_garden", Config.GARDEN_SECONDS.get());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_garden", StarConfig.GARDEN_SECONDS.get());
     }
 
     static void gardenTick(MinecraftServer server) {

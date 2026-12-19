@@ -3,10 +3,14 @@
 Magia de **Tempo independente**, sem o Block Clover. Versão para Minecraft **26.3** com **NeoForge 26.3.0.118**
 (Java 25). O ChronoBubble original (addon do Block Clover para 1.16.5) continua no repositório `ChronoBubble_addon`.
 
-> Pronto: mana e Time com HUD · **Chrono Stasis** (soco, esfera e sustentado) com a bolha animada · **Time Steal**
-> (soco, esfera e apodrecimento) · **tempo avançado** · **Time Hop** (Aceleração e Decadência Temporal) · **zona do tempo**
-> (Reversão do Tempo) · **Grigora** (sustentado e **Chrono Anastasis**) ·
-> **Grimório do Tempo** · **menu das magias** · **Swallowtail** e **Ressurreição do Tempo**.
+Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; cada jogador fica com uma só.
+
+> Pronto: **Tempo** (Chrono Stasis, Time Steal, Time Hop, zona do tempo, Grigora e Chrono Anastasis) ·
+> **Relâmpago** · **Transmutação** · **Luz** · **Estrela** · **Torre dos Grimórios** com o altar que sorteia o grimório ·
+> **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
+>
+> Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
+> **Masmorra Arcana** (estrutura e mobs prontos; faltam selos, cofre, chefe e Arquivista).
 
 ## Grimório do Tempo
 
@@ -20,7 +24,8 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
 
 - Para achar a torre: `/locate structure chrono_bubble:grimoire_tower` (operador).
 - O altar sorteia da tag `chrono_bubble:grimoires`, com chances iguais: hoje o **Grimório do Tempo**, o
-  **Grimório do Relâmpago**, o **Grimório da Transmutação** e o **Grimório da Luz**. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
+  **Grimório do Relâmpago**, o **Grimório da Transmutação**, o **Grimório da Luz** e o **Grimório da Estrela**. O
+  **Grimório Negro** (Antimagia) não sai do altar. Grimórios futuros só precisam entrar nessa tag, sem mudar a torre.
 - Cada jogador tem **uma magia só**. Um grimório de outra magia não responde a quem já tem a sua.
 - A torre é gerada por `tools/structures/make_grimoire_tower.py` (salva `data/chrono_bubble/structure/grimoire_tower.nbt`);
   `tools/structures/preview_structure.py` desenha qualquer estrutura em 3D sem abrir o jogo. A fundação entra 8 blocos no
@@ -29,8 +34,12 @@ Use o grimório (botão direito) para despertar a magia. Ele não some; usado de
   (e de você, com o modo de combate ligado) e se monta página por página quando a magia desperta.
 - Antes de despertar, as magias, a combat bar, o menu e o HUD de mana e Time ficam escondidos/bloqueados.
 - `require_grimoire = false` (config sincronizada) faz todo mundo já começar com a magia.
-- Para testes (operador): `/chronobubble awaken [jogador]` e `/chronobubble forget [jogador]` (o `forget` também deixa
-  o jogador pegar outro grimório no altar).
+- Para testes (operador):
+  - `/chronobubble awaken [jogador]` desperta o Tempo; `/chronobubble awaken <magia> [jogador]` desperta outra
+    (`time`, `lightning`, `transmutation`, `light`, `star`, `antimagic`);
+  - `/chronobubble forget [jogador]` tira a magia (e deixa o jogador pegar outro grimório no altar);
+  - `/chronobubble contract <jogador> [true|false]` dá ou tira o contrato da Antimagia;
+  - `/chronobubble frog <alvos>` e `/chronobubble golem <posição>` testam o sapo e os golens da Transmutação.
 
 ## Grimório do Relâmpago
 
@@ -336,6 +345,8 @@ Aperte **R** para ligar o **modo de combate**. Com ele ligado, as teclas **1 a 5
 aparece em **coluna na borda direita da tela**) em vez de trocar o item da mão; a roda do mouse continua trocando o item. **R** de novo
 desliga.
 
+A barra mostra as 5 magias de quem a está usando (as de cada magia estão nas seções dos grimórios acima). No Tempo:
+
 | Tecla | Magia |
 |---|---|
 | 1 | Chrono Stasis: soco · Shift: arremessa a esfera · Alt: esfera sustentada |
@@ -351,7 +362,7 @@ desliga.
 - A ordem dos slots fica em `combat_slots`, na config do cliente (`stasis`, `steal`, `hop`, `zone`, `grigora`).
 - Cada magia também tem um atalho direto em Controles → ChronoBubble, **sem tecla por padrão**, para quem preferir.
 
-## Como funciona
+## Magia do Tempo em detalhe
 
 - **Mana e Time:** cada jogador tem mana (máx. 500, recupera 10/s) e Time (máx. 1000, +1 por segundo). As barras
   aparecem no canto da tela. Ficam salvos e passam para o próximo corpo ao morrer.
@@ -394,7 +405,10 @@ desliga.
 
 ## Configuração
 
-- `chrono_bubble-synced.toml` (regras, iguais para todos): mana, Time, custos, duração, recarga.
+- `chrono_bubble-synced.toml` (regras, iguais para todos): mana, Time, custos, duração, recarga. Separado em seções:
+  `[resources]`, as magias do Tempo (`[stasis]`, `[steal]`, `[aging]`, `[hop]`, `[zone]`, `[grigora]`, `[sustain]`,
+  `[reversal]`, `[decay]`, `[acceleration]`, `[anastasis]`), `[grimoire]`, `[wizard_king]`, `[swallowtail]`,
+  `[resurrection]`, `[lightning]`, `[transmutation]`, `[light]`, `[star]` e `[antimagic]`.
 - `config/chrono_bubble-client.toml` (só visual): entrada, ondas, quebra, segundo anel, tamanho da bolha, HUD,
   posição das barras de mana e Time (`hud_position`: `top_right`, padrão, ou `top_left`), combat bar e o grimório 3D (`grimoire_3d`, `grimoire_side`, `grimoire_height`, `grimoire_front`, `grimoire_scale`).
 
@@ -407,13 +421,35 @@ Precisa do **Java 25**. Se ele não estiver instalado, o Gradle baixa sozinho na
 ./gradlew build
 ```
 
-O `.jar` fica em `build/libs/`.
+O `.jar` fica em `build/libs/`. O `build` também roda os testes (JUnit, em `src/test`); só os testes: `./gradlew test`.
+Para um servidor de teste: `./gradlew runServer` (o cliente: `./gradlew runClient`).
 
 **Versão automática:** a versão sai do número do pull request — PR 26 → `2.2.6`, PR 27 → `2.2.7`, PR 31 → `2.3.1`.
 O build procura no git o último PR juntado; na `main` logo depois do merge usa o número dele, e num branch com trabalho
-novo usa o do próximo PR. Ela aparece no nome do arquivo (`chrono_bubble-26.3-2.2.6.jar`), na lista de mods do jogo e
-no começo do build (`ChronoBubble: versão 2.2.6`). Sem git (código baixado em .zip) vale o `mod_version` do
-`gradle.properties`.
+novo usa o do próximo PR. Ela aparece no nome do arquivo (`chrono_bubble-26.3-2.4.8.jar`), na lista de mods do jogo e
+no começo do build (`ChronoBubble: versão 2.4.8`). Sem git (código baixado em .zip) vale o `mod_version` do
+`gradle.properties` (atualize junto com o PR).
+
+## Organização do código
+
+Código em `src/main/java/com/gabriel/chronobubble` (o plano da organização está em `docs/refatoracao.md`):
+
+- **Cada magia é uma `MagicSchool`** (`TimeSchool`, `LightningSchool`, `TransmutationSchool`, `LightSchool`,
+  `StarSchool`, `AntimagicSchool`), registrada em `MagicSchools`: lançar, soltar a tecla, tick, limpeza e estado para
+  os outros jogadores passam por ela. Uma magia nova é uma classe nova e uma linha no registro.
+- **No cliente**, cada magia é uma `ClientMagicSchool` (registro `ClientMagicSchools`): ícones e slots da combat bar,
+  entradas do menu e linha do HUD.
+- **Uma classe por habilidade** (por exemplo `LightForm`, `JudgmentSwords`, `StarShield`, `LightningSky`,
+  `AntimagicArts`, `Negation`); a classe da magia (`LightMagic`, `StarMagic`...) só junta as partes.
+- **`common/`**: o que todas usam (`Cooldowns`, `Messages`, `Combat`, `Fx`).
+- **Config por magia**: `CoreConfig`, `TimeConfig`, `LightningConfig`, `TransmutationConfig`, `LightConfig`,
+  `StarConfig`, `AntimagicConfig`; `Config` só monta as seções.
+- **Cliente**: `ChronoBubbleClient` liga tudo; `ClientRenderers`, `ClientPayloads`, `WorldEffects` e `Hud` fazem cada
+  parte.
+- **Contas sem Minecraft** (testadas em `src/test`): `AgingRule`, `StealRules`, `CombatSlots`, `BubbleFx`,
+  `AntimagicRules`, `SaveMigration`.
+- **`tools/`**: scripts Python que geram texturas, modelos 3D e estruturas (`tools/textures`, `tools/models`,
+  `tools/structures`).
 
 ## Créditos
 

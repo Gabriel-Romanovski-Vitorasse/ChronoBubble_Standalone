@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble.client;
 
+import com.gabriel.chronobubble.LightningConfig;
 import com.gabriel.chronobubble.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
@@ -91,7 +92,7 @@ final class ClientAuras {
     static void tick(Minecraft mc) {
         if (mc.level == null || AURAS.isEmpty()) return;
         RandomSource r = mc.level.getRandom();
-        double radius = Config.FIELD_RADIUS.get();
+        double radius = LightningConfig.FIELD_RADIUS.get();
         for (Map.Entry<Integer, Set<Integer>> en : AURAS.entrySet()) {
             Entity e = mc.level.getEntity(en.getKey());
             if (e == null) continue;

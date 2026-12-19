@@ -60,20 +60,20 @@ public final class TimeRot {
             Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.ROT_MANA), 0)) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.ROT_MANA), 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
-        LivingEntity target = targetInSight(p, Config.ROT_REACH.get());
+        LivingEntity target = targetInSight(p, TimeConfig.ROT_REACH.get());
         if (target == null) {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.ROT_MANA), 0);
-        READY.put(p.getUUID(), now + Config.ROT_COOLDOWN_TICKS.get());
-        Payloads.cooldown(p, Payloads.STEAL, Config.ROT_COOLDOWN_TICKS.get());
-        int pulses = StealRules.pulsesFor((int) Math.round(Config.ROT_SECONDS.get() * 20.0D));
-        ROTS.add(new Rot(target, p.getUUID(), Config.f(Config.ROT_DAMAGE), Config.ROT_TIME.get(), pulses, now + StealRules.PULSE_TICKS));
+        TimeMagic.spend(p, Config.f(TimeConfig.ROT_MANA), 0);
+        READY.put(p.getUUID(), now + TimeConfig.ROT_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STEAL, TimeConfig.ROT_COOLDOWN_TICKS.get());
+        int pulses = StealRules.pulsesFor((int) Math.round(TimeConfig.ROT_SECONDS.get() * 20.0D));
+        ROTS.add(new Rot(target, p.getUUID(), Config.f(TimeConfig.ROT_DAMAGE), TimeConfig.ROT_TIME.get(), pulses, now + StealRules.PULSE_TICKS));
         particles((ServerLevel) p.level(), target, 18);
         p.level().playSound(null, target.getX(), target.getY(), target.getZ(), ChronoBubble.STASIS_END.get(), SoundSource.PLAYERS, 0.7F, 0.45F);
         Messages.bar(p, ChatFormatting.AQUA, "rot_start", target.getDisplayName());

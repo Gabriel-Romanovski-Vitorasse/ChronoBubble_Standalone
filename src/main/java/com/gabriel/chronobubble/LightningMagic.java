@@ -92,7 +92,7 @@ public final class LightningMagic {
     /** Confere a recarga e o custo; se der, gasta e começa a recarga. A recarga é por magia (slot), não por modo. */
     static boolean pay(ServerPlayer p, int spell, double mana, int charge, int cooldown) {
         if (!COOLDOWNS.ready(p, spell)) return false;
-        if (TimeMagic.leggings(p)) charge = Math.round(charge * (1.0F - Config.f(Config.LEGS_TIME_DISCOUNT)));   // Vestes: menos Carga
+        if (TimeMagic.leggings(p)) charge = Math.round(charge * (1.0F - Config.f(CoreConfig.LEGS_TIME_DISCOUNT)));   // Vestes: menos Carga
         if (!TimeMagic.canAffordCharge(p, (float) mana, charge)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return false;
@@ -114,11 +114,11 @@ public final class LightningMagic {
 
     /** {@code refund}: devolve Carga (os choques que se repetem sozinhos, como o do Campo, n\u00e3o devolvem). */
     static void shock(ServerPlayer p, LivingEntity target, double damage, boolean refund) {
-        float dmg = (float) (damage * (target.isInWaterOrRain() ? Config.WET_MULTIPLIER.get() : 1.0D));
+        float dmg = (float) (damage * (target.isInWaterOrRain() ? LightningConfig.WET_MULTIPLIER.get() : 1.0D));
         target.hurtServer((ServerLevel) p.level(), p.damageSources().indirectMagic(p, p), dmg);
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
                 target.getZ(), 14, 0.3D, 0.4D, 0.3D, 0.2D);
-        int gain = Config.CHARGE_PER_HIT.get();
+        int gain = LightningConfig.CHARGE_PER_HIT.get();
         if (refund && gain > 0) {
             TimeData d = TimeMagic.get(p);
             TimeMagic.set(p, d.withCharge(d.charge() + gain));
@@ -146,8 +146,8 @@ public final class LightningMagic {
 
     /** Raio em linha reta até o primeiro alvo (ou parede) na mira. */
     private static void bolt(ServerPlayer p) {
-        if (!pay(p, LightningSpells.DISCHARGE, Config.BOLT_MANA.get(), Config.BOLT_CHARGE.get(), Config.BOLT_COOLDOWN.get())) return;
-        double range = Config.BOLT_RANGE.get();
+        if (!pay(p, LightningSpells.DISCHARGE, LightningConfig.BOLT_MANA.get(), LightningConfig.BOLT_CHARGE.get(), LightningConfig.BOLT_COOLDOWN.get())) return;
+        double range = LightningConfig.BOLT_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
         Vec3 end;
         Vec3 zone = target == null ? null : ChronoZone.clipLight(p.level(), hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), p);
@@ -156,7 +156,7 @@ public final class LightningMagic {
             ChronoZone.frozenLight((ServerLevel) p.level(), zone, zone.subtract(hand(p)));
         } else if (target != null) {
             end = target.position().add(0, target.getBbHeight() * 0.55D, 0);
-            shock(p, target, Config.BOLT_DAMAGE.get());
+            shock(p, target, LightningConfig.BOLT_DAMAGE.get());
         } else {
             Vec3 eye = p.getEyePosition();
             HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(range)),
@@ -179,12 +179,12 @@ public final class LightningMagic {
         Long window = SECOND_DASH.remove(p.getUUID());
         boolean second = twin && window != null && now <= window;
         if (!second) {
-            double mana = pierce ? Config.PIERCE_MANA.get() : Config.DASH_MANA.get();
-            int charge = pierce ? Config.PIERCE_CHARGE.get() : Config.DASH_CHARGE.get();
-            int cooldown = pierce ? Config.PIERCE_COOLDOWN.get() : Config.DASH_COOLDOWN.get();
+            double mana = pierce ? LightningConfig.PIERCE_MANA.get() : LightningConfig.DASH_MANA.get();
+            int charge = pierce ? LightningConfig.PIERCE_CHARGE.get() : LightningConfig.DASH_CHARGE.get();
+            int cooldown = pierce ? LightningConfig.PIERCE_COOLDOWN.get() : LightningConfig.DASH_COOLDOWN.get();
             if (!pay(p, LightningSpells.FLASH_STEP, mana, charge, cooldown)) return;
         }
-        Vec3 dest = destination(p, Config.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));   // Botas: dash mais longo
+        Vec3 dest = destination(p, LightningConfig.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));   // Botas: dash mais longo
         if (dest == null) {
             Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
@@ -195,7 +195,7 @@ public final class LightningMagic {
         if (pierce) {
             AABB path = p.getBoundingBox().expandTowards(dest.subtract(from)).inflate(0.6D);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, e -> e != p && e.isAlive() && !e.isSpectator())) {
-                shock(p, e, Config.PIERCE_DAMAGE.get());
+                shock(p, e, LightningConfig.PIERCE_DAMAGE.get());
             }
         }
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y + 1.0D, from.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
@@ -204,7 +204,7 @@ public final class LightningMagic {
         drawBolt(p, from.add(mid), dest.add(mid), pierce ? 0.16F : 0.12F);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, dest.x, dest.y + 1.0D, dest.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
         level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 2.0F);
-        if (twin && !second) SECOND_DASH.put(p.getUUID(), now + Config.DOUBLE_DASH_WINDOW.get());
+        if (twin && !second) SECOND_DASH.put(p.getUUID(), now + LightningConfig.DOUBLE_DASH_WINDOW.get());
     }
 
     /** Onde o dash termina: na direção da mira (inclusive para cima, no ar), antes de bater numa parede, onde caiba. */
@@ -240,13 +240,13 @@ public final class LightningMagic {
             mantleOff(p, "mantle_off");
             return;
         }
-        if (!TimeMagic.canAffordCharge(p, Config.f(Config.MANTLE_MANA), Config.MANTLE_CHARGE.get())) {
+        if (!TimeMagic.canAffordCharge(p, Config.f(LightningConfig.MANTLE_MANA), LightningConfig.MANTLE_CHARGE.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return;
         }
         MANTLE.add(p.getUUID());
-        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_ID, Config.MANTLE_SPEED.get());
-        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID, Config.MANTLE_ATTACK_SPEED.get());
+        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_ID, LightningConfig.MANTLE_SPEED.get());
+        modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID, LightningConfig.MANTLE_ATTACK_SPEED.get());
         aura(p, AURA_MANTLE, true);
         ServerLevel level = (ServerLevel) p.level();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.5D, 0.8D, 0.5D, 0.4D);
@@ -280,7 +280,7 @@ public final class LightningMagic {
     /** Golpe com o Manto ligado: um choque a mais e um raio curto da mão até o alvo. */
     static void onAttack(ServerPlayer p, LivingEntity target) {
         if (!mantleOn(p)) return;
-        shock(p, target, Config.MANTLE_PUNCH_DAMAGE.get(), false);
+        shock(p, target, LightningConfig.MANTLE_PUNCH_DAMAGE.get(), false);
         drawBolt(p, hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), 0.05F);
     }
 
@@ -291,7 +291,7 @@ public final class LightningMagic {
             fieldOff(p, "field_off");
             return;
         }
-        if (!TimeMagic.canAffordCharge(p, Config.f(Config.FIELD_MANA), Config.FIELD_CHARGE.get())) {
+        if (!TimeMagic.canAffordCharge(p, Config.f(LightningConfig.FIELD_MANA), LightningConfig.FIELD_CHARGE.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
             return;
         }
@@ -317,17 +317,17 @@ public final class LightningMagic {
         }
         if (sustained) {
             if (!COOLDOWNS.ready(p, LightningSpells.STORM)) return;
-            if (!TimeMagic.canAffordCharge(p, Config.f(Config.STORM_MANA), Config.STORM_SUSTAIN_CHARGE.get())) {
+            if (!TimeMagic.canAffordCharge(p, Config.f(LightningConfig.STORM_MANA), LightningConfig.STORM_SUSTAIN_CHARGE.get())) {
                 Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
                 return;
             }
-            TimeMagic.spendCharge(p, Config.f(Config.STORM_MANA), 0);
+            TimeMagic.spendCharge(p, Config.f(LightningConfig.STORM_MANA), 0);
             STORM.put(p.getUUID(), new int[] { -1, (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
             PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, true));
             Messages.bar(p, ChatFormatting.AQUA, "storm_sustained");
         } else {
-            if (!pay(p, LightningSpells.STORM, Config.STORM_MANA.get(), Config.STORM_CHARGE.get(), Config.STORM_COOLDOWN.get())) return;
-            STORM.put(p.getUUID(), new int[] { Config.STORM_BOLTS.get(), (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
+            if (!pay(p, LightningSpells.STORM, LightningConfig.STORM_MANA.get(), LightningConfig.STORM_CHARGE.get(), LightningConfig.STORM_COOLDOWN.get())) return;
+            STORM.put(p.getUUID(), new int[] { LightningConfig.STORM_BOLTS.get(), (int) (p.level().getGameTime() % Integer.MAX_VALUE) });
         }
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 0.8F);
     }
@@ -336,7 +336,7 @@ public final class LightningMagic {
         int[] st = STORM.remove(p.getUUID());
         if (st != null && st[0] < 0) {
             PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(LightningSpells.STORM, false));
-            if (cooldown) startCooldown(p, LightningSpells.STORM, Config.STORM_SUSTAIN_COOLDOWN.get());
+            if (cooldown) startCooldown(p, LightningSpells.STORM, LightningConfig.STORM_SUSTAIN_COOLDOWN.get());
             Messages.bar(p, ChatFormatting.GRAY, "storm_off");
         }
     }
@@ -344,7 +344,7 @@ public final class LightningMagic {
     /** Um raio da tempestade: no inimigo mais perto que ainda não levou (ou num ponto aleatório do chão em volta). */
     private static void stormBolt(ServerPlayer p) {
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.STORM_RADIUS.get();
+        double r = LightningConfig.STORM_RADIUS.get();
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e instanceof net.minecraft.world.entity.Mob && e.distanceTo(p) <= r);
         Vec3 at;
@@ -359,13 +359,13 @@ public final class LightningMagic {
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt != null) {
             bolt.snapTo(at.x, at.y, at.z);
-            bolt.setVisualOnly(!Config.SKY_FIRE.get());
+            bolt.setVisualOnly(!LightningConfig.SKY_FIRE.get());
             bolt.setCause(p);
             level.addFreshEntity(bolt);
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(2.0D),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= 2.0D + e.getBbWidth())) {
-            shock(p, e, Config.STORM_DAMAGE.get(), false);
+            shock(p, e, LightningConfig.STORM_DAMAGE.get(), false);
         }
     }
 
@@ -395,14 +395,14 @@ public final class LightningMagic {
             Boolean deflect = FIELD.get(id);
             if (deflect != null) fieldTick(p, now, deflect);
             int[] st = STORM.get(id);
-            if (st != null && (now - st[1]) % (st[0] < 0 ? Math.max(Config.STORM_INTERVAL.get(), 8) : Config.STORM_INTERVAL.get()) == 0) {
+            if (st != null && (now - st[1]) % (st[0] < 0 ? Math.max(LightningConfig.STORM_INTERVAL.get(), 8) : LightningConfig.STORM_INTERVAL.get()) == 0) {
                 if (st[0] < 0) {
-                    if (!TimeMagic.canAffordCharge(p, 0, Config.STORM_SUSTAIN_CHARGE.get())) {
+                    if (!TimeMagic.canAffordCharge(p, 0, LightningConfig.STORM_SUSTAIN_CHARGE.get())) {
                         Messages.bar(p, ChatFormatting.RED, "no_mana_or_charge");
                         stopStorm(p, true);
                         continue;
                     }
-                    TimeMagic.spendCharge(p, 0, Config.STORM_SUSTAIN_CHARGE.get());
+                    TimeMagic.spendCharge(p, 0, LightningConfig.STORM_SUSTAIN_CHARGE.get());
                     stormBolt(p);
                 } else {
                     stormBolt(p);
@@ -414,9 +414,9 @@ public final class LightningMagic {
 
     /** Uma vez por segundo: o Manto e o Campo cobram mana e Carga; sem o suficiente, desligam. */
     private static void drainToggles(ServerPlayer p) {
-        float mana = (mantleOn(p) ? Config.f(Config.MANTLE_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F) : 0)   // conjunto: Manto pela metade
-                + (FIELD.containsKey(p.getUUID()) ? Config.f(Config.FIELD_MANA) : 0);
-        int charge = (mantleOn(p) ? Config.MANTLE_CHARGE.get() : 0) + (FIELD.containsKey(p.getUUID()) ? Config.FIELD_CHARGE.get() : 0);
+        float mana = (mantleOn(p) ? Config.f(LightningConfig.MANTLE_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F) : 0)   // conjunto: Manto pela metade
+                + (FIELD.containsKey(p.getUUID()) ? Config.f(LightningConfig.FIELD_MANA) : 0);
+        int charge = (mantleOn(p) ? LightningConfig.MANTLE_CHARGE.get() : 0) + (FIELD.containsKey(p.getUUID()) ? LightningConfig.FIELD_CHARGE.get() : 0);
         if (charge == 0 && mana == 0) return;
         if (!TimeMagic.canAffordCharge(p, mana, charge)) {
             mantleOff(p, "lightning_drained");
@@ -429,14 +429,14 @@ public final class LightningMagic {
     /** Campo Estático: deixa lento (sempre) e dá choque (uma vez por segundo) em quem está dentro; desvia projéteis. */
     private static void fieldTick(ServerPlayer p, long now, boolean deflect) {
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.FIELD_RADIUS.get();
+        double r = LightningConfig.FIELD_RADIUS.get();
         AABB area = p.getBoundingBox().inflate(r);
         if (now % 10 == 0) {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area,
                     e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceTo(p) <= r)) {
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 30, 1), p);
                 if (now % 20 == 0) {
-                    shock(p, e, Config.FIELD_DAMAGE.get(), false);
+                    shock(p, e, LightningConfig.FIELD_DAMAGE.get(), false);
                     drawBolt(p, p.position().add(0, 1.0D, 0), e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.04F);
                 }
             }

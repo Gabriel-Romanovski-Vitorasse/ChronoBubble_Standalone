@@ -28,7 +28,7 @@ public record TimeData(float mana, int time, String magic, int charge, int black
             Codec.BOOL.optionalFieldOf("awakened", false).forGetter(TimeData::awakened),
             Codec.STRING.optionalFieldOf("magic", Magic.NONE).forGetter(TimeData::magic),
             Codec.INT.optionalFieldOf("charge", 0).forGetter(TimeData::charge),
-            Codec.INT.optionalFieldOf("black_energy", -1).forGetter(TimeData::blackEnergy)
+            Codec.INT.optionalFieldOf("black_energy", SaveMigration.MISSING).forGetter(TimeData::blackEnergy)
     ).apply(i, TimeData::load));
 
     public static final StreamCodec<ByteBuf, TimeData> STREAM_CODEC = StreamCodec.composite(
@@ -41,12 +41,9 @@ public record TimeData(float mana, int time, String magic, int charge, int black
 
     /** Lê o que foi salvo, convertendo os formatos antigos ({@code awakened} e a Energia Negra em {@code charge}). */
     private static TimeData load(float mana, int time, boolean awakened, String magic, int charge, int blackEnergy) {
-        String m = magic.isEmpty() && awakened ? Magic.TIME : magic;
-        if (blackEnergy < 0) {                                           // salvo antes do campo próprio
-            boolean anti = Magic.ANTIMAGIC.equals(m);
-            return new TimeData(mana, time, m, anti ? 0 : charge, anti ? charge : 0);
-        }
-        return new TimeData(mana, time, m, charge, blackEnergy);
+        String m = SaveMigration.magic(magic, awakened);
+        int[] ce = SaveMigration.chargeAndEnergy(m, charge, blackEnergy);
+        return new TimeData(mana, time, m, ce[0], ce[1]);
     }
 
     /** Já despertou alguma magia? */

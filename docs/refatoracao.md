@@ -45,6 +45,23 @@ arquivos Java e **não tem testes automáticos**: o visual e o cliente só são 
 
 Ordem sugerida: 1 → 2 → 3 → 5 → 4 (uma magia por PR) → 6 → 7 → 8.
 
+## Situação (dez/2026)
+
+Todos os passos feitos no PR da refatoração (`claude/refactor`):
+
+| Passo | Resultado |
+|---|---|
+| 1 | `common/`: `Cooldowns`, `Messages`, `Combat`, `Fx` |
+| 2 | `MagicSchool` + `MagicSchools` (6 magias); `Payloads` e `ServerEvents` só delegam |
+| 3 | `ClientMagicSchool` + `ClientMagicSchools`; `Hud` com as funções da barra |
+| 4 | `LightMagic` 1384 → 275 linhas, `StarMagic` 1136 → 328, `LightningArts` 534 → 103 (uma classe por habilidade) |
+| 5 | `TimeData.blackEnergy` com migração de `charge` |
+| 6 | `Config` 588 → 72 linhas: `CoreConfig`, `TimeConfig`, `LightningConfig`, `TransmutationConfig`, `LightConfig`, `StarConfig`, `AntimagicConfig` (mesmas chaves, mesma ordem no arquivo) |
+| 7 | `ChronoBubbleClient` 368 → 168 linhas: `ClientRenderers`, `ClientPayloads`, `WorldEffects`, `Hud.render` |
+| 8 | Testes novos (28 no total): `AntimagicRules` (combo, demônios, energia), `Cooldowns`, `SaveMigration` (saves antigos do `TimeData`) |
+
+Falta (opcional): `pytest` para os geradores em `tools/`.
+
 ## Como testar cada passo
 
 - `./gradlew build` sem erros.

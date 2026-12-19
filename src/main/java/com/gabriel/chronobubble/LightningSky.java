@@ -48,15 +48,15 @@ public final class LightningSky {
 
     static void astrauza(ServerPlayer p) {
         Vec3 eye = p.getEyePosition();
-        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(Config.SKY_RANGE.get())),
+        HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(LightningConfig.SKY_RANGE.get())),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         if (hit.getType() == HitResult.Type.MISS) {
             Messages.bar(p, ChatFormatting.GRAY, "no_target_block");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, Config.SKY_MANA.get(), Config.SKY_CHARGE.get(), Config.SKY_COOLDOWN.get())) return;
+        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.SKY_MANA.get(), LightningConfig.SKY_CHARGE.get(), LightningConfig.SKY_COOLDOWN.get())) return;
         long now = p.level().getGameTime();
-        STRIKES.add(new Strike(p.getUUID(), p.level().dimension(), hit.getLocation(), now + Config.SKY_WARN_TICKS.get(), now));
+        STRIKES.add(new Strike(p.getUUID(), p.level().dimension(), hit.getLocation(), now + LightningConfig.SKY_WARN_TICKS.get(), now));
         p.level().playSound(null, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.PLAYERS, 0.5F, 1.6F);
     }
@@ -96,15 +96,15 @@ public final class LightningSky {
             LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
             if (bolt != null) {
                 bolt.snapTo(s.at().x, s.at().y, s.at().z);
-                bolt.setVisualOnly(!Config.SKY_FIRE.get());
+                bolt.setVisualOnly(!LightningConfig.SKY_FIRE.get());
                 bolt.setCause(p);
                 level.addFreshEntity(bolt);
             }
             LightningMagic.drawBoltAt(level, s.at().add(0, 16, 0), s.at(), 0.45F);
-            double rr = Config.SKY_RADIUS.get();
+            double rr = LightningConfig.SKY_RADIUS.get();
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(s.at())).inflate(rr),
                     e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(s.at()) <= rr + e.getBbWidth())) {
-                LightningMagic.shock(p, e, Config.SKY_DAMAGE.get());
+                LightningMagic.shock(p, e, LightningConfig.SKY_DAMAGE.get());
             }
             level.sendParticles(ParticleTypes.EXPLOSION, s.at().x, s.at().y + 0.5D, s.at().z, 2, 0.5D, 0.2D, 0.5D, 0);
         }

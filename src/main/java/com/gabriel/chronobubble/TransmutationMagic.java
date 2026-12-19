@@ -106,7 +106,7 @@ public final class TransmutationMagic {
     }
 
     static boolean pay(ServerPlayer p, int spell, double mana, int cooldown) {
-        if (TimeMagic.leggings(p)) mana *= 1.0D - Config.LEGS_TIME_DISCOUNT.get();   // Vestes: magias mais baratas
+        if (TimeMagic.leggings(p)) mana *= 1.0D - CoreConfig.LEGS_TIME_DISCOUNT.get();   // Vestes: magias mais baratas
         if (!TimeMagic.canAffordCharge(p, (float) mana, 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return false;
@@ -119,7 +119,7 @@ public final class TransmutationMagic {
 
     private static void frogHex(ServerPlayer p) {
         if (!ready(p, FROG_HEX)) return;
-        LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
+        LivingEntity target = TimeRot.targetInSight(p, TransmutationConfig.HEX_RANGE.get());
         if (target == null) {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
@@ -129,7 +129,7 @@ public final class TransmutationMagic {
             Messages.bar(p, ChatFormatting.GRAY, problem);
             return;
         }
-        if (!pay(p, FROG_HEX, Config.HEX_MANA.get(), Config.HEX_COOLDOWN.get())) return;
+        if (!pay(p, FROG_HEX, TransmutationConfig.HEX_MANA.get(), TransmutationConfig.HEX_COOLDOWN.get())) return;
         beam(p, target);
         hex(p, target);
         Messages.bar(p, ChatFormatting.GREEN, "frog_hit", target.getDisplayName());
@@ -152,15 +152,15 @@ public final class TransmutationMagic {
             return;
         }
         if (!ready(p, DISGUISE)) return;
-        LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
+        LivingEntity target = TimeRot.targetInSight(p, TransmutationConfig.HEX_RANGE.get());
         if (!(target instanceof Mob mob) || mob instanceof WitherBoss || mob instanceof EnderDragon || mob instanceof Warden) {
             Messages.bar(p, ChatFormatting.GRAY, target == null ? "no_target" : "disguise_cannot");
             return;
         }
-        if (!pay(p, DISGUISE, Config.DISGUISE_MANA.get(), Config.DISGUISE_COOLDOWN.get())) return;
+        if (!pay(p, DISGUISE, TransmutationConfig.DISGUISE_MANA.get(), TransmutationConfig.DISGUISE_COOLDOWN.get())) return;
         if (disguised) p.removeEffect(ChronoBubble.DISGUISE);
         String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
-        int ticks = Config.DISGUISE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1);   // Estrela: dura o dobro
+        int ticks = TransmutationConfig.DISGUISE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1);   // Estrela: dura o dobro
         p.setData(ChronoBubble.DISGUISE_TYPE, type);
         p.addEffect(new MobEffectInstance(ChronoBubble.DISGUISE, ticks, 0, false, false, true));
         // o corpo fica do tamanho do mob copiado (dentro de um limite)
@@ -234,29 +234,29 @@ public final class TransmutationMagic {
         if (!ready(p, SIZE)) return;
         ServerLevel level = (ServerLevel) p.level();
         if (mode == Payloads.ALT) {
-            LivingEntity target = TimeRot.targetInSight(p, Config.HEX_RANGE.get());
+            LivingEntity target = TimeRot.targetInSight(p, TransmutationConfig.HEX_RANGE.get());
             if (target == null) {
                 Messages.bar(p, ChatFormatting.GRAY, "no_target");
                 return;
             }
             if (target instanceof WitherBoss || target instanceof EnderDragon || target instanceof Warden
-                    || target instanceof Player victim && (!Config.HEX_PLAYERS.get() || !p.canHarmPlayer(victim) || robeGuard(victim))) {
+                    || target instanceof Player victim && (!TransmutationConfig.HEX_PLAYERS.get() || !p.canHarmPlayer(victim) || robeGuard(victim))) {
                 Messages.bar(p, ChatFormatting.GRAY, "frog_immune");
                 return;
             }
-            if (!pay(p, SIZE, Config.SHRINK_MANA.get(), Config.SIZE_COOLDOWN.get())) return;
+            if (!pay(p, SIZE, TransmutationConfig.SHRINK_MANA.get(), TransmutationConfig.SIZE_COOLDOWN.get())) return;
             beam(p, target);
             target.removeEffect(ChronoBubble.GIANT);
-            target.addEffect(new MobEffectInstance(ChronoBubble.SHRUNK, Config.SHRINK_SECONDS.get() * 20), p);
+            target.addEffect(new MobEffectInstance(ChronoBubble.SHRUNK, TransmutationConfig.SHRINK_SECONDS.get() * 20), p);
             poof(target);
             Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "size_shrunk", target.getDisplayName());
             return;
         }
-        if (!pay(p, SIZE, Config.SIZE_MANA.get(), Config.SIZE_COOLDOWN.get())) return;
+        if (!pay(p, SIZE, TransmutationConfig.SIZE_MANA.get(), TransmutationConfig.SIZE_COOLDOWN.get())) return;
         boolean giant = mode != Payloads.SHIFT;
         p.removeEffect(giant ? ChronoBubble.TINY : ChronoBubble.GIANT);
         p.removeEffect(ChronoBubble.SHRUNK);
-        p.addEffect(new MobEffectInstance(giant ? ChronoBubble.GIANT : ChronoBubble.TINY, Config.SIZE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1)));
+        p.addEffect(new MobEffectInstance(giant ? ChronoBubble.GIANT : ChronoBubble.TINY, TransmutationConfig.SIZE_SECONDS.get() * 20 * (TimeMagic.star(p) ? 2 : 1)));
         poof(p);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), giant ? SoundEvents.RAVAGER_ROAR : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM,
                 SoundSource.PLAYERS, giant ? 0.6F : 1.0F, giant ? 0.7F : 1.6F);
@@ -267,7 +267,7 @@ public final class TransmutationMagic {
     static boolean hex(@org.jspecify.annotations.Nullable Entity caster, LivingEntity target) {
         if (target instanceof Frog || target.hasEffect(ChronoBubble.FROG_FORM)) return false;
         if (target instanceof ServerPlayer victim) {
-            victim.addEffect(new MobEffectInstance(ChronoBubble.FROG_FORM, Config.HEX_PLAYER_SECONDS.get() * 20, 0, false, false, true), caster);
+            victim.addEffect(new MobEffectInstance(ChronoBubble.FROG_FORM, TransmutationConfig.HEX_PLAYER_SECONDS.get() * 20, 0, false, false, true), caster);
             poof(victim);
             Messages.bar(victim, ChatFormatting.GREEN, "frog_you");
             return true;
@@ -284,7 +284,7 @@ public final class TransmutationMagic {
         if (t instanceof Frog || t.hasEffect(ChronoBubble.FROG_FORM)) return "frog_already";
         if (t instanceof WitherBoss || t instanceof EnderDragon || t instanceof Warden) return "frog_immune";
         if (t instanceof Player victim) {
-            if (!Config.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim) || robeGuard(victim)) return "frog_immune";
+            if (!TransmutationConfig.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim) || robeGuard(victim)) return "frog_immune";
             return null;
         }
         return t instanceof Mob ? null : "frog_immune";
@@ -331,7 +331,7 @@ public final class TransmutationMagic {
         frog.setNoGravity(mob.isNoGravity());                               // um mob que flutuava n\u00e3o vira um sapo que cai
         frog.fallDistance = 0.0F;
         if (mob.hasCustomName()) frog.setCustomName(mob.getCustomName());
-        frog.setData(ChronoBubble.FROG_HEX, new FrogHex(saved, level.getGameTime() + Config.HEX_MOB_SECONDS.get() * 20L));
+        frog.setData(ChronoBubble.FROG_HEX, new FrogHex(saved, level.getGameTime() + TransmutationConfig.HEX_MOB_SECONDS.get() * 20L));
         mob.stopRiding();
         mob.ejectPassengers();
         poof(mob);

@@ -78,7 +78,7 @@ public final class StarOrbit {
             orbitOff(p, "star_orbit_off");
             return;
         }
-        if (!pay(p, STAR + 30, STAR, Config.CONSTELLATION_MANA.get(), Config.CONSTELLATION_COOLDOWN.get())) return;
+        if (!pay(p, STAR + 30, STAR, StarConfig.CONSTELLATION_MANA.get(), StarConfig.CONSTELLATION_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Orbit o = new Orbit(p.getId());
         ORBITS.put(p.getUUID(), o);
@@ -86,7 +86,7 @@ public final class StarOrbit {
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + p.getBbHeight(), p.getZ(), 30, 1.2D, 0.2D, 1.2D, 0.05D);
         Fx.sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
         Fx.sound(level, p.position(), SoundEvents.BEACON_POWER_SELECT, 0.6F, 1.6F);
-        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_orbit_on", String.format(java.util.Locale.ROOT, "%.1f", Config.ORBIT_MANA.get()));
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_orbit_on", String.format(java.util.Locale.ROOT, "%.1f", StarConfig.ORBIT_MANA.get()));
     }
 
     static Star spawnOrbitStar(ServerPlayer p, int slot) {
@@ -120,7 +120,7 @@ public final class StarOrbit {
         Orbit o = ORBITS.get(s.owner);
         if (o == null || s.slot < 0 || o.slots[s.slot] != s) return;
         o.slots[s.slot] = null;
-        o.regenAt[s.slot] = now + Config.ORBIT_REGEN.get();
+        o.regenAt[s.slot] = now + StarConfig.ORBIT_REGEN.get();
     }
 
     /** Voo livre (como no criativo) enquanto a \u00f3rbita est\u00e1 inteira. */
@@ -156,7 +156,7 @@ public final class StarOrbit {
             ServerLevel level = (ServerLevel) p.level();
             long now = level.getGameTime();
             if (now % 20 == 0) {                                             // mana por segundo (voando, um pouco mais)
-                float cost = Config.f(Config.ORBIT_MANA) + (p.getAbilities().flying ? Config.f(Config.FLIGHT_MANA) : 0.0F);
+                float cost = Config.f(StarConfig.ORBIT_MANA) + (p.getAbilities().flying ? Config.f(StarConfig.FLIGHT_MANA) : 0.0F);
                 if (!TimeMagic.canAffordCharge(p, cost, 0)) {
                     orbitOff(p, "star_orbit_drained");
                     continue;
@@ -211,7 +211,7 @@ public final class StarOrbit {
             remove(level, old, false);
         }
         long now = level.getGameTime();
-        long life = Math.round(Config.STAR_SECONDS.get() * 20.0D * brilliance(p) * (TimeMagic.robe(p) ? 2.0D : 1.0D));   // Manto: o dobro
+        long life = Math.round(StarConfig.STAR_SECONDS.get() * 20.0D * brilliance(p) * (TimeMagic.robe(p) ? 2.0D : 1.0D));   // Manto: o dobro
         int color = COLORS[nextColor++ % COLORS.length];
         Star s = new Star(nextId++, p.getUUID(), p.getId(), level.dimension(), at, now + life, color, now + 10);
         STARS.add(s);
@@ -220,13 +220,13 @@ public final class StarOrbit {
 
     /** Alt: Estrela Cadente — uma estrela cai do céu no ponto da mira e explode. */
     static void fallingStar(ServerPlayer p) {
-        if (!pay(p, STAR + 10, Config.FALLING_MANA.get(), Config.FALLING_COOLDOWN.get())) return;
+        if (!pay(p, STAR + 10, StarConfig.FALLING_MANA.get(), StarConfig.FALLING_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 at = aimPoint(p, Config.FALLING_RANGE.get(), 0.1D);
+        Vec3 at = aimPoint(p, StarConfig.FALLING_RANGE.get(), 0.1D);
         // desce até o chão embaixo da mira (no máximo 24 blocos)
         HitResult ground = level.clip(new ClipContext(at, at.subtract(0, 24, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         if (ground.getType() != HitResult.Type.MISS) at = ground.getLocation();
-        float damage = Config.f(Config.FALLING_DAMAGE) * brilliance(p);
+        float damage = Config.f(StarConfig.FALLING_DAMAGE) * brilliance(p);
         FALLS.add(new Fall(p.getUUID(), level.dimension(), at, level.getGameTime() + FALL_TICKS, damage));
         fx(level, new Payloads.StarFx(FX_FALL, 0, p.getId(), at, at, COLORS[nextColor++ % COLORS.length], FALL_TICKS));
         Fx.sound(level, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.0F, 0.6F);
@@ -236,7 +236,7 @@ public final class StarOrbit {
         ServerLevel level = server.getLevel(f.dim());
         if (level == null) return;
         ServerPlayer p = server.getPlayerList().getPlayer(f.owner());
-        double r = Config.FALLING_RADIUS.get();
+        double r = StarConfig.FALLING_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(f.at(), f.at()).inflate(r))) {
             if (!e.isAlive() || e.distanceToSqr(f.at()) > r * r) continue;
             if (p != null && (e == p || !Combat.canHurt(p, e))) continue;

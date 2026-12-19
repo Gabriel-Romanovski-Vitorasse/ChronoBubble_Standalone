@@ -58,13 +58,13 @@ public final class LightStep {
             Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
-        if (!pay(p, STEP, Config.LIGHT_STEP_MANA.get(), Config.LIGHT_STEP_COOLDOWN.get())) return;
+        if (!pay(p, STEP, LightConfig.LIGHT_STEP_MANA.get(), LightConfig.LIGHT_STEP_COOLDOWN.get())) return;
         blink(p, dest);
     }
 
     /** Alcance do Passo de Luz (as Botas do Rei Mago levam 50% mais longe). */
     static double stepRange(ServerPlayer p) {
-        return Config.LIGHT_STEP_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);
+        return LightConfig.LIGHT_STEP_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);
     }
 
     /** Onde dá para chegar na mira: em cima do bloco olhado, ou no ponto mais longe que caiba antes dele. */
@@ -126,7 +126,7 @@ public final class LightStep {
             Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
-        if (!pay(p, STEP, Config.BEHIND_MANA.get(), Config.LIGHT_STEP_COOLDOWN.get())) return;
+        if (!pay(p, STEP, LightConfig.BEHIND_MANA.get(), LightConfig.LIGHT_STEP_COOLDOWN.get())) return;
         blink(p, dest);
         Vec3 d = target.getEyePosition().subtract(p.getEyePosition());
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F;
@@ -136,12 +136,12 @@ public final class LightStep {
 
     /** Alt: Reflexo de Luz — por alguns segundos, os próximos golpes são desviados sozinhos. */
     static void reflex(ServerPlayer p) {
-        if (!pay(p, STEP, Config.REFLEX_MANA.get(), Config.REFLEX_COOLDOWN.get())) return;
-        DODGES.put(p.getUUID(), Config.REFLEX_DODGES.get());
-        p.addEffect(new MobEffectInstance(ChronoBubble.LIGHT_REFLEX, Config.REFLEX_SECONDS.get() * 20, 0, false, false, true));
+        if (!pay(p, STEP, LightConfig.REFLEX_MANA.get(), LightConfig.REFLEX_COOLDOWN.get())) return;
+        DODGES.put(p.getUUID(), LightConfig.REFLEX_DODGES.get());
+        p.addEffect(new MobEffectInstance(ChronoBubble.LIGHT_REFLEX, LightConfig.REFLEX_SECONDS.get() * 20, 0, false, false, true));
         ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1.0D, p.getZ(), 25, 0.4D, 0.7D, 0.4D, 0.05D);
         Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0F, 2.0F);
-        Messages.bar(p, ChatFormatting.GOLD, "light_reflex", Config.REFLEX_DODGES.get());
+        Messages.bar(p, ChatFormatting.GOLD, "light_reflex", LightConfig.REFLEX_DODGES.get());
     }
 
     /** Com o Reflexo ativo, um golpe vindo de alguém (corpo a corpo ou projétil) é desviado: você pisca para o lado. */

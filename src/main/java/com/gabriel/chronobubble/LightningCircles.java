@@ -48,7 +48,7 @@ public final class LightningCircles {
 
     /** Shift 5: círculos mágicos aparecem em volta do mago, cada um atira raios no inimigo mais perto. */
     static void nadaras(ServerPlayer p) {
-        if (!LightningMagic.pay(p, LightningSpells.STORM, Config.NADARAS_MANA.get(), Config.NADARAS_CHARGE.get(), Config.NADARAS_COOLDOWN.get())) return;
+        if (!LightningMagic.pay(p, LightningSpells.STORM, LightningConfig.NADARAS_MANA.get(), LightningConfig.NADARAS_CHARGE.get(), LightningConfig.NADARAS_COOLDOWN.get())) return;
         NADARAS.add(new Nadaras(p.getUUID(), p.level().getGameTime()));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.8F);
     }
@@ -60,7 +60,7 @@ public final class LightningCircles {
     }
 
     static void nadarasTick(MinecraftServer server) {
-        int n = Config.NADARAS_CIRCLES.get();
+        int n = LightningConfig.NADARAS_CIRCLES.get();
         for (Iterator<Nadaras> it = NADARAS.iterator(); it.hasNext(); ) {
             Nadaras nd = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(nd.owner());
@@ -91,7 +91,7 @@ public final class LightningCircles {
                     if (t != null) {
                         Vec3 to = t.position().add(0, t.getBbHeight() * 0.55D, 0);
                         LightningMagic.drawBolt(p, c, to, 0.08F);
-                        LightningMagic.shock(p, t, Config.NADARAS_DAMAGE.get(), false);
+                        LightningMagic.shock(p, t, LightningConfig.NADARAS_DAMAGE.get(), false);
                         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.35F, 1.9F);
                     }
                 }

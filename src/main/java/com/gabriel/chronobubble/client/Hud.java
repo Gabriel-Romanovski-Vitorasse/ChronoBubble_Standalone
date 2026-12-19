@@ -1,6 +1,10 @@
 package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.TimeData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.DeltaTracker;
+import com.gabriel.chronobubble.Config;
+import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -34,5 +38,30 @@ final class Hud {
 
     static String oneDecimal(float v) {
         return String.format(Locale.ROOT, "%.1f", v);
+    }
+
+    /** Barras de mana (azul) e Time (dourado) no canto superior direito (ou esquerdo, pela config). */
+    static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!Config.SHOW_HUD.get() || mc.player == null || !TimeMagic.hasMagic(mc.player)) return;
+        TimeData d = mc.player.getData(ChronoBubble.TIME_DATA);
+        Font font = mc.font;
+        int w = 90, x = 6, y = 6;
+        if (!"top_left".equals(Config.HUD_POSITION.get())) {
+            x = g.guiWidth() - w - 6;
+            y = 6 + effectRows(mc);                                        // abaixo dos \u00edcones de efeito do jogo
+        }
+        ClientMagicSchools.of(mc.player).hud(g, font, mc.player, d, x, y, w);
+    }
+
+    /** Altura ocupada pelos \u00edcones de efeito no canto superior direito (uma linha de bons, outra de ruins). */
+    private static int effectRows(Minecraft mc) {
+        boolean good = false, bad = false;
+        for (net.minecraft.world.effect.MobEffectInstance e : mc.player.getActiveEffects()) {
+            if (!e.showIcon()) continue;
+            if (e.getEffect().value().isBeneficial()) good = true;
+            else bad = true;
+        }
+        return bad ? 52 : good ? 26 : 0;
     }
 }

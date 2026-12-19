@@ -54,7 +54,7 @@ public final class StarQuartiles {
      * de cada uma até {@code to}. Sem estrelas suficientes, avisa e devolve null (nada é gasto).
      */
     static List<Star> takeStars(ServerPlayer p, int n, Vec3 to) {
-        double r = Config.QUARTILE_RANGE.get();
+        double r = StarConfig.QUARTILE_RANGE.get();
         List<Star> mine = starsOf(p);
         mine.removeIf(s -> s.at.distanceToSqr(p.position()) > r * r);
         if (mine.size() < n) {
@@ -110,17 +110,17 @@ public final class StarQuartiles {
             Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
-        if (!pay(p, major ? HASTA + 20 : HASTA, HASTA, major ? Config.HASTA_MAJOR_MANA.get() : Config.HASTA_MANA.get(),
-                major ? Config.HASTA_MAJOR_COOLDOWN.get() : Config.HASTA_COOLDOWN.get())) return;
+        if (!pay(p, major ? HASTA + 20 : HASTA, HASTA, major ? StarConfig.HASTA_MAJOR_MANA.get() : StarConfig.HASTA_MANA.get(),
+                major ? StarConfig.HASTA_MAJOR_COOLDOWN.get() : StarConfig.HASTA_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         // a luz das estrelas converge num ponto na frente do mago e sai como uma lança para a mira
         Vec3 origin = p.getEyePosition().add(p.getViewVector(1.0F).scale(1.6D)).add(0, 0.3D, 0);
         takeStars(p, n, origin);
-        Vec3 target = aimTarget(p, Config.HASTA_RANGE.get());
-        Vec3 end = origin.add(target.subtract(origin).normalize().scale(Config.HASTA_RANGE.get()));
+        Vec3 target = aimTarget(p, StarConfig.HASTA_RANGE.get());
+        Vec3 end = origin.add(target.subtract(origin).normalize().scale(StarConfig.HASTA_RANGE.get()));
         HitResult wall = level.clip(new ClipContext(origin, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         if (wall.getType() != HitResult.Type.MISS) end = wall.getLocation();
-        float damage = Config.f(Config.HASTA_DAMAGE) * brilliance(p) * (major ? 2.0F : 1.0F);
+        float damage = Config.f(StarConfig.HASTA_DAMAGE) * brilliance(p) * (major ? 2.0F : 1.0F);
         beamDamage(p, origin, end, major ? 1.2D : 0.7D, damage);
         fx(level, new Payloads.StarFx(FX_LANCE, major ? 1 : 0, p.getId(), origin, end, major ? 0xFFFFFF : COLORS[nextColor % COLORS.length], major ? 16 : 12));
         level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, major ? 50 : 25, 0.4D, 0.4D, 0.4D, 0.15D);
@@ -137,17 +137,17 @@ public final class StarQuartiles {
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 aim = aimTarget(p, Config.HASTA_RANGE.get());
+        Vec3 aim = aimTarget(p, StarConfig.HASTA_RANGE.get());
         List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, new AABB(aim, aim).inflate(8.0D),
                 e -> e != p && e.isAlive() && Combat.canHurt(p, e) && !(e instanceof Player)));
         if (targets.isEmpty()) {
             Messages.bar(p, ChatFormatting.GRAY, "star_no_target");
             return;
         }
-        if (!pay(p, HASTA + 10, HASTA, Config.HASTA_MANA.get(), Config.HASTA_COOLDOWN.get())) return;
+        if (!pay(p, HASTA + 10, HASTA, StarConfig.HASTA_MANA.get(), StarConfig.HASTA_COOLDOWN.get())) return;
         targets.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(aim)));
         List<Star> used = takeStars(p, n, null);
-        float damage = Config.f(Config.HASTA_SPLIT_DAMAGE) * brilliance(p);
+        float damage = Config.f(StarConfig.HASTA_SPLIT_DAMAGE) * brilliance(p);
         for (int i = 0; i < used.size(); i++) {
             Star s = used.get(i);
             LivingEntity e = targets.get(i % targets.size());
@@ -160,7 +160,7 @@ public final class StarQuartiles {
     }
 
     static int starsInReach(ServerPlayer p) {
-        double r = Config.QUARTILE_RANGE.get();
+        double r = StarConfig.QUARTILE_RANGE.get();
         int n = 0;
         for (Star s : starsOf(p)) if (s.at.distanceToSqr(p.position()) <= r * r) n++;
         return n;
@@ -173,15 +173,15 @@ public final class StarQuartiles {
             Messages.bar(p, ChatFormatting.GRAY, "star_need", n, starsInReach(p));
             return;
         }
-        if (!pay(p, pull ? FLAGELLUM + 10 : FLAGELLUM, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
+        if (!pay(p, pull ? FLAGELLUM + 10 : FLAGELLUM, FLAGELLUM, StarConfig.WHIP_MANA.get(), StarConfig.WHIP_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 hand = p.getEyePosition().subtract(0, 0.35D, 0);
         takeStars(p, n, hand);
-        double r = Config.WHIP_RADIUS.get();
+        double r = StarConfig.WHIP_RADIUS.get();
         Vec3 look = p.getViewVector(1.0F).multiply(1, 0, 1);
         if (look.lengthSqr() < 1.0E-4D) look = new Vec3(0, 0, 1);
         look = look.normalize();
-        float damage = Config.f(Config.WHIP_DAMAGE) * brilliance(p);
+        float damage = Config.f(StarConfig.WHIP_DAMAGE) * brilliance(p);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 2.5D, r),
                 e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
             Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
@@ -213,7 +213,7 @@ public final class StarQuartiles {
             return;
         }
         Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
-        double range = Config.LASSO_RANGE.get();
+        double range = StarConfig.LASSO_RANGE.get();
         var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, eye.add(dir.scale(range)),
                 p.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0D),
                 e -> e instanceof LivingEntity le && le != p && le.isAlive() && Combat.canHurt(p, le), range * range);
@@ -221,18 +221,18 @@ public final class StarQuartiles {
             Messages.bar(p, ChatFormatting.GRAY, "star_no_target");
             return;
         }
-        if (!pay(p, FLAGELLUM + 20, FLAGELLUM, Config.WHIP_MANA.get(), Config.WHIP_COOLDOWN.get())) return;
+        if (!pay(p, FLAGELLUM + 20, FLAGELLUM, StarConfig.WHIP_MANA.get(), StarConfig.WHIP_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.5D, 0);
         takeStars(p, n, c);
-        int ticks = Config.LASSO_SECONDS.get() * 20;
+        int ticks = StarConfig.LASSO_SECONDS.get() * 20;
         BOUND.put(target.getUUID(), new Bound(p.getUUID(), level.dimension(), level.getGameTime() + ticks));
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 9, false, false), p);
         target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
         target.needsSync = true;
         fx(level, new Payloads.StarFx(FX_LASSO, target.getId(), p.getId(), c, c, COLORS[nextColor % COLORS.length], ticks));
         Fx.sound(level, c, SoundEvents.CHAIN_PLACE, 1.0F, 1.4F);
-        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_lasso", target.getDisplayName(), Config.LASSO_SECONDS.get());
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "star_lasso", target.getDisplayName(), StarConfig.LASSO_SECONDS.get());
     }
 
     /** Laçados: ficam parados (sem andar nem pular) e um anel de estrelas gira em volta deles. */

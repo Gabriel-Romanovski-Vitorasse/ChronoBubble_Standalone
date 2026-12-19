@@ -53,17 +53,17 @@ public final class JudgmentSwords {
 
     /** Tecla: 3 espadas giram em volta e disparam sozinhas. Alt: viram um escudo giratório que destrói projéteis. */
     static void swords(ServerPlayer p, boolean shield) {
-        double mana = shield ? Config.SHIELD_MANA.get() : Config.SWORDS_MANA.get();
-        if (!pay(p, SWORDS, mana, Config.SWORDS_COOLDOWN.get())) return;
+        double mana = shield ? LightConfig.SHIELD_MANA.get() : LightConfig.SWORDS_MANA.get();
+        if (!pay(p, SWORDS, mana, LightConfig.SWORDS_COOLDOWN.get())) return;
         endOrbit(p.getUUID());
         ServerLevel level = (ServerLevel) p.level();
         long now = level.getGameTime();
-        int seconds = shield ? Config.SHIELD_SECONDS.get() : Config.SWORDS_SECONDS.get();
+        int seconds = shield ? LightConfig.SHIELD_SECONDS.get() : LightConfig.SWORDS_SECONDS.get();
         Orbit o = new Orbit(now, now + seconds * 20L, shield);
-        int n = Config.SWORDS_COUNT.get();
+        int n = LightConfig.SWORDS_COUNT.get();
         for (int i = 0; i < n; i++) {                                        // as espadas 3D, de verdade, girando em volta
             Vec3 at = orbitPoint(p, o, i, n, now);
-            LightSword sword = new LightSword(level, p, at.x, at.y, at.z, Config.SWORDS_DAMAGE.get().floatValue());
+            LightSword sword = new LightSword(level, p, at.x, at.y, at.z, LightConfig.SWORDS_DAMAGE.get().floatValue());
             sword.hold(false);
             sword.setScale(shield ? 0.75F : 0.85F);
             sword.aimFrom(at, at.add(0, 1, 0));
@@ -124,14 +124,14 @@ public final class JudgmentSwords {
             return;
         }
         if (now < o.nextShot || n == 0) return;
-        LivingEntity target = nearestEnemy(p, Config.SWORDS_RANGE.get());
+        LivingEntity target = nearestEnemy(p, LightConfig.SWORDS_RANGE.get());
         if (target == null) return;
         // a espada mais perto do alvo vira para ele e dispara do lugar onde estava
         LightSword best = o.swords.get(0);
         for (LightSword sw : o.swords) if (sw.distanceToSqr(target) < best.distanceToSqr(target)) best = sw;
         o.swords.remove(best);
         Vec3 aim = target.position().add(0, target.getBbHeight() * 0.5D, 0);
-        best.launch(aim, 1.9F, Config.SWORDS_DAMAGE.get().floatValue());
+        best.launch(aim, 1.9F, LightConfig.SWORDS_DAMAGE.get().floatValue());
         level.sendParticles(ParticleTypes.END_ROD, best.getX(), best.getY(), best.getZ(), 12, 0.15D, 0.15D, 0.15D, 0.08D);
         level.playSound(null, best.getX(), best.getY(), best.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
         level.playSound(null, best.getX(), best.getY(), best.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.5F);
@@ -175,12 +175,12 @@ public final class JudgmentSwords {
                 ClipContext.Fluid.NONE, p));
         LivingEntity t = TimeRot.targetInSight(p, 32.0D);
         Vec3 at = t != null ? t.position() : hit.getLocation();
-        if (!pay(p, SWORDS, Config.RAIN_MANA.get(), Config.SWORDS_COOLDOWN.get())) return;
+        if (!pay(p, SWORDS, LightConfig.RAIN_MANA.get(), LightConfig.SWORDS_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        for (int i = 0; i < Config.RAIN_COUNT.get(); i++) {
+        for (int i = 0; i < LightConfig.RAIN_COUNT.get(); i++) {
             double ox = (p.getRandom().nextDouble() - 0.5D) * 6.0D, oz = (p.getRandom().nextDouble() - 0.5D) * 6.0D;
             double oy = 10.0D + p.getRandom().nextDouble() * 6.0D;
-            LightSword s = new LightSword(level, p, at.x + ox, at.y + oy, at.z + oz, Config.SWORDS_DAMAGE.get().floatValue());
+            LightSword s = new LightSword(level, p, at.x + ox, at.y + oy, at.z + oz, LightConfig.SWORDS_DAMAGE.get().floatValue());
             s.setScale(i % 2 == 0 ? 2.5F : 2.0F);                             // espadas grandes caindo do c\u00e9u
             s.shoot(-ox * 0.05D, -1.0D, -oz * 0.05D, 1.4F, 0.0F);
             level.addFreshEntity(s);

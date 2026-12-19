@@ -31,26 +31,26 @@ public final class TimeSteal {
     }
 
     static void arm(ServerPlayer p) {
-        if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_PUNCH_MANA), 0)) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.STEAL_PUNCH_MANA), 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
-        ARMED.put(p.getUUID(), p.level().getGameTime() + Math.round(Config.PUNCH_ARMED_SECONDS.get() * 20.0D));
-        Messages.bar(p, ChatFormatting.AQUA, "steal_armed", Messages.seconds(Config.PUNCH_ARMED_SECONDS.get()));
+        ARMED.put(p.getUUID(), p.level().getGameTime() + Math.round(TimeConfig.PUNCH_ARMED_SECONDS.get() * 20.0D));
+        Messages.bar(p, ChatFormatting.AQUA, "steal_armed", Messages.seconds(TimeConfig.PUNCH_ARMED_SECONDS.get()));
     }
 
     /** O soco armado acertou: dano extra (mágico) e Time para quem bateu. */
     static void onHit(ServerPlayer p, LivingEntity target) {
         Long until = ARMED.remove(p.getUUID());
         if (until == null || p.level().getGameTime() > until) return;
-        if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_PUNCH_MANA), 0)) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.STEAL_PUNCH_MANA), 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.STEAL_PUNCH_MANA), 0);
+        TimeMagic.spend(p, Config.f(TimeConfig.STEAL_PUNCH_MANA), 0);
         ServerLevel level = (ServerLevel) p.level();
-        target.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.f(Config.STEAL_PUNCH_DAMAGE));
-        gain(p, Config.STEAL_PUNCH_TIME.get());
+        target.hurtServer(level, p.damageSources().indirectMagic(p, p), Config.f(TimeConfig.STEAL_PUNCH_DAMAGE));
+        gain(p, TimeConfig.STEAL_PUNCH_TIME.get());
         stealParticles(level, target, 14);
     }
 
@@ -61,27 +61,27 @@ public final class TimeSteal {
             Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.STEAL_THROW_MANA), 0)) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.STEAL_THROW_MANA), 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.STEAL_THROW_MANA), 0);
-        THROW_READY.put(p.getUUID(), now + Config.THROW_COOLDOWN_TICKS.get());
-        Payloads.cooldown(p, Payloads.STEAL, Config.THROW_COOLDOWN_TICKS.get());
+        TimeMagic.spend(p, Config.f(TimeConfig.STEAL_THROW_MANA), 0);
+        THROW_READY.put(p.getUUID(), now + TimeConfig.THROW_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.STEAL, TimeConfig.THROW_COOLDOWN_TICKS.get());
         StasisOrb orb = new StasisOrb(p.level(), p);
         orb.steal = true;
-        orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(Config.THROW_SPEED), 0.5F);
+        orb.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, Config.f(TimeConfig.THROW_SPEED), 0.5F);
         p.level().addFreshEntity(orb);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_PEARL_THROW, SoundSource.PLAYERS, 0.8F, 0.9F);
     }
 
     /** A esfera do Time Steal acertou: drena parte da vida e dá Time a quem arremessou. */
     static void orbHit(ServerPlayer p, LivingEntity target) {
-        float drain = StealRules.drain(target.getHealth(), Config.f(Config.STEAL_THROW_FRACTION), Config.f(Config.STEAL_THROW_CAP));
+        float drain = StealRules.drain(target.getHealth(), Config.f(TimeConfig.STEAL_THROW_FRACTION), Config.f(TimeConfig.STEAL_THROW_CAP));
         if (drain <= 0.0F) return;
         ServerLevel level = (ServerLevel) p.level();
         target.hurtServer(level, p.damageSources().indirectMagic(p, p), drain);
-        int time = StealRules.timeFor(drain, Config.f(Config.STEAL_TIME_PER_HP));
+        int time = StealRules.timeFor(drain, Config.f(TimeConfig.STEAL_TIME_PER_HP));
         gain(p, time);
         stealParticles(level, target, 20);
         Messages.bar(p, ChatFormatting.AQUA, "steal_gain", time);

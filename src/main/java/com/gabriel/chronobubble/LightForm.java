@@ -68,7 +68,7 @@ public final class LightForm {
 
     /** Mana por segundo da forma ligada (conjunto do Rei Mago: metade). */
     static float formMana(ServerPlayer p) {
-        return Config.f(Config.FORM_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F);
+        return Config.f(LightConfig.FORM_MANA) * (TimeMagic.fullSet(p) ? 0.5F : 1.0F);
     }
 
     static void formAura(ServerPlayer p, boolean on) {
@@ -83,7 +83,7 @@ public final class LightForm {
             return;
         }
         if (!COOLDOWNS.ready(p, FORM_KEY)) return;
-        float cost = Config.f(Config.FORM_START_MANA);
+        float cost = Config.f(LightConfig.FORM_START_MANA);
         if (!TimeMagic.canAffordCharge(p, cost, 0)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
@@ -113,7 +113,7 @@ public final class LightForm {
         glideCheck(p, false);
         if (f == null) return;
         formAura(p, false);
-        int cooldown = Math.round(Config.FORM_COOLDOWN.get() * (TimeMagic.leggings(p) ? 0.8F : 1.0F));   // Vestes: 20% mais curta
+        int cooldown = Math.round(LightConfig.FORM_COOLDOWN.get() * (TimeMagic.leggings(p) ? 0.8F : 1.0F));   // Vestes: 20% mais curta
         COOLDOWNS.start(p, FORM_KEY, cooldown);
         if (burst && p.isAlive()) solarBurst(p, f.fulgor);
     }
@@ -122,9 +122,9 @@ public final class LightForm {
     static void solarBurst(ServerPlayer p, int fulgor) {
         ServerLevel level = (ServerLevel) p.level();
         float mult = TimeMagic.robe(p) ? 1.5F : 1.0F;
-        double r = Config.SOLAR_RADIUS.get();
-        float damage = (Config.f(Config.SOLAR_DAMAGE) + Config.f(Config.SOLAR_DAMAGE_PER_FULGOR) * fulgor) * mult;
-        float healing = (Config.f(Config.SOLAR_HEAL) + Config.f(Config.SOLAR_HEAL_PER_FULGOR) * fulgor) * mult;
+        double r = LightConfig.SOLAR_RADIUS.get();
+        float damage = (Config.f(LightConfig.SOLAR_DAMAGE) + Config.f(LightConfig.SOLAR_DAMAGE_PER_FULGOR) * fulgor) * mult;
+        float healing = (Config.f(LightConfig.SOLAR_HEAL) + Config.f(LightConfig.SOLAR_HEAL_PER_FULGOR) * fulgor) * mult;
         Vec3 c = p.position().add(0, 1.0D, 0);
         heal(p, healing);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),

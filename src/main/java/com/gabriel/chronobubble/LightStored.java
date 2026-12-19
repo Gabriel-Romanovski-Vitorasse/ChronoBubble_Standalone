@@ -64,7 +64,7 @@ public final class LightStored {
     public static void lightDamage(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float damage,
                                    @org.jspecify.annotations.Nullable ServerPlayer owner) {
         if (!(target.level() instanceof ServerLevel level)) return;
-        if (owner != null) damage *= 1.0F + Config.f(Config.FULGOR_DAMAGE) * fulgor(owner);   // Fulgor: luz mais forte
+        if (owner != null) damage *= 1.0F + Config.f(LightConfig.FULGOR_DAMAGE) * fulgor(owner);   // Fulgor: luz mais forte
         if (target.hasEffect(ChronoBubble.STASIS) && owner != null) {
             STORED.merge(target.getUUID(), new Stored(damage, owner.getUUID()), (a, b) -> new Stored(a.damage() + b.damage(), b.owner()));
             level.sendParticles(ParticleTypes.WAX_ON, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
@@ -82,7 +82,7 @@ public final class LightStored {
         if (inst == null || !inst.getEffect().is(ChronoBubble.STASIS) || !(t.level() instanceof ServerLevel level)) return;
         Stored s = STORED.remove(t.getUUID());
         if (s == null || !t.isAlive()) return;
-        float dmg = Math.min(s.damage(), Config.f(Config.STORED_LIGHT_CAP));
+        float dmg = Math.min(s.damage(), Config.f(LightConfig.STORED_LIGHT_CAP));
         if (t instanceof net.minecraft.world.entity.boss.wither.WitherBoss || t instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
             dmg = Math.min(dmg, t.getMaxHealth() * 0.2F);
         }
@@ -103,7 +103,7 @@ public final class LightStored {
     /** Multiplicador da recuperação de mana pela luz do lugar: do mínimo (escuro total) ao máximo (luz máxima). */
     public static float radiance(Player p) {
         int light = p.level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
-        float min = Config.f(Config.RADIANCE_DARK), max = Config.f(Config.RADIANCE_BRIGHT);
+        float min = Config.f(LightConfig.RADIANCE_DARK), max = Config.f(LightConfig.RADIANCE_BRIGHT);
         float r = min + (max - min) * light / 15.0F;
         boolean lit = TimeMagic.star(p) || FORMS.containsKey(p.getUUID());     // Estrela ou Forma de Luz: o escuro n\u00e3o atrapalha
         return lit ? Math.max(1.0F, r) : r;

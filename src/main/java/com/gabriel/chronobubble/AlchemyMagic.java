@@ -93,7 +93,7 @@ public final class AlchemyMagic {
             return;
         }
         BlockPos center = hit.getBlockPos();
-        int r = Config.ALCHEMY_RADIUS.get();
+        int r = TransmutationConfig.ALCHEMY_RADIUS.get();
         List<BlockPos> targets = new ArrayList<>();
         List<BlockState> results = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
@@ -108,7 +108,7 @@ public final class AlchemyMagic {
             Messages.bar(p, ChatFormatting.GRAY, "alchemy_nothing");
             return;
         }
-        if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, Config.ALCHEMY_MANA.get(), Config.ALCHEMY_COOLDOWN.get())) return;
+        if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, TransmutationConfig.ALCHEMY_MANA.get(), TransmutationConfig.ALCHEMY_COOLDOWN.get())) return;
         for (int i = 0; i < targets.size(); i++) place(level, targets.get(i), results.get(i));
         effects(level, Vec3.atCenterOf(center), targets.size());
         Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "alchemy_done", targets.size());
@@ -141,14 +141,14 @@ public final class AlchemyMagic {
         BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         List<BlockPos> targets = new ArrayList<>();
         int half = BRIDGE_WIDTH / 2;
-        for (int i = 1; i <= Config.BRIDGE_LENGTH.get(); i++) {
+        for (int i = 1; i <= TransmutationConfig.BRIDGE_LENGTH.get(); i++) {
             int dy = (int) Math.round(i * slope) - 1;
             for (int w = -half; w <= half; w++) {
                 BlockPos pos = feet.relative(forward, i).relative(side, w).above(dy);
                 if (canBuild(p, level, pos)) targets.add(pos.immutable());
             }
         }
-        build(p, level, targets, leaves, Config.BRIDGE_MANA.get(), "alchemy_bridge");
+        build(p, level, targets, leaves, TransmutationConfig.BRIDGE_MANA.get(), "alchemy_bridge");
     }
 
     // ---------- Alt: muralha de pedra ----------
@@ -166,7 +166,7 @@ public final class AlchemyMagic {
                 if (canBuild(p, level, pos)) targets.add(pos.immutable());
             }
         }
-        build(p, level, targets, Blocks.STONE_BRICKS.defaultBlockState(), Config.WALL_MANA.get(), "alchemy_wall");
+        build(p, level, targets, Blocks.STONE_BRICKS.defaultBlockState(), TransmutationConfig.WALL_MANA.get(), "alchemy_wall");
     }
 
     /** Dá para pôr um bloco aqui: está vazio (ar ou líquido), ninguém está em pé ali e o lugar não é protegido. */
@@ -182,7 +182,7 @@ public final class AlchemyMagic {
             Messages.bar(p, ChatFormatting.GRAY, "alchemy_blocked");
             return;
         }
-        if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, mana, Config.ALCHEMY_COOLDOWN.get())) return;
+        if (!TransmutationMagic.pay(p, TransmutationMagic.ALCHEMY, mana, TransmutationConfig.ALCHEMY_COOLDOWN.get())) return;
         for (BlockPos pos : targets) place(level, pos, block);
         effects(level, Vec3.atCenterOf(targets.get(targets.size() / 2)), targets.size());
         Messages.bar(p, ChatFormatting.LIGHT_PURPLE, msg);
@@ -199,7 +199,7 @@ public final class AlchemyMagic {
     }
 
     private static void place(ServerLevel level, BlockPos pos, BlockState block) {
-        place(level, pos, block, Config.ALCHEMY_SECONDS.get() * 20);
+        place(level, pos, block, TransmutationConfig.ALCHEMY_SECONDS.get() * 20);
     }
 
     /** P\u00f5e um bloco tempor\u00e1rio num lugar vazio (usado tamb\u00e9m pelo orbe de luz do Clar\u00e3o); false se n\u00e3o deu. */

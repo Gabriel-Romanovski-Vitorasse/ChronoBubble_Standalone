@@ -29,10 +29,10 @@ final class TimeResurrection {
     }
 
     private static void onDeath(LivingDeathEvent event) {
-        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || !Config.RESURRECTION_ENABLED.get()) return;
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || !TimeConfig.RESURRECTION_ENABLED.get()) return;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !TimeMagic.awakened(p)) return;
         int stored = SwallowtailItem.totalStored(p);
-        if (stored < Config.RESURRECTION_MIN_TIME.get()) return;
+        if (stored < TimeConfig.RESURRECTION_MIN_TIME.get()) return;
         event.setCanceled(true);
         int used = SwallowtailItem.drainAll(p);
         p.setHealth(p.getMaxHealth());
@@ -40,7 +40,7 @@ final class TimeResurrection {
         p.clearFire();
         p.setRemainingFireTicks(0);
         p.fallDistance = 0.0F;
-        int secs = Config.RESURRECTION_PROTECTION_SECONDS.get();
+        int secs = TimeConfig.RESURRECTION_PROTECTION_SECONDS.get();
         p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, secs * 20, 4));
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, secs * 20, 1));
         p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, secs * 20, 0));

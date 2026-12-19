@@ -128,7 +128,7 @@ public final class MatterGolem {
             Messages.bar(p, ChatFormatting.GRAY, "golem_cannot");
             return;
         }
-        if (!TransmutationMagic.pay(p, TransmutationMagic.GOLEM, Config.GOLEM_MANA.get(), Config.GOLEM_COOLDOWN.get())) return;
+        if (!TransmutationMagic.pay(p, TransmutationMagic.GOLEM, TransmutationConfig.GOLEM_MANA.get(), TransmutationConfig.GOLEM_COOLDOWN.get())) return;
         if (animate(level, pos, p)) Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "golem_made", state.getBlock().getName());
         if (TimeMagic.fullSet(p)) {                                           // conjunto do Rei Mago: um bloco igual ao lado tamb\u00e9m
             for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
@@ -149,7 +149,7 @@ public final class MatterGolem {
         Entity ally = create(level, state, state.getDestroySpeed(level, pos));
         if (ally == null) return false;
         CompoundTag data = ally.getPersistentData();
-        long seconds = Math.round(Config.GOLEM_SECONDS.get() * (owner != null && TimeMagic.boots(owner) ? 1.5D : 1.0D));   // Botas: +50%
+        long seconds = Math.round(TransmutationConfig.GOLEM_SECONDS.get() * (owner != null && TimeMagic.boots(owner) ? 1.5D : 1.0D));   // Botas: +50%
         data.putLong(UNTIL, level.getGameTime() + seconds * 20L);
         data.put(BLOCK, NbtUtils.writeBlockState(state));
         data.putLong(ORIGIN, pos.asLong());

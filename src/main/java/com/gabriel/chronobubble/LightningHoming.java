@@ -60,7 +60,7 @@ public final class LightningHoming {
     static final List<Homing> HOMING = new ArrayList<>();
 
     static void tenjolia(ServerPlayer p) {
-        double range = Config.TENJOLIA_RANGE.get();
+        double range = LightningConfig.TENJOLIA_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
         if (target == null) {                                                // ninguém na mira: o inimigo mais perto num cone à frente
             Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
@@ -73,7 +73,7 @@ public final class LightningHoming {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, Config.TENJOLIA_MANA.get(), Config.TENJOLIA_CHARGE.get(), Config.TENJOLIA_COOLDOWN.get())) return;
+        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.TENJOLIA_MANA.get(), LightningConfig.TENJOLIA_CHARGE.get(), LightningConfig.TENJOLIA_COOLDOWN.get())) return;
         HOMING.add(new Homing(p.getUUID(), p.level().dimension(), target.getId(), LightningMagic.hand(p), 60));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.4F, 2.0F);
     }
@@ -110,7 +110,7 @@ public final class LightningHoming {
             LightningMagic.drawBolt(p, h.pos, next, 0.07F);
             h.pos = next;
             if (h.pos.distanceToSqr(aim) < 1.2D) {
-                LightningMagic.shock(p, t, Config.TENJOLIA_DAMAGE.get());
+                LightningMagic.shock(p, t, LightningConfig.TENJOLIA_DAMAGE.get());
                 level.playSound(null, aim.x, aim.y, aim.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, 1.8F);
                 it.remove();
             } else if (wall.getType() != HitResult.Type.MISS) {

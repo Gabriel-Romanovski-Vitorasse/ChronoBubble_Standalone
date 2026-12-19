@@ -56,22 +56,22 @@ public final class LightArrow {
      * instante paradas e disparam uma atr\u00e1s da outra.
      */
     static void volley(ServerPlayer p) {
-        if (!pay(p, ARROW, Config.VOLLEY_MANA.get(), Config.LIGHT_ARROW_COOLDOWN.get())) return;
+        if (!pay(p, ARROW, LightConfig.VOLLEY_MANA.get(), LightConfig.LIGHT_ARROW_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double range = Config.LIGHT_ARROW_RANGE.get();
+        double range = LightConfig.LIGHT_ARROW_RANGE.get();
         LivingEntity target = TimeRot.targetInSight(p, range);
         Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
         Vec3 aim = target != null ? target.position().add(0, target.getBbHeight() * 0.55D, 0)
                 : level.clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
         Vec3 flat = new Vec3(look.x, 0, look.z);
         Vec3 right = flat.lengthSqr() < 1.0E-4D ? new Vec3(1, 0, 0) : flat.normalize().cross(new Vec3(0, 1, 0)).normalize();
-        int n = Config.SPEAR_COUNT.get();
+        int n = LightConfig.SPEAR_COUNT.get();
         for (int i = 0; i < n; i++) {
             double side = i - (n - 1) / 2.0D;
             Vec3 at = eye.add(right.scale(side * 0.8D)).add(0, 0.9D - Math.abs(side) * 0.18D, 0).subtract(look.scale(0.6D));
             Vec3 to = aim.add((p.getRandom().nextDouble() - 0.5D) * 0.4D, (p.getRandom().nextDouble() - 0.5D) * 0.4D,
                     (p.getRandom().nextDouble() - 0.5D) * 0.4D);
-            LightSword spear = new LightSword(level, p, at.x, at.y, at.z, Config.LIGHT_ARROW_DAMAGE.get().floatValue());
+            LightSword spear = new LightSword(level, p, at.x, at.y, at.z, LightConfig.LIGHT_ARROW_DAMAGE.get().floatValue());
             spear.makeSpear(to, 8 + i * 2);
             level.addFreshEntity(spear);
             level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.1D, 0.1D, 0.1D, 0.02D);

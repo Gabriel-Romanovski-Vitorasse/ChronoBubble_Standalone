@@ -52,7 +52,7 @@ public final class StarConjunction {
             return;
         }
         Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
-        double range = Config.CONJUNCTION_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);   // Botas: +50%
+        double range = StarConfig.CONJUNCTION_RANGE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D);   // Botas: +50%
         Star target = null;
         double best = farthest ? -1 : Math.cos(Math.toRadians(14.0D));
         for (Star s : mine) {
@@ -75,7 +75,7 @@ public final class StarConjunction {
             Messages.bar(p, ChatFormatting.GRAY, farthest ? "star_too_far" : "star_aim");
             return;
         }
-        if (!pay(p, CONJUNCTION, Config.CONJUNCTION_MANA.get(), Config.CONJUNCTION_COOLDOWN.get())) return;
+        if (!pay(p, CONJUNCTION, StarConfig.CONJUNCTION_MANA.get(), StarConfig.CONJUNCTION_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 dest = below(p, target.at);
         Vec3 from = p.position();

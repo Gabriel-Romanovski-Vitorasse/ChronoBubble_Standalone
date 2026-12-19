@@ -52,18 +52,18 @@ public final class HealingLight {
     // ---------- Luz Curativa ----------
 
     static void healSelf(ServerPlayer p) {
-        if (!pay(p, HEAL, Config.HEAL_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
-        heal(p, Config.HEAL_AMOUNT.get().floatValue());
+        if (!pay(p, HEAL, LightConfig.HEAL_MANA.get(), LightConfig.HEAL_COOLDOWN.get())) return;
+        heal(p, LightConfig.HEAL_AMOUNT.get().floatValue());
         Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
     }
 
     /** Shift: cura os jogadores e os seus pets em volta (inclusive voc\u00ea). */
     static void healAround(ServerPlayer p) {
-        if (!pay(p, HEAL, Config.HEAL_AROUND_MANA.get(), Config.HEAL_COOLDOWN.get())) return;
-        double r = Config.HEAL_RADIUS.get();
+        if (!pay(p, HEAL, LightConfig.HEAL_AROUND_MANA.get(), LightConfig.HEAL_COOLDOWN.get())) return;
+        double r = LightConfig.HEAL_RADIUS.get();
         int n = 0;
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e.isAlive() && Combat.ally(p, e))) {
-            heal(e, Config.HEAL_AROUND_AMOUNT.get().floatValue());
+            heal(e, LightConfig.HEAL_AROUND_AMOUNT.get().floatValue());
             n++;
         }
         ring(p, r);
@@ -80,9 +80,9 @@ public final class HealingLight {
 
     /** Alt: tira os efeitos ruins de voc\u00ea e dos aliados em volta; mortos-vivos perto levam dano e pegam fogo. */
     static void purify(ServerPlayer p) {
-        if (!pay(p, HEAL, Config.PURIFY_MANA.get(), Config.PURIFY_COOLDOWN.get())) return;
+        if (!pay(p, HEAL, LightConfig.PURIFY_MANA.get(), LightConfig.PURIFY_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
-        double r = Config.HEAL_RADIUS.get();
+        double r = LightConfig.HEAL_RADIUS.get();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), LivingEntity::isAlive)) {
             if (Combat.ally(p, e)) {
                 // liberta do tempo: sai dos sustentados e perde o Congelado (como o leite: sem tempo avan\u00e7ado)
@@ -92,7 +92,7 @@ public final class HealingLight {
                 }
                 level.sendParticles(ParticleTypes.WAX_OFF, e.getX(), e.getY() + 1.0D, e.getZ(), 12, 0.4D, 0.6D, 0.4D, 0.0D);
             } else if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && Combat.canHurt(p, e)) {
-                lightDamage(e, p.damageSources().indirectMagic(p, p), Config.PURIFY_DAMAGE.get().floatValue(), p);
+                lightDamage(e, p.damageSources().indirectMagic(p, p), LightConfig.PURIFY_DAMAGE.get().floatValue(), p);
                 e.igniteForSeconds(3.0F);
             }
         }

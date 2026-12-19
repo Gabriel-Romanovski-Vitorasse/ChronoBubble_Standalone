@@ -97,20 +97,20 @@ public final class Sustain {
             Messages.bar(p, ChatFormatting.GRAY, "cooldown", Messages.seconds((ready - now) / 20.0D));
             return;
         }
-        if (!TimeMagic.canAfford(p, Config.f(Config.GRIGORA_MANA), Config.GRIGORA_TIME.get())) {
+        if (!TimeMagic.canAfford(p, Config.f(TimeConfig.GRIGORA_MANA), TimeConfig.GRIGORA_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");
             return;
         }
-        double r = Config.GRIGORA_RADIUS.get() + (TimeMagic.fullSet(p) ? 2.0D : 0.0D);   // conjunto do Rei Mago: raio maior
+        double r = TimeConfig.GRIGORA_RADIUS.get() + (TimeMagic.fullSet(p) ? 2.0D : 0.0D);   // conjunto do Rei Mago: raio maior
         List<LivingEntity> hit = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(p) <= r * r);
         if (hit.isEmpty()) {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
-        TimeMagic.spend(p, Config.f(Config.GRIGORA_MANA), Config.GRIGORA_TIME.get());
-        GRIGORA_READY.put(p.getUUID(), now + Config.GRIGORA_COOLDOWN_TICKS.get());
-        Payloads.cooldown(p, Payloads.GRIGORA, Config.GRIGORA_COOLDOWN_TICKS.get());
+        TimeMagic.spend(p, Config.f(TimeConfig.GRIGORA_MANA), TimeConfig.GRIGORA_TIME.get());
+        GRIGORA_READY.put(p.getUUID(), now + TimeConfig.GRIGORA_COOLDOWN_TICKS.get());
+        Payloads.cooldown(p, Payloads.GRIGORA, TimeConfig.GRIGORA_COOLDOWN_TICKS.get());
         for (LivingEntity e : hit) e.addEffect(new MobEffectInstance(ChronoBubble.STASIS, ServerEvents.stasisTicks()), p);
         ServerLevel level = (ServerLevel) p.level();
         for (int i = 0; i < 48; i++) {
@@ -134,7 +134,7 @@ public final class Sustain {
                 it.remove();
                 continue;
             }
-            double range = Config.SUSTAIN_RANGE.get();
+            double range = TimeConfig.SUSTAIN_RANGE.get();
             for (Iterator<Session> si = m.values().iterator(); si.hasNext(); ) {
                 Session s = si.next();
                 s.targets.removeIf(t -> !t.isAlive() || t.level() != p.level() || t.distanceToSqr(p) > range * range);
@@ -151,7 +151,7 @@ public final class Sustain {
             if (p.level().getGameTime() % 10 != 0) continue;
             int targets = 0;
             for (Session s : m.values()) targets += s.targets.size();
-            float cost = Config.f(Config.SUSTAIN_MANA_PER_SECOND) * 0.5F * targets;
+            float cost = Config.f(TimeConfig.SUSTAIN_MANA_PER_SECOND) * 0.5F * targets;
             if (!TimeMagic.canAfford(p, cost, 0)) {
                 Messages.bar(p, ChatFormatting.RED, "sustain_no_mana");
                 for (Session s : m.values()) PacketDistributor.sendToPlayer(p, new Payloads.Sustaining(s.spell, false));
