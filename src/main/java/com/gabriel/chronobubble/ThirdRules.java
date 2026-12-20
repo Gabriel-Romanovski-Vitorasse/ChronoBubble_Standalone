@@ -1,0 +1,27 @@
+package com.gabriel.chronobubble;
+
+/** Contas do Terço do Céu (puras, sem Minecraft). */
+public final class ThirdRules {
+    private ThirdRules() {
+    }
+
+    /** A entidade ainda está de pé? */
+    public static boolean alive(long now, long until) {
+        return now < until;
+    }
+
+    /** O Apagar o Mundo precisa da entidade de pé e de ao menos um fragmento. */
+    public static boolean canDelete(boolean hasThird, int fragments) {
+        return hasThird && fragments > 0;
+    }
+
+    /** Dano do Apagar o Mundo: {@code base} com 1 fragmento, mais {@code perFragment} por fragmento a mais. */
+    public static double deleteDamage(double base, double perFragment, int fragments) {
+        return fragments <= 0 ? 0.0D : base + perFragment * (fragments - 1);
+    }
+
+    /** Raio da esfera de blocos apagados, até {@code max}. */
+    public static double deleteRadius(double base, double perFragment, double max, int fragments) {
+        return Math.min(max, base + perFragment * Math.max(0, fragments - 1));
+    }
+}
