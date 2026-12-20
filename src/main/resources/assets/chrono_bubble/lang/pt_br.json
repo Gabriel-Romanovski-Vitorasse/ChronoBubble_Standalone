@@ -503,5 +503,8 @@
   "menu.chrono_bubble.marks_back": "Voltar",
   "menu.chrono_bubble.marks_empty": "%s.  (vazio)",
   "msg.chrono_bubble.spatial_marks_full": "Você já tem %s pontos marcados: apague um antes.",
-  "msg.chrono_bubble.spatial_marked": "Ponto marcado em %s, %s, %s."
+  "msg.chrono_bubble.spatial_marked": "Ponto marcado em %s, %s, %s.",
+  "msg.chrono_bubble.spatial_barrier_on": "Barreira do espaço ligada.",
+  "msg.chrono_bubble.spatial_barrier_off": "Barreira do espaço desligada.",
+  "msg.chrono_bubble.spatial_barrier_empty": "Sem mana: a barreira do espaço se desfez."
 }

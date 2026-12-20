@@ -44,6 +44,8 @@ final class ClientSpatialFx {
     }
 
     private static final List<BoxFx> BOXES = new ArrayList<>();
+    /** Barreiras ligadas: dono → {raio, tick em que ligou}. Desenhadas em volta do dono até o "desligou". */
+    private static final Map<Integer, float[]> BARRIERS = new HashMap<>();
 
     private ClientSpatialFx() {
     }
@@ -68,9 +70,18 @@ final class ClientSpatialFx {
         FRAGMENTS.clear();
         EFFECTS.clear();
         BOXES.clear();
+        BARRIERS.clear();
     }
 
     static void handle(int kind, int owner, Vec3 a, Vec3 b, int ticks, long now) {
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.BARRIER) {
+            BARRIERS.put(owner, new float[] { (float) b.x, now });
+            return;
+        }
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.BARRIER_OFF) {
+            BARRIERS.remove(owner);
+            return;
+        }
         if (EFFECTS.size() > 200) EFFECTS.remove(0);
         EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }

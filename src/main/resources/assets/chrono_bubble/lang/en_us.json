@@ -503,5 +503,8 @@
   "menu.chrono_bubble.marks_back": "Back",
   "menu.chrono_bubble.marks_empty": "%s.  (empty)",
   "msg.chrono_bubble.spatial_marks_full": "You already have %s marked points: delete one first.",
-  "msg.chrono_bubble.spatial_marked": "Point marked at %s, %s, %s."
+  "msg.chrono_bubble.spatial_marked": "Point marked at %s, %s, %s.",
+  "msg.chrono_bubble.spatial_barrier_on": "Space barrier up.",
+  "msg.chrono_bubble.spatial_barrier_off": "Space barrier down.",
+  "msg.chrono_bubble.spatial_barrier_empty": "Out of mana: the space barrier broke."
 }

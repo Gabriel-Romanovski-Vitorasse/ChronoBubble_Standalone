@@ -17,6 +17,7 @@ public final class SpatialConfig {
             BIG_CUBE_WINDUP, BIG_CUBE_ERASE_LIMIT, BIG_CUBE_COOLDOWN;
     public static ModConfigSpec.DoubleValue PRISON_MANA;
     public static ModConfigSpec.IntValue PRISON_TICKS, PRISON_RANGE, PRISON_COOLDOWN;
+    public static ModConfigSpec.DoubleValue BARRIER_MANA_PER_SECOND, BARRIER_RADIUS;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -82,6 +83,8 @@ public final class SpatialConfig {
         PRISON_TICKS = s.comment("Ticks que o alvo fica preso").defineInRange("prison_ticks", 80, 10, 72000);
         PRISON_RANGE = s.comment("Alcance da mira da pris\u00e3o (blocos)").defineInRange("prison_range", 12, 1, 64);
         PRISON_COOLDOWN = s.comment("Recarga da pris\u00e3o (ticks)").defineInRange("prison_cooldown", 300, 0, 72000);
+        BARRIER_MANA_PER_SECOND = s.comment("Mana por segundo da barreira do Dom\u00ednio do Espa\u00e7o (ligada)").defineInRange("barrier_mana_per_second", 3.0, 0.0, 1000.0);
+        BARRIER_RADIUS = s.comment("Raio da barreira (blocos)").defineInRange("barrier_radius", 3.0, 1.0, 16.0);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);
