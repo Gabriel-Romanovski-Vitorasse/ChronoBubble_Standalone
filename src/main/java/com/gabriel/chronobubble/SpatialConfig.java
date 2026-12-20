@@ -17,7 +17,8 @@ public final class SpatialConfig {
             BIG_CUBE_WINDUP, BIG_CUBE_ERASE_LIMIT, BIG_CUBE_COOLDOWN;
     public static ModConfigSpec.DoubleValue PRISON_MANA;
     public static ModConfigSpec.IntValue PRISON_TICKS, PRISON_RANGE, PRISON_COOLDOWN;
-    public static ModConfigSpec.DoubleValue BARRIER_MANA_PER_SECOND, BARRIER_RADIUS;
+    public static ModConfigSpec.DoubleValue BARRIER_MANA_PER_SECOND, BARRIER_RADIUS, DISSIPATE_MANA;
+    public static ModConfigSpec.IntValue DISSIPATE_SIZE, DISSIPATE_RANGE, DISSIPATE_COOLDOWN;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -85,6 +86,10 @@ public final class SpatialConfig {
         PRISON_COOLDOWN = s.comment("Recarga da pris\u00e3o (ticks)").defineInRange("prison_cooldown", 300, 0, 72000);
         BARRIER_MANA_PER_SECOND = s.comment("Mana por segundo da barreira do Dom\u00ednio do Espa\u00e7o (ligada)").defineInRange("barrier_mana_per_second", 3.0, 0.0, 1000.0);
         BARRIER_RADIUS = s.comment("Raio da barreira (blocos)").defineInRange("barrier_radius", 3.0, 1.0, 16.0);
+        DISSIPATE_MANA = s.comment("Mana do Dissipar (Shift do Dom\u00ednio)").defineInRange("dissipate_mana", 25.0, 0.0, 1000.0);
+        DISSIPATE_SIZE = s.comment("Lado do cubo que o Dissipar desfaz (blocos)").defineInRange("dissipate_size", 8, 1, 32);
+        DISSIPATE_RANGE = s.comment("Alcance da mira do Dissipar (blocos)").defineInRange("dissipate_range", 16, 1, 64);
+        DISSIPATE_COOLDOWN = s.comment("Recarga do Dissipar (ticks)").defineInRange("dissipate_cooldown", 160, 0, 72000);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

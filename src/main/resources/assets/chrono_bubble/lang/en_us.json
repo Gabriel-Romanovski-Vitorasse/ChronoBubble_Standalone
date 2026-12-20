@@ -506,5 +506,6 @@
   "msg.chrono_bubble.spatial_marked": "Point marked at %s, %s, %s.",
   "msg.chrono_bubble.spatial_barrier_on": "Space barrier up.",
   "msg.chrono_bubble.spatial_barrier_off": "Space barrier down.",
-  "msg.chrono_bubble.spatial_barrier_empty": "Out of mana: the space barrier broke."
+  "msg.chrono_bubble.spatial_barrier_empty": "Out of mana: the space barrier broke.",
+  "msg.chrono_bubble.spatial_dissipate_nothing": "No magic to undo there."
 }

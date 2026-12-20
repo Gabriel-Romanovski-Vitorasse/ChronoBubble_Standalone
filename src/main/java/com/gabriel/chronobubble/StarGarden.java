@@ -160,20 +160,25 @@ public final class StarGarden {
 
     /** Antimagia: apaga estrelas, Quartis Escudo e Jardins Estelares que estão na área anulada. Devolve quantos. */
     static int negate(ServerLevel level, Vec3 center, double r) {
+        return negate(level, center, r, u -> false);
+    }
+
+    /** O mesmo, poupando o que é de quem {@code spare} aceita. */
+    static int negate(ServerLevel level, Vec3 center, double r, java.util.function.Predicate<java.util.UUID> spare) {
         int n = 0;
         for (Star s : new ArrayList<>(STARS)) {
-            if (s.dim != level.dimension() || s.at.distanceToSqr(center) > r * r) continue;
+            if (s.dim != level.dimension() || spare.test(s.owner) || s.at.distanceToSqr(center) > r * r) continue;
             remove(level, s, true);
             n++;
         }
         for (Shield s : new ArrayList<>(SHIELDS)) {
-            if (s.center.distanceToSqr(center) > (r + s.half) * (r + s.half)) continue;
+            if (spare.test(s.owner) || s.center.distanceToSqr(center) > (r + s.half) * (r + s.half)) continue;
             breakShield(level, s);
             n++;
         }
         for (Iterator<Garden> it = GARDENS.iterator(); it.hasNext(); ) {
             Garden g = it.next();
-            if (g.dim() != level.dimension() || g.center().distanceToSqr(center) > (r + g.radius()) * (r + g.radius())) continue;
+            if (g.dim() != level.dimension() || spare.test(g.owner()) || g.center().distanceToSqr(center) > (r + g.radius()) * (r + g.radius())) continue;
             it.remove();
             fx(level, new Payloads.StarFx(FX_GARDEN_OFF, g.id(), 0, g.center(), g.center(), 0, 0));
             n++;

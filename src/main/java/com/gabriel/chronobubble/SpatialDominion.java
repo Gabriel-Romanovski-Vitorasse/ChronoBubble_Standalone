@@ -31,6 +31,7 @@ final class SpatialDominion {
 
     static void cast(ServerPlayer p, int mode) {
         if (mode == 0) toggleBarrier(p);
+        else if (mode == 1) dissipate(p);
         else Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
     }
 
@@ -127,6 +128,73 @@ final class SpatialDominion {
                     new Payloads.SpatialFx(Payloads.SpatialFx.BITE, -1, at, Vec3.ZERO, 6));
             level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F, 1.6F);
         }
+    }
+
+    // ---------------------------------------------------------------- Dissipar (Shift)
+
+    private static final int KEY_DISSIPATE = 13;
+
+    /** Efeitos de magia ruins que o Dissipar tira de um aliado (os buffs dele ficam). */
+    static java.util.List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> badEffects() {
+        return java.util.List.of(ChronoBubble.STASIS, ChronoBubble.FROG_FORM, ChronoBubble.SHRUNK);
+    }
+
+    /**
+     * Do que é de {@code owner}, o Dissipar de {@code p} poupa: o próprio mago, jogadores que ele não pode ferir (PvP
+     * desligado: aliados) e donos que não estão no servidor.
+     */
+    static boolean spares(ServerPlayer p, UUID owner) {
+        if (owner == null || owner.equals(p.getUUID())) return true;
+        ServerPlayer other = p.level().getServer().getPlayerList().getPlayer(owner);
+        return other == null || !p.canHarmPlayer(other);
+    }
+
+    /**
+     * Um cubo de espaço em volta do ponto da mira se desfaz e leva junto a magia de inimigos (invocações, projéteis,
+     * zonas); nos aliados, só tira as magias ruins (Chrono Stasis, sapo, encolhido, prisão de vidro de outro mago).
+     * Desfazer algo de inimigo dá 1 fragmento.
+     */
+    private static void dissipate(ServerPlayer p) {
+        if (!SpatialMagic.pay(p, KEY_DISSIPATE, SpatialMagic.DOMINION, SpatialConfig.DISSIPATE_MANA.get(), SpatialConfig.DISSIPATE_COOLDOWN.get())) return;
+        ServerLevel level = p.level();
+        Vec3 c = SpatialAim.point(p, SpatialConfig.DISSIPATE_RANGE.get());
+        double half = SpatialConfig.DISSIPATE_SIZE.get() / 2.0D;
+        java.util.function.Predicate<UUID> spare = u -> spares(p, u);
+        int enemy = ChronoZone.negate(level, c, half, spare) + StarGarden.negate(level, c, half, spare)
+                + LightMagic.negate(level, c, half, spare) + LightningArts.negate(level, c, half, spare);
+        int helped = 0;
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c, c).inflate(half);
+        for (Entity e : level.getEntities(p, box)) {
+            if (e instanceof Projectile proj) {
+                Entity owner = proj.getOwner();
+                if (owner == p || owner instanceof ServerPlayer op && spares(p, op.getUUID())) continue;
+                if (e instanceof AbstractArrow) e.setDeltaMovement(Vec3.ZERO);           // cai no chão: ninguém perde item
+                else e.discard();
+                enemy++;
+            } else if (e instanceof net.minecraft.world.entity.LivingEntity le) {
+                boolean ally = le instanceof ServerPlayer other ? spares(p, other.getUUID()) : com.gabriel.chronobubble.common.Combat.isPetOf(p, le);
+                if (MatterGolem.isGolem(le)) {
+                    String o = MatterGolem.ownerOf(le);
+                    ally = !o.isEmpty() && spares(p, UUID.fromString(o));
+                }
+                if (ally) {
+                    for (var m : badEffects()) {
+                        if (le.hasEffect(m)) {
+                            le.removeEffect(m);
+                            helped++;
+                        }
+                    }
+                    helped += SpaceCube.release(level, le, p.getUUID());
+                } else {
+                    enemy += Negation.entity(le);
+                }
+            }
+        }
+        if (enemy > 0) SpaceFragments.add(p);
+        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 96.0D,
+                new Payloads.SpatialFx(Payloads.SpatialFx.DISSIPATE, p.getId(), c, new Vec3(half * 2.0D, 0, 0), 16));
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 0.6F);
+        if (enemy + helped == 0) Messages.bar(p, ChatFormatting.GRAY, "spatial_dissipate_nothing");
     }
 
     static void forget(UUID player) {

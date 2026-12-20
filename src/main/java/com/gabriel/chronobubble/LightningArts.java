@@ -75,25 +75,30 @@ final class LightningArts {
 
     /** Antimagia: some com raios teleguiados, esferas e raios do céu a caminho na área anulada. Devolve quantos. */
     static int negate(ServerLevel level, Vec3 center, double r) {
+        return negate(level, center, r, u -> false);
+    }
+
+    /** O mesmo, poupando o que é de quem {@code spare} aceita. */
+    static int negate(ServerLevel level, Vec3 center, double r, java.util.function.Predicate<java.util.UUID> spare) {
         int n = 0;
         double r2 = r * r;
         for (Iterator<Homing> it = HOMING.iterator(); it.hasNext(); ) {
             Homing h = it.next();
-            if (h.dim == level.dimension() && h.pos.distanceToSqr(center) <= r2) {
+            if (h.dim == level.dimension() && !spare.test(h.owner) && h.pos.distanceToSqr(center) <= r2) {
                 it.remove();
                 n++;
             }
         }
         for (Iterator<Orb> it = ORBS.iterator(); it.hasNext(); ) {
             Orb o = it.next();
-            if (o.dim == level.dimension() && o.pos.distanceToSqr(center) <= r2) {
+            if (o.dim == level.dimension() && !spare.test(o.owner) && o.pos.distanceToSqr(center) <= r2) {
                 it.remove();
                 n++;
             }
         }
         for (Iterator<Strike> it = STRIKES.iterator(); it.hasNext(); ) {
             Strike s = it.next();
-            if (s.dim() == level.dimension() && s.at().distanceToSqr(center) <= r2) {
+            if (s.dim() == level.dimension() && !spare.test(s.owner()) && s.at().distanceToSqr(center) <= r2) {
                 it.remove();
                 n++;
             }

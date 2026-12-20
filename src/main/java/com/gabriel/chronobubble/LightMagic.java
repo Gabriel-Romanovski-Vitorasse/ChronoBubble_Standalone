@@ -249,24 +249,30 @@ public final class LightMagic {
      * espadas de luz voando. Devolve quantos.
      */
     static int negate(ServerLevel level, Vec3 center, double r) {
+        return negate(level, center, r, u -> false);
+    }
+
+    /** O mesmo, poupando o que é de quem {@code spare} aceita. */
+    static int negate(ServerLevel level, Vec3 center, double r, java.util.function.Predicate<java.util.UUID> spare) {
         int n = 0;
         for (Iterator<Bell> it = BELLS.iterator(); it.hasNext(); ) {
             Bell b = it.next();
-            if (b.dim != level.dimension() || b.at.distanceToSqr(center) > (r + BELL_RADIUS) * (r + BELL_RADIUS)) continue;
+            if (b.dim != level.dimension() || spare.test(b.owner) || b.at.distanceToSqr(center) > (r + BELL_RADIUS) * (r + BELL_RADIUS)) continue;
             it.remove();
             fx(level, new Payloads.LightFx(0, b.id, b.at, (float) BELL_RADIUS, 0));    // some sem a explosão
             n++;
         }
         int before = PILLARS.size();
-        PILLARS.removeIf(pl -> pl.at().distanceToSqr(center) <= r * r);
+        PILLARS.removeIf(pl -> !spare.test(pl.owner()) && pl.at().distanceToSqr(center) <= r * r);
         n += before - PILLARS.size();
         for (ServerPlayer p : level.players()) {
-            if (FORMS.containsKey(p.getUUID()) && p.position().distanceToSqr(center) <= r * r) {
+            if (FORMS.containsKey(p.getUUID()) && !spare.test(p.getUUID()) && p.position().distanceToSqr(center) <= r * r) {
                 formOff(p, false);
                 n++;
             }
         }
         for (LightSword s : level.getEntitiesOfClass(LightSword.class, new AABB(center, center).inflate(r))) {
+            if (s.getOwner() != null && spare.test(s.getOwner().getUUID())) continue;
             s.discard();
             n++;
         }
