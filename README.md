@@ -219,7 +219,7 @@ quadradinhos); fora de luta eles somem devagar.
 
 | Tecla | Magia |
 |---|---|
-| 1 | **Corte Espacial:** corte à frente (7 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
+| 1 | **Corte Espacial:** o espaço racha por 0,25 s e estala num corte à frente (7 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
 | 2 | **Orbes do Arcanjo** (próxima etapa) |
 | 3 | **Sacrifício do Cubo** (próxima etapa) |
 | 4 | **Domínio do Espaço** (próxima etapa) |

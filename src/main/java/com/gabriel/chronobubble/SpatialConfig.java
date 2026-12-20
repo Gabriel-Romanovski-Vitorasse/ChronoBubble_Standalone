@@ -10,6 +10,7 @@ public final class SpatialConfig {
     public static ModConfigSpec.DoubleValue CUT_PIERCE;
     public static ModConfigSpec.IntValue CUT_COOLDOWN;
     public static ModConfigSpec.IntValue CUT_ERASE_LIMIT;
+    public static ModConfigSpec.IntValue CUT_WINDUP;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
     public static ModConfigSpec.IntValue STEP_COOLDOWN;
@@ -38,6 +39,7 @@ public final class SpatialConfig {
         CUT_PIERCE = s.comment("Parte do dano que ignora a armadura (0 a 1)").defineInRange("cut_pierce", 0.5, 0.0, 1.0);
         CUT_COOLDOWN = s.comment("Recarga do Corte Espacial (ticks)").defineInRange("cut_cooldown", 16, 0, 72000);
         CUT_ERASE_LIMIT = s.comment("Blocos que um corte pode apagar").defineInRange("cut_erase_limit", 6, 0, 64);
+        CUT_WINDUP = s.comment("Ticks de tens\u00e3o antes do Corte Espacial estalar (o dano sai no estalo; 0 = na hora)").defineInRange("cut_windup", 5, 0, 40);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

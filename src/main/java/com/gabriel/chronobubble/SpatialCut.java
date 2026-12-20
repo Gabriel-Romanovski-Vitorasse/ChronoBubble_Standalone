@@ -59,24 +59,62 @@ final class SpatialCut {
 
     private static final Map<UUID, Sequence> SEQUENCES = new HashMap<>();
 
+    /** Cortes em tensão: a mira fica presa onde o mago lançou, e o corte estala depois de {@code cut_windup} ticks. */
+    private record Pending(Vec3 eye, Vec3 dir, long castAt, int windup,
+                           net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim) {
+    }
+
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
     private SpatialCut() {
     }
 
     static void cast(ServerPlayer p, int mode) {
         if (mode == Payloads.SHIFT) step(p);
         else if (mode == Payloads.ALT) sequence(p);
-        else if (SpatialMagic.pay(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(), SpatialConfig.CUT_COOLDOWN.get())) {
-            cut(p);
+        else if (!PENDING.containsKey(p.getUUID())
+                && SpatialMagic.pay(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(), SpatialConfig.CUT_COOLDOWN.get())) {
+            prepare(p);
         }
+    }
+
+    // ---------------------------------------------------------------- a tensão
+
+    /**
+     * A tensão antes do corte: o espaço cede ao longo da linha (fio-guia e rachaduras) e o corte estala depois de
+     * {@code cut_windup} ticks, na mira de quando foi lançado. Quem estiver na frente tem esse tempo para sair.
+     */
+    private static void prepare(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
+        int windup = SpatialConfig.CUT_WINDUP.get();
+        if (windup <= 0) {
+            cut(p, eye, dir);
+            return;
+        }
+        ServerLevel level = (ServerLevel) p.level();
+        PENDING.put(p.getUUID(), new Pending(eye, dir, level.getGameTime(), windup, level.dimension()));
+        double range = SpatialConfig.CUT_RANGE.get();
+        fx(level, Payloads.SpatialFx.TENSION, p, start(eye, dir), eye.add(dir.scale(range)).subtract(0, 0.25D, 0), windup);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 0.7F);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.8F);
+    }
+
+    /** Onde o corte começa e termina na tela: um pouco à frente do olho e abaixo dele (na altura da mão). */
+    private static Vec3 start(Vec3 eye, Vec3 dir) {
+        return eye.add(dir.scale(0.8D)).subtract(0, 0.25D, 0);
     }
 
     // ---------------------------------------------------------------- o corte
 
-    /** Um corte à frente: apaga a fenda nos blocos, fere quem está no cone e dá um fragmento se acertou alguém. */
+    /** Um corte à frente, na mira de agora (a sequência não tem tensão). */
     static void cut(ServerPlayer p) {
+        cut(p, p.getEyePosition(), p.getViewVector(1.0F));
+    }
+
+    /** O estalo: apaga a fenda nos blocos, fere quem está no cone e dá um fragmento se acertou alguém. */
+    static void cut(ServerPlayer p, Vec3 eye, Vec3 dir) {
         ServerLevel level = (ServerLevel) p.level();
         double range = SpatialConfig.CUT_RANGE.get();
-        Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
         List<BlockPos> path = new ArrayList<>();
         int[][] line = SpatialShapes.line(eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, range);
         for (int i = 1; i < line.length; i++) path.add(new BlockPos(line[i][0], line[i][1], line[i][2]));
@@ -92,12 +130,16 @@ final class SpatialCut {
             if (to.scale(1.0D / dist).dot(dir) < cos) continue;
             if (!p.hasLineOfSight(e)) continue;
             hurt(p, e);
+            PacketDistributor.sendToPlayersNear(level, null, e.getX(), e.getY(), e.getZ(), 64.0D,
+                    new Payloads.SpatialFx(Payloads.SpatialFx.MARK, e.getId(), e.getBoundingBox().getCenter(), dir, 12));
             hit = true;
         }
         if (hit) SpaceFragments.add(p);
         Vec3 end = eye.add(dir.scale(range));
-        fx(level, Payloads.SpatialFx.CUT, p, eye.add(dir.scale(0.8D)).subtract(0, 0.25D, 0), end.subtract(0, 0.25D, 0), 8);
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8F, 1.6F);
+        fx(level, Payloads.SpatialFx.CUT, p, start(eye, dir), end.subtract(0, 0.25D, 0), CutTimeline.TOTAL);
+        Vec3 mid = eye.add(dir.scale(range * 0.5D));
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.6F);
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.6F);
     }
 
@@ -236,6 +278,7 @@ final class SpatialCut {
     }
 
     static void tick(MinecraftServer server) {
+        tickPending(server);
         if (SEQUENCES.isEmpty()) return;
         for (Iterator<Map.Entry<UUID, Sequence>> it = SEQUENCES.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Sequence> e = it.next();
@@ -260,11 +303,30 @@ final class SpatialCut {
         }
     }
 
+    /** Estala os cortes cuja tensão acabou (e descarta os de quem morreu, saiu, mudou de dimensão ou de magia). */
+    private static void tickPending(MinecraftServer server) {
+        if (PENDING.isEmpty()) return;
+        for (Iterator<Map.Entry<UUID, Pending>> it = PENDING.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Pending> e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            Pending c = e.getValue();
+            if (p == null || !p.isAlive() || p.level().dimension() != c.dim() || !Magic.SPATIAL.equals(TimeMagic.magic(p))) {
+                it.remove();
+                continue;
+            }
+            if (!CutTimeline.due(p.level().getGameTime(), c.castAt(), c.windup())) continue;
+            it.remove();
+            cut(p, c.eye(), c.dir());
+        }
+    }
+
     static void forget(UUID player) {
+        PENDING.remove(player);
         SEQUENCES.remove(player);
     }
 
     static void clear() {
+        PENDING.clear();
         SEQUENCES.clear();
     }
 
