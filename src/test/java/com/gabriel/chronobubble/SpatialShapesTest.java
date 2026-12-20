@@ -81,4 +81,18 @@ class SpatialShapesTest {
     void verticalPrismStillHasTheFullSection() {
         assertEquals(135, SpatialShapes.prism(0.5, 64.5, 0.5, 0, -1, 0, 3, 3, 15).length);
     }
+
+    @Test
+    void castersColumnIsNeverErased() {
+        // olhando reto para baixo: a coluna sob o mago (caixa 0.2..0.8) fica; o resto do poço sai
+        int[][] all = SpatialShapes.prism(0.5, 64.62, 0.5, 0, -1, 0, 3, 3, 15);          // origem = olho + direção
+        int[][] kept = SpatialShapes.outsideColumn(all, 0.2, 0.2, 0.8, 0.8, 65.8);
+        assertEquals(all.length - 15, kept.length);
+        for (int[] b : kept) assertTrue(!(b[0] == 0 && b[2] == 0), "bloco na coluna do mago: " + java.util.Arrays.toString(b));
+        // na horizontal nada muda (o poliedro começa à frente do mago)
+        int[][] flat = SpatialShapes.prism(1.5, 65.62, 0.5, 1, 0, 0, 3, 3, 15);
+        assertEquals(flat.length, SpatialShapes.outsideColumn(flat, 0.2, 0.2, 0.8, 0.8, 65.8).length);
+        // um mago entre dois blocos (x de 0.7 a 1.3) protege as duas colunas
+        assertEquals(all.length - 30, SpatialShapes.outsideColumn(all, 0.7, 0.2, 1.3, 0.8, 65.8).length);
+    }
 }

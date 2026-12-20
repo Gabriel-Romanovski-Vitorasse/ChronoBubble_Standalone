@@ -19,4 +19,16 @@ public final class PrisonRules {
                 Math.max(min[1], Math.min(max[1] - height, pos[1])),
                 Math.max(min[2] + halfWidth, Math.min(max[2] - halfWidth, pos[2])) };
     }
+
+    /** O que a parede da cela faz com um projétil que a cruza. */
+    public enum Wall { IGNORE, BOUNCE, DISCARD }
+
+    /**
+     * Flechas e tridentes ({@code arrowLike}) batem e voltam (ninguém perde o tridente); parados ou cravados, ficam
+     * como estão. Os outros projéteis (bola de neve, pérola, bola de fogo...) se desfazem na parede.
+     */
+    public static Wall wall(boolean arrowLike, double speed) {
+        if (speed < 0.05D) return Wall.IGNORE;
+        return arrowLike ? Wall.BOUNCE : Wall.DISCARD;
+    }
 }

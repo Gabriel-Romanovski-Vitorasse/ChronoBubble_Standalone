@@ -87,7 +87,9 @@ final class SpaceCube {
         if (!SpatialMagic.pay(p, KEY_PRISM, SpatialMagic.CUBE, SpatialConfig.PRISM_MANA.get(), SpatialConfig.PRISM_COOLDOWN.get())) return;
         Vec3 dir = p.getViewVector(1.0F).normalize(), origin = p.getEyePosition().add(dir);
         Box box = new Box(origin, dir, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
-        int[][] blocks = SpatialShapes.prism(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, box.width(), box.height(), box.length());
+        AABB body = p.getBoundingBox();
+        int[][] blocks = SpatialShapes.outsideColumn(SpatialShapes.prism(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, box.width(),
+                box.height(), box.length()), body.minX, body.minZ, body.maxX, body.maxZ, body.maxY);
         prepare(p, box, blocks, SpatialConfig.PRISM_DAMAGE.get().floatValue(), SpatialConfig.PRISM_ERASE_LIMIT.get(), SpatialConfig.PRISM_WINDUP.get());
     }
 
@@ -236,8 +238,12 @@ final class SpaceCube {
             boolean inWall = box.inflate(0.5D).contains(now) && !box.deflate(0.5D).contains(now);
             boolean crosses = box.contains(now) != box.contains(next) || (!box.contains(now) && box.clip(now, next).isPresent());
             if (!inWall && !crosses) continue;
+            boolean arrowLike = proj instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+            PrisonRules.Wall action = PrisonRules.wall(arrowLike, proj.getDeltaMovement().length());
+            if (action == PrisonRules.Wall.IGNORE) continue;
             Vec3 at = crosses ? box.clip(now, next).or(() -> box.clip(next, now)).orElse(now) : now;
-            proj.discard();
+            if (action == PrisonRules.Wall.BOUNCE) proj.setDeltaMovement(proj.getDeltaMovement().scale(-0.3D));   // bate no vidro e volta
+            else proj.discard();
             PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
                     new Payloads.SpatialFx(Payloads.SpatialFx.BITE, -1, at, Vec3.ZERO, 6));
         }

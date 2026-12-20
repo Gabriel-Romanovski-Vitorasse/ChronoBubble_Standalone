@@ -126,4 +126,14 @@ public final class SpatialShapes {
         }
         return out;
     }
+
+    /**
+     * Tira de {@code blocks} os que ficam na coluna do mago: x/z encostando na caixa [minX,maxX]×[minZ,maxZ] e abaixo
+     * de {@code maxY} (o corpo e tudo o que está embaixo dele). Assim, olhar para baixo nunca apaga o chão sob os pés.
+     */
+    public static int[][] outsideColumn(int[][] blocks, double minX, double minZ, double maxX, double maxZ, double maxY) {
+        return java.util.Arrays.stream(blocks)
+                .filter(b -> !(b[0] + 1 > minX && b[0] < maxX && b[2] + 1 > minZ && b[2] < maxZ && b[1] < maxY))
+                .toArray(int[][]::new);
+    }
 }

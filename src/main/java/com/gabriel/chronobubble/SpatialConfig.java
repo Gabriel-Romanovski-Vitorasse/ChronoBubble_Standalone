@@ -68,7 +68,7 @@ public final class SpatialConfig {
         PRISM_HEIGHT = s.comment("Altura do poliedro (blocos)").defineInRange("prism_height", 3.0, 1.0, 9.0);
         PRISM_LENGTH = s.comment("Comprimento do poliedro (blocos)").defineInRange("prism_length", 15.0, 1.0, 48.0);
         PRISM_WINDUP = s.comment("Ticks de tens\u00e3o antes do poliedro estalar (0 = na hora)").defineInRange("prism_windup", 8, 0, 60);
-        PRISM_ERASE_LIMIT = s.comment("Blocos que o poliedro pode apagar").defineInRange("prism_erase_limit", 135, 0, 1000);
+        PRISM_ERASE_LIMIT = s.comment("M\u00e1ximo de blocos que o poliedro pode apagar (inclinado, a caixa 3\u00d73\u00d715 cobre at\u00e9 ~160)").defineInRange("prism_erase_limit", 200, 0, 1000);
         PRISM_COOLDOWN = s.comment("Recarga do poliedro (ticks)").defineInRange("prism_cooldown", 100, 0, 72000);
         BIG_CUBE_MANA = s.comment("Mana do cubo grande (Alt)").defineInRange("big_cube_mana", 40.0, 0.0, 1000.0);
         BIG_CUBE_SIZE = s.comment("Lado do cubo grande (blocos, \u00edmpar)").defineInRange("big_cube_size", 5, 1, 15);
