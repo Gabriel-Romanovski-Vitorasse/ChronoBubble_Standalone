@@ -108,6 +108,9 @@ final class SpatialDominion {
         ServerLevel level = p.level();
         double r = SpatialConfig.BARRIER_RADIUS.get();
         Vec3 c = p.position().add(0, p.getBbHeight() * 0.5D, 0);
+        // raios teleguiados, esferas e raios do céu (não são entidades) de quem o mago não poupa somem na casca
+        if (LightningArts.negate(level, c, r, u -> spares(p, u)) > 0)
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F, 1.6F);
         double[] center = { c.x, c.y, c.z };
         for (Entity e : level.getEntities(p, p.getBoundingBox().inflate(r + 4.0D), e -> e instanceof Projectile || e instanceof StasisOrb || e instanceof LightSword)) {
             if (e instanceof Projectile proj && proj.getOwner() == p) continue;
@@ -144,9 +147,9 @@ final class SpatialDominion {
      * desligado: aliados) e donos que não estão no servidor.
      */
     static boolean spares(ServerPlayer p, UUID owner) {
-        if (owner == null || owner.equals(p.getUUID())) return true;
+        if (owner == null) return true;
         ServerPlayer other = p.level().getServer().getPlayerList().getPlayer(owner);
-        return other == null || !p.canHarmPlayer(other);
+        return DominionRules.spares(owner.equals(p.getUUID()), other != null, other != null && p.canHarmPlayer(other));
     }
 
     /**
@@ -177,16 +180,19 @@ final class SpatialDominion {
                     String o = MatterGolem.ownerOf(le);
                     ally = !o.isEmpty() && spares(p, UUID.fromString(o));
                 }
-                if (ally) {
+                // o Chrono Stasis sustentado por quem não é poupado se desfaz (senão ele volta no meio segundo seguinte)
+                int released = Sustain.releaseTarget(le, u -> DominionRules.releasesSession(spares(p, u)));
+                if (DominionRules.stripsBadEffects(ally)) {
                     for (var m : badEffects()) {
                         if (le.hasEffect(m)) {
                             le.removeEffect(m);
                             helped++;
                         }
                     }
-                    helped += SpaceCube.release(level, le, p.getUUID());
+                    helped += released + SpaceCube.release(level, le, p.getUUID());
                 } else {
-                    enemy += Negation.entity(le);
+                    enemy += released;
+                    if (MatterGolem.isGolem(le) && MatterGolem.negate(le)) enemy++;     // golem de inimigo
                 }
             }
         }

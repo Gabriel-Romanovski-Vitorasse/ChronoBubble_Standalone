@@ -90,6 +90,16 @@ public final class Sustain {
         }
     }
 
+    /** Tira um alvo só dos sustentados cujo dono {@code release} aceita (o Dissipar poupa os aliados). Devolve quantos. */
+    static int releaseTarget(LivingEntity target, java.util.function.Predicate<UUID> release) {
+        int n = 0;
+        for (Map.Entry<UUID, Map<Integer, Session>> e : SESSIONS.entrySet()) {
+            if (!release.test(e.getKey())) continue;
+            for (Session s : e.getValue().values()) if (s.targets.remove(target)) n++;
+        }
+        return n;
+    }
+
     static void grigora(ServerPlayer p, boolean sustained) {
         long now = p.level().getGameTime();
         Long ready = GRIGORA_READY.get(p.getUUID());

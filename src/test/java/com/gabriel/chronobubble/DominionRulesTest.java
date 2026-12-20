@@ -23,4 +23,24 @@ class DominionRulesTest {
         assertFalse(DominionRules.approaching(new double[] { 5, 64, 0 }, new double[] { -1, 0, 0 }, c, 3));  // longe
         assertFalse(DominionRules.approaching(new double[] { 2, 64, 0 }, new double[] { 0, 0, 0 }, c, 3));   // parado
     }
+
+    @Test
+    void dissipateStripsBadEffectsOnlyFromAllies() {
+        assertTrue(DominionRules.stripsBadEffects(true));
+        assertFalse(DominionRules.stripsBadEffects(false));      // num mob, o Chrono Stasis pode ser de um aliado
+    }
+
+    @Test
+    void sustainHeldBySparedOwnerStays() {
+        assertFalse(DominionRules.releasesSession(true));
+        assertTrue(DominionRules.releasesSession(false));
+    }
+
+    @Test
+    void sparesCasterOfflineAndUnharmableOwners() {
+        assertTrue(DominionRules.spares(true, true, true));
+        assertTrue(DominionRules.spares(false, false, true));     // offline
+        assertTrue(DominionRules.spares(false, true, false));     // PvP desligado
+        assertFalse(DominionRules.spares(false, true, true));     // inimigo com PvP
+    }
 }
