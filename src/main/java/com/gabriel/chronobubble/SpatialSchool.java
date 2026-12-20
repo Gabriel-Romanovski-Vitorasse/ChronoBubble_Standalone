@@ -33,6 +33,7 @@ final class SpatialSchool implements MagicSchool {
         SpaceFragments.forget(player);
         SpatialCut.forget(player);
         ArchangelOrbs.forget(player);
+        SpaceCube.forget(player);
     }
 
     /** O servidor está fechando: os blocos apagados voltam na hora (não pode ficar buraco). */
@@ -45,5 +46,6 @@ final class SpatialSchool implements MagicSchool {
         SpaceFragments.clear();
         SpatialCut.clear();
         ArchangelOrbs.clear();
+        SpaceCube.clear();
     }
 }

@@ -279,6 +279,23 @@ public final class Payloads {
         }
     }
 
+    /** Uma caixa do Sacrifício do Cubo: a tensão ou o estalo; o cliente desenha a caixa, sem lista de blocos. */
+    public record SpatialBox(int kind, int owner, net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 dir, float width, float height,
+                             float length, int ticks) implements CustomPacketPayload {
+        public static final int TENSION = 0, SNAP = 1;
+        public static final Type<SpatialBox> TYPE = new Type<>(ChronoBubble.id("spatial_box"));
+        public static final StreamCodec<ByteBuf, SpatialBox> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialBox::kind, ByteBufCodecs.INT, SpatialBox::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialBox::origin, net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialBox::dir,
+                ByteBufCodecs.FLOAT, SpatialBox::width, ByteBufCodecs.FLOAT, SpatialBox::height, ByteBufCodecs.FLOAT, SpatialBox::length,
+                ByteBufCodecs.VAR_INT, SpatialBox::ticks, SpatialBox::new);
+
+        @Override
+        public Type<SpatialBox> type() {
+            return TYPE;
+        }
+    }
+
     /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
     public record SpatialOrbs(int swarm, int owner, java.util.List<Float> xyz) implements CustomPacketPayload {
         public static final Type<SpatialOrbs> TYPE = new Type<>(ChronoBubble.id("spatial_orbs"));
@@ -375,6 +392,7 @@ public final class Payloads {
         r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
         r.playToClient(SpatialSeams.TYPE, SpatialSeams.CODEC);
         r.playToClient(SpatialOrbs.TYPE, SpatialOrbs.CODEC);
+        r.playToClient(SpatialBox.TYPE, SpatialBox.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);

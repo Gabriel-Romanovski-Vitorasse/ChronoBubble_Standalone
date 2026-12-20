@@ -12,6 +12,9 @@ public final class SpatialConfig {
     public static ModConfigSpec.IntValue CUT_ERASE_LIMIT;
     public static ModConfigSpec.IntValue CUT_WINDUP;
     public static ModConfigSpec.DoubleValue ORBS_MANA, ORBS_DAMAGE, ORBS_SPEED, ORBS_TURN_DEGREES, GUARD_MANA, GUARD_RADIUS, FOCUS_MANA;
+    public static ModConfigSpec.DoubleValue PRISM_MANA, PRISM_DAMAGE, PRISM_WIDTH, PRISM_HEIGHT, PRISM_LENGTH, BIG_CUBE_MANA, BIG_CUBE_DAMAGE;
+    public static ModConfigSpec.IntValue PRISM_WINDUP, PRISM_ERASE_LIMIT, PRISM_COOLDOWN, BIG_CUBE_SIZE, BIG_CUBE_RANGE, BIG_CUBE_FRAGMENTS,
+            BIG_CUBE_WINDUP, BIG_CUBE_ERASE_LIMIT, BIG_CUBE_COOLDOWN;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -57,6 +60,22 @@ public final class SpatialConfig {
         FOCUS_MANA = s.comment("Mana do Foco (Alt)").defineInRange("focus_mana", 35.0, 0.0, 1000.0);
         FOCUS_RANGE = s.comment("Alcance da mira do Foco (blocos)").defineInRange("focus_range", 24, 1, 64);
         FOCUS_COOLDOWN = s.comment("Recarga do Foco (ticks)").defineInRange("focus_cooldown", 100, 0, 72000);
+        PRISM_MANA = s.comment("Mana do Sacrif\u00edcio do Cubo (poliedro, toque)").defineInRange("prism_mana", 30.0, 0.0, 1000.0);
+        PRISM_DAMAGE = s.comment("Dano do poliedro").defineInRange("prism_damage", 12.0, 0.0, 1000.0);
+        PRISM_WIDTH = s.comment("Largura do poliedro (blocos)").defineInRange("prism_width", 3.0, 1.0, 9.0);
+        PRISM_HEIGHT = s.comment("Altura do poliedro (blocos)").defineInRange("prism_height", 3.0, 1.0, 9.0);
+        PRISM_LENGTH = s.comment("Comprimento do poliedro (blocos)").defineInRange("prism_length", 15.0, 1.0, 48.0);
+        PRISM_WINDUP = s.comment("Ticks de tens\u00e3o antes do poliedro estalar (0 = na hora)").defineInRange("prism_windup", 8, 0, 60);
+        PRISM_ERASE_LIMIT = s.comment("Blocos que o poliedro pode apagar").defineInRange("prism_erase_limit", 135, 0, 1000);
+        PRISM_COOLDOWN = s.comment("Recarga do poliedro (ticks)").defineInRange("prism_cooldown", 100, 0, 72000);
+        BIG_CUBE_MANA = s.comment("Mana do cubo grande (Alt)").defineInRange("big_cube_mana", 40.0, 0.0, 1000.0);
+        BIG_CUBE_SIZE = s.comment("Lado do cubo grande (blocos, \u00edmpar)").defineInRange("big_cube_size", 5, 1, 15);
+        BIG_CUBE_RANGE = s.comment("Alcance da mira do cubo grande (blocos)").defineInRange("big_cube_range", 12, 1, 64);
+        BIG_CUBE_FRAGMENTS = s.comment("Fragmentos de Espa\u00e7o que o cubo grande gasta").defineInRange("big_cube_fragments", 3, 0, 64);
+        BIG_CUBE_WINDUP = s.comment("Ticks de tens\u00e3o do cubo grande").defineInRange("big_cube_windup", 16, 0, 100);
+        BIG_CUBE_DAMAGE = s.comment("Dano do cubo grande").defineInRange("big_cube_damage", 18.0, 0.0, 1000.0);
+        BIG_CUBE_ERASE_LIMIT = s.comment("Blocos que o cubo grande pode apagar").defineInRange("big_cube_erase_limit", 125, 0, 3375);
+        BIG_CUBE_COOLDOWN = s.comment("Recarga do cubo grande (ticks)").defineInRange("big_cube_cooldown", 240, 0, 72000);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

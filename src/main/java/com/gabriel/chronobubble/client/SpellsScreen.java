@@ -326,6 +326,11 @@ public final class SpellsScreen extends Screen {
                     sec(SpatialConfig.GUARD_COOLDOWN))));
             list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.ORBS_COUNT), n(SpatialConfig.FOCUS_RANGE), n(SpatialConfig.FOCUS_MANA),
                     sec(SpatialConfig.FOCUS_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.SpatialMagic.CUBE) {
+            list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.PRISM_WIDTH), n(SpatialConfig.PRISM_HEIGHT), n(SpatialConfig.PRISM_LENGTH),
+                    n(SpatialConfig.PRISM_DAMAGE), n(SpatialConfig.ERASE_RETURN_SECONDS), n(SpatialConfig.PRISM_MANA), sec(SpatialConfig.PRISM_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.BIG_CUBE_SIZE), n(SpatialConfig.BIG_CUBE_RANGE), n(SpatialConfig.BIG_CUBE_DAMAGE),
+                    n(SpatialConfig.BIG_CUBE_FRAGMENTS), n(SpatialConfig.BIG_CUBE_MANA), sec(SpatialConfig.BIG_CUBE_COOLDOWN))));
         } else {
             list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.spatial_soon_text")));
         }

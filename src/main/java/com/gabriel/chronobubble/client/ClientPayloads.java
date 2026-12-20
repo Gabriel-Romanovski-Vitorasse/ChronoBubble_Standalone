@@ -50,6 +50,7 @@ final class ClientPayloads {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.owner(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
             });
+            e.register(Payloads.SpatialBox.TYPE, (p, ctx) -> { });   // desenho das caixas: Task 6
             e.register(Payloads.SpatialOrbs.TYPE, (p, ctx) -> {
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialOrbs.update(p.swarm(), p.xyz(), mc.level.getGameTime());
