@@ -220,8 +220,8 @@ quadradinhos); fora de luta eles somem devagar.
 | Tecla | Magia |
 |---|---|
 | 1 | **Corte Espacial:** o espaço racha por 0,25 s e estala num corte à frente (7 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
-| 2 | **Orbes do Arcanjo** (próxima etapa) |
-| 3 | **Sacrifício do Cubo** (próxima etapa) |
+| 2 | **Orbes do Arcanjo:** revoada de 12 orbes roxos que buscam os inimigos à frente e mordem 2 de dano cada · Shift: **guarda**, os orbes giram em volta de você por 5 s e se lançam em quem chegar perto · Alt: **foco**, todos no alvo da mira |
+| 3 | **Sacrifício do Cubo:** um **poliedro 3×3×15** que sai da sua frente na direção do olhar e, depois de 0,4 s de tensão, estala: 12 de dano em quem estiver dentro e **todos os blocos de dentro somem** (e voltam) · Shift: **prisão de vidro** de 4 s (o preso não sai e projéteis não passam; chefes não) · Alt: **cubo grande** 5×5×5 onde você mira, gastando 3 Fragmentos |
 | 4 | **Domínio do Espaço** (próxima etapa) |
 | 5 | **Terço do Céu** (próxima etapa) |
 
@@ -229,6 +229,8 @@ quadradinhos); fora de luta eles somem devagar.
   entra), e voltam um por um com um brilho de vidro. Se alguém puser um bloco no buraco, o original não apaga o novo.
   Nunca apaga baús e blocos com conteúdo, bedrock, líquidos, blocos da Torre dos Grimórios e da Masmorra Arcana, nem
   onde o jogador não poderia quebrar. Se o servidor fechar antes, tudo volta na hora. `erase_blocks = false` desliga.
+  Os blocos apagados ficam guardados de forma compacta (posições num vetor de números e os tipos de bloco numa
+  paleta), e os que voltam no mesmo instante vão ao cliente num pacote só.
 - O plano completo está em `docs/superpowers/specs/2026-12-19-magia-espacial-design.md`.
 
 ## Grimório Negro — Antimagia (em construção)
