@@ -494,5 +494,14 @@
   "spell.chrono_bubble.heaven_third.name": "Heaven's Third",
   "spell.chrono_bubble.heaven_third.desc": "A giant entity of glass and light that rules an area, casts out enemy magic and can erase everything in its reach.",
   "death.attack.spatial_cut": "%1$s was cut out of space",
-  "death.attack.spatial_cut.player": "%1$s was cut out of space by %2$s"
+  "death.attack.spatial_cut.player": "%1$s was cut out of space by %2$s",
+  "menu.chrono_bubble.marks_open": "Marked points",
+  "menu.chrono_bubble.marks_title": "Marked points (portal destination)",
+  "menu.chrono_bubble.marks_choose": "Choose",
+  "menu.chrono_bubble.marks_delete": "Delete",
+  "menu.chrono_bubble.marks_here": "Mark here",
+  "menu.chrono_bubble.marks_back": "Back",
+  "menu.chrono_bubble.marks_empty": "%s.  (empty)",
+  "msg.chrono_bubble.spatial_marks_full": "You already have %s marked points: delete one first.",
+  "msg.chrono_bubble.spatial_marked": "Point marked at %s, %s, %s."
 }

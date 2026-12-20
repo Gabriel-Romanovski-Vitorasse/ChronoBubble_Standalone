@@ -70,6 +70,9 @@ public final class SpellsScreen extends Screen {
             tabs.add(addRenderableWidget(b));
         }
         select(Math.min(selected, tabCount() - 1));
+        if (com.gabriel.chronobubble.Magic.SPATIAL.equals(TimeMagic.magic(minecraftPlayer())))
+            addRenderableWidget(Button.builder(Component.translatable("menu.chrono_bubble.marks_open"), btn -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new SpatialMarksScreen(this)))
+                    .bounds(px + pw - PAD - 110, py + 4, 110, 16).build());
     }
 
     private void select(int spell) {

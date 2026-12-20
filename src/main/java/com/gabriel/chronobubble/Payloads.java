@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "22";
+    public static final String VERSION = "23";
 
     private Payloads() {
     }
@@ -208,6 +208,18 @@ public final class Payloads {
         }
     }
 
+    /** Menu dos pontos marcados → servidor: marcar aqui, escolher ou apagar ({@link SpatialMarks}). */
+    public record SpatialMarkAction(int action, int index) implements CustomPacketPayload {
+        public static final Type<SpatialMarkAction> TYPE = new Type<>(ChronoBubble.id("spatial_mark_action"));
+        public static final StreamCodec<ByteBuf, SpatialMarkAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialMarkAction::action, ByteBufCodecs.VAR_INT, SpatialMarkAction::index, SpatialMarkAction::new);
+
+        @Override
+        public Type<SpatialMarkAction> type() {
+            return TYPE;
+        }
+    }
+
     public record KeyUp(int spell) implements CustomPacketPayload {
         public static final Type<KeyUp> TYPE = new Type<>(ChronoBubble.id("key_up"));
         public static final StreamCodec<ByteBuf, KeyUp> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, KeyUp::spell, KeyUp::new);
@@ -367,6 +379,9 @@ public final class Payloads {
         r.playToClient(Stasis.TYPE, Stasis.CODEC);
         r.playToClient(Ripple.TYPE, Ripple.CODEC);
         r.playToServer(Cast.TYPE, Cast.CODEC, Payloads::onCast);
+        r.playToServer(SpatialMarkAction.TYPE, SpatialMarkAction.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) SpatialMarks.action(p, a.action(), a.index());
+        }));
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && MagicSchools.of(sp) instanceof MagicSchool school) school.onRelease(sp, p.spell());
         }));
