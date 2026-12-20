@@ -43,6 +43,7 @@ final class ClientHeavenThird {
         float deleteAt = -1.0F;
         int windup, fragments;
         float endAt = -1.0F;
+        boolean erased;
 
         Third(int owner, Vec3 center, float radius, float born, float until) {
             this.owner = owner;
@@ -87,8 +88,11 @@ final class ClientHeavenThird {
                 t.windup = Math.max(1, p.ticks());
                 t.fragments = Math.round(p.radius());
             }
-            case Payloads.SpatialThird.END -> {
-                if (t != null && t.endAt < 0) t.endAt = now;
+            case Payloads.SpatialThird.END, Payloads.SpatialThird.ERASED -> {
+                if (t == null || t.endAt >= 0) return;
+                t.endAt = now;
+                t.erased = ThirdRules.showsBlast(p.kind());
+                if (!t.erased) t.deleteAt = -1.0F;              // acabou sem apagar: nada de esfera roxa
             }
             default -> {
             }
@@ -99,7 +103,7 @@ final class ClientHeavenThird {
         var level = Minecraft.getInstance().level;
         for (Iterator<Third> it = THIRDS.values().iterator(); it.hasNext(); ) {
             Third th = it.next();
-            boolean blasted = th.endAt >= 0 && th.deleteAt >= 0;
+            boolean blasted = th.endAt >= 0 && th.erased;
             float endLen = blasted ? BLAST + SHATTER : SHATTER;
             if ((th.endAt >= 0 && t - th.endAt > endLen) || t - th.until > endLen) {   // fim, mesmo se o pacote se perdeu
                 it.remove();

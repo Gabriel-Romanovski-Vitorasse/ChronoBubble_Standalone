@@ -520,5 +520,6 @@
   "msg.chrono_bubble.spatial_no_third": "You have no Heaven's Third standing.",
   "spell.chrono_bubble.heaven_third.normal_n": "Summons where you aim (up to %s blocks) a giant entity of glass and light that rules %s blocks around it for %s s: inside, enemy magic comes undone and projectiles vanish. It stays even if you die. One at a time. Cost: %s mana. Cooldown: %s s.",
   "spell.chrono_bubble.heaven_third.shift_n": "Erase the World: with the entity standing, your wand's orb flies to it and everything in reach is erased: %s damage, plus %s per Space Fragment past the first, and a sphere of vanishing blocks (they come back) of radius %s up to %s. Spends all Fragments (needs 1) and the entity shatters. Cost: %s mana. Cooldown: %s s.",
-  "spell.chrono_bubble.heaven_third.alt_n": "Call: the entity moves to where you aim. Cost: %s mana. Cooldown: %s s."
+  "spell.chrono_bubble.heaven_third.alt_n": "Call: the entity moves to where you aim. Cost: %s mana. Cooldown: %s s.",
+  "msg.chrono_bubble.spatial_third_fading": "Heaven's Third will fade before the orb arrives."
 }

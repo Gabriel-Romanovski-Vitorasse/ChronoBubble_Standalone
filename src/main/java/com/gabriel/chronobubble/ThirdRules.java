@@ -15,6 +15,16 @@ public final class ThirdRules {
         return hasThird && fragments > 0;
     }
 
+    /** A entidade ainda vai estar de pé quando o orbe chegar? (Senão o Apagar o Mundo não sai e nada é gasto.) */
+    public static boolean outlasts(long now, long until, int windup) {
+        return until - now > windup;
+    }
+
+    /** O cliente só mostra a esfera roxa quando o servidor diz que apagou de verdade. */
+    public static boolean showsBlast(int endKind) {
+        return endKind == Payloads.SpatialThird.ERASED;
+    }
+
     /** Dano do Apagar o Mundo: {@code base} com 1 fragmento, mais {@code perFragment} por fragmento a mais. */
     public static double deleteDamage(double base, double perFragment, int fragments) {
         return fragments <= 0 ? 0.0D : base + perFragment * (fragments - 1);

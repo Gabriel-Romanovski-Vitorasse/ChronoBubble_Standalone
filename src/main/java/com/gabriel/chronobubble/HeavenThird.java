@@ -103,7 +103,12 @@ final class HeavenThird {
         Third t = THIRDS.get(p.getUUID());
         int frags = SpaceFragments.count(p);
         if (!ThirdRules.canDelete(t != null && t.dim() == p.level().dimension(), frags)) {
-            Messages.bar(p, ChatFormatting.GRAY, t == null || t.dim() != p.level().dimension() ? "spatial_no_third" : "spatial_no_fragments");
+            if (t == null || t.dim() != p.level().dimension()) Messages.bar(p, ChatFormatting.GRAY, "spatial_no_third");
+            else Messages.bar(p, ChatFormatting.GRAY, "spatial_no_fragments", 1);
+            return;
+        }
+        if (!ThirdRules.outlasts(p.level().getGameTime(), t.until(), SpatialConfig.DELETE_WINDUP.get())) {
+            Messages.bar(p, ChatFormatting.GRAY, "spatial_third_fading");      // some antes do orbe chegar: nada é gasto
             return;
         }
         if (!SpatialMagic.pay(p, KEY_DELETE, SpatialMagic.THIRD, SpatialConfig.DELETE_MANA.get(), SpatialConfig.DELETE_COOLDOWN.get())) return;
@@ -159,7 +164,7 @@ final class HeavenThird {
         SpatialErase.erase(p, level, list, SpatialConfig.DELETE_ERASE_LIMIT.get());
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.5F, 0.5F);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 2.5F, 0.6F);
-        remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.END);
+        remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.ERASED);
     }
 
     static void send(ServerLevel level, Third t, int kind, long now) {
@@ -230,7 +235,12 @@ final class HeavenThird {
 
     /** Morte ou saída do dono: a entidade continua, só o Apagar o Mundo a caminho é desfeito. */
     static void forget(UUID player) {
-        PENDING.remove(player);
+        Pending d = PENDING.remove(player);
+        Third t = THIRDS.get(player);
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (d == null || t == null || t.id() != d.thirdId() || server == null) return;
+        ServerLevel level = server.getLevel(t.dim());                         // os clientes tiram o orbe parado no núcleo
+        if (level != null) send(level, t, Payloads.SpatialThird.STATE, level.getGameTime());
     }
 
     /** Servidor fechando: tudo some. */

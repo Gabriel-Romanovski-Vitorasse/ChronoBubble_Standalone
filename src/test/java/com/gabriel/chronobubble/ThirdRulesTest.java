@@ -33,4 +33,17 @@ class ThirdRulesTest {
         assertEquals(7.0, ThirdRules.deleteRadius(3, 0.5, 7.5, 9), 1e-9);
         assertEquals(7.5, ThirdRules.deleteRadius(3, 2, 7.5, 9), 1e-9);
     }
+
+    @Test
+    void deleteNeedsTheEntityToOutlastTheOrb() {
+        assertTrue(ThirdRules.outlasts(100, 200, 24));
+        assertFalse(ThirdRules.outlasts(180, 200, 24));   // some antes do orbe chegar: nada é gasto
+        assertFalse(ThirdRules.outlasts(176, 200, 24));
+    }
+
+    @Test
+    void onlyARealEraseShowsTheBlast() {
+        assertTrue(ThirdRules.showsBlast(Payloads.SpatialThird.ERASED));
+        assertFalse(ThirdRules.showsBlast(Payloads.SpatialThird.END));
+    }
 }

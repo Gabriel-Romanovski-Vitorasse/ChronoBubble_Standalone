@@ -315,7 +315,7 @@ public final class Payloads {
      */
     public record SpatialThird(int kind, int id, int owner, net.minecraft.world.phys.Vec3 center, float radius, int ticks)
             implements CustomPacketPayload {
-        public static final int SUMMON = 0, MOVE = 1, STATE = 2, END = 3, DELETE = 4;
+        public static final int SUMMON = 0, MOVE = 1, STATE = 2, END = 3, DELETE = 4, ERASED = 5;
         public static final Type<SpatialThird> TYPE = new Type<>(ChronoBubble.id("spatial_third"));
         public static final StreamCodec<ByteBuf, SpatialThird> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialThird::kind, ByteBufCodecs.VAR_INT, SpatialThird::id, ByteBufCodecs.INT, SpatialThird::owner,
