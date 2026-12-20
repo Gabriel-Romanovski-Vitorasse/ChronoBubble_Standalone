@@ -45,7 +45,7 @@ public final class SpatialConfig {
         s.comment("Magia Espacial: cortes que recortam o espa\u00e7o (e os blocos, que voltam sozinhos) e os Fragmentos de Espa\u00e7o")
                 .push("spatial");
         CUT_MANA = s.comment("Mana do Corte Espacial").defineInRange("cut_mana", 12.0, 0.0, 1000.0);
-        CUT_DAMAGE = s.comment("Dano do Corte Espacial").defineInRange("cut_damage", 7.0, 0.0, 1000.0);
+        CUT_DAMAGE = s.comment("Dano do Corte Espacial").defineInRange("cut_damage", 11.0, 0.0, 1000.0);
         CUT_RANGE = s.comment("Alcance do Corte Espacial (blocos)").defineInRange("cut_range", 6.25, 1.0, 32.0);
         CUT_PIERCE = s.comment("Parte do dano que ignora a armadura (0 a 1)").defineInRange("cut_pierce", 0.5, 0.0, 1.0);
         CUT_COOLDOWN = s.comment("Recarga do Corte Espacial (ticks)").defineInRange("cut_cooldown", 16, 0, 72000);

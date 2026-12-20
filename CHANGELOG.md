@@ -15,8 +15,9 @@
   sincronizado só com o dono); menu próprio aberto pelo menu M; o servidor confere cada pedido.
 - Visual por geometria (prévia em `tools/previews/spatial_dominion_preview.py`).
 - Config nova em `[spatial]`: `barrier_*`, `dissipate_*`, `portal_*`. Versão do protocolo: 23.
-- **Corte Espacial:** alcance do toque 25% maior (`cut_range` 5 → 6,25 blocos). Mundos já criados guardam o
-  valor antigo no `chrono_bubble-synced.toml`; troque lá para 6.25.
+- **Corte Espacial:** alcance do toque 25% maior (`cut_range` 5 → 6,25 blocos) e mais dano (`cut_damage` 7 → 11:
+  um zumbi cai em 2 cortes, não 3; vale também para o corte e passo e a sequência). Mundos já criados guardam os
+  valores antigos no `chrono_bubble-synced.toml`; troque lá.
 
 ## 2.5.1 (não lançado)
 
