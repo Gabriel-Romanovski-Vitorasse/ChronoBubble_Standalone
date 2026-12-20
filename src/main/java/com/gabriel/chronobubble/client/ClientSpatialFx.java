@@ -29,7 +29,7 @@ final class ClientSpatialFx {
     private static final double ORBIT_R = 0.9D, ORBIT_H = 0.6D;
     private static final float FRAG_SIZE = 0.12F, ORBIT_SPEED = 0.06F;
 
-    private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
+    record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
     }
 
     /** Um efeito de corte, passo ou bloco voltando ({@link com.gabriel.chronobubble.Payloads.SpatialFx}). */
@@ -77,7 +77,7 @@ final class ClientSpatialFx {
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && ClientSpatialOrbs.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -99,10 +99,12 @@ final class ClientSpatialFx {
                 case com.gabriel.chronobubble.Payloads.SpatialFx.CUT -> cutFx(quads, f, t - f.born(), cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.TENSION -> tensionFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.MARK -> markFx(quads, f, k, partial, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.BITE -> biteFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
                 default -> seamFx(quads, f, k, cam);
             }
         }
+        ClientSpatialOrbs.collect(quads, cam, t);
         flush(stack, out, cam, quads);
     }
 
@@ -218,6 +220,44 @@ final class ClientSpatialFx {
         square(quads, c.add(toCam), cam.subtract(c).normalize(), 0.12D + 0.1D * k, k * 1.5D, 0.02F, argb((int) (200 * fade), CYAN), cam);
     }
 
+    /**
+     * A mordida de um orbe: o vazio abre num disco maior (aro branco, roxo, negro) e fecha de estalo, e quatro cacos de
+     * vidro saem para os lados.
+     */
+    private static void biteFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float open = k < 0.3F ? k / 0.3F : Math.max(0.0F, 1.0F - (k - 0.3F) / 0.2F);
+        float r = 0.5F * open * (f.ticks() <= 6 ? 0.5F : 1.0F);
+        if (r > 0.01F) {
+            disc(quads, f.a(), r * 1.15F, argb(255, WHITE), cam, 0.0D);
+            disc(quads, f.a(), r, argb(255, PURPLE), cam, 0.01D);
+            disc(quads, f.a(), r * 0.65F, argb(255, VOID), cam, 0.02D);
+        }
+        float fade = 1.0F - k;
+        java.util.Random rnd = new java.util.Random(f.seed());
+        for (int i = 0; i < 4; i++) {
+            Vec3 dir = new Vec3(rnd.nextGaussian(), rnd.nextGaussian() * 0.5D + 0.3D, rnd.nextGaussian()).normalize();
+            float spin = k * 8.0F + i;
+            cube(quads, f.a().add(dir.scale(0.15D + 0.7D * k)), 0.045F, spin, spin * 0.7F, argb((int) (160 * fade), GLASS),
+                    argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
+    /** Disco de frente para a câmera; {@code lift} puxa para perto dela (para as camadas não brigarem). */
+    static void disc(List<Quad> quads, Vec3 c, float radius, int argb, Vec3 cam, double lift) {
+        if ((argb >>> 24) < 3 || radius <= 0.001F) return;
+        Vec3 toCam = cam.subtract(c).normalize();
+        Vec3[] b = basis(toCam);
+        Vec3 center = c.add(toCam.scale(lift));
+        int n = 14;
+        Vec3 prev = center.add(b[0].scale(radius));
+        for (int i = 1; i <= n; i++) {
+            double a = i * Math.PI * 2 / n;
+            Vec3 p = center.add(b[0].scale(Math.cos(a) * radius)).add(b[1].scale(Math.sin(a) * radius));
+            add(quads, center, prev, p, p, argb, cam);
+            prev = p;
+        }
+    }
+
     /** Rachaduras em zigue-zague brotando da linha a→b, para os dois lados ({@code grow} de 0 a 1 é o tamanho). */
     private static void cracks(List<Quad> quads, Fx f, float grow, int alpha, Vec3 cam) {
         if (alpha < 3 || grow <= 0.01F) return;
@@ -240,7 +280,7 @@ final class ClientSpatialFx {
     }
 
     /** Anel no plano perpendicular a {@code normal}. */
-    private static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
+    static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
         Vec3[] basis = basis(normal);
         int n = 18;
         Vec3 prev = null;
