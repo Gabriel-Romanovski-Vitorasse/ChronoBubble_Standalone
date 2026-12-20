@@ -82,6 +82,8 @@ final class ClientSpatialFx {
             BARRIERS.remove(owner);
             return;
         }
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL_CLOSE)                     // o portal que estava abrindo dá lugar ao zíper
+            EFFECTS.removeIf(f -> f.kind() == com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL && (owner >= 0 ? f.owner() == owner : f.a().distanceToSqr(a) < 0.25D));
         if (EFFECTS.size() > 200) EFFECTS.remove(0);
         EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }
@@ -102,7 +104,7 @@ final class ClientSpatialFx {
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && ClientSpatialOrbs.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && BARRIERS.isEmpty() && ClientSpatialOrbs.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -111,6 +113,11 @@ final class ClientSpatialFx {
             Entity owner = level.getEntity(e.getKey());
             if (owner == null) continue;
             fragments(quads, owner.getPosition(partial), owner.getBbHeight(), e.getValue()[0], t, cam);
+        }
+        for (Map.Entry<Integer, float[]> e : BARRIERS.entrySet()) {
+            Entity owner = level.getEntity(e.getKey());
+            if (owner == null) continue;
+            barrierFx(quads, owner.getPosition(partial).add(0, owner.getBbHeight() * 0.5D, 0), e.getValue()[0], t - e.getValue()[1], cam);
         }
         for (java.util.Iterator<Fx> it = EFFECTS.iterator(); it.hasNext(); ) {
             Fx f = it.next();
@@ -128,6 +135,9 @@ final class ClientSpatialFx {
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON -> prisonFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_BREAK -> prisonBreakFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.DISSIPATE -> dissipateFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL -> portalFx(quads, f, k, t - f.born(), cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL_CLOSE -> portalCloseFx(quads, f, k, cam);
                 default -> seamFx(quads, f, k, cam);
             }
         }
@@ -281,6 +291,113 @@ final class ClientSpatialFx {
     }
 
     /** Disco de frente para a câmera; {@code lift} puxa para perto dela (para as camadas não brigarem). */
+    // ---------------------------------------------------------------- Domínio do Espaço
+
+    /** A barreira: uma casca de placas quadradas de vidro em volta do mago, girando devagar. Liga em 6 ticks. */
+    private static void barrierFx(List<Quad> quads, Vec3 c, float r, float age, Vec3 cam) {
+        float on = Math.min(1.0F, Math.max(0.0F, age) / 6.0F);
+        double spin = age * 0.008D;
+        for (int la = -3; la <= 3; la++) {
+            double lat = la * Math.PI / 8.0D;
+            int ring = Math.max(1, (int) Math.round(12 * Math.cos(lat)));
+            for (int i = 0; i < ring; i++) {
+                double lon = 2 * Math.PI * i / ring + spin * (la % 2 == 0 ? 1 : -1) + la * 0.3D;
+                Vec3 n = new Vec3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
+                Vec3 at = c.add(n.scale(r * on));
+                double half = 0.32D * on * r / 3.0D, ang = 0.4D + age * 0.01D;
+                Vec3[] b = basis(n);
+                Vec3[] v = new Vec3[4];
+                for (int q = 0; q < 4; q++) {
+                    double a = ang + q * Math.PI / 2;
+                    v[q] = at.add(b[0].scale(Math.cos(a) * half * Math.sqrt(2))).add(b[1].scale(Math.sin(a) * half * Math.sqrt(2)));
+                }
+                float shimmer = 0.7F + 0.3F * (float) Math.sin(age * 0.12D + i * 1.7D + la);
+                add(quads, v[0], v[1], v[2], v[3], argb((int) (26 * on), GLASS), cam);
+                for (int q = 0; q < 4; q++) ribbon(quads, v[q], v[(q + 1) % 4], 0.025F, argb((int) (150 * on * shimmer), CYAN), cam);
+            }
+        }
+    }
+
+    /** O Dissipar: as arestas do cubo se desenham e depois o cubo varre de fora para dentro, com cacos. */
+    private static void dissipateFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        Vec3 c = f.a();
+        double half = f.b().x * 0.5D;
+        if (k < 0.35F) {
+            float g = k / 0.35F;
+            Vec3[] v = corners(c, half);
+            for (int i = 0; i < BOX_EDGES.length; i++) {
+                float tt = Math.max(0.0F, Math.min(1.0F, g * 12.0F - i));
+                if (tt <= 0.0F) continue;
+                Vec3 a = v[BOX_EDGES[i][0]], b = a.add(v[BOX_EDGES[i][1]].subtract(a).scale(tt));
+                ribbon(quads, a, b, 0.06F, argb(255, WHITE), cam);
+                ribbon(quads, a, b, 0.22F, argb(60, CYAN), cam);
+            }
+            return;
+        }
+        float s = (k - 0.35F) / 0.65F;
+        for (int j = 0; j < 3; j++) {
+            double h = half * (1.0D - s - j * 0.18D);
+            if (h <= 0.06D) continue;
+            Vec3[] v = corners(c, h);
+            float al = (1.0F - j * 0.3F) * (1.0F - s * 0.5F);
+            for (int[] face : BOX_FACES) add(quads, v[face[0]], v[face[1]], v[face[2]], v[face[3]], argb((int) (24 * al), GLASS), cam);
+            for (int[] e : BOX_EDGES) ribbon(quads, v[e[0]], v[e[1]], j == 0 ? 0.05F : 0.025F, argb((int) (255 * al), j == 0 ? WHITE : CYAN), cam);
+        }
+        java.util.Random r = new java.util.Random(f.seed());
+        float fade = 1.0F - s;
+        for (int i = 0; i < 14; i++) {
+            Vec3 at = c.add(r.nextGaussian() * half * 0.4D, r.nextGaussian() * half * 0.3D + s * 0.8D, r.nextGaussian() * half * 0.4D);
+            float spin = s * 7.0F + i;
+            cube(quads, at, 0.05F + 0.03F * r.nextFloat(), spin, spin * 0.6F, argb((int) (150 * fade), GLASS), argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
+    private static Vec3[] corners(Vec3 c, double h) {
+        Vec3[] v = new Vec3[8];
+        for (int i = 0; i < 8; i++) v[i] = c.add((i & 1) == 0 ? -h : h, (i & 2) == 0 ? -h : h, (i & 4) == 0 ? -h : h);
+        return v;
+    }
+
+    /** O Levar abrindo: a fenda do Corte em pé, crescendo até a altura do mago, com trincas em volta. */
+    private static void portalFx(List<Quad> quads, Fx f, float k, float age, Vec3 cam) {
+        float g = (float) Math.min(1.0D, Math.sqrt(k) * 1.1D);
+        slit(quads, f.a(), 0.0D, 2.2D * g, 0.55F * g, f.seed() + (long) (age / 2.0F), 255, cam);
+        if (g > 0.2F) {
+            java.util.Random r = new java.util.Random(f.seed() * 5L + 1L);
+            Vec3 side = side(f.a(), f.a().add(0, 1, 0), cam);
+            if (side == null) return;
+            for (int i = 0; i < 6; i++) {
+                Vec3 p = f.a().add(0, (0.3D + 1.7D * r.nextDouble()) * g, 0).add(side.scale((i % 2 == 0 ? 1 : -1) * 0.35D * g));
+                Vec3 q = p.add(side.scale((i % 2 == 0 ? 1 : -1) * (0.2D + 0.25D * r.nextDouble()))).add(0, (r.nextDouble() - 0.5D) * 0.3D, 0);
+                ribbon(quads, p, q, 0.016F, argb((int) (200 * g), WHITE), cam);
+            }
+        }
+        java.util.Random r = new java.util.Random(f.seed() * 3L);
+        for (int i = 0; i < 4; i++) {                                     // cubinhos subindo da fenda
+            float a = (age + i * 9) % 36.0F, fade = 1.0F - a / 36.0F;
+            Vec3 at = f.a().add((r.nextDouble() - 0.5D) * 0.5D, 0.3D + 1.5D * r.nextDouble() * g + a * 0.03D, (r.nextDouble() - 0.5D) * 0.5D);
+            cube(quads, at, 0.05F, a * 0.1F + i, a * 0.07F, argb((int) (90 * fade * g), CYAN), argb((int) (220 * fade * g), WHITE), cam);
+        }
+    }
+
+    /** O portal fechando em zíper: de baixo para cima. */
+    private static void portalCloseFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        double from = 2.2D * k;
+        if (2.2D - from < 0.05D) return;
+        slit(quads, f.a(), from, 2.2D, 0.55F * (1.0F - k * 0.5F), f.seed(), (int) (255 * (1.0F - k * 0.3F)), cam);
+        ribbon(quads, f.a().add(0, from - 0.02D, 0), f.a().add(0, from + 0.02D, 0), 0.5F, argb((int) (200 * (1.0F - k)), WHITE), cam);
+    }
+
+    /** Uma fenda vertical de {@code base}+y0 até base+y1: branco, ciano, roxo e o vazio no meio. */
+    private static void slit(List<Quad> quads, Vec3 base, double y0, double y1, float w, long seed, int alpha, Vec3 cam) {
+        if (y1 - y0 < 0.05D || w < 0.01F) return;
+        Vec3 a = base.add(0, y0, 0), b = base.add(0, y1, 0);
+        jagged(quads, a, b, w * 1.25F, argb(alpha, WHITE), cam, 0.0D, 0.3F, seed);
+        jagged(quads, a, b, w, argb((int) (alpha * 0.9F), CYAN), cam, 0.01D, 0.3F, seed + 1);
+        jagged(quads, a, b, w * 0.7F, argb(alpha, PURPLE), cam, 0.02D, 0.15F, seed + 2);
+        lens(quads, a, b, w * 0.45F, argb(alpha, VOID), cam, 0.03D);
+    }
+
     static void disc(List<Quad> quads, Vec3 c, float radius, int argb, Vec3 cam, double lift) {
         if ((argb >>> 24) < 3 || radius <= 0.001F) return;
         Vec3 toCam = cam.subtract(c).normalize();
