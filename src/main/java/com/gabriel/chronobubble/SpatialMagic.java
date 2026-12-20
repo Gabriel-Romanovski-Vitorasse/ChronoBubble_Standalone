@@ -24,6 +24,8 @@ public final class SpatialMagic {
 
     static void onCast(ServerPlayer p, int spell, int mode) {
         if (spell == CUT) SpatialCut.cast(p, mode);
+        else if (spell == ORBS) ArchangelOrbs.cast(p, mode);
+        else if (spell == CUBE) SpaceCube.cast(p, mode);
         else Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
     }
 
@@ -43,6 +45,8 @@ public final class SpatialMagic {
     static void tick(MinecraftServer server) {
         SpaceFragments.tick(server);
         SpatialCut.tick(server);
+        ArchangelOrbs.tick(server);
+        SpaceCube.tick(server);
         SpatialErase.tick(server);
     }
 }

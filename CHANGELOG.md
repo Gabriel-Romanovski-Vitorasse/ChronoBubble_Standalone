@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.5.1 (não lançado)
+
+- **Magia Espacial, etapa 2:**
+  - **Orbes do Arcanjo** (slot 2): revoada de orbes roxos que buscam os inimigos e mordem (cada orbe conta), guarda
+    em volta do mago (Shift) e foco no alvo da mira (Alt). Os orbes não apagam blocos e se desfazem nas paredes.
+  - **Sacrifício do Cubo** (slot 3): o **poliedro 3×3×15** na direção do olhar, com tensão e estalo, que apaga os 135
+    blocos de dentro (eles voltam); a **prisão de vidro** (Shift), de onde não se foge nem passa projétil; e o
+    **cubo grande** (Alt) gastando Fragmentos de Espaço.
+  - Visual por geometria (prévias em `tools/previews/spatial_orbs_preview.py` e `spatial_cube_preview.py`).
+  - Config nova em `[spatial]`: `orbs_*`, `guard_*`, `focus_*`, `prism_*`, `big_cube_*`, `prison_*`.
+- **Blocos apagados mais leves:** `common/PackedBlocks` guarda posições num `long[]` e os estados numa paleta (um
+  golpe de 135 blocos usa dois vetores, não 135 objetos); a volta manda um pacote por lote e tick, não um por bloco.
+  A Chrono Anastasis usa o mesmo sistema.
+
 ## 2.5.0 (não lançado)
 
 - **Corte Espacial mais detalhado:** agora tem uma construção.

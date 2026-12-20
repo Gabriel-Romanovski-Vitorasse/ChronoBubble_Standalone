@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "21";
+    public static final String VERSION = "22";
 
     private Payloads() {
     }
@@ -266,7 +266,7 @@ public final class Payloads {
      */
     public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
             implements CustomPacketPayload {
-        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4;
+        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5, PRISON = 8, PRISON_BREAK = 9;
         public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
         public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,
@@ -275,6 +275,48 @@ public final class Payloads {
 
         @Override
         public Type<SpatialFx> type() {
+            return TYPE;
+        }
+    }
+
+    /** Uma caixa do Sacrifício do Cubo: a tensão ou o estalo; o cliente desenha a caixa, sem lista de blocos. */
+    public record SpatialBox(int kind, int owner, net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 dir, float width, float height,
+                             float length, int ticks) implements CustomPacketPayload {
+        public static final int TENSION = 0, SNAP = 1;
+        public static final Type<SpatialBox> TYPE = new Type<>(ChronoBubble.id("spatial_box"));
+        public static final StreamCodec<ByteBuf, SpatialBox> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialBox::kind, ByteBufCodecs.INT, SpatialBox::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialBox::origin, net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialBox::dir,
+                ByteBufCodecs.FLOAT, SpatialBox::width, ByteBufCodecs.FLOAT, SpatialBox::height, ByteBufCodecs.FLOAT, SpatialBox::length,
+                ByteBufCodecs.VAR_INT, SpatialBox::ticks, SpatialBox::new);
+
+        @Override
+        public Type<SpatialBox> type() {
+            return TYPE;
+        }
+    }
+
+    /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
+    public record SpatialOrbs(int swarm, int owner, java.util.List<Float> xyz) implements CustomPacketPayload {
+        public static final Type<SpatialOrbs> TYPE = new Type<>(ChronoBubble.id("spatial_orbs"));
+        public static final StreamCodec<ByteBuf, SpatialOrbs> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialOrbs::swarm, ByteBufCodecs.INT, SpatialOrbs::owner,
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(384)), SpatialOrbs::xyz, SpatialOrbs::new);
+
+        @Override
+        public Type<SpatialOrbs> type() {
+            return TYPE;
+        }
+    }
+
+    /** Blocos apagados que voltaram neste tick (um pacote por lote, não um por bloco); posições do {@code BlockPos.asLong}. */
+    public record SpatialSeams(java.util.List<Long> positions) implements CustomPacketPayload {
+        public static final Type<SpatialSeams> TYPE = new Type<>(ChronoBubble.id("spatial_seams"));
+        public static final StreamCodec<ByteBuf, SpatialSeams> CODEC = StreamCodec.composite(
+                ByteBufCodecs.LONG.apply(ByteBufCodecs.list(512)), SpatialSeams::positions, SpatialSeams::new);
+
+        @Override
+        public Type<SpatialSeams> type() {
             return TYPE;
         }
     }
@@ -348,6 +390,9 @@ public final class Payloads {
         r.playToClient(StarSync.TYPE, StarSync.CODEC);
         r.playToClient(SpatialFragments.TYPE, SpatialFragments.CODEC);
         r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
+        r.playToClient(SpatialSeams.TYPE, SpatialSeams.CODEC);
+        r.playToClient(SpatialOrbs.TYPE, SpatialOrbs.CODEC);
+        r.playToClient(SpatialBox.TYPE, SpatialBox.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);

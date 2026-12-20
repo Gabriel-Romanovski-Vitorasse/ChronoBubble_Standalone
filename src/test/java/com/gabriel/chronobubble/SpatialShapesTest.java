@@ -1,6 +1,7 @@
 package com.gabriel.chronobubble;
 
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,5 +40,59 @@ class SpatialShapesTest {
         assertArrayEquals(new int[] { 64, 66 }, SpatialShapes.bodyCells(64.9375, 1.8));   // em cima de um caminho: a cabeça chega no 66
         assertArrayEquals(new int[] { 65, 66 }, SpatialShapes.bodyCells(65.0, 1.8));
         assertArrayEquals(new int[] { -3, -2 }, SpatialShapes.bodyCells(-3.0, 1.8));
+    }
+
+    @Test
+    void cubeHasSizeCubedBlocksAroundTheCenter() {
+        assertEquals(27, SpatialShapes.cube(0, 64, 0, 3).length);
+        assertEquals(125, SpatialShapes.cube(0, 64, 0, 5).length);
+        assertEquals(27, SpatialShapes.cube(0, 64, 0, 4).length);
+        assertArrayEquals(new int[] { -1, 63, -1 }, SpatialShapes.cube(0, 64, 0, 3)[0]);
+        assertArrayEquals(new int[] { 1, 65, 1 }, SpatialShapes.cube(0, 64, 0, 3)[26]);
+        assertEquals(1, SpatialShapes.cube(5, 5, 5, 0).length);
+    }
+
+    @Test
+    void prismAlongXHas135BlocksInFrontOfTheOrigin() {
+        int[][] b = SpatialShapes.prism(0.5, 64.5, 0.5, 1, 0, 0, 3, 3, 15);
+        assertEquals(135, b.length);
+        assertEquals(0, b[0][0]);
+        for (int[] c : b) {
+            assertTrue(c[0] >= 0 && c[0] <= 14);
+            assertTrue(c[1] >= 63 && c[1] <= 65);
+            assertTrue(c[2] >= -1 && c[2] <= 1);
+        }
+    }
+
+    @Test
+    void diagonalPrismHasNoDuplicatesAndIsSortedByDistance() {
+        int[][] b = SpatialShapes.prism(0.5, 64.5, 0.5, 1, 0.4, 1, 3, 3, 15);
+        assertEquals(b.length, java.util.Arrays.stream(b).map(java.util.Arrays::toString).distinct().count());
+        assertTrue(b.length > 110 && b.length < 160, "blocos: " + b.length);
+        double len = Math.sqrt(1 + 0.16 + 1), prev = -1;
+        for (int[] c : b) {
+            double along = ((c[0] + 0.5 - 0.5) + (c[1] + 0.5 - 64.5) * 0.4 + (c[2] + 0.5 - 0.5)) / len;
+            assertTrue(along >= prev - 1e-9);
+            prev = along;
+        }
+    }
+
+    @Test
+    void verticalPrismStillHasTheFullSection() {
+        assertEquals(135, SpatialShapes.prism(0.5, 64.5, 0.5, 0, -1, 0, 3, 3, 15).length);
+    }
+
+    @Test
+    void castersColumnIsNeverErased() {
+        // olhando reto para baixo: a coluna sob o mago (caixa 0.2..0.8) fica; o resto do poço sai
+        int[][] all = SpatialShapes.prism(0.5, 64.62, 0.5, 0, -1, 0, 3, 3, 15);          // origem = olho + direção
+        int[][] kept = SpatialShapes.outsideColumn(all, 0.2, 0.2, 0.8, 0.8, 65.8);
+        assertEquals(all.length - 15, kept.length);
+        for (int[] b : kept) assertTrue(!(b[0] == 0 && b[2] == 0), "bloco na coluna do mago: " + java.util.Arrays.toString(b));
+        // na horizontal nada muda (o poliedro começa à frente do mago)
+        int[][] flat = SpatialShapes.prism(1.5, 65.62, 0.5, 1, 0, 0, 3, 3, 15);
+        assertEquals(flat.length, SpatialShapes.outsideColumn(flat, 0.2, 0.2, 0.8, 0.8, 65.8).length);
+        // um mago entre dois blocos (x de 0.7 a 1.3) protege as duas colunas
+        assertEquals(all.length - 30, SpatialShapes.outsideColumn(all, 0.7, 0.2, 1.3, 0.8, 65.8).length);
     }
 }

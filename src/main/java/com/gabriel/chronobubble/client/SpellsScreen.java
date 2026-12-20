@@ -319,6 +319,20 @@ public final class SpellsScreen extends Screen {
                     n(SpatialConfig.SEQUENCE_MANA), sec(SpatialConfig.SEQUENCE_COOLDOWN))));
             list.add(new Entry(t("menu.chrono_bubble.spatial_fragments"), t("menu.chrono_bubble.spatial_fragments_text",
                     n(SpatialConfig.FRAGMENTS_MAX), n(SpatialConfig.SEQUENCE_MAX_EXTRA), n(SpatialConfig.ERASE_RETURN_SECONDS))));
+        } else if (spell == com.gabriel.chronobubble.SpatialMagic.ORBS) {
+            list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.ORBS_COUNT), n(SpatialConfig.ORBS_RANGE), n(SpatialConfig.ORBS_DAMAGE),
+                    Math.round(SpatialConfig.CUT_PIERCE.get() * 100), n(SpatialConfig.ORBS_MANA), sec(SpatialConfig.ORBS_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", sec(SpatialConfig.GUARD_TICKS), n(SpatialConfig.GUARD_RADIUS), n(SpatialConfig.GUARD_MANA),
+                    sec(SpatialConfig.GUARD_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.ORBS_COUNT), n(SpatialConfig.FOCUS_RANGE), n(SpatialConfig.FOCUS_MANA),
+                    sec(SpatialConfig.FOCUS_COOLDOWN))));
+        } else if (spell == com.gabriel.chronobubble.SpatialMagic.CUBE) {
+            list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.PRISM_WIDTH), n(SpatialConfig.PRISM_HEIGHT), n(SpatialConfig.PRISM_LENGTH),
+                    n(SpatialConfig.PRISM_DAMAGE), n(SpatialConfig.ERASE_RETURN_SECONDS), n(SpatialConfig.PRISM_MANA), sec(SpatialConfig.PRISM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", sec(SpatialConfig.PRISON_TICKS), n(SpatialConfig.PRISON_RANGE), n(SpatialConfig.PRISON_MANA),
+                    sec(SpatialConfig.PRISON_COOLDOWN))));
+            list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.BIG_CUBE_SIZE), n(SpatialConfig.BIG_CUBE_RANGE), n(SpatialConfig.BIG_CUBE_DAMAGE),
+                    n(SpatialConfig.BIG_CUBE_FRAGMENTS), n(SpatialConfig.BIG_CUBE_MANA), sec(SpatialConfig.BIG_CUBE_COOLDOWN))));
         } else {
             list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.spatial_soon_text")));
         }

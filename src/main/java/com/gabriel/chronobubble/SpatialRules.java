@@ -34,4 +34,9 @@ public final class SpatialRules {
         long idle = now - lastHit - graceTicks;
         return idle > 0 && intervalTicks > 0 && idle % intervalTicks == 0;
     }
+
+    /** Dá para gastar {@code cost} fragmentos tendo {@code have}? (custo 0 sempre dá.) */
+    public static boolean canAffordFragments(int have, int cost) {
+        return cost <= 0 || have >= cost;
+    }
 }

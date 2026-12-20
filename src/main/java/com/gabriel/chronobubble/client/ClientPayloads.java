@@ -50,6 +50,19 @@ final class ClientPayloads {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.owner(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
             });
+            e.register(Payloads.SpatialBox.TYPE, (p, ctx) -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.level != null) ClientSpatialFx.handleBox(p.kind(), p.origin(), p.dir(), p.width(), p.height(), p.length(), p.ticks(),
+                        mc.level.getGameTime());
+            });
+            e.register(Payloads.SpatialOrbs.TYPE, (p, ctx) -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.level != null) ClientSpatialOrbs.update(p.swarm(), p.xyz(), mc.level.getGameTime());
+            });
+            e.register(Payloads.SpatialSeams.TYPE, (p, ctx) -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.level != null) ClientSpatialFx.seams(p.positions(), mc.level.getGameTime());
+            });
             e.register(Payloads.SpatialFragments.TYPE, (p, ctx) -> ClientSpatialFx.setFragments(p.entity(), p.count(), p.max()));
             e.register(Payloads.StarSync.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();

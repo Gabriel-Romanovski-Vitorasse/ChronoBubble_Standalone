@@ -336,12 +336,15 @@ public final class TimeArts {
         List<Lost> blocks = new ArrayList<>(back.values());
         blocks.sort(Comparator.comparingDouble(l -> l.pos.distToCenterSqr(center)));
         list.removeIf(l -> back.containsKey(l.pos));
-        List<BlockRestore.Saved> saved = new ArrayList<>();
-        for (Lost l : blocks) saved.add(new BlockRestore.Saved(l.pos, l.state));
-        RESTORE.schedule(level.dimension(), saved, now, TimeConfig.ANASTASIS_TICKS.get(), (lvl, b) -> {
-            takeDrop(lvl, b);
-            if (lvl.getRandom().nextInt(3) == 0) {
-                lvl.sendParticles(GOLD, b.pos().getX() + 0.5D, b.pos().getY() + 0.5D, b.pos().getZ() + 0.5D, 2, 0.3D, 0.3D, 0.3D, 0.0D);
+        com.gabriel.chronobubble.common.PackedBlocks<BlockState> saved = new com.gabriel.chronobubble.common.PackedBlocks<>();
+        for (Lost l : blocks) saved.add(l.pos.getX(), l.pos.getY(), l.pos.getZ(), l.state);
+        RESTORE.schedule(level.dimension(), saved, now, TimeConfig.ANASTASIS_TICKS.get(), (lvl, returned) -> {
+            for (int i = 0; i < returned.size(); i++) {
+                BlockPos pos = BlockPos.of(returned.pos(i));
+                takeDrop(lvl, pos, returned.state(i));
+                if (lvl.getRandom().nextInt(3) == 0) {
+                    lvl.sendParticles(GOLD, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 2, 0.3D, 0.3D, 0.3D, 0.0D);
+                }
             }
         });
         float cap = Config.f(TimeConfig.REVERSAL_CAP);
@@ -383,10 +386,10 @@ public final class TimeArts {
     }
 
     /** O bloco que voltou "puxa" de volta o item que tinha caído na explosão (assim não dá para duplicar). */
-    private static void takeDrop(ServerLevel level, BlockRestore.Saved l) {
-        Item item = l.state().getBlock().asItem();
+    private static void takeDrop(ServerLevel level, BlockPos pos, BlockState state) {
+        Item item = state.getBlock().asItem();
         if (item == net.minecraft.world.item.Items.AIR) return;
-        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(l.pos()).inflate(8.0D),
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(8.0D),
                 d -> d.isAlive() && d.getItem().is(item))) {
             drop.getItem().shrink(1);
             if (drop.getItem().isEmpty()) drop.discard();

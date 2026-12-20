@@ -37,4 +37,11 @@ class SpatialRulesTest {
         assertFalse(SpatialRules.decays(50 + 160 + 199, 50, 160, 200));
         assertFalse(SpatialRules.decays(50 + 160, 50, 160, 200));
     }
+
+    @Test
+    void bigCubeNeedsFragments() {
+        assertTrue(SpatialRules.canAffordFragments(3, 3));
+        assertFalse(SpatialRules.canAffordFragments(2, 3));
+        assertTrue(SpatialRules.canAffordFragments(0, 0));
+    }
 }

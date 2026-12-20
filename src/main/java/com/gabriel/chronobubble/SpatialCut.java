@@ -145,9 +145,13 @@ final class SpatialCut {
 
     /** Dano do corte: parte ignora a armadura ({@link SpatialRules#blendArmor}). */
     static void hurt(ServerPlayer p, LivingEntity e) {
+        hurt(p, e, SpatialConfig.CUT_DAMAGE.get().floatValue());
+    }
+
+    /** Dano espacial {@code raw} (orbes, cubo...): o mesmo tipo e a mesma parte que ignora a armadura do corte. */
+    static void hurt(ServerPlayer p, LivingEntity e, float raw) {
         ServerLevel level = (ServerLevel) p.level();
         DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), p);
-        float raw = SpatialConfig.CUT_DAMAGE.get().floatValue();
         float toughness = e.getAttributes().hasAttribute(Attributes.ARMOR_TOUGHNESS) ? (float) e.getAttributeValue(Attributes.ARMOR_TOUGHNESS) : 0.0F;
         float armored = CombatRules.getDamageAfterAbsorb(e, raw, source, e.getArmorValue(), toughness);
         e.hurtServer(level, source, SpatialRules.blendArmor(raw, armored, SpatialConfig.CUT_PIERCE.get().floatValue()));

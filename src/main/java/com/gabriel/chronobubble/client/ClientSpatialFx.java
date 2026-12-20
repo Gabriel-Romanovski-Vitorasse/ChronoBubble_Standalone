@@ -2,6 +2,7 @@ package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.CutTimeline;
+import com.gabriel.chronobubble.CubeTimeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ final class ClientSpatialFx {
     private static final double ORBIT_R = 0.9D, ORBIT_H = 0.6D;
     private static final float FRAG_SIZE = 0.12F, ORBIT_SPEED = 0.06F;
 
-    private record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
+    record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist) {
     }
 
     /** Um efeito de corte, passo ou bloco voltando ({@link com.gabriel.chronobubble.Payloads.SpatialFx}). */
@@ -37,6 +38,12 @@ final class ClientSpatialFx {
     }
 
     private static final List<Fx> EFFECTS = new ArrayList<>();
+
+    /** Uma caixa do Sacrifício do Cubo ({@link com.gabriel.chronobubble.Payloads.SpatialBox}). */
+    private record BoxFx(int kind, Vec3 origin, Vec3 dir, float width, float height, float length, float born, int ticks, long seed) {
+    }
+
+    private static final List<BoxFx> BOXES = new ArrayList<>();
 
     private ClientSpatialFx() {
     }
@@ -60,6 +67,7 @@ final class ClientSpatialFx {
     static void clear() {
         FRAGMENTS.clear();
         EFFECTS.clear();
+        BOXES.clear();
     }
 
     static void handle(int kind, int owner, Vec3 a, Vec3 b, int ticks, long now) {
@@ -67,8 +75,23 @@ final class ClientSpatialFx {
         EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }
 
+    static void handleBox(int kind, Vec3 origin, Vec3 dir, float width, float height, float length, int ticks, long now) {
+        if (BOXES.size() > 40) BOXES.remove(0);
+        BOXES.add(new BoxFx(kind, origin, dir.lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : dir.normalize(), width, height, length, now,
+                Math.max(1, ticks), now * 17L + (long) (origin.x * 11 + origin.z * 5)));
+    }
+
+    /** Os blocos que voltaram (um pacote por lote): um brilho de vidro em cada um. */
+    static void seams(List<Long> positions, long now) {
+        for (long packed : positions) {
+            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.of(packed);
+            Vec3 c = Vec3.atCenterOf(pos);
+            handle(com.gabriel.chronobubble.Payloads.SpatialFx.SEAM, -1, c, c, 8, now);
+        }
+    }
+
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && ClientSpatialOrbs.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -90,10 +113,25 @@ final class ClientSpatialFx {
                 case com.gabriel.chronobubble.Payloads.SpatialFx.CUT -> cutFx(quads, f, t - f.born(), cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.TENSION -> tensionFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.MARK -> markFx(quads, f, k, partial, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.BITE -> biteFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON -> prisonFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_BREAK -> prisonBreakFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
                 default -> seamFx(quads, f, k, cam);
             }
         }
+        for (java.util.Iterator<BoxFx> it = BOXES.iterator(); it.hasNext(); ) {
+            BoxFx b = it.next();
+            float age = t - b.born();
+            if (age >= b.ticks()) {
+                it.remove();
+                continue;
+            }
+            if (age < 0.0F) continue;
+            if (b.kind() == com.gabriel.chronobubble.Payloads.SpatialBox.TENSION) boxTensionFx(quads, b, age / b.ticks(), cam);
+            else boxFx(quads, b, age, cam);
+        }
+        ClientSpatialOrbs.collect(quads, cam, t);
         flush(stack, out, cam, quads);
     }
 
@@ -209,6 +247,206 @@ final class ClientSpatialFx {
         square(quads, c.add(toCam), cam.subtract(c).normalize(), 0.12D + 0.1D * k, k * 1.5D, 0.02F, argb((int) (200 * fade), CYAN), cam);
     }
 
+    /**
+     * A mordida de um orbe: o vazio abre num disco maior (aro branco, roxo, negro) e fecha de estalo, e quatro cacos de
+     * vidro saem para os lados.
+     */
+    private static void biteFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float open = k < 0.3F ? k / 0.3F : Math.max(0.0F, 1.0F - (k - 0.3F) / 0.2F);
+        float r = 0.5F * open * (f.ticks() <= 6 ? 0.5F : 1.0F);
+        if (r > 0.01F) {
+            disc(quads, f.a(), r * 1.15F, argb(255, WHITE), cam, 0.0D);
+            disc(quads, f.a(), r, argb(255, PURPLE), cam, 0.01D);
+            disc(quads, f.a(), r * 0.65F, argb(255, VOID), cam, 0.02D);
+        }
+        float fade = 1.0F - k;
+        java.util.Random rnd = new java.util.Random(f.seed());
+        for (int i = 0; i < 4; i++) {
+            Vec3 dir = new Vec3(rnd.nextGaussian(), rnd.nextGaussian() * 0.5D + 0.3D, rnd.nextGaussian()).normalize();
+            float spin = k * 8.0F + i;
+            cube(quads, f.a().add(dir.scale(0.15D + 0.7D * k)), 0.045F, spin, spin * 0.7F, argb((int) (160 * fade), GLASS),
+                    argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
+    /** Disco de frente para a câmera; {@code lift} puxa para perto dela (para as camadas não brigarem). */
+    static void disc(List<Quad> quads, Vec3 c, float radius, int argb, Vec3 cam, double lift) {
+        if ((argb >>> 24) < 3 || radius <= 0.001F) return;
+        Vec3 toCam = cam.subtract(c).normalize();
+        Vec3[] b = basis(toCam);
+        Vec3 center = c.add(toCam.scale(lift));
+        int n = 14;
+        Vec3 prev = center.add(b[0].scale(radius));
+        for (int i = 1; i <= n; i++) {
+            double a = i * Math.PI * 2 / n;
+            Vec3 p = center.add(b[0].scale(Math.cos(a) * radius)).add(b[1].scale(Math.sin(a) * radius));
+            add(quads, center, prev, p, p, argb, cam);
+            prev = p;
+        }
+    }
+
+    // ---------------------------------------------------------------- Sacrifício do Cubo
+
+    /** Arestas de uma caixa pelos índices dos cantos (bit 0 = lado, bit 1 = cima, bit 2 = comprimento). */
+    private static final int[][] BOX_EDGES = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 0, 2 }, { 1, 3 }, { 4, 6 }, { 5, 7 },
+            { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
+    private static final int[][] BOX_FACES = { { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 3, 7, 5 } };
+
+    /** Os 8 cantos da caixa que começa em {@code o}, vai {@code len} em {@code dir}, seção w × h centrada na linha. */
+    private static Vec3[] corners(Vec3 o, Vec3 dir, double w, double h, double len) {
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(dir).normalize();
+        Vec3[] v = new Vec3[8];
+        for (int i = 0; i < 8; i++) {
+            v[i] = o.add(side.scale(((i & 1) == 0 ? -0.5D : 0.5D) * w)).add(up.scale(((i & 2) == 0 ? -0.5D : 0.5D) * h))
+                    .add(dir.scale((i & 4) == 0 ? 0.0D : len));
+        }
+        return v;
+    }
+
+    /** O cubo grande chega como caixa com as três medidas iguais e fecha para o centro; o poliedro fecha da ponta para a mão. */
+    private static boolean isCube(BoxFx b) {
+        return Math.abs(b.width() - b.length()) < 0.01F && Math.abs(b.height() - b.length()) < 0.01F;
+    }
+
+    /**
+     * A tensão da caixa: as arestas se traçam da mão até a ponta ({@link CubeTimeline#edges}), quadradinhos giram nas
+     * pontas e um anel de choque branco abre na mão.
+     */
+    private static void boxTensionFx(List<Quad> quads, BoxFx b, float k, Vec3 cam) {
+        float grow = CubeTimeline.edges(k);
+        Vec3[] v = corners(b.origin(), b.dir(), b.width(), b.height(), b.length() * Math.max(0.001F, grow));
+        int edge = argb((int) (140 + 110 * k), WHITE);
+        for (int[] e : BOX_EDGES) {
+            boolean far = (e[0] & 4) != 0 && (e[1] & 4) != 0;
+            if (far && grow < 1.0F) continue;                              // a face da ponta só fecha no fim
+            ribbon(quads, v[e[0]], v[e[1]], 0.035F, edge, cam);
+            ribbon(quads, v[e[0]], v[e[1]], 0.14F, argb((int) (50 * k), CYAN), cam);
+        }
+        for (int i = 4; i < 8; i++) square(quads, v[i], b.dir(), 0.12D, k * 5.0D + i, 0.025F, argb(220, CYAN), cam);
+        Vec3 hand = b.origin().subtract(b.dir().scale(0.35D));
+        if (!isCube(b)) {
+            ring(quads, hand, b.dir(), 0.3D + k * 0.7D, 0.05F, argb((int) (230 * (1.0F - 0.5F * k)), WHITE), cam);
+            ring(quads, hand, b.dir(), 0.2D + k * 0.4D, 0.03F, argb((int) (180 * k), CYAN), cam);
+        }
+    }
+
+    /**
+     * O estalo e o resto do golpe: clarão nas arestas; a caixa de vidro com a moldura de dentro; depois o vazio
+     * roxo-negro dentro, com a borda serrilhada; o fechamento ({@link CubeTimeline#collapse}); e os cacos.
+     */
+    private static void boxFx(List<Quad> quads, BoxFx b, float t, Vec3 cam) {
+        float c = CubeTimeline.collapse(t);
+        Vec3 o = b.origin();
+        double w = b.width(), h = b.height(), len = b.length();
+        if (isCube(b)) {                                                   // o cubo fecha para o centro
+            Vec3 center = o.add(b.dir().scale(len / 2.0D));
+            double s = 1.0D - c;
+            w *= s;
+            h *= s;
+            len *= s;
+            o = center.subtract(b.dir().scale(len / 2.0D));
+        } else {
+            len *= 1.0D - c;                                               // o poliedro fecha da ponta para a mão
+        }
+        float shards = CubeTimeline.shards(t);
+        if (len > 0.02D && w > 0.02D) {
+            Vec3[] v = corners(o, b.dir(), w, h, len);
+            double inset = Math.min(0.4D, Math.min(w, h) * 0.15D);
+            Vec3[] in = corners(o.add(b.dir().scale(Math.min(0.3D, len * 0.1D))), b.dir(), w - inset * 2, h - inset * 2,
+                    Math.max(0.01D, len - Math.min(0.6D, len * 0.2D)));
+            boolean glass = t < 5.0F;
+            for (int[] f : BOX_FACES) {
+                add(quads, v[f[0]], v[f[1]], v[f[2]], v[f[3]], glass ? argb(70, GLASS) : argb(40, CYAN), cam);
+            }
+            if (!glass) {                                                  // o vazio dentro, com a borda tremendo
+                java.util.Random r = new java.util.Random(b.seed() + (long) (t / 2.0F));
+                for (int[] f : BOX_FACES) {
+                    Vec3 mid = in[f[0]].add(in[f[1]]).add(in[f[2]]).add(in[f[3]]).scale(0.25D);
+                    Vec3[] q = new Vec3[4];
+                    for (int i = 0; i < 4; i++) q[i] = in[f[i]].add(mid.subtract(in[f[i]]).scale(r.nextDouble() * 0.12D));
+                    add(quads, q[0], q[1], q[2], q[3], argb(235, VOID), cam);
+                }
+            }
+            int outer = argb((int) (255 * Math.max(0.35F, shards)), WHITE), inner = glass ? argb(220, CYAN) : argb(255, PURPLE);
+            for (int[] e : BOX_EDGES) {
+                ribbon(quads, v[e[0]], v[e[1]], 0.06F, outer, cam);
+                ribbon(quads, v[e[0]], v[e[1]], 0.22F, argb(60, CYAN), cam);
+                ribbon(quads, in[e[0]], in[e[1]], 0.04F, inner, cam);
+            }
+        }
+        float flash = CubeTimeline.flash(t);
+        if (flash > 0.0F) {
+            Vec3[] v = corners(b.origin().subtract(b.dir().scale(0.2D)), b.dir(), b.width() + 0.4D, b.height() + 0.4D, b.length() + 0.4D);
+            for (int[] e : BOX_EDGES) {
+                ribbon(quads, v[e[0]], v[e[1]], 0.3F * flash, argb((int) (255 * flash), WHITE), cam);
+                ribbon(quads, v[e[0]], v[e[1]], 0.8F * flash, argb((int) (90 * flash), CYAN), cam);
+            }
+        }
+        if (t >= CubeTimeline.SNAP && shards > 0.0F) {                    // cacos de vidro voando
+            java.util.Random r = new java.util.Random(b.seed());
+            Vec3[] v = corners(b.origin(), b.dir(), b.width(), b.height(), b.length());
+            Vec3 center = v[0].add(v[7]).scale(0.5D);
+            int n = isCube(b) ? 14 : 18;
+            float age = t - CubeTimeline.SNAP;
+            for (int i = 0; i < n; i++) {
+                Vec3 at = v[0].add(v[7].subtract(v[0]).multiply(r.nextDouble(), r.nextDouble(), r.nextDouble()));
+                Vec3 out = at.subtract(center).normalize().add(r.nextGaussian() * 0.3D, r.nextDouble() * 0.4D, r.nextGaussian() * 0.3D);
+                float spin = age * 0.3F + i;
+                cube(quads, at.add(out.scale(age * 0.09D)).add(0, -0.004D * age * age, 0), 0.06F + 0.05F * r.nextFloat(), spin, spin * 0.6F,
+                        argb((int) (160 * shards), GLASS), argb((int) (230 * shards), WHITE), cam);
+            }
+        }
+    }
+
+    /** A prisão: cela de vidro com grade quadriculada e arestas pulsando; nos últimos segundos, a grade treme. */
+    private static void prisonFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        Vec3 lo = f.a(), hi = f.b();
+        float left = (1.0F - k) * f.ticks();
+        double shake = left < 20.0F ? Math.sin(left * 2.3D) * 0.03D * (1.0D - left / 20.0D) : 0.0D;
+        Vec3 jitter = new Vec3(shake, 0, -shake);
+        lo = lo.add(jitter);
+        hi = hi.add(jitter);
+        Vec3[] v = new Vec3[8];
+        for (int i = 0; i < 8; i++) v[i] = new Vec3((i & 1) == 0 ? lo.x : hi.x, (i & 2) == 0 ? lo.y : hi.y, (i & 4) == 0 ? lo.z : hi.z);
+        float open = Math.min(1.0F, k * f.ticks() / 4.0F);                  // a cela se fecha em 4 ticks
+        for (int[] face : BOX_FACES) add(quads, v[face[0]], v[face[1]], v[face[2]], v[face[3]], argb((int) (45 * open), GLASS), cam);
+        float pulse = 0.75F + 0.25F * (float) Math.sin(k * f.ticks() * 0.3D);
+        for (int[] e : BOX_EDGES) {
+            ribbon(quads, v[e[0]], v[e[1]], 0.05F, argb((int) (255 * pulse * open), WHITE), cam);
+            ribbon(quads, v[e[0]], v[e[1]], 0.18F, argb((int) (60 * open), CYAN), cam);
+        }
+        int grid = argb((int) (130 * open), CYAN);
+        for (int i = 1; i < 4; i++) {                                     // grade nas quatro paredes e no teto
+            double fx = lo.x + (hi.x - lo.x) * i / 4.0D, fy = lo.y + (hi.y - lo.y) * i / 4.0D, fz = lo.z + (hi.z - lo.z) * i / 4.0D;
+            for (double z : new double[] { lo.z, hi.z }) {
+                ribbon(quads, new Vec3(fx, lo.y, z), new Vec3(fx, hi.y, z), 0.02F, grid, cam);
+                ribbon(quads, new Vec3(lo.x, fy, z), new Vec3(hi.x, fy, z), 0.02F, grid, cam);
+            }
+            for (double x : new double[] { lo.x, hi.x }) {
+                ribbon(quads, new Vec3(x, lo.y, fz), new Vec3(x, hi.y, fz), 0.02F, grid, cam);
+                ribbon(quads, new Vec3(x, fy, lo.z), new Vec3(x, fy, hi.z), 0.02F, grid, cam);
+            }
+            ribbon(quads, new Vec3(fx, hi.y, lo.z), new Vec3(fx, hi.y, hi.z), 0.02F, grid, cam);
+            ribbon(quads, new Vec3(lo.x, hi.y, fz), new Vec3(hi.x, hi.y, fz), 0.02F, grid, cam);
+        }
+    }
+
+    /** A prisão se partindo: placas de vidro que saem das paredes, giram, caem e somem. */
+    private static void prisonBreakFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        Vec3 lo = f.a(), hi = f.b(), size = hi.subtract(lo), center = lo.add(size.scale(0.5D));
+        java.util.Random r = new java.util.Random(f.seed());
+        float fade = 1.0F - k;
+        for (int i = 0; i < 16; i++) {
+            Vec3 at = lo.add(size.multiply(r.nextDouble(), r.nextDouble(), r.nextDouble()));
+            Vec3 out = at.subtract(center).multiply(1, 0, 1).normalize().scale(0.6D * k);
+            Vec3 p = at.add(out).add(0, -1.2D * k * k, 0);
+            float s = 0.12F + 0.1F * r.nextFloat(), spin = k * 6.0F + i;
+            cube(quads, p, s, spin, spin * 0.4F, argb((int) (110 * fade), GLASS), argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
     /** Rachaduras em zigue-zague brotando da linha a→b, para os dois lados ({@code grow} de 0 a 1 é o tamanho). */
     private static void cracks(List<Quad> quads, Fx f, float grow, int alpha, Vec3 cam) {
         if (alpha < 3 || grow <= 0.01F) return;
@@ -231,7 +469,7 @@ final class ClientSpatialFx {
     }
 
     /** Anel no plano perpendicular a {@code normal}. */
-    private static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
+    static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
         Vec3[] basis = basis(normal);
         int n = 18;
         Vec3 prev = null;
