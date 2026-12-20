@@ -329,6 +329,8 @@ public final class SpellsScreen extends Screen {
         } else if (spell == com.gabriel.chronobubble.SpatialMagic.CUBE) {
             list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.PRISM_WIDTH), n(SpatialConfig.PRISM_HEIGHT), n(SpatialConfig.PRISM_LENGTH),
                     n(SpatialConfig.PRISM_DAMAGE), n(SpatialConfig.ERASE_RETURN_SECONDS), n(SpatialConfig.PRISM_MANA), sec(SpatialConfig.PRISM_COOLDOWN))));
+            list.add(new Entry(shift, t(k + "shift_n", sec(SpatialConfig.PRISON_TICKS), n(SpatialConfig.PRISON_RANGE), n(SpatialConfig.PRISON_MANA),
+                    sec(SpatialConfig.PRISON_COOLDOWN))));
             list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.BIG_CUBE_SIZE), n(SpatialConfig.BIG_CUBE_RANGE), n(SpatialConfig.BIG_CUBE_DAMAGE),
                     n(SpatialConfig.BIG_CUBE_FRAGMENTS), n(SpatialConfig.BIG_CUBE_MANA), sec(SpatialConfig.BIG_CUBE_COOLDOWN))));
         } else {

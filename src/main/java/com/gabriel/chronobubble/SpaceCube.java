@@ -154,15 +154,105 @@ final class SpaceCube {
                 (float) box.width(), (float) box.height(), (float) box.length(), ticks));
     }
 
-    // ---------------------------------------------------------------- prisão (Shift): Task 5
+    // ---------------------------------------------------------------- prisão (Shift)
 
+    /** Uma cela de vidro: quem está preso, onde, até quando. Continua mesmo se o mago morrer. */
+    private static final class Cell {
+        final int prisoner;
+        final ResourceKey<Level> dim;
+        final AABB box;
+        final long until;
+
+        Cell(int prisoner, ResourceKey<Level> dim, AABB box, long until) {
+            this.prisoner = prisoner;
+            this.dim = dim;
+            this.box = box;
+            this.until = until;
+        }
+    }
+
+    private static final List<Cell> CELLS = new ArrayList<>();
+
+    /**
+     * Prende o alvo da mira numa cela de vidro: ele não sai (quem escapa, por pérola ou teleporte, volta no tick
+     * seguinte) e projéteis não entram nem saem. Chefes não podem ser presos. A cela não mexe em blocos.
+     */
     private static void prison(ServerPlayer p) {
-        Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
+        if (!SpatialMagic.COOLDOWNS.ready(p, KEY_PRISON)) return;
+        LivingEntity target = SpatialAim.entity(p, SpatialConfig.PRISON_RANGE.get());
+        if (target == null) {
+            Messages.bar(p, ChatFormatting.GRAY, "spatial_no_target");
+            return;
+        }
+        if (TimeAging.isBoss(target) || target.getType().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)) {
+            Messages.bar(p, ChatFormatting.GRAY, "spatial_boss");
+            return;
+        }
+        if (!SpatialMagic.pay(p, KEY_PRISON, SpatialMagic.CUBE, SpatialConfig.PRISON_MANA.get(), SpatialConfig.PRISON_COOLDOWN.get())) return;
+        ServerLevel level = (ServerLevel) p.level();
+        AABB body = target.getBoundingBox();
+        AABB box = new AABB(body.minX - 0.6D, body.minY, body.minZ - 0.6D, body.maxX + 0.6D, body.maxY + 0.4D, body.maxZ + 0.6D);
+        int ticks = SpatialConfig.PRISON_TICKS.get();
+        CELLS.add(new Cell(target.getId(), level.dimension(), box, level.getGameTime() + ticks));
+        cellFx(level, Payloads.SpatialFx.PRISON, target.getId(), box, ticks);
+        Vec3 c = box.getCenter();
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 1.4F, 0.6F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.2F, 0.8F);
+    }
+
+    private static void tickCells(MinecraftServer server) {
+        for (Iterator<Cell> it = CELLS.iterator(); it.hasNext(); ) {
+            Cell c = it.next();
+            ServerLevel level = server.getLevel(c.dim);
+            if (level == null) {
+                it.remove();
+                continue;
+            }
+            var e = level.getEntity(c.prisoner);
+            if (!(e instanceof LivingEntity prisoner) || !prisoner.isAlive() || level.getGameTime() >= c.until) {
+                cellFx(level, Payloads.SpatialFx.PRISON_BREAK, c.prisoner, c.box, 12);
+                Vec3 m = c.box.getCenter();
+                level.playSound(null, m.x, m.y, m.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.9F);
+                it.remove();
+                continue;
+            }
+            AABB body = prisoner.getBoundingBox(), wall = c.box.inflate(1.0E-3D);
+            if (body.minX < wall.minX || body.maxX > wall.maxX || body.minY < wall.minY || body.maxY > wall.maxY
+                    || body.minZ < wall.minZ || body.maxZ > wall.maxZ) {             // escapou (pérola, teleporte, empurrão)
+                double[] to = PrisonRules.clamp(new double[] { prisoner.getX(), prisoner.getY(), prisoner.getZ() },
+                        new double[] { c.box.minX, c.box.minY, c.box.minZ }, new double[] { c.box.maxX, c.box.maxY, c.box.maxZ },
+                        prisoner.getBbWidth() / 2.0D, prisoner.getBbHeight());
+                if (prisoner.level() == level) prisoner.teleportTo(to[0], to[1], to[2]);
+                prisoner.setDeltaMovement(Vec3.ZERO);
+            }
+            stopProjectiles(level, c.box);
+        }
+    }
+
+    /** Projéteis que cruzam a parede da cela (de fora para dentro ou de dentro para fora) se desfazem nela. */
+    private static void stopProjectiles(ServerLevel level, AABB box) {
+        for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box.inflate(4.0D))) {
+            Vec3 now = proj.position(), next = now.add(proj.getDeltaMovement());
+            boolean inWall = box.inflate(0.5D).contains(now) && !box.deflate(0.5D).contains(now);
+            boolean crosses = box.contains(now) != box.contains(next) || (!box.contains(now) && box.clip(now, next).isPresent());
+            if (!inWall && !crosses) continue;
+            Vec3 at = crosses ? box.clip(now, next).or(() -> box.clip(next, now)).orElse(now) : now;
+            proj.discard();
+            PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
+                    new Payloads.SpatialFx(Payloads.SpatialFx.BITE, -1, at, Vec3.ZERO, 6));
+        }
+    }
+
+    private static void cellFx(ServerLevel level, int kind, int prisoner, AABB box, int ticks) {
+        Vec3 c = box.getCenter();
+        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 96.0D, new Payloads.SpatialFx(kind, prisoner,
+                new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ), ticks));
     }
 
     // ---------------------------------------------------------------- tick
 
     static void tick(MinecraftServer server) {
+        if (!CELLS.isEmpty()) tickCells(server);
         if (PENDING.isEmpty()) return;
         for (Iterator<Map.Entry<UUID, Pending>> it = PENDING.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Pending> e = it.next();
@@ -184,5 +274,6 @@ final class SpaceCube {
 
     static void clear() {
         PENDING.clear();
+        CELLS.clear();
     }
 }

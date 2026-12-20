@@ -15,6 +15,8 @@ public final class SpatialConfig {
     public static ModConfigSpec.DoubleValue PRISM_MANA, PRISM_DAMAGE, PRISM_WIDTH, PRISM_HEIGHT, PRISM_LENGTH, BIG_CUBE_MANA, BIG_CUBE_DAMAGE;
     public static ModConfigSpec.IntValue PRISM_WINDUP, PRISM_ERASE_LIMIT, PRISM_COOLDOWN, BIG_CUBE_SIZE, BIG_CUBE_RANGE, BIG_CUBE_FRAGMENTS,
             BIG_CUBE_WINDUP, BIG_CUBE_ERASE_LIMIT, BIG_CUBE_COOLDOWN;
+    public static ModConfigSpec.DoubleValue PRISON_MANA;
+    public static ModConfigSpec.IntValue PRISON_TICKS, PRISON_RANGE, PRISON_COOLDOWN;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -76,6 +78,10 @@ public final class SpatialConfig {
         BIG_CUBE_DAMAGE = s.comment("Dano do cubo grande").defineInRange("big_cube_damage", 18.0, 0.0, 1000.0);
         BIG_CUBE_ERASE_LIMIT = s.comment("Blocos que o cubo grande pode apagar").defineInRange("big_cube_erase_limit", 125, 0, 3375);
         BIG_CUBE_COOLDOWN = s.comment("Recarga do cubo grande (ticks)").defineInRange("big_cube_cooldown", 240, 0, 72000);
+        PRISON_MANA = s.comment("Mana da pris\u00e3o de vidro (Shift do Cubo)").defineInRange("prison_mana", 35.0, 0.0, 1000.0);
+        PRISON_TICKS = s.comment("Ticks que o alvo fica preso").defineInRange("prison_ticks", 80, 10, 72000);
+        PRISON_RANGE = s.comment("Alcance da mira da pris\u00e3o (blocos)").defineInRange("prison_range", 12, 1, 64);
+        PRISON_COOLDOWN = s.comment("Recarga da pris\u00e3o (ticks)").defineInRange("prison_cooldown", 300, 0, 72000);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

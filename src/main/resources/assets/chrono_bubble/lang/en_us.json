@@ -485,6 +485,8 @@
   "spell.chrono_bubble.space_cube.name": "Cube Sacrifice",
   "spell.chrono_bubble.space_cube.desc": "Cuts a whole cube out of space where you aim, or closes it like a glass cell.",
   "spell.chrono_bubble.space_cube.normal_n": "Polyhedron: space cracks into a %s×%s×%s box that leaves your front in the direction you look and snaps: %s damage to anyone inside (part ignores armor) and every block inside vanishes, returning after %s s. Cost: %s mana. Cooldown: %s s.",
+  "spell.chrono_bubble.space_cube.shift_n": "Prison: locks the target in your sights in a glass cell for %s s (up to %s blocks). It can't get out (escaping with a pearl or teleport brings it back) and projectiles can't go in or out. Bosses can't be jailed. Cost: %s mana. Cooldown: %s s.",
+  "msg.chrono_bubble.spatial_boss": "Too strong for the glass prison.",
   "spell.chrono_bubble.space_cube.alt_n": "Great cube: a cube %s blocks wide where you aim (up to %s blocks), slower to open: %s damage and the blocks inside vanish. Spends %s Space Fragments; without them, nothing is spent. Cost: %s mana. Cooldown: %s s.",
   "msg.chrono_bubble.spatial_no_fragments": "Not enough Space Fragments (needs %s).",
   "spell.chrono_bubble.space_dominion.name": "Space Dominion",
