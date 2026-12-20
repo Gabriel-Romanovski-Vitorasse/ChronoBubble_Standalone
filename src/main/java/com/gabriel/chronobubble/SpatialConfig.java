@@ -23,6 +23,8 @@ public final class SpatialConfig {
     public static ModConfigSpec.IntValue PORTAL_OPEN_TICKS, PORTAL_COOLDOWN;
     public static ModConfigSpec.DoubleValue THIRD_MANA, THIRD_RADIUS, CALL_MANA;
     public static ModConfigSpec.IntValue THIRD_RANGE, THIRD_TICKS, THIRD_COOLDOWN, THIRD_SWEEP_INTERVAL, CALL_COOLDOWN;
+    public static ModConfigSpec.DoubleValue DELETE_MANA, DELETE_BASE_DAMAGE, DELETE_DAMAGE_PER_FRAGMENT, DELETE_BASE_RADIUS, DELETE_RADIUS_PER_FRAGMENT, DELETE_MAX_RADIUS;
+    public static ModConfigSpec.IntValue DELETE_ERASE_LIMIT, DELETE_WINDUP, DELETE_COOLDOWN;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -105,6 +107,15 @@ public final class SpatialConfig {
         THIRD_SWEEP_INTERVAL = s.comment("Ticks entre as varreduras de magia inimiga na \u00e1rea").defineInRange("third_sweep_interval", 10, 1, 200);
         CALL_MANA = s.comment("Mana do Chamar (Alt do Ter\u00e7o): a entidade vai para a mira").defineInRange("call_mana", 15.0, 0.0, 1000.0);
         CALL_COOLDOWN = s.comment("Recarga do Chamar (ticks)").defineInRange("call_cooldown", 60, 0, 72000);
+        DELETE_MANA = s.comment("Mana do Apagar o Mundo (Shift do Ter\u00e7o)").defineInRange("delete_mana", 50.0, 0.0, 1000.0);
+        DELETE_BASE_DAMAGE = s.comment("Dano do Apagar o Mundo com 1 Fragmento").defineInRange("delete_base_damage", 20.0, 0.0, 1000.0);
+        DELETE_DAMAGE_PER_FRAGMENT = s.comment("Dano a mais por Fragmento al\u00e9m do primeiro").defineInRange("delete_damage_per_fragment", 4.0, 0.0, 1000.0);
+        DELETE_BASE_RADIUS = s.comment("Raio da esfera de blocos apagados com 1 Fragmento").defineInRange("delete_base_radius", 3.0, 0.0, 16.0);
+        DELETE_RADIUS_PER_FRAGMENT = s.comment("Raio a mais por Fragmento al\u00e9m do primeiro").defineInRange("delete_radius_per_fragment", 0.5, 0.0, 4.0);
+        DELETE_MAX_RADIUS = s.comment("Raio m\u00e1ximo da esfera de blocos apagados").defineInRange("delete_max_radius", 7.5, 0.0, 16.0);
+        DELETE_ERASE_LIMIT = s.comment("Blocos que o Apagar o Mundo pode apagar").defineInRange("delete_erase_limit", 1200, 0, 20000);
+        DELETE_WINDUP = s.comment("Ticks do orbe voando at\u00e9 a entidade").defineInRange("delete_windup", 24, 1, 200);
+        DELETE_COOLDOWN = s.comment("Recarga do Apagar o Mundo (ticks)").defineInRange("delete_cooldown", 600, 0, 72000);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

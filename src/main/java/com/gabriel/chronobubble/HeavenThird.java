@@ -49,7 +49,7 @@ final class HeavenThird {
     }
 
     static void cast(ServerPlayer p, int mode) {
-        if (mode == Payloads.SHIFT) Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
+        if (mode == Payloads.SHIFT) delete(p);
         else if (mode == Payloads.ALT) call(p);
         else summon(p);
     }
@@ -86,6 +86,82 @@ final class HeavenThird {
         level.playSound(null, moved.center().x, moved.center().y, moved.center().z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 0.7F);
     }
 
+    // ---------------------------------------------------------------- Apagar o Mundo (Shift)
+
+    /** Um Apagar o Mundo a caminho: o orbe voa até a entidade {@code thirdId} e estoura em {@code at}. */
+    private record Pending(int thirdId, long at, int fragments) {
+    }
+
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
+    /**
+     * Manda o orbe da varinha para a entidade: ela apaga tudo no alcance (dano enorme e uma esfera de blocos que
+     * voltam) e some. Gasta todos os fragmentos (mais fragmentos, mais forte); sem entidade ou sem fragmento, nada.
+     */
+    private static void delete(ServerPlayer p) {
+        if (PENDING.containsKey(p.getUUID())) return;
+        Third t = THIRDS.get(p.getUUID());
+        int frags = SpaceFragments.count(p);
+        if (!ThirdRules.canDelete(t != null && t.dim() == p.level().dimension(), frags)) {
+            Messages.bar(p, ChatFormatting.GRAY, t == null || t.dim() != p.level().dimension() ? "spatial_no_third" : "spatial_no_fragments");
+            return;
+        }
+        if (!SpatialMagic.pay(p, KEY_DELETE, SpatialMagic.THIRD, SpatialConfig.DELETE_MANA.get(), SpatialConfig.DELETE_COOLDOWN.get())) return;
+        SpaceFragments.spend(p, frags);
+        ServerLevel level = p.level();
+        int windup = SpatialConfig.DELETE_WINDUP.get();
+        PENDING.put(p.getUUID(), new Pending(t.id(), level.getGameTime() + windup, frags));
+        Vec3 c = t.center();
+        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 128.0D,
+                new Payloads.SpatialThird(Payloads.SpatialThird.DELETE, t.id(), p.getId(), c, (float) frags, windup));
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.5F);
+    }
+
+    private static void tickDelete(MinecraftServer server) {
+        if (PENDING.isEmpty()) return;
+        for (Iterator<Map.Entry<UUID, Pending>> it = PENDING.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Pending> e = it.next();
+            Pending d = e.getValue();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            Third t = THIRDS.get(e.getKey());
+            if (p == null || !p.isAlive() || t == null || t.id() != d.thirdId() || t.dim() != p.level().dimension()) {
+                it.remove();                                                    // cancela: a entidade continua
+                if (t != null && t.id() == d.thirdId()) {
+                    ServerLevel level = server.getLevel(t.dim());
+                    if (level != null) send(level, t, Payloads.SpatialThird.STATE, level.getGameTime());
+                }
+                continue;
+            }
+            if (p.level().getGameTime() < d.at()) continue;
+            it.remove();
+            erase(p, t, d.fragments());
+        }
+    }
+
+    private static void erase(ServerPlayer p, Third t, int frags) {
+        ServerLevel level = p.level();
+        Vec3 c = t.center();
+        double r = radius();
+        float dmg = (float) ThirdRules.deleteDamage(SpatialConfig.DELETE_BASE_DAMAGE.get(), SpatialConfig.DELETE_DAMAGE_PER_FRAGMENT.get(), frags);
+        for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(c, c).inflate(r),
+                e -> e != p && e.isAlive() && e.position().distanceToSqr(c) <= r * r && com.gabriel.chronobubble.common.Combat.canHurt(p, e))) {
+            SpatialCut.hurt(p, e, dmg);
+        }
+        double sr = ThirdRules.deleteRadius(SpatialConfig.DELETE_BASE_RADIUS.get(), SpatialConfig.DELETE_RADIUS_PER_FRAGMENT.get(),
+                SpatialConfig.DELETE_MAX_RADIUS.get(), frags);
+        net.minecraft.core.BlockPos mid = net.minecraft.core.BlockPos.containing(c);
+        AABB body = p.getBoundingBox();
+        int[][] cells = SpatialShapes.outsideColumn(SpatialShapes.sphere(mid.getX(), mid.getY(), mid.getZ(), sr),
+                body.minX, body.minZ, body.maxX, body.maxZ, body.maxY);
+        java.util.List<net.minecraft.core.BlockPos> list = new java.util.ArrayList<>(cells.length);
+        for (int[] b : cells) list.add(new net.minecraft.core.BlockPos(b[0], b[1], b[2]));
+        list.sort(java.util.Comparator.comparingDouble(b -> b.distSqr(mid)));      // o teto corta a casca de fora
+        SpatialErase.erase(p, level, list, SpatialConfig.DELETE_ERASE_LIMIT.get());
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.5F, 0.5F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 2.5F, 0.6F);
+        remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.END);
+    }
+
     static void send(ServerLevel level, Third t, int kind, long now) {
         Vec3 c = t.center();
         PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 128.0D,
@@ -101,6 +177,7 @@ final class HeavenThird {
     }
 
     static void tick(MinecraftServer server) {
+        tickDelete(server);
         if (THIRDS.isEmpty()) return;
         int interval = SpatialConfig.THIRD_SWEEP_INTERVAL.get();
         for (Iterator<Third> it = THIRDS.values().iterator(); it.hasNext(); ) {
@@ -151,8 +228,14 @@ final class HeavenThird {
         if (n > 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
     }
 
-    /** Morte ou saída do dono: a entidade continua (por isso não há forget). Servidor fechando: tudo some. */
+    /** Morte ou saída do dono: a entidade continua, só o Apagar o Mundo a caminho é desfeito. */
+    static void forget(UUID player) {
+        PENDING.remove(player);
+    }
+
+    /** Servidor fechando: tudo some. */
     static void clear() {
         THIRDS.clear();
+        PENDING.clear();
     }
 }
