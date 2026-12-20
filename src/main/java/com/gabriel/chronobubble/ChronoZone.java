@@ -201,10 +201,15 @@ public final class ChronoZone {
 
     /** Antimagia: desliga as Zonas do Tempo cuja esfera encosta na área anulada. Devolve quantas. */
     static int negate(net.minecraft.server.level.ServerLevel level, Vec3 center, double r) {
+        return negate(level, center, r, u -> false);
+    }
+
+    /** O mesmo, poupando as zonas de quem {@code spare} aceita (o Dissipar da Magia Espacial poupa o mago e aliados). */
+    static int negate(net.minecraft.server.level.ServerLevel level, Vec3 center, double r, java.util.function.Predicate<java.util.UUID> spare) {
         int n = 0;
         double reach = r + TimeConfig.ZONE_RADIUS.get();
         for (ServerPlayer p : level.players()) {
-            if (!ACTIVE.contains(p.getUUID()) || p.position().distanceToSqr(center) > reach * reach) continue;
+            if (!ACTIVE.contains(p.getUUID()) || spare.test(p.getUUID()) || p.position().distanceToSqr(center) > reach * reach) continue;
             off(p, "zone_negated");
             n++;
         }

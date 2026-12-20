@@ -92,6 +92,11 @@ public final class MatterGolem {
         return e.getPersistentData().contains(UNTIL);
     }
 
+    /** O dono do golem (UUID em texto; vazio se não tem). */
+    static String ownerOf(Entity e) {
+        return e.getPersistentData().getStringOr(OWNER, "");
+    }
+
     private static boolean ownedBy(Entity e, Player p) {
         return isGolem(e) && p.getStringUUID().equals(e.getPersistentData().getStringOr(OWNER, ""));
     }

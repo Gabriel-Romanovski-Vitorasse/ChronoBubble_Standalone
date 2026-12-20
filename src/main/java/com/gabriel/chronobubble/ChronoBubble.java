@@ -174,6 +174,13 @@ public class ChronoBubble {
                     .copyOnDeath()
                     .sync((holder, to) -> holder == to, TimeData.STREAM_CODEC)
                     .build());
+    /** Pontos marcados da Magia Espacial: salvos, copiados ao morrer e enviados só para o próprio jogador (o menu lê). */
+    public static final Supplier<AttachmentType<SpatialMarkData>> SPATIAL_MARKS = ATTACHMENTS.register("spatial_marks",
+            () -> AttachmentType.builder(() -> SpatialMarkData.EMPTY)
+                    .serialize(SpatialMarkData.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, to) -> holder == to, SpatialMarkData.STREAM_CODEC)
+                    .build());
     /** Antimagia: o jogador já fez o contrato com o demônio do Grimório Negro (libera a Forma União). */
     public static final Supplier<AttachmentType<Boolean>> DEVIL_CONTRACT = ATTACHMENTS.register("devil_contract",
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).copyOnDeath().build());

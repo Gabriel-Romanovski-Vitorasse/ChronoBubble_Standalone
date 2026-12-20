@@ -25,6 +25,7 @@ final class SpatialSchool implements MagicSchool {
     @Override
     public void sendState(ServerPlayer viewer, net.minecraft.world.entity.Entity target) {
         SpaceFragments.sendState(viewer, target);
+        SpatialDominion.sendState(viewer, target);
     }
 
     @Override
@@ -34,6 +35,8 @@ final class SpatialSchool implements MagicSchool {
         SpatialCut.forget(player);
         ArchangelOrbs.forget(player);
         SpaceCube.forget(player);
+        SpatialDominion.forget(player);
+        SpatialMarks.forget(player);
     }
 
     /** O servidor está fechando: os blocos apagados voltam na hora (não pode ficar buraco). */
@@ -47,5 +50,7 @@ final class SpatialSchool implements MagicSchool {
         SpatialCut.clear();
         ArchangelOrbs.clear();
         SpaceCube.clear();
+        SpatialDominion.clear();
+        SpatialMarks.clear();
     }
 }

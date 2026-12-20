@@ -161,12 +161,14 @@ final class SpaceCube {
     /** Uma cela de vidro: quem está preso, onde, até quando. Continua mesmo se o mago morrer. */
     private static final class Cell {
         final int prisoner;
+        final java.util.UUID owner;
         final ResourceKey<Level> dim;
         final AABB box;
         final long until;
 
-        Cell(int prisoner, ResourceKey<Level> dim, AABB box, long until) {
+        Cell(int prisoner, java.util.UUID owner, ResourceKey<Level> dim, AABB box, long until) {
             this.prisoner = prisoner;
+            this.owner = owner;
             this.dim = dim;
             this.box = box;
             this.until = until;
@@ -195,7 +197,7 @@ final class SpaceCube {
         AABB body = target.getBoundingBox();
         AABB box = new AABB(body.minX - 0.6D, body.minY, body.minZ - 0.6D, body.maxX + 0.6D, body.maxY + 0.4D, body.maxZ + 0.6D);
         int ticks = SpatialConfig.PRISON_TICKS.get();
-        CELLS.add(new Cell(target.getId(), level.dimension(), box, level.getGameTime() + ticks));
+        CELLS.add(new Cell(target.getId(), p.getUUID(), level.dimension(), box, level.getGameTime() + ticks));
         cellFx(level, Payloads.SpatialFx.PRISON, target.getId(), box, ticks);
         Vec3 c = box.getCenter();
         level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 1.4F, 0.6F);
@@ -247,6 +249,19 @@ final class SpaceCube {
             PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
                     new Payloads.SpatialFx(Payloads.SpatialFx.BITE, -1, at, Vec3.ZERO, 6));
         }
+    }
+
+    /** Solta {@code e} das celas que não são de {@code by} (o Dissipar num aliado). Devolve quantas quebrou. */
+    static int release(ServerLevel level, LivingEntity e, java.util.UUID by) {
+        int n = 0;
+        for (Iterator<Cell> it = CELLS.iterator(); it.hasNext(); ) {
+            Cell c = it.next();
+            if (c.prisoner != e.getId() || c.dim != level.dimension() || c.owner.equals(by)) continue;
+            it.remove();
+            cellFx(level, Payloads.SpatialFx.PRISON_BREAK, c.prisoner, c.box, 12);
+            n++;
+        }
+        return n;
     }
 
     private static void cellFx(ServerLevel level, int kind, int prisoner, AABB box, int ticks) {
