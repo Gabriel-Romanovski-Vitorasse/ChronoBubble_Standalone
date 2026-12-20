@@ -517,5 +517,8 @@
   "spell.chrono_bubble.space_dominion.normal_n": "Barreira (liga/desliga): uma casca de espaço de %s blocos em volta de você desfaz o que vem na sua direção. Flechas e tridentes batem e caem; bolas e magias projéteis somem. Custo: %s de mana por segundo enquanto ligada.",
   "spell.chrono_bubble.space_dominion.shift_n": "Dissipar: um cubo de %s blocos onde você mira (até %s blocos) desfaz a magia dos inimigos (invocações, projéteis, zonas). Nos aliados, tira só as magias ruins (Chrono Stasis, sapo, encolhido, prisão de vidro). Desfazer algo de inimigo dá 1 Fragmento. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.space_dominion.alt_n": "Levar: abre em %s s um portal até o ponto marcado escolhido (botão Pontos marcados, no alto) e leva junto o alvo da mira a até 8 blocos (chefes não). Só na mesma dimensão; mexer, levar dano ou trocar de magia cancela. Custo: %s de mana. Recarga: %s s.",
-  "msg.chrono_bubble.spatial_no_third": "Você não tem um Terço do Céu de pé."
+  "msg.chrono_bubble.spatial_no_third": "Você não tem um Terço do Céu de pé.",
+  "spell.chrono_bubble.heaven_third.normal_n": "Invoca onde você mira (até %s blocos) uma entidade gigante de vidro e luz que domina %s blocos em volta por %s s: lá dentro, a magia inimiga se desfaz e os projéteis somem. Continua de pé mesmo se você morrer. Uma por vez. Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.heaven_third.shift_n": "Apagar o Mundo: com a entidade de pé, o orbe da varinha voa até ela e tudo no alcance é apagado: %s de dano, mais %s por Fragmento de Espaço além do primeiro, e uma esfera de blocos que somem (e voltam) de raio %s até %s. Gasta todos os Fragmentos (precisa de 1) e a entidade se parte. Custo: %s de mana. Recarga: %s s.",
+  "spell.chrono_bubble.heaven_third.alt_n": "Chamar: a entidade vai para onde você mira. Custo: %s de mana. Recarga: %s s."
 }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.5.3 (não lançado)
+
+- **Magia Espacial, etapa 4 — Terço do Céu** (slot 5):
+  - **Toque:** a entidade gigante de vidro e luz no ponto da mira (até 16 blocos): coluna de luz, três anéis de
+    placas girando, coroa de cubos que se monta e núcleo roxo. Domina 12 blocos por 30 s; a cada meio segundo
+    desfaz a magia inimiga e os projéteis lá dentro. Continua de pé se o mago morrer ou sair; uma por mago.
+  - **Shift — Apagar o Mundo:** o orbe sai da varinha e voa até a entidade; clarão, esfera roxa, dano (20 + 4 por
+    Fragmento além do primeiro) e uma esfera de blocos apagados que voltam (raio 3 + 0,5 por Fragmento, até 7,5).
+    Gasta todos os Fragmentos; a entidade se parte depois. Sem entidade ou sem Fragmento, nada é gasto.
+  - **Alt — Chamar:** a entidade vai para onde o mago mira.
+- Contas puras novas: `ThirdRules`, `ThirdTimeline` e `SpatialShapes.sphere` (JUnit).
+- Prévia em `tools/previews/spatial_third_preview.py`. Config nova em `[spatial]`: `third_*`, `call_*`, `delete_*`.
+  Protocolo 24.
+
 ## 2.5.2 (não lançado)
 
 - **Magia Espacial, etapa 3 — Domínio do Espaço** (slot 4):
