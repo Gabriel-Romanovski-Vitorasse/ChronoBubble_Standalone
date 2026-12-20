@@ -1,0 +1,22 @@
+package com.gabriel.chronobubble;
+
+/** Contas da prisão de vidro (puras, sem Minecraft). */
+public final class PrisonRules {
+    private PrisonRules() {
+    }
+
+    /**
+     * A posição (pés) mais perto de {@code pos} em que o corpo ({@code halfWidth} para os lados, {@code height} para
+     * cima) fica todo dentro da cela [min, max]. Se a cela for menor que o corpo, o centro da cela, no chão dela.
+     */
+    public static double[] clamp(double[] pos, double[] min, double[] max, double halfWidth, double height) {
+        double cx = (min[0] + max[0]) / 2.0D, cz = (min[2] + max[2]) / 2.0D;
+        if (max[0] - min[0] < halfWidth * 2 || max[2] - min[2] < halfWidth * 2 || max[1] - min[1] < height) {
+            return new double[] { cx, min[1], cz };
+        }
+        return new double[] {
+                Math.max(min[0] + halfWidth, Math.min(max[0] - halfWidth, pos[0])),
+                Math.max(min[1], Math.min(max[1] - height, pos[1])),
+                Math.max(min[2] + halfWidth, Math.min(max[2] - halfWidth, pos[2])) };
+    }
+}
