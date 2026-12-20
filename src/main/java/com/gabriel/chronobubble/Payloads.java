@@ -266,7 +266,7 @@ public final class Payloads {
      */
     public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
             implements CustomPacketPayload {
-        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4;
+        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5;
         public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
         public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,
@@ -275,6 +275,19 @@ public final class Payloads {
 
         @Override
         public Type<SpatialFx> type() {
+            return TYPE;
+        }
+    }
+
+    /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
+    public record SpatialOrbs(int swarm, int owner, java.util.List<Float> xyz) implements CustomPacketPayload {
+        public static final Type<SpatialOrbs> TYPE = new Type<>(ChronoBubble.id("spatial_orbs"));
+        public static final StreamCodec<ByteBuf, SpatialOrbs> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialOrbs::swarm, ByteBufCodecs.INT, SpatialOrbs::owner,
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(384)), SpatialOrbs::xyz, SpatialOrbs::new);
+
+        @Override
+        public Type<SpatialOrbs> type() {
             return TYPE;
         }
     }
@@ -361,6 +374,7 @@ public final class Payloads {
         r.playToClient(SpatialFragments.TYPE, SpatialFragments.CODEC);
         r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
         r.playToClient(SpatialSeams.TYPE, SpatialSeams.CODEC);
+        r.playToClient(SpatialOrbs.TYPE, SpatialOrbs.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
