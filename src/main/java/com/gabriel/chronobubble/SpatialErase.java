@@ -1,6 +1,7 @@
 package com.gabriel.chronobubble;
 
 import com.gabriel.chronobubble.common.BlockRestore;
+import com.gabriel.chronobubble.common.PackedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -51,21 +52,25 @@ final class SpatialErase {
      * @return quantos apagou
      */
     static int erase(ServerPlayer p, ServerLevel level, List<BlockPos> positions, int limit) {
-        List<BlockRestore.Saved> saved = new ArrayList<>();
+        PackedBlocks<BlockState> saved = new PackedBlocks<>();
         for (BlockPos pos : positions) {
             if (saved.size() >= limit) break;
             if (!canErase(p, level, pos)) continue;
-            BlockPos at = pos.immutable();
-            saved.add(new BlockRestore.Saved(at, level.getBlockState(at)));
-            level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            saved.add(pos.getX(), pos.getY(), pos.getZ(), level.getBlockState(pos));
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
-        if (saved.isEmpty()) return 0;
+        if (saved.size() == 0) return 0;
         long start = level.getGameTime() + SpatialConfig.ERASE_RETURN_SECONDS.get() * 20L;
-        RESTORE.schedule(level.dimension(), saved, start, SpatialConfig.ERASE_RETURN_SPREAD.get(), (lvl, b) -> {
-            Vec3 c = Vec3.atCenterOf(b.pos());
-            PacketDistributor.sendToPlayersNear(lvl, null, c.x, c.y, c.z, 48.0D, new Payloads.SpatialFx(Payloads.SpatialFx.SEAM, -1, c, c, 8));
-        });
+        RESTORE.schedule(level.dimension(), saved, start, SpatialConfig.ERASE_RETURN_SPREAD.get(), SpatialErase::seams);
         return saved.size();
+    }
+
+    /** Um pacote só com todos os blocos que voltaram neste tick (o cliente desenha o brilho de cada um). */
+    private static void seams(ServerLevel level, PackedBlocks<BlockState> back) {
+        List<Long> list = new ArrayList<>(back.size());
+        for (int i = 0; i < back.size(); i++) list.add(back.pos(i));
+        Vec3 c = new Vec3(back.x(0) + 0.5D, back.y(0) + 0.5D, back.z(0) + 0.5D);
+        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 48.0D, new Payloads.SpatialSeams(list));
     }
 
     static void tick(MinecraftServer server) {

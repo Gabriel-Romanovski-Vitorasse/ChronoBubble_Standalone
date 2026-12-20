@@ -67,6 +67,15 @@ final class ClientSpatialFx {
         EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }
 
+    /** Os blocos que voltaram (um pacote por lote): um brilho de vidro em cada um. */
+    static void seams(List<Long> positions, long now) {
+        for (long packed : positions) {
+            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.of(packed);
+            Vec3 c = Vec3.atCenterOf(pos);
+            handle(com.gabriel.chronobubble.Payloads.SpatialFx.SEAM, -1, c, c, 8, now);
+        }
+    }
+
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
         if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty()) return;
         var level = Minecraft.getInstance().level;

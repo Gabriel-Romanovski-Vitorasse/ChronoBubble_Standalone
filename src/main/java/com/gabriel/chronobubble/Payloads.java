@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "21";
+    public static final String VERSION = "22";
 
     private Payloads() {
     }
@@ -279,6 +279,18 @@ public final class Payloads {
         }
     }
 
+    /** Blocos apagados que voltaram neste tick (um pacote por lote, não um por bloco); posições do {@code BlockPos.asLong}. */
+    public record SpatialSeams(java.util.List<Long> positions) implements CustomPacketPayload {
+        public static final Type<SpatialSeams> TYPE = new Type<>(ChronoBubble.id("spatial_seams"));
+        public static final StreamCodec<ByteBuf, SpatialSeams> CODEC = StreamCodec.composite(
+                ByteBufCodecs.LONG.apply(ByteBufCodecs.list(512)), SpatialSeams::positions, SpatialSeams::new);
+
+        @Override
+        public Type<SpatialSeams> type() {
+            return TYPE;
+        }
+    }
+
     public record LightFx(int kind, int id, net.minecraft.world.phys.Vec3 at, float radius, int ticks) implements CustomPacketPayload {
         public static final Type<LightFx> TYPE = new Type<>(ChronoBubble.id("light_fx"));
         public static final StreamCodec<ByteBuf, LightFx> CODEC = StreamCodec.composite(
@@ -348,6 +360,7 @@ public final class Payloads {
         r.playToClient(StarSync.TYPE, StarSync.CODEC);
         r.playToClient(SpatialFragments.TYPE, SpatialFragments.CODEC);
         r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
+        r.playToClient(SpatialSeams.TYPE, SpatialSeams.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
