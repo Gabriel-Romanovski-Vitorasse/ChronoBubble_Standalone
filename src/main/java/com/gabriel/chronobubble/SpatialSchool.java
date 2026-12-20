@@ -52,5 +52,6 @@ final class SpatialSchool implements MagicSchool {
         SpaceCube.clear();
         SpatialDominion.clear();
         SpatialMarks.clear();
+        HeavenThird.clear();
     }
 }

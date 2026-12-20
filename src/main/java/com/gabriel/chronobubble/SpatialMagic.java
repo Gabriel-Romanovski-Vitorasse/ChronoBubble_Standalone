@@ -27,6 +27,7 @@ public final class SpatialMagic {
         else if (spell == ORBS) ArchangelOrbs.cast(p, mode);
         else if (spell == CUBE) SpaceCube.cast(p, mode);
         else if (spell == DOMINION) SpatialDominion.cast(p, mode);
+        else if (spell == THIRD) HeavenThird.cast(p, mode);
         else Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
     }
 
@@ -50,6 +51,7 @@ public final class SpatialMagic {
         SpaceCube.tick(server);
         SpatialDominion.tick(server);
         SpatialMarks.tick(server);
+        HeavenThird.tick(server);
         SpatialErase.tick(server);
     }
 }

@@ -516,5 +516,6 @@
   "menu.chrono_bubble.marks_other_dim": "in another dimension",
   "spell.chrono_bubble.space_dominion.normal_n": "Barrier (toggle): a %s-block shell of space around you undoes what comes at you. Arrows and tridents bounce and drop; fireballs and magic projectiles vanish. Cost: %s mana per second while up.",
   "spell.chrono_bubble.space_dominion.shift_n": "Dissipate: a %s-block cube where you aim (up to %s blocks) undoes enemy magic (summons, projectiles, zones). On allies it only removes harmful magic (Chrono Stasis, frog, shrunk, glass prison). Undoing something hostile gives 1 Fragment. Cost: %s mana. Cooldown: %s s.",
-  "spell.chrono_bubble.space_dominion.alt_n": "Take: opens in %s s a portal to the chosen marked point (Marked points button, at the top) and takes along the aimed target within 8 blocks (not bosses). Same dimension only; moving, taking damage or switching magic cancels. Cost: %s mana. Cooldown: %s s."
+  "spell.chrono_bubble.space_dominion.alt_n": "Take: opens in %s s a portal to the chosen marked point (Marked points button, at the top) and takes along the aimed target within 8 blocks (not bosses). Same dimension only; moving, taking damage or switching magic cancels. Cost: %s mana. Cooldown: %s s.",
+  "msg.chrono_bubble.spatial_no_third": "You have no Heaven's Third standing."
 }
