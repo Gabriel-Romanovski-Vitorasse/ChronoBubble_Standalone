@@ -49,6 +49,7 @@ public final class SpatialMagic {
         ArchangelOrbs.tick(server);
         SpaceCube.tick(server);
         SpatialDominion.tick(server);
+        SpatialMarks.tick(server);
         SpatialErase.tick(server);
     }
 }

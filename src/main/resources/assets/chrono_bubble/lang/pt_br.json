@@ -507,5 +507,11 @@
   "msg.chrono_bubble.spatial_barrier_on": "Barreira do espaço ligada.",
   "msg.chrono_bubble.spatial_barrier_off": "Barreira do espaço desligada.",
   "msg.chrono_bubble.spatial_barrier_empty": "Sem mana: a barreira do espaço se desfez.",
-  "msg.chrono_bubble.spatial_dissipate_nothing": "Nada de magia para desfazer ali."
+  "msg.chrono_bubble.spatial_dissipate_nothing": "Nada de magia para desfazer ali.",
+  "msg.chrono_bubble.spatial_no_mark": "Escolha um ponto marcado no menu (M) antes.",
+  "msg.chrono_bubble.spatial_mark_other_dim": "O ponto escolhido está em outra dimensão.",
+  "msg.chrono_bubble.spatial_portal_opening": "O espaço está se abrindo... fique parado.",
+  "msg.chrono_bubble.spatial_portal_cancel": "O portal se desfez.",
+  "msg.chrono_bubble.spatial_portal_blocked": "O ponto está bloqueado: o portal não abriu (mana devolvida).",
+  "menu.chrono_bubble.marks_other_dim": "em outra dimensão"
 }

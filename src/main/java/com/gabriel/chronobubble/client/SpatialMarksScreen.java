@@ -102,7 +102,10 @@ public final class SpatialMarksScreen extends Screen {
             if (sel) g.fill(px + 2, y - 2, px + W - 2, y + 22, 0x3348C8FF);
             String dim = m.dim().substring(m.dim().indexOf(':') + 1);
             g.text(font, (sel ? "◆ " : "◇ ") + (i + 1) + ".  " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ(), px + PAD, y + 1, sel ? 0xFFBEECFF : 0xFFE8EEF8, false);
-            g.text(font, dim, px + PAD + 14, y + 11, 0xFF8090A8, false);
+            var here = Minecraft.getInstance().player;
+            boolean other = here != null && !m.dim().equals(here.level().dimension().identifier().toString());
+            Component where = other ? Component.literal(dim + " — ").append(Component.translatable("menu.chrono_bubble.marks_other_dim")) : Component.literal(dim);
+            g.text(font, where, px + PAD + 14, y + 11, other ? 0xFFE09060 : 0xFF8090A8, false);
         }
         super.extractRenderState(g, mouseX, mouseY, a);
     }

@@ -32,7 +32,7 @@ final class SpatialDominion {
     static void cast(ServerPlayer p, int mode) {
         if (mode == 0) toggleBarrier(p);
         else if (mode == 1) dissipate(p);
-        else Messages.bar(p, ChatFormatting.GRAY, "spatial_soon");
+        else SpatialMarks.portal(p);
     }
 
     static boolean barrierOn(ServerPlayer p) {

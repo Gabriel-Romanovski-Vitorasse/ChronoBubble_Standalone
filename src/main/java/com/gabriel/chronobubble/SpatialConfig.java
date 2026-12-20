@@ -19,6 +19,8 @@ public final class SpatialConfig {
     public static ModConfigSpec.IntValue PRISON_TICKS, PRISON_RANGE, PRISON_COOLDOWN;
     public static ModConfigSpec.DoubleValue BARRIER_MANA_PER_SECOND, BARRIER_RADIUS, DISSIPATE_MANA;
     public static ModConfigSpec.IntValue DISSIPATE_SIZE, DISSIPATE_RANGE, DISSIPATE_COOLDOWN;
+    public static ModConfigSpec.DoubleValue PORTAL_MANA;
+    public static ModConfigSpec.IntValue PORTAL_OPEN_TICKS, PORTAL_COOLDOWN;
     public static ModConfigSpec.IntValue ORBS_COUNT, ORBS_RANGE, ORBS_LIFE, ORBS_COOLDOWN, GUARD_TICKS, GUARD_COOLDOWN, FOCUS_RANGE, FOCUS_COOLDOWN;
     public static ModConfigSpec.DoubleValue STEP_MANA;
     public static ModConfigSpec.IntValue STEP_RANGE;
@@ -90,6 +92,9 @@ public final class SpatialConfig {
         DISSIPATE_SIZE = s.comment("Lado do cubo que o Dissipar desfaz (blocos)").defineInRange("dissipate_size", 8, 1, 32);
         DISSIPATE_RANGE = s.comment("Alcance da mira do Dissipar (blocos)").defineInRange("dissipate_range", 16, 1, 64);
         DISSIPATE_COOLDOWN = s.comment("Recarga do Dissipar (ticks)").defineInRange("dissipate_cooldown", 160, 0, 72000);
+        PORTAL_MANA = s.comment("Mana do Levar (Alt do Dom\u00ednio): o portal at\u00e9 o ponto escolhido").defineInRange("portal_mana", 60.0, 0.0, 1000.0);
+        PORTAL_OPEN_TICKS = s.comment("Ticks que o portal leva para abrir (mexer, levar dano ou trocar de magia cancela)").defineInRange("portal_open_ticks", 60, 1, 1200);
+        PORTAL_COOLDOWN = s.comment("Recarga do Levar (ticks)").defineInRange("portal_cooldown", 200, 0, 72000);
         STEP_MANA = s.comment("Mana do Corte e Passo (Shift)").defineInRange("step_mana", 20.0, 0.0, 1000.0);
         STEP_RANGE = s.comment("Dist\u00e2ncia m\u00e1xima do Corte e Passo (blocos)").defineInRange("step_range", 10, 1, 32);
         STEP_COOLDOWN = s.comment("Recarga do Corte e Passo (ticks)").defineInRange("step_cooldown", 40, 0, 72000);

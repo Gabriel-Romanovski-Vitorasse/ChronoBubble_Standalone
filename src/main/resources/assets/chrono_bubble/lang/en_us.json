@@ -507,5 +507,11 @@
   "msg.chrono_bubble.spatial_barrier_on": "Space barrier up.",
   "msg.chrono_bubble.spatial_barrier_off": "Space barrier down.",
   "msg.chrono_bubble.spatial_barrier_empty": "Out of mana: the space barrier broke.",
-  "msg.chrono_bubble.spatial_dissipate_nothing": "No magic to undo there."
+  "msg.chrono_bubble.spatial_dissipate_nothing": "No magic to undo there.",
+  "msg.chrono_bubble.spatial_no_mark": "Choose a marked point in the menu (M) first.",
+  "msg.chrono_bubble.spatial_mark_other_dim": "The chosen point is in another dimension.",
+  "msg.chrono_bubble.spatial_portal_opening": "Space is opening... hold still.",
+  "msg.chrono_bubble.spatial_portal_cancel": "The portal fell apart.",
+  "msg.chrono_bubble.spatial_portal_blocked": "The point is blocked: the portal didn't open (mana refunded).",
+  "menu.chrono_bubble.marks_other_dim": "in another dimension"
 }
