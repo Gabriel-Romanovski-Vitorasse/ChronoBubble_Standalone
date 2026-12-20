@@ -3,13 +3,20 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Os slots 2 e 3 da Magia Espacial jogáveis: **Orbes do Arcanjo** (revoada, guarda e foco) e **Sacrifício do
-Cubo** (cubo, cubo grande e prisão), com o mesmo cuidado visual do Corte (tensão → estalo → fases).
+Cubo** (toque: **poliedro 3×3×15** na direção do olhar, inspirado no Spaces Sacrifice do Wahlberg; Alt: cubo grande;
+Shift: prisão), com o mesmo cuidado visual do Corte (tensão → estalo → fases), e o armazenamento dos blocos apagados
+compacto (o poliedro apaga até 135 blocos de uma vez).
+
+**Decisões do autor nesta etapa:** o toque do slot 3 é um poliedro 3×3×15 que sai da frente do mago na direção do
+olhar (também inclinado) e **apaga todos os 135 blocos**; guardar e devolver blocos deve ser eficiente, sem
+redundância.
 
 **Architecture:** Duas classes de servidor novas, `ArchangelOrbs` e `SpaceCube`, chamadas por `SpatialMagic.onCast`
 e `SpatialMagic.tick`, no padrão do `SpatialCut` (estado em mapas na memória, `forget`/`clear` pela `SpatialSchool`).
 Os orbes são simulados no servidor (não são entidades) e mandados ao cliente por um payload de posições a cada tick;
 cubo e prisão usam o `SpatialFx` com tipos novos. As contas puras ficam em `OrbRules`, `CubeTimeline`, `PrisonRules`
-e `SpatialShapes.cube` (JUnit). No cliente, `ClientSpatialOrbs` (orbes) e funções novas no `ClientSpatialFx`.
+e `SpatialShapes.cube`/`prism` (JUnit). Os blocos apagados passam a ser guardados em `common/PackedBlocks` (posições
+num `long[]` e estados numa paleta), e a volta manda um pacote por lote em vez de um por bloco. No cliente, `ClientSpatialOrbs` (orbes) e funções novas no `ClientSpatialFx`.
 
 **Tech Stack:** Java 25, NeoForge 26.3.0.118 (Minecraft 26.3), JUnit 5, Python 3 + Pillow (prévias).
 
@@ -39,7 +46,10 @@ e `SpatialShapes.cube` (JUnit). No cliente, `ClientSpatialOrbs` (orbes) e funç�
    linha de visão; mago que sai, morre ou muda de dimensão leva a revoada junto. Teste de `steer` na Task 1.
 4. **Cubo em cima do próprio mago ou de aliados:** o mago dentro do cubo não leva dano; animais domados e
    aliados passam pelo `Combat.canHurt`. Conferir no código.
-5. **Cubo grande sem fragmentos:** não cobra mana nem recarga; mostra a mensagem. Teste puro em `OrbRules`/regra
+5. **Poliedro de 135 blocos:** inclinado ou na diagonal, nenhum bloco repetido, nenhum buraco no meio da faixa;
+   o mago nunca fica dentro (começa 1 bloco à frente do olho); tudo volta, também com o servidor fechando.
+   Testes de `prism` na Task 1 e de `PackedBlocks` na Task 1.
+6. **Cubo grande sem fragmentos:** não cobra mana nem recarga; mostra a mensagem. Teste puro em `OrbRules`/regra
    de custo na Task 1 (`SpatialRules.canAffordFragments`).
 
 ---
@@ -47,13 +57,22 @@ e `SpatialShapes.cube` (JUnit). No cliente, `ClientSpatialOrbs` (orbes) e funç�
 ### Task 1: Contas puras da etapa 2
 
 **Files:**
-- Create: `src/main/java/com/gabriel/chronobubble/OrbRules.java`, `CubeTimeline.java`, `PrisonRules.java`
+- Create: `src/main/java/com/gabriel/chronobubble/OrbRules.java`, `CubeTimeline.java`, `PrisonRules.java`, `common/PackedBlocks.java`
 - Modify: `src/main/java/com/gabriel/chronobubble/SpatialShapes.java`, `SpatialRules.java`
-- Test: `src/test/java/com/gabriel/chronobubble/OrbRulesTest.java`, `CubeTimelineTest.java`, `PrisonRulesTest.java`, `SpatialShapesTest.java`, `SpatialRulesTest.java`
+- Test: `src/test/java/com/gabriel/chronobubble/OrbRulesTest.java`, `CubeTimelineTest.java`, `common/PackedBlocksTest.java`, `PrisonRulesTest.java`, `SpatialShapesTest.java`, `SpatialRulesTest.java`
 
 **Interfaces (Produces; nenhuma classe importa Minecraft):**
 - `SpatialShapes.cube(int cx, int cy, int cz, int size) -> int[][]`: os blocos de um cubo de lado `size` (ímpar; par
   vira o ímpar de baixo, mínimo 1) centrado em (cx,cy,cz), em ordem y, z, x.
+- `SpatialShapes.prism(double ox, double oy, double oz, double dx, double dy, double dz, double width, double height,
+  double length) -> int[][]`: os blocos cujo centro fica dentro da caixa orientada que começa em `o`, vai `length` na
+  direção `d` (intervalo [0, length)) e tem seção `width × height` centrada na linha (lado = `d × (0,1,0)`; com `d`
+  vertical, lado = (1,0,0); "cima" = lado × d); sem repetir, ordenados do mais perto de `o` ao mais longe.
+- `common/PackedBlocks<S>`: `add(int x, int y, int z, S state)`, `size() -> int`, `x(int i)`, `y(int i)`, `z(int i)`,
+  `pos(int i) -> long`, `state(int i) -> S`. Posição num `long` (mesmo layout do `BlockPos.asLong`: x 26 bits, z 26,
+  y 12, com sinal); estados numa paleta (`List<S>` de distintos, comparados por `==`) e índice em `byte[]` enquanto
+  a paleta tem até 256, `short[]` depois. Arrays crescem dobrando.
+- `common/PackedBlocks.pack(int x, int y, int z) -> long`, `unpackX/Y/Z(long) -> int`.
 - `OrbRules.assign(int orbs, int targets) -> int[]`: alvo de cada orbe, rodízio (0,1,2,0,1,...); `targets == 0` → todos -1.
 - `OrbRules.steer(double[] vel, double[] toTarget, double maxTurnRadians) -> double[]`: gira `vel` em direção a
   `toTarget` no máximo `maxTurnRadians`, mantendo o tamanho de `vel`. Vetores de 3.
@@ -77,6 +96,42 @@ e `SpatialShapes.cube` (JUnit). No cliente, `ClientSpatialOrbs` (orbes) e funç�
     assertArrayEquals(new int[] { -1, 63, -1 }, SpatialShapes.cube(0, 64, 0, 3)[0]);
     assertArrayEquals(new int[] { 1, 65, 1 }, SpatialShapes.cube(0, 64, 0, 3)[26]);
     assertEquals(1, SpatialShapes.cube(5, 5, 5, 0).length);
+}
+@Test void prismAlongXHas135BlocksInFrontOfTheOrigin() {
+    int[][] b = SpatialShapes.prism(0.5, 64.5, 0.5, 1, 0, 0, 3, 3, 15);
+    assertEquals(135, b.length);
+    assertEquals(0, b[0][0]);                                         // o mais perto vem primeiro
+    for (int[] c : b) { assertTrue(c[0] >= 0 && c[0] <= 14); assertTrue(c[1] >= 63 && c[1] <= 65); assertTrue(c[2] >= -1 && c[2] <= 1); }
+}
+@Test void diagonalPrismHasNoDuplicatesAndIsSortedByDistance() {
+    int[][] b = SpatialShapes.prism(0.5, 64.5, 0.5, 1, 0.4, 1, 3, 3, 15);
+    assertEquals(b.length, java.util.Arrays.stream(b).map(java.util.Arrays::toString).distinct().count());
+    assertTrue(b.length > 110 && b.length < 160);
+    double len = Math.sqrt(1 + 0.16 + 1), prev = -1;
+    for (int[] c : b) {
+        double along = ((c[0] + 0.5 - 0.5) * 1 + (c[1] + 0.5 - 64.5) * 0.4 + (c[2] + 0.5 - 0.5) * 1) / len;
+        assertTrue(along >= prev - 1e-9); prev = along;
+    }
+}
+// common/PackedBlocksTest
+@Test void packRoundTripsNegativeAndHighCoordinates() {
+    long p = PackedBlocks.pack(-30_000_000, -64, 29_999_999);
+    assertEquals(-30_000_000, PackedBlocks.unpackX(p)); assertEquals(-64, PackedBlocks.unpackY(p)); assertEquals(29_999_999, PackedBlocks.unpackZ(p));
+    assertEquals(PackedBlocks.pack(1, 2, 3), PackedBlocks.pack(1, 2, 3));
+}
+@Test void statesShareOnePaletteEntry() {
+    PackedBlocks<String> b = new PackedBlocks<>();
+    String stone = "stone", dirt = "dirt";
+    for (int i = 0; i < 135; i++) b.add(i, 64, 0, i % 3 == 0 ? dirt : stone);
+    assertEquals(135, b.size());
+    assertEquals(2, b.paletteSize());
+    assertSame(dirt, b.state(0)); assertSame(stone, b.state(1)); assertEquals(134, b.x(134));
+}
+@Test void paletteGrowsPast256States() {
+    PackedBlocks<Integer> b = new PackedBlocks<>();
+    Integer[] states = new Integer[300];
+    for (int i = 0; i < 300; i++) { states[i] = Integer.valueOf(i + 1000); b.add(i, 0, 0, states[i]); }
+    assertSame(states[299], b.state(299)); assertEquals(300, b.paletteSize());
 }
 // OrbRulesTest
 @Test void orbsAreSharedRoundRobin() {
@@ -111,7 +166,32 @@ e `SpatialShapes.cube` (JUnit). No cliente, `ClientSpatialOrbs` (orbes) e funç�
 - [ ] **Step 2: Rodar e ver falhar** — Run: `./gradlew test` · Expected: erro de compilação (classes/métodos não existem).
 - [ ] **Step 3: Implementar** as assinaturas acima.
 - [ ] **Step 4: Rodar** — Run: `./gradlew test` · Expected: `BUILD SUCCESSFUL`.
-- [ ] **Step 5: Commit** — `Magia Espacial etapa 2: contas puras (cubo, orbes, prisão, linha do tempo do cubo)`.
+- [ ] **Step 5: Commit** — `Magia Espacial etapa 2: contas puras (poliedro, cubo, orbes, prisão, blocos compactos)`.
+
+---
+
+### Task 1b: `BlockRestore` compacto e volta em lote
+
+**Files:**
+- Modify: `src/main/java/com/gabriel/chronobubble/common/BlockRestore.java`, `SpatialErase.java`, `TimeArts.java`,
+  `Payloads.java` (payload `SpatialSeams(List<Long> positions)`; `SpatialFx.SEAM` deixa de ser mandado),
+  `client/ClientPayloads.java`, `client/ClientSpatialFx.java` (`seams(List<Long>, long now)` cria um fx SEAM por posição, só no cliente)
+
+**Interfaces:**
+- Consumes: `PackedBlocks<BlockState>` (Task 1).
+- Produces: `BlockRestore.schedule(ResourceKey<Level> dim, PackedBlocks<BlockState> blocks, long startTick, int spreadTicks,
+  OnRestore fx)`; `OnRestore` vira `void restored(ServerLevel level, List<BlockPos> restored)` (chamado **uma vez por
+  tick e lote** com os que voltaram naquele tick); `Waiting` guarda `long pos` + `BlockState` (sem `BlockPos`). O tipo
+  `Saved` sai (a Chrono Anastasis passa a montar um `PackedBlocks`, e o `takeDrop` recebe pos + estado).
+
+Redundâncias cortadas: um objeto por bloco → dois arrays por lote; a dimensão e o callback ficam uma vez por lote;
+um pacote por bloco que volta → um `SpatialSeams` por lote e tick (fecha o "minor #10" da etapa 1).
+
+- [ ] **Step 1:** Trocar o `BlockRestore` para `PackedBlocks` (comportamento igual: espera em chunk descarregado ou com
+  criatura dentro, `restoreAll` força tudo), adaptar `SpatialErase` e `TimeArts`.
+- [ ] **Step 2: Verificar** — Run: `./gradlew build` · Expected: `BUILD SUCCESSFUL` (os testes de `RestorePacing` seguem verdes);
+  `./gradlew runServer` + RCON `stop` sem exceção.
+- [ ] **Step 3: Commit** — `BlockRestore compacto (PackedBlocks) e volta dos blocos em lote`.
 
 ---
 
@@ -182,39 +262,41 @@ Visual:
 
 ---
 
-### Task 4: Sacrifício do Cubo — cubo e cubo grande (servidor)
+### Task 4: Sacrifício do Cubo — poliedro (toque) e cubo grande (Alt) (servidor)
 
 **Files:**
 - Create: `src/main/java/com/gabriel/chronobubble/SpaceCube.java`
-- Modify: `SpatialConfig.java`, `SpatialMagic.java`, `SpatialSchool.java`, `Payloads.java` (`SpatialFx.CUBE_TENSION = 6`,
-  `CUBE = 7`), `client/SpellsScreen.java`, `lang/pt_br.json`, `lang/en_us.json`
+- Modify: `SpatialConfig.java`, `SpatialMagic.java`, `SpatialSchool.java`, `Payloads.java` (`SpatialFx.BOX_TENSION = 6`,
+  `BOX = 7`; e `SpatialBox(int kind, int owner, Vec3 origin, Vec3 dir, float width, float height, float length, int ticks)`
+  porque a caixa orientada não cabe no `SpatialFx`), `client/SpellsScreen.java`, `lang/pt_br.json`, `lang/en_us.json`
 
 **Interfaces:**
-- Consumes: `SpatialShapes.cube`, `CubeTimeline`, `SpatialRules.canAffordFragments` (Task 1); `SpatialErase.erase`;
-  `SpaceFragments.count/spend/add`; `SpatialMagic.pay`.
+- Consumes: `SpatialShapes.prism`, `SpatialShapes.cube`, `CubeTimeline`, `SpatialRules.canAffordFragments` (Task 1);
+  `SpatialErase.erase`; `SpaceFragments.count/spend/add`; `SpatialMagic.pay`.
 - Produces: `SpaceCube.cast(ServerPlayer p, int mode)`, `tick(MinecraftServer)`, `forget(UUID)`, `clear()`;
-  fx `CUBE_TENSION` (a = centro, b = (lado, 0, 0), ticks = tensão) e `CUBE` (a = centro, b = (lado, 0, 0),
-  ticks = `CubeTimeline.TOTAL`).
+  `Payloads.SpatialBox` com `kind` `BOX_TENSION` (ticks = tensão) ou `BOX` (ticks = `CubeTimeline.TOTAL`). O cliente
+  só recebe a caixa (origem, direção, medidas), nunca a lista de blocos.
 
-Config nova: `cube_mana 30`, `cube_damage 12.0`, `cube_size 3`, `cube_range 12`, `cube_windup 8`,
-`cube_erase_limit 27`, `cube_cooldown 100`, `big_cube_size 5`, `big_cube_fragments 3`, `big_cube_windup 16`,
-`big_cube_damage_multiplier 1.5`, `big_cube_erase_limit 60`, `big_cube_cooldown 240`.
+Config nova: `prism_mana 30`, `prism_damage 12.0`, `prism_width 3`, `prism_height 3`, `prism_length 15`,
+`prism_windup 8`, `prism_erase_limit 135`, `prism_cooldown 100`; `big_cube_size 5`, `big_cube_range 12`,
+`big_cube_fragments 3`, `big_cube_windup 16`, `big_cube_damage 18.0`, `big_cube_erase_limit 125`, `big_cube_cooldown 240`.
 
 Comportamento:
-- Mira: `level.clip` até `cube_range` (e entidades no caminho, a mais perto); centro = bloco atingido (ou o bloco do
-  centro da entidade; sem nada, o ponto no fim do alcance).
-- **Toque:** paga; tensão de `cube_windup` ticks (fx CUBE_TENSION, som de ametista), centro preso; no estalo: apaga
-  os blocos de `SpatialShapes.cube` (limite `cube_erase_limit`), dano `cube_damage` (blendArmor) em quem tem a caixa
-  dentro do cubo, fragmento se acertou, fx CUBE, sons de vidro.
+- **Toque (poliedro):** paga; origem = olho + direção × 1,0; direção = olhar (com inclinação), presa no lançamento.
+  Tensão de `prism_windup` ticks (`SpatialBox BOX_TENSION`, som de ametista). No estalo: apaga os blocos de
+  `SpatialShapes.prism(...)` (limite `prism_erase_limit`, do mais perto ao mais longe), dano `prism_damage`
+  (blendArmor) em quem tem o centro da caixa dentro da caixa orientada inflada pela meia largura do corpo,
+  fragmento se acertou, `SpatialBox BOX`, sons de vidro.
 - **Alt (cubo grande):** precisa de `big_cube_fragments` (`canAffordFragments`); sem isso mensagem `spatial_no_fragments`
-  e nada é cobrado. Gasta os fragmentos no lançamento; tamanho, tensão, multiplicador e limite do "big".
-- Um cubo pendente por mago; quem sai, morre, muda de dimensão ou de magia perde o cubo pendente (os fragmentos
+  e nada é cobrado. Centro = bloco/entidade na mira até `big_cube_range` (ou o fim do alcance); `SpatialShapes.cube`
+  com `big_cube_size`; gasta os fragmentos no lançamento; manda a caixa como `SpatialBox` alinhada (dir = (1,0,0)).
+- Um golpe pendente por mago; quem sai, morre, muda de dimensão ou de magia perde o golpe pendente (os fragmentos
   gastos não voltam).
 
-- [ ] **Step 1:** Config, fx, lang, menu e rota (`spell == CUBE → SpaceCube.cast`).
+- [ ] **Step 1:** Config, payload, fx, lang, menu e rota (`spell == CUBE → SpaceCube.cast`).
 - [ ] **Step 2:** `SpaceCube` (toque e Alt) com a tensão e o estalo.
 - [ ] **Step 3: Verificar** — Run: `./gradlew build` · Expected: `BUILD SUCCESSFUL`.
-- [ ] **Step 4: Commit** — `Magia Espacial: Sacrifício do Cubo (cubo e cubo grande)`.
+- [ ] **Step 4: Commit** — `Magia Espacial: Sacrifício do Cubo (poliedro e cubo grande)`.
 
 ---
 
@@ -250,17 +332,18 @@ Comportamento:
 
 **Files:**
 - Create: `tools/previews/spatial_cube_preview.py`
-- Modify: `client/ClientSpatialFx.java` (`cubeTensionFx`, `cubeFx`, `prisonFx`, `prisonBreakFx`)
+- Modify: `client/ClientSpatialFx.java` (`boxTensionFx`, `boxFx`, `prisonFx`, `prisonBreakFx`), `client/ClientPayloads.java` (`SpatialBox`)
 
 Visual:
-- **Tensão:** as 12 arestas do cubo se traçam a partir de um canto (`CubeTimeline.edges`), com quadradinhos
-  girando nos cantos; ondulação no centro.
-- **Estalo:** clarão nas arestas; as 6 faces viram vidro com rachaduras; o miolo vira vazio roxo-negro; segura até
-  `HOLD_END`, depois o cubo encolhe para o centro (`collapse`) e estoura em cacos (`shards`).
+- **Tensão:** as 12 arestas da caixa (poliedro ou cubo) se traçam (`CubeTimeline.edges`) — no poliedro, da mão do
+  mago até a ponta —, com quadradinhos girando nos cantos; ondulação na mão.
+- **Estalo:** clarão nas arestas; as 6 faces viram vidro com rachaduras e uma grade de quadrados (Wahlberg); o miolo
+  vira vazio roxo-negro; segura até `HOLD_END`, depois a caixa se fecha (`collapse`: o poliedro da ponta para a mão,
+  o cubo para o centro) e estoura em cacos (`shards`).
 - **Prisão:** cela de vidro com grade quadriculada nas faces e arestas brancas pulsando; nos últimos 20 ticks a
   grade treme; **quebra:** as faces se partem em placas que caem e somem.
 
-- [ ] **Step 1:** Prévia `python3 tools/previews/spatial_cube_preview.py SAIDA.png` (tensão, estalo, colapso, prisão, quebra) e mandar ao autor.
+- [ ] **Step 1:** Prévia `python3 tools/previews/spatial_cube_preview.py SAIDA.png` (poliedro: tensão, estalo, colapso; cubo grande; prisão e quebra) e mandar ao autor.
 - [ ] **Step 2:** As quatro funções no `ClientSpatialFx`.
 - [ ] **Step 3: Verificar** — Run: `./gradlew build` · Expected: `BUILD SUCCESSFUL`.
 - [ ] **Step 4: Commit** — `Magia Espacial: visual do cubo e da prisão`.
