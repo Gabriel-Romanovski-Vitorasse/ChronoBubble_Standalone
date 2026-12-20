@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.5.2 (não lançado)
+
+- **Magia Espacial, etapa 3 — Domínio do Espaço** (slot 4):
+  - **Barreira** (toque liga/desliga): casca de placas de vidro girando em volta do mago, gasta mana enquanto ligada
+    e desfaz projéteis que vêm na direção dele (flechas e tridentes batem e caem, ninguém perde item). Desliga
+    sozinha sem mana, ao morrer, ao trocar de magia ou ao sair.
+  - **Dissipar** (Shift): cubo de 8 blocos na mira; desfaz a magia de inimigos (os `negate` de cada escola, agora
+    com filtro de dono para poupar o mago e os aliados) e tira dos aliados só Chrono Stasis, sapo, encolhido e a
+    prisão de vidro de outro mago. Desfazer algo de inimigo dá 1 Fragmento.
+  - **Levar** (Alt): portal até o ponto marcado escolhido (mesma dimensão), 3 s abrindo; leva junto o alvo da mira
+    (não chefe). Cancela ao mexer, levar dano ou trocar de magia; destino bloqueado devolve a mana.
+- **Pontos marcados:** até 3, salvos no jogador e copiados na morte (attachment `chrono_bubble:spatial_marks`,
+  sincronizado só com o dono); menu próprio aberto pelo menu M; o servidor confere cada pedido.
+- Visual por geometria (prévia em `tools/previews/spatial_dominion_preview.py`).
+- Config nova em `[spatial]`: `barrier_*`, `dissipate_*`, `portal_*`. Versão do protocolo: 23.
+
 ## 2.5.1 (não lançado)
 
 - **Magia Espacial, etapa 2:**
