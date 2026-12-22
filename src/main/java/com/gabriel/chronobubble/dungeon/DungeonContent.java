@@ -75,6 +75,23 @@ public final class DungeonContent {
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> VOID_KNIGHT_EGG = ChronoBubble.ITEMS.registerItem("void_knight_spawn_egg",
             net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(VOID_KNIGHT.get()));
 
+    /** Qual das cinco páginas (0 a 4). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PAGE = ChronoBubble.COMPONENTS.registerComponentType("page",
+            b -> b.persistent(Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    public static final DeferredItem<GrimoirePageItem> GRIMOIRE_PAGE = ChronoBubble.ITEMS.registerItem("black_grimoire_page", GrimoirePageItem::new,
+            () -> new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<ManaPotionItem> MANA_POTION = ChronoBubble.ITEMS.registerItem("mana_potion", ManaPotionItem::new,
+            () -> new Item.Properties().stacksTo(16).component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.DEFAULT_DRINK)
+                    .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE).useCooldown(10.0F));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<Archivist>> ARCHIVIST =
+            ChronoBubble.ENTITIES.registerEntityType("archivist", Archivist::new, net.minecraft.world.entity.MobCategory.MISC,
+                    b -> b.sized(0.8F, 2.1F).eyeHeight(1.75F).fireImmune().clientTrackingRange(8));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> ARCHIVIST_EGG = ChronoBubble.ITEMS.registerItem("archivist_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(ARCHIVIST.get()));
+    /** O que o Arquivista lembra do jogador: as páginas lidas e se já conversaram ({@link Archive}). */
+    public static final Supplier<AttachmentType<Integer>> ARCHIVIST_MEMORY = ChronoBubble.ATTACHMENTS.register("archivist",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("v")).copyOnDeath().build());
+
     private DungeonContent() {
     }
 

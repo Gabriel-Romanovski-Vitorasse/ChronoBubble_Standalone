@@ -279,41 +279,47 @@ def mc_rot(v):
     return [-v[0], -v[1], v[2]]
 
 
+def pack(joints, boxes, size, seed):
+    """As partes no formato que o jogo lê (BoxModels.java), com as caixas já na textura: (grupos, cor, só o que brilha)."""
+    import random
+    base, lit = Image.new("RGBA", (size, size)), Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    rnd, todo, groups = random.Random(seed), [], []
+    for name, (pivot, parent) in joints.items():
+        up = joints[parent][0] if parent else (0, 24, 0)
+        g = {"name": name, "parent": parent, "pivot": [-(pivot[0] - up[0]), -(pivot[1] - up[1]), pivot[2] - up[2]], "boxes": []}
+        groups.append(g)
+        for e in boxes[name]:
+            r = e.get("rotation")
+            o = r["origin"] if r else pivot
+            f, t = e["from"], e["to"]
+            dim = [round(t[i] - f[i], 3) for i in range(3)]
+            j = {"from": [round(-(t[0] - o[0]), 3), round(-(t[1] - o[1]), 3), round(f[2] - o[2], 3)], "size": dim}
+            if r:
+                j["pivot"] = [round(-(o[0] - pivot[0]), 3), round(-(o[1] - pivot[1]), 3), round(o[2] - pivot[2], 3)]
+                j["rot"] = mc_rot([r["angle"] if a == r["axis"] else 0 for a in "xyz"])
+            g["boxes"].append(j)
+            todo.append((j, e))
+    x = y = row = 0
+    for j, e in sorted(todo, key=lambda q: -math.ceil(q[0]["size"][1] + q[0]["size"][2])):       # em prateleiras
+        w, h, d = j["size"]
+        W, H = math.ceil(2 * (w + d)) + 1, math.ceil(h + d) + 1
+        if x + W > size:
+            x, y, row = 0, y + row, 0
+        assert y + H <= size, "textura cheia"
+        j["uv"] = [x, y]
+        paint(base, lit, x, y, w, h, d, e["__color"], e["__emit"], rnd)
+        x, row = x + W, max(row, H)
+    return groups, base, lit
+
+
 def export():
     """Escreve o modelo das três fases, as animações e duas texturas por fase (a cor e só o que brilha)."""
     import json
-    import random
     out = {"texture_size": SIZE, "phases": [], "anims": {
         name: [{"t": t, **{part: [round(c, 3) for c in ((-v[0], -v[1], v[2]) if part == "root" else mc_rot(v))] for part, v in pose.items()}}
                for t, pose in keys] for name, keys in ANIMS.items()}}
     for phase in (1, 2, 3):
-        boxes, base, lit = parts(phase), Image.new("RGBA", (SIZE, SIZE)), Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-        rnd, todo, groups = random.Random(phase), [], []
-        for name, (pivot, parent) in JOINTS.items():
-            up = JOINTS[parent][0] if parent else (0, 24, 0)
-            g = {"name": name, "parent": parent, "pivot": [-(pivot[0] - up[0]), -(pivot[1] - up[1]), pivot[2] - up[2]], "boxes": []}
-            groups.append(g)
-            for e in boxes[name]:
-                r = e.get("rotation")
-                o = r["origin"] if r else pivot
-                f, t = e["from"], e["to"]
-                size = [round(t[i] - f[i], 3) for i in range(3)]
-                j = {"from": [round(-(t[0] - o[0]), 3), round(-(t[1] - o[1]), 3), round(f[2] - o[2], 3)], "size": size}
-                if r:
-                    j["pivot"] = [round(-(o[0] - pivot[0]), 3), round(-(o[1] - pivot[1]), 3), round(o[2] - pivot[2], 3)]
-                    j["rot"] = mc_rot([r["angle"] if a == r["axis"] else 0 for a in "xyz"])
-                g["boxes"].append(j)
-                todo.append((j, e))
-        x = y = row = 0
-        for j, e in sorted(todo, key=lambda q: -math.ceil(q[0]["size"][1] + q[0]["size"][2])):       # em prateleiras
-            w, h, d = j["size"]
-            W, H = math.ceil(2 * (w + d)) + 1, math.ceil(h + d) + 1
-            if x + W > SIZE:
-                x, y, row = 0, y + row, 0
-            assert y + H <= SIZE, "textura cheia"
-            j["uv"] = [x, y]
-            paint(base, lit, x, y, w, h, d, e["__color"], e["__emit"], rnd)
-            x, row = x + W, max(row, H)
+        groups, base, lit = pack(JOINTS, parts(phase), SIZE, phase)
         out["phases"].append(groups)
         os.makedirs(OUT + "textures/entity/dungeon", exist_ok=True)
         base.save(OUT + "textures/entity/dungeon/void_knight_%d.png" % phase)

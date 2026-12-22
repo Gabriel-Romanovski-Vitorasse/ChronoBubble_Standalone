@@ -36,7 +36,8 @@ public final class TimeAging {
     }
 
     static boolean isBoss(LivingEntity e) {
-        return e instanceof WitherBoss || e instanceof EnderDragon || e.typeHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES);
+        return e instanceof WitherBoss || e instanceof EnderDragon || e.typeHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)
+                || e instanceof com.gabriel.chronobubble.dungeon.Archivist;               // nada o transforma nem prende
     }
 
     /** O Chrono Stasis acabou sozinho em {@code target}. */

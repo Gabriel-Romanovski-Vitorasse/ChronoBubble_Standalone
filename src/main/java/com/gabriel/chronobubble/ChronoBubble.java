@@ -222,6 +222,7 @@ public class ChronoBubble {
             e.put(WANDERING_BLADE.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.WanderingBlade.attributes().build());
             e.put(RUNIC_KNIGHT.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight.attributes().build());
             e.put(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT.get(), com.gabriel.chronobubble.dungeon.VoidKnight.attributes().build());
+            e.put(com.gabriel.chronobubble.dungeon.DungeonContent.ARCHIVIST.get(), com.gabriel.chronobubble.dungeon.Archivist.attributes().build());
         });
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
@@ -249,6 +250,8 @@ public class ChronoBubble {
                 e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.ARCANE_KEY.get());
                 e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_CRYSTAL.get());
                 e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.ILLEGIBLE_FRAGMENT.get());
+                for (int i = 0; i < com.gabriel.chronobubble.dungeon.ArchivistRules.PAGES; i++) e.accept(com.gabriel.chronobubble.dungeon.GrimoirePageItem.of(i));
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.MANA_POTION.get());
             }
             if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
                 e.accept(RUNIC_SENTINEL_EGG.get());
@@ -257,6 +260,7 @@ public class ChronoBubble {
                 e.accept(WANDERING_BLADE_EGG.get());
                 e.accept(RUNIC_KNIGHT_EGG.get());
                 e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT_EGG.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.ARCHIVIST_EGG.get());
             }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(DEMON_DWELLER_SWORD.get());
