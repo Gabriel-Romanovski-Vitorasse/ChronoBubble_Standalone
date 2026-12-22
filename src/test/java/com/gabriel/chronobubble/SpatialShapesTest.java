@@ -95,4 +95,19 @@ class SpatialShapesTest {
         // um mago entre dois blocos (x de 0.7 a 1.3) protege as duas colunas
         assertEquals(all.length - 30, SpatialShapes.outsideColumn(all, 0.7, 0.2, 1.3, 0.8, 65.8).length);
     }
+
+    @Test
+    void sphereKeepsBlocksWithinTheRadius() {
+        assertEquals(1, SpatialShapes.sphere(0, 0, 0, 0.5).length);
+        assertEquals(7, SpatialShapes.sphere(0, 0, 0, 1).length);
+        java.util.Set<String> cells = new java.util.HashSet<>();
+        for (int[] c : SpatialShapes.sphere(0, 0, 0, 3)) {
+            assertTrue(c[0] * c[0] + c[1] * c[1] + c[2] * c[2] <= 9);
+            cells.add(c[0] + "," + c[1] + "," + c[2]);
+        }
+        for (String c : cells) {
+            String[] v = c.split(",");
+            assertTrue(cells.contains((-Integer.parseInt(v[0])) + "," + v[1] + "," + v[2]));
+        }
+    }
 }

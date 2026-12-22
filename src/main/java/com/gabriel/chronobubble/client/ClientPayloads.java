@@ -55,6 +55,10 @@ final class ClientPayloads {
                 if (mc.level != null) ClientSpatialFx.handleBox(p.kind(), p.origin(), p.dir(), p.width(), p.height(), p.length(), p.ticks(),
                         mc.level.getGameTime());
             });
+            e.register(Payloads.SpatialThird.TYPE, (p, ctx) -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.level != null) ClientHeavenThird.handle(p, mc.level.getGameTime());
+            });
             e.register(Payloads.SpatialOrbs.TYPE, (p, ctx) -> {
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialOrbs.update(p.swarm(), p.xyz(), mc.level.getGameTime());

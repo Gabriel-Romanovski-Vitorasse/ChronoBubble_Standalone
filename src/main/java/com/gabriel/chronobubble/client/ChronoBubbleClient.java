@@ -122,6 +122,7 @@ public final class ChronoBubbleClient {
             ClientStarFx.clear();
             ClientSpatialFx.clear();
             ClientSpatialOrbs.clear();
+            ClientHeavenThird.clear();
             ClientTimeArts.clear();
             ClientClock.clear();
             ClientSwordDraw.clear();

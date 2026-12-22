@@ -37,6 +37,7 @@ final class SpatialSchool implements MagicSchool {
         SpaceCube.forget(player);
         SpatialDominion.forget(player);
         SpatialMarks.forget(player);
+        HeavenThird.forget(player);
     }
 
     /** O servidor está fechando: os blocos apagados voltam na hora (não pode ficar buraco). */
@@ -52,5 +53,6 @@ final class SpatialSchool implements MagicSchool {
         SpaceCube.clear();
         SpatialDominion.clear();
         SpatialMarks.clear();
+        HeavenThird.clear();
     }
 }

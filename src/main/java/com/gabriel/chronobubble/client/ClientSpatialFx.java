@@ -104,7 +104,7 @@ final class ClientSpatialFx {
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && BARRIERS.isEmpty() && ClientSpatialOrbs.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && BARRIERS.isEmpty() && ClientSpatialOrbs.isEmpty() && ClientHeavenThird.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -153,6 +153,7 @@ final class ClientSpatialFx {
             else boxFx(quads, b, age, cam);
         }
         ClientSpatialOrbs.collect(quads, cam, t);
+        ClientHeavenThird.collect(quads, cam, t, partial);
         flush(stack, out, cam, quads);
     }
 
@@ -621,7 +622,7 @@ final class ClientSpatialFx {
     }
 
     /** Dois vetores unitários perpendiculares a {@code n} (e entre si). */
-    private static Vec3[] basis(Vec3 n) {
+    static Vec3[] basis(Vec3 n) {
         Vec3 u = n.normalize();
         Vec3 ref = Math.abs(u.y) < 0.9D ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
         Vec3 x = u.cross(ref).normalize();

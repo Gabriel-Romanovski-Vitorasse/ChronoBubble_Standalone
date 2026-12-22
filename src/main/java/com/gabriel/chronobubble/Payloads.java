@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "23";
+    public static final String VERSION = "24";
 
     private Payloads() {
     }
@@ -309,6 +309,25 @@ public final class Payloads {
     }
 
     /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
+    /**
+     * O Terço do Céu: {@code id} da entidade, o dono (id de entidade, para o orbe do Apagar o Mundo), centro, raio e
+     * ticks que faltam (no {@code DELETE}, os ticks do orbe voando).
+     */
+    public record SpatialThird(int kind, int id, int owner, net.minecraft.world.phys.Vec3 center, float radius, int ticks)
+            implements CustomPacketPayload {
+        public static final int SUMMON = 0, MOVE = 1, STATE = 2, END = 3, DELETE = 4, ERASED = 5;
+        public static final Type<SpatialThird> TYPE = new Type<>(ChronoBubble.id("spatial_third"));
+        public static final StreamCodec<ByteBuf, SpatialThird> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SpatialThird::kind, ByteBufCodecs.VAR_INT, SpatialThird::id, ByteBufCodecs.INT, SpatialThird::owner,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, SpatialThird::center, ByteBufCodecs.FLOAT, SpatialThird::radius,
+                ByteBufCodecs.VAR_INT, SpatialThird::ticks, SpatialThird::new);
+
+        @Override
+        public Type<SpatialThird> type() {
+            return TYPE;
+        }
+    }
+
     public record SpatialOrbs(int swarm, int owner, java.util.List<Float> xyz) implements CustomPacketPayload {
         public static final Type<SpatialOrbs> TYPE = new Type<>(ChronoBubble.id("spatial_orbs"));
         public static final StreamCodec<ByteBuf, SpatialOrbs> CODEC = StreamCodec.composite(
@@ -407,6 +426,7 @@ public final class Payloads {
         r.playToClient(SpatialFx.TYPE, SpatialFx.CODEC);
         r.playToClient(SpatialSeams.TYPE, SpatialSeams.CODEC);
         r.playToClient(SpatialOrbs.TYPE, SpatialOrbs.CODEC);
+        r.playToClient(SpatialThird.TYPE, SpatialThird.CODEC);
         r.playToClient(SpatialBox.TYPE, SpatialBox.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);

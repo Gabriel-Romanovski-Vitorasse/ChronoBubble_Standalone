@@ -136,4 +136,16 @@ public final class SpatialShapes {
                 .filter(b -> !(b[0] + 1 > minX && b[0] < maxX && b[2] + 1 > minZ && b[2] < maxZ && b[1] < maxY))
                 .toArray(int[][]::new);
     }
+
+    /** Os blocos cujo centro está a até {@code r} do centro do bloco (cx, cy, cz). */
+    public static int[][] sphere(int cx, int cy, int cz, double r) {
+        int n = (int) Math.floor(r);
+        double r2 = r * r;
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        for (int x = -n; x <= n; x++)
+            for (int y = -n; y <= n; y++)
+                for (int z = -n; z <= n; z++)
+                    if (x * x + y * y + z * z <= r2) out.add(new int[] { cx + x, cy + y, cz + z });
+        return out.toArray(new int[0][]);
+    }
 }
