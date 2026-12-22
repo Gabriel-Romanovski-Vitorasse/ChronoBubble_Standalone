@@ -181,7 +181,8 @@ public final class Archive {
     }
 
     private static void give(ServerPlayer p, ItemStack stack) {
-        if (!p.addItem(stack) && !stack.isEmpty()) Block.popResource(p.level(), p.blockPosition(), stack);
+        p.addItem(stack);
+        if (!stack.isEmpty()) Block.popResource(p.level(), p.blockPosition(), stack);
     }
 
     private static void sound(Archivist who, SoundEvent s) {

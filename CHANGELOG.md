@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.7 (não lançado)
+
+- **Masmorra Arcana, etapa D — o Arquivista:**
+  - vive na Biblioteca da Ordem (vale para masmorras da 2.5.5 em diante, já geradas), com modelo próprio e tela de
+    conversa, trocas e fragmentos;
+  - itens novos: **Poção de Mana**, **Mapa da Ordem** e as cinco páginas do **Fragmento do Grimório Negro**;
+  - páginas lidas salvas no jogador, mesmo depois de morrer; config `[archivist]`; ovo de spawn no criativo.
+- Os modelos exportados dos scripts passam por `BoxModels`, usado pelo Cavaleiro e pelo Arquivista. Protocolo 27.
+
 ## 2.5.6 (não lançado)
 
 - **Masmorra Arcana, etapa C — o Cavaleiro do Vazio:**
