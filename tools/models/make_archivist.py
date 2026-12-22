@@ -52,8 +52,8 @@ def build():
     # mangas largas e mãos
     for s in (-1, 1):
         x0, x1 = (5, 9) if s > 0 else (-9, -5)
-        p.append(b(x0, 15, -3, x1, 23, 3, ROBE, {"origin": [7 * s, 23, 0], "axis": "x", "angle": -35}))
-        p.append(b(x0 - 0.5, 13.5, -3.5, x1 + 0.5, 16, 3.5, TRIM, {"origin": [7 * s, 23, 0], "axis": "x", "angle": -35}))
+        p.append(b(x0, 15, -3, x1, 23, 3, ROBE, {"origin": [7 * s, 22, 0], "axis": "x", "angle": 42}))
+        p.append(b(x0 - 0.5, 13.5, -3.5, x1 + 0.5, 16, 3.5, TRIM, {"origin": [7 * s, 22, 0], "axis": "x", "angle": 42}))
     p.append(b(-8, 12, -9.5, -5.5, 14, -7.5, SKIN))                         # mão direita
     p.append(b(5.5, 12, -9.5, 8, 14, -7.5, SKIN))                           # mão esquerda
     # livro aberto na mão direita e pena na esquerda
