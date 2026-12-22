@@ -28,9 +28,36 @@ HORN, HORN_LO = (76, 70, 47), (62, 57, 38)
 TOOTH, STEEL, STEEL_HI = (250, 248, 240), (52, 50, 60), (128, 124, 138)
 
 
+# junta de cada parte (onde ela gira) e em quem ela está presa; _r é o lado direito dele (x > 0)
+JOINTS = {
+    "hips": ((0, 18, 0), None), "torso": ((0, 20.4, 0), "hips"), "head": ((0, 32.4, 0), "torso"),
+    "arm_r": ((5.2, 29.4, 0), "torso"), "fore_r": ((6.6, 22.4, 0), "arm_r"), "hand_r": ((7.3, 15.6, 0), "fore_r"), "weapon": ((7.35, 13.2, -0.4), "hand_r"),
+    "arm_l": ((-5.2, 29.4, 0), "torso"), "fore_l": ((-6.6, 22.4, 0), "arm_l"), "hand_l": ((-7.3, 15.6, 0), "fore_l"),
+    "leg_r": ((2.0, 17.6, 0), "hips"), "shin_r": ((2.6, 9.3, 0), "leg_r"), "leg_l": ((-2.0, 17.6, 0), "hips"), "shin_l": ((-2.6, 9.3, 0), "leg_l"),
+    "wing_r": ((2.5, 28.8, 2.2), "torso"), "tip_r": ((12.0, 44.0, 5.6), "wing_r"), "wing_l": ((-2.5, 28.8, 2.2), "torso"), "tip_l": ((-12.0, 44.0, 5.6), "wing_l"),
+    "tail": ((0, 18.8, 1.8), "hips"), "tail_2": ((-8, 24.6, 4.6), "tail"), "tail_3": ((-16, 22.8, 6.0), "tail_2"),
+}
+TAG = [None]                                                                                              # membro que está sendo desenhado
+
+
 # ---------- peças ----------
 def piece(p, pts, color, glow=False):
-    p.append({"__pts": pts, "__part": "gold", "__color": color, "__emit": 1 if glow else 0})
+    p.append({"__pts": pts, "__part": "gold", "__color": color, "__emit": 1 if glow else 0, "__tag": TAG[0]})
+
+
+def joint_of(e):
+    """A junta de uma peça, pelo membro e pelo lugar dela."""
+    x, y, _ = [sum(q[i] for q in e["__pts"]) / 8 for i in range(3)]
+    side, t = "_r" if x > 0 else "_l", e["__tag"]
+    if t == "arm":
+        return ("arm" if y > 22.4 else "fore" if y > 15.5 else "hand") + side
+    if t == "leg":
+        return ("leg" if y > 9.3 else "shin") + side
+    if t == "wing":
+        return ("tip" if abs(x) > 12.0 else "wing") + side
+    if t == "tail":
+        return "tail" if x > -8 else "tail_2" if x > -16 else "tail_3"
+    return t or ("torso" if y > 20.4 else "hips")
 
 
 def prism(p, a, c, wa, wc, color, da=None, dc=None, glow=False):
@@ -213,6 +240,7 @@ def flames(p, spots):
 
 def body(p):
     for s in (1, -1):
+        TAG[0] = "leg"
         # perna longa: quadril, coxa, joelho, panturrilha, tornozelo; pé com garras
         loft(p, [(1.0, 2.75 * s, 0.85, 0.9), (3.0, 2.75 * s, 0.9, 1.0), (6.5, 2.7 * s, 1.35, 1.45), (9.3, 2.6 * s, 1.2, 1.25), (12.5, 2.4 * s, 1.75, 1.7), (15.8, 2.15 * s, 2.1, 1.95), (17.8, 1.95 * s, 2.05, 1.9)], INK)
         loft(p, [(0, 2.8 * s, 1.15, 1.2), (1.3, 2.75 * s, 0.9, 1.0)], INK_LO, -2.0)
@@ -220,6 +248,7 @@ def body(p):
             prism(p, ((2.8 + d) * s, 0.45, -1.8), ((2.8 + d * 1.25) * s, 0.12, -3.6), 0.33, 0.05, INK_LO)
         prism(p, (3.72 * s, 12.5, -1.0), (4.12 * s, 15.8, -1.0), 0.1, 0.1, RIM, 0.9, 0.9)                 # contorno de luz verde-oliva
         prism(p, (3.6 * s, 3.4, -0.6), (4.0 * s, 6.6, -0.8), 0.07, 0.08, RIM, 0.6, 0.6)
+    TAG[0] = None
     loft(p, [(16.6, 0, 3.7, 1.9), (18.6, 0, 3.75, 2.0), (20.4, 0, 3.05, 1.75), (22.4, 0, 2.95, 1.7), (25.0, 0, 3.8, 2.1), (27.6, 0, 4.7, 2.35), (29.6, 0, 5.0, 2.15), (30.6, 0, 3.7, 1.8), (31.6, 0, 1.9, 1.4)], INK)
     for s in (1, -1):
         prism(p, (2.95 * s, 22.4, -1.0), (4.6 * s, 27.4, -1.4), 0.1, 0.1, RIM, 0.8, 0.8)
@@ -234,6 +263,7 @@ def body(p):
         cut(p, [(1.75 * s, 31.4), (2.15 * s, 31.2), (2.55 * s, 28.6), (2.3 * s, 28.4)], -2.5, INK, 0.15, 0.05)
         prism(p, (2.3 * s, 31.9, -0.6), (4.1 * s, 30.95, -0.6), 0.13, 0.1, SKIN, 0.5, 0.4)
     cut(p, [(-0.34, 26.2), (0.34, 26.2), (0.28, 33.4), (-0.28, 33.4)], -2.52, INK_LO, 0.2, 0.08)
+    TAG[0] = "arm"
     # braços soltos ao lado do corpo; o direito (x > 0) é mais grosso, rachado e com a mão vermelha
     for s in (1, -1):
         g = 1.22 if s > 0 else 1.0
@@ -259,27 +289,178 @@ def body(p):
                 chain(p, [(w, y + 1.0, -1.3, 0.1), (w, y, -0.2, 0.1), (w, y + 0.7, 1.2, 0.03)], RED, True, 0.22)
             for d in (-0.8, -0.2, 0.4, 0.9):
                 chain(p, [(7.35 + d * 0.6, 15.4, -0.98, 0.12), (7.35 + d, 13.2, -0.8, 0.14), (7.45 + d * 1.3, 11.4, -0.85, 0.03)], RED, True, 0.08)
-    flames(p, [(3.7, 17.2, 0.9, 3.0, 0.42), (4.0, 14.0, 0.8, 2.2, 0.36), (3.7, 6.0, 0.7, 2.2, 0.34), (3.3, 2.2, 0.8, 2.0, 0.32), (7.3, 26.6, 0.8, 2.6, 0.4), (7.9, 20.4, 0.7, 2.2, 0.34), (3.6, 31.0, 0.5, 2.4, 0.36)])
+    for s in (1, -1):                                                                                     # cotovelos e joelhos cheios, para dobrar sem abrir
+        prism(p, (6.6 * s, 23.4, 0), (6.6 * s, 21.4, 0), 1.0, 1.0, INK)
+        prism(p, (7.3 * s, 16.3, 0), (7.3 * s, 14.9, 0), 0.75, 0.75, INK)
+    flames(p, [(7.3, 26.6, 0.8, 2.6, 0.4), (7.9, 20.4, 0.7, 2.2, 0.34)])
+    TAG[0] = "leg"
+    for s in (1, -1):
+        prism(p, (2.6 * s, 10.4, 0), (2.6 * s, 8.2, 0), 1.15, 1.1, INK)
+    flames(p, [(4.0, 14.0, 0.8, 2.2, 0.36), (3.7, 6.0, 0.7, 2.2, 0.34), (3.3, 2.2, 0.8, 2.0, 0.32)])
+    TAG[0] = None
+    flames(p, [(3.7, 17.2, 0.9, 3.0, 0.42), (3.6, 31.0, 0.5, 2.4, 0.36)])
 
 
-def sword(p, x, y, z, w, l):
-    b = vk.b
-    p.append(b(x - w, y, z - 0.35, x + w, y + l, z + 0.35, STEEL))
-    p.append(b(x - w - 0.35, y, z - 0.25, x - w, y + l, z + 0.25, STEEL_HI))
-    p.append(b(x - w - 0.8, y + l, z - 0.6, x + w + 0.8, y + l + 1, z + 0.6, INK_HI))
-    p.append(b(x - 0.4, y + l + 1, z - 0.4, x + 0.4, y + l + 5, z + 0.4, INK_LO))
+# meia largura e comprimento da lâmina; no jogo entram os modelos das espadas do jogador
+SWORDS = {"slayer": (2.3, 30), "dweller": (1.0, 24), "destroyer": (1.7, 27), "slasher": (0.5, 28)}
+
+
+def sword(p, kind, at):
+    """Espada de pé, com a ponta para baixo e a guarda em at."""
+    (w, l), (x, y, z) = SWORDS[kind], at
+    prism(p, (x, y, z), (x, y - l * 0.86, z), w, w, STEEL, 0.3, 0.25)
+    prism(p, (x, y - l * 0.86, z), (x + (0 if kind == "dweller" else w * 0.8), y - l, z), w, 0.08, STEEL, 0.25, 0.05)
+    prism(p, (x + w, y, z), (x + w, y - l * 0.86, z), 0.22, 0.22, STEEL_HI, 0.2, 0.15)
+    prism(p, (x - w * 0.1, y - 1.5, z), (x - w * 0.1, y - l * 0.8, z), 0.13, 0.13, RED, 0.36, 0.31, True)
+    prism(p, (x - w - 1.0, y + 0.4, z), (x + w + 1.0, y + 0.4, z), 0.45, 0.45, INK_HI, 0.6, 0.6)
+    prism(p, (x, y + 0.6, z), (x, y + 5.4, z), 0.42, 0.42, INK_LO)
+
+
+def held(kind):
+    """A espada na mão direita, com a lâmina apontada para a frente."""
+    p = []
+    sword(p, kind, (0, -1.4, 0))
+    ox, oy, oz = JOINTS["weapon"][0]
+    return [dict(e, __pts=[(ox + z, oy + x, oz + y - 0.6) for x, y, z in e["__pts"]]) for e in p]
+
+
+def orbit(angle, radius=17, height=33):
+    """As quatro espadas em volta dele, de pé."""
+    p = []
+    for i, kind in enumerate(SWORDS):
+        a = angle + i * math.pi / 2
+        q = []
+        sword(q, kind, (0, 0, 0))
+        c, n = math.cos(a), math.sin(a)
+        p += [dict(e, __pts=[(radius * c - z * c - x * n, height + y, radius * n - z * n + x * c) for x, y, z in e["__pts"]]) for e in q]
+    return p
+
+
+_BODY = {}
+
+
+def split():
+    """As peças de cada junta."""
+    if not _BODY:
+        for name in JOINTS:
+            _BODY[name] = []
+        for tag, make in ((None, body), ("head", lambda p: head(p, 33.0)), ("wing", wings), ("tail", tail)):
+            p, TAG[0] = [], tag
+            make(p)
+            for e in p:
+                _BODY[joint_of(e)].append(e)
+        TAG[0] = None
+    return _BODY
+
+
+def posed(pose=None, at=(0, 0, 0), yaw=0, weapon=None, size=1.0):
+    """Aplica a pose: {junta: (rx, ry, rz)} em graus e "root": deslocamento em pixels. Cada junta herda o giro da de cima."""
+    pose, out, face = pose or {}, [], k.ry(yaw)
+    root = pose.get("root", (0, 0, 0))
+    mats = {n: k.mat_mul(k.mat_mul(k.rz(v[2]), k.ry(v[1])), k.rx(v[0])) for n, v in ((n, pose.get(n, (0, 0, 0))) for n in JOINTS)}
+    for name, pieces in split().items():
+        if name == "weapon" and weapon:
+            pieces = held(weapon)
+        steps, n = [], name
+        while n:
+            if any(pose.get(n, (0, 0, 0))):
+                steps.append((mats[n], JOINTS[n][0]))
+            n = JOINTS[n][1]
+
+        def fn(q):
+            for m, o in steps:
+                w = k.apply(m, [q[i] - o[i] for i in range(3)])
+                q = [w[i] + o[i] for i in range(3)]
+            q = k.apply(face, [(q[i] + root[i]) * size for i in range(3)])
+            return tuple(q[i] + at[i] for i in range(3))
+        out += [dict(e, __pts=[fn(q) for q in e["__pts"]]) for e in pieces]
+    return out
 
 
 def build(phase=1):
-    p = []
-    body(p)
-    head(p, 33.0)
-    wings(p)
-    tail(p)
-    if phase == 2:
-        for x, z, w, l in ((-21, -7, 1.9, 21), (-13, -13, 0.9, 19), (13, -13, 1.5, 20), (21, -7, 0.55, 22)):
-            sword(p, x, 5, z, w, l)
-    return p
+    return posed() + (orbit(math.pi / 4, 20) if phase == 2 else [])
+
+
+# ---------- animações ----------
+def pose(base=None, wings=None, **kw):
+    """Pose a partir de outra. wings = (levantar, para trás, dobrar a ponta), igual dos dois lados."""
+    q = dict(base or {})
+    if wings:
+        up, back, fold = wings
+        q.update(wing_r=(0, -back, up), wing_l=(0, back, -up), tip_r=(0, 0, -fold), tip_l=(0, 0, fold))
+    q.update(kw)
+    return q
+
+
+# de pé, meio curvado, braços soltos e asas recolhidas
+IDLE = pose(wings=(-14, 44, 34), root=(0, -0.7, 0), torso=(-9, 0, 0), head=(7, 0, 0), arm_r=(9, 0, 9), fore_r=(16, 0, 0), arm_l=(4, 0, -9), fore_l=(16, 0, 0),
+            leg_r=(9, 0, 5), shin_r=(-14, 0, 0), leg_l=(3, 0, -5), shin_l=(-12, 0, 0), tail=(0, 10, -6))
+LAUGH = pose(IDLE, wings=(6, 20, 8), torso=(12, 0, 0), head=(24, 0, 0), arm_r=(-14, 0, 34), fore_r=(40, 0, 0), arm_l=(-14, 0, -34), fore_l=(40, 0, 0))
+LAUGH2 = pose(LAUGH, torso=(4, 0, 0), head=(14, 0, 0))
+WRAP = pose(root=(0, 9, 0), wings=(-34, -80, 70), torso=(-24, 0, 0), head=(-26, 0, 0), arm_r=(48, 0, -18), fore_r=(80, 0, 0), arm_l=(48, 0, 18), fore_l=(80, 0, 0),
+            leg_r=(50, 0, 0), shin_r=(-80, 0, 0), leg_l=(58, 0, 0), shin_l=(-90, 0, 0), tail=(0, 0, -30))
+BURST = pose(wings=(14, 4, -8), root=(0, 6, 0), torso=(16, 0, 0), head=(20, 0, 0), arm_r=(-20, 0, 62), fore_r=(24, 0, 0), arm_l=(-20, 0, -62), fore_l=(24, 0, 0),
+             leg_r=(-10, 0, 8), shin_r=(-24, 0, 0), leg_l=(14, 0, -8), shin_l=(-34, 0, 0), tail=(0, 0, 14))
+# garras: a mão vermelha rasga de fora para dentro, e a outra volta no contrário
+CLAW_A = pose(IDLE, torso=(-6, -42, 0), head=(4, 34, 0), arm_r=(62, -30, 62), fore_r=(46, 0, 0), arm_l=(20, 0, -20), root=(0, -2, 0))
+CLAW_B = pose(IDLE, torso=(-20, 46, 0), head=(10, -36, 0), arm_r=(72, 40, -10), fore_r=(12, 0, 0), arm_l=(44, 30, -66), fore_l=(48, 0, 0), root=(0, -2.5, -3))
+CLAW_C = pose(IDLE, torso=(-22, -44, 0), head=(10, 34, 0), arm_l=(72, -40, 10), fore_l=(10, 0, 0), arm_r=(-10, 0, 26), root=(0, -2.5, -5))
+# Matadora: salta com a espada atrás da cabeça e bate no chão
+CROUCH = pose(IDLE, wings=(20, 30, 10), root=(0, -6, 0), torso=(-26, 0, 0), head=(20, 0, 0), leg_r=(62, 0, 6), shin_r=(-92, 0, 0), leg_l=(48, 0, -6), shin_l=(-86, 0, 0), arm_r=(30, 0, 14), arm_l=(20, 0, -20))
+LEAP = pose(wings=(26, 12, -10), torso=(20, 0, 0), head=(-14, 0, 0), arm_r=(168, 0, -10), fore_r=(38, 0, 0), arm_l=(160, 0, 12), fore_l=(44, 0, 0), weapon=(-20, 0, 0),
+            leg_r=(26, 0, 4), shin_r=(-60, 0, 0), leg_l=(6, 0, -4), shin_l=(-50, 0, 0), tail=(0, 0, 20))
+SLAM = pose(wings=(-22, 18, 0), root=(0, -8, -2), torso=(-52, 0, 0), head=(34, 0, 0), arm_r=(82, 0, -16), fore_r=(8, 0, 0), arm_l=(76, 0, 18), fore_l=(14, 0, 0), weapon=(-34, 0, 0),
+            leg_r=(82, 0, 8), shin_r=(-98, 0, 0), leg_l=(20, 0, -8), shin_l=(-88, 0, 0), tail=(0, 0, 26))
+# Habitadora: lâmina atravessada na frente, à espera
+GUARD = pose(IDLE, torso=(-4, 20, 0), head=(2, -20, 0), arm_r=(66, 24, 0), fore_r=(44, 0, 0), hand_r=(0, 60, 0), weapon=(-20, 0, 0), arm_l=(58, -16, -6), fore_l=(66, 0, 0), root=(0, -2.4, 0),
+             leg_r=(26, 0, 8), shin_r=(-34, 0, 0), leg_l=(-8, 0, -8), shin_l=(-20, 0, 0))
+GUARD_HIT = pose(GUARD, root=(0, -3, 2), torso=(8, 20, 0), head=(12, -20, 0))
+RETURN_A = pose(IDLE, torso=(4, -50, 0), head=(2, 40, 0), arm_r=(120, -40, 40), fore_r=(40, 0, 0), weapon=(-10, 0, 0), arm_l=(30, 0, -30), root=(0, -2, 1))
+RETURN_B = pose(IDLE, torso=(-26, 34, 0), head=(16, -26, 0), arm_r=(58, 24, -6), fore_r=(4, 0, 0), weapon=(-58, 0, 0), arm_l=(-24, 0, -34), root=(0, -4, -4), leg_r=(44, 0, 4), shin_r=(-44, 0, 0), leg_l=(-22, 0, -4))
+TIRED = pose(IDLE, wings=(-34, 40, 40), root=(0, -4, 0), torso=(-34, 0, 0), head=(-8, 0, 0), arm_r=(34, 0, 4), fore_r=(6, 0, 0), arm_l=(34, 0, -4), fore_l=(6, 0, 0), weapon=(-40, 0, 0), leg_r=(34, 0, 6), shin_r=(-56, 0, 0), leg_l=(20, 0, -6), shin_l=(-46, 0, 0))
+TIRED2 = pose(TIRED, torso=(-29, 0, 0), root=(0, -3.4, 0))
+# Destruidora: leque largo na altura da cintura
+FAN_A = pose(IDLE, torso=(-4, -62, 0), head=(4, 52, 0), arm_r=(70, -34, 40), fore_r=(10, 0, 0), weapon=(-70, 0, 0), arm_l=(50, -20, 0), fore_l=(40, 0, 0), root=(0, -3, 1), leg_r=(-10, 0, 10), leg_l=(26, 0, -10), shin_l=(-32, 0, 0))
+FAN_B = pose(IDLE, wings=(4, 20, 0), torso=(-14, 64, 0), head=(8, -52, 0), arm_r=(74, 44, -8), fore_r=(6, 0, 0), weapon=(-76, 0, 0), arm_l=(-20, 0, -40), root=(0, -4, -3), leg_r=(30, 0, 10), shin_r=(-36, 0, 0), leg_l=(-14, 0, -10))
+# Katana: agacha, some para a frente e termina de costas para o golpe
+DRAW_A = pose(IDLE, wings=(-26, 60, 50), root=(0, -5.5, 2), torso=(-34, 38, 0), head=(26, -34, 0), arm_r=(38, 60, -30), fore_r=(50, 0, 0), weapon=(0, 0, 0), arm_l=(34, 0, 10), fore_l=(60, 0, 0), leg_r=(66, 0, 4), shin_r=(-70, 0, 0), leg_l=(-14, 0, -8), shin_l=(-40, 0, 0))
+DRAW_B = pose(IDLE, wings=(-20, 64, 30), root=(0, -5, -3), torso=(-40, -46, 0), head=(34, 40, 0), arm_r=(84, -50, 40), fore_r=(0, 0, 0), weapon=(-80, 0, 0), arm_l=(-40, 0, -20), leg_r=(70, 0, 4), shin_r=(-60, 0, 0), leg_l=(-34, 0, -6), shin_l=(-20, 0, 0))
+# no ar, na 2a parte: abre os braços e manda as espadas uma a uma
+HOVER = pose(wings=(16, 14, 0), torso=(-6, 0, 0), head=(-10, 0, 0), arm_r=(-6, 0, 40), fore_r=(30, 0, 0), arm_l=(-6, 0, -40), fore_l=(30, 0, 0), leg_r=(16, 0, 3), shin_r=(-36, 0, 0), leg_l=(4, 0, -3), shin_l=(-24, 0, 0), tail=(0, 0, 12))
+HOVER2 = pose(HOVER, wings=(-20, 14, 14))
+POINT = pose(HOVER, arm_r=(82, 10, 6), fore_r=(4, 0, 0), torso=(-14, 24, 0), head=(-8, -20, 0))
+POINT2 = pose(POINT, wings=(-20, 14, 14), arm_r=(120, 0, 20))
+# fim: de joelhos, estende a mão; o contrato é um aperto de mão
+KNEEL = pose(IDLE, wings=(-40, 36, 44), root=(0, -8.6, 0), torso=(-20, 0, 0), head=(-14, 0, 0), leg_r=(84, 0, 6), shin_r=(-84, 0, 0), leg_l=(6, 0, -4), shin_l=(-96, 0, 0), arm_r=(20, 0, 8), fore_r=(20, 0, 0), arm_l=(30, 0, -4), fore_l=(10, 0, 0))
+OFFER = pose(KNEEL, torso=(-10, 0, 0), head=(6, 0, 0), arm_r=(74, 0, -4), fore_r=(12, 0, 0), hand_r=(10, 0, 0))
+SHAKE = pose(OFFER, arm_r=(66, 0, -4), fore_r=(4, 0, 0))
+
+# golpe: poses-chave (tick, pose), espada na mão e o deslocamento (tick, para a frente, para cima) em blocos
+ANIMS = {
+    "IDLE": [(0, IDLE), (24, pose(IDLE, torso=(-6, 0, 0), root=(0, -0.2, 0), tail=(0, 16, 4))), (48, IDLE)],
+    "INTRO": [(0, WRAP), (30, WRAP), (38, BURST), (56, BURST), (66, LAUGH), (70, LAUGH2), (74, LAUGH), (78, LAUGH2), (82, LAUGH), (96, IDLE)],
+    "CLAW": [(0, IDLE), (8, CLAW_A), (11, CLAW_A), (14, CLAW_B), (19, CLAW_B), (22, CLAW_C), (28, CLAW_C), (36, IDLE)],
+    "SLAYER": [(0, IDLE), (8, CROUCH), (12, CROUCH), (18, LEAP), (25, LEAP), (28, SLAM), (56, SLAM), (66, IDLE)],
+    "DWELLER": [(0, IDLE), (8, GUARD), (62, GUARD), (70, TIRED), (80, TIRED2), (90, TIRED), (100, TIRED2), (110, IDLE)],
+    "RETURN": [(0, GUARD), (2, GUARD_HIT), (6, GUARD), (14, RETURN_A), (20, RETURN_A), (23, RETURN_B), (38, RETURN_B), (48, IDLE)],
+    "DESTROYER": [(0, IDLE), (10, FAN_A), (16, FAN_A), (20, FAN_B), (34, FAN_B), (44, IDLE)],
+    "SLASHER": [(0, IDLE), (8, DRAW_A), (19, DRAW_A), (22, DRAW_B), (40, DRAW_B), (50, IDLE)],
+    "CHANGE": [(0, IDLE), (8, WRAP), (26, WRAP), (32, BURST), (52, BURST), (60, IDLE)],
+    "RAIN": [(0, CROUCH), (8, HOVER), (14, POINT), (24, POINT2), (32, POINT), (42, POINT2), (50, POINT), (60, POINT2), (68, POINT), (80, HOVER2), (88, CROUCH), (98, IDLE)],
+    "KNEEL": [(0, IDLE), (12, KNEEL), (36, KNEEL), (48, OFFER)],
+    "SEAL": [(0, OFFER), (6, SHAKE), (10, OFFER), (14, SHAKE), (18, OFFER), (40, OFFER)],
+}
+
+
+def at_tick(name, t):
+    """A pose no tick t, com a mesma suavização do jogo."""
+    keys = ANIMS[name]
+    i = max(j for j in range(len(keys)) if keys[j][0] <= t) if t > 0 else 0
+    (ta, a), (tb, c) = keys[i], keys[min(i + 1, len(keys) - 1)]
+    f = min(1, max(0, (t - ta) / (tb - ta))) if tb > ta else 0
+    f = f * f * (3 - 2 * f)
+    z = (0, 0, 0)
+    return {n: tuple(u + (v - u) * f for u, v in zip(a.get(n, z), c.get(n, z))) for n in set(a) | set(c)}
 
 
 def small():
@@ -301,9 +482,23 @@ def small():
     return p
 
 
+def keys_sheet(path):
+    """Um quadro por pose-chave, para conferir os movimentos."""
+    arms = {"SLAYER": "slayer", "DWELLER": "dweller", "RETURN": "dweller", "DESTROYER": "destroyer", "SLASHER": "slasher"}
+    shown = [(n, t, q) for n, keys in ANIMS.items() for i, (t, q) in enumerate(keys) if i == 0 or q is not IDLE and all(q is not o for _, o in keys[:i])]
+    S, cols = 300, 9
+    sheet = Image.new("RGB", (S * cols, S * math.ceil(len(shown) / cols)))
+    for q, (name, t, ps) in enumerate(shown):
+        sheet.paste(k.render(posed(ps, weapon=arms.get(name)), 218, 8, 0, 4.0, (S, S), "%s t=%d" % (name, t), (0, 26, 0)), (q % cols * S, q // cols * S))
+    sheet.save(path)
+
+
 if __name__ == "__main__":
     W, H = 640, 760
     k.BACK = (104, 88, 74)                                                                                # fundo claro: o corpo é negro
+    if sys.argv[1] == "--keys":
+        keys_sheet(sys.argv[2])
+        sys.exit()
     one, two, tiny = build(1), build(2), small()
     print(len(one), "peças;", len(tiny), "na forma pequena")
     views = [(one, "de frente", 180, 2, 15, (0, 33, 0)), (one, "rosto", 180, 2, 41, (0, 38.5, 0)), (one, "3/4", 212, 5, 12.4, (0, 28, 0)),

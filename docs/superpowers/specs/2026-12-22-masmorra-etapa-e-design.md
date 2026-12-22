@@ -1,6 +1,6 @@
 # Masmorra Arcana, etapa E: o desabamento e o contrato
 
-Última etapa da masmorra. Estado: aguardando aprovação.
+Última etapa da masmorra. Estado: aprovado; projeto em `docs/superpowers/plans/2026-12-22-masmorra-etapa-e.md`.
 
 ## 1. O desabamento
 
@@ -30,17 +30,18 @@
   negras, sorriso fino de dentes pontudos, gola rasgada com a linha negra até o queixo, braço direito rachado de vermelho,
   asas em V com a barra roída e cauda com ponta de âncora. É um desenho só para a luta inteira, sem trevo no peito.
 - **1ª parte, "Mostre as espadas":** luta com uma das quatro espadas do jogador por vez, sempre com aviso no chão.
-  - Matadora: golpe no chão em círculo de 6 blocos.
+  - Matadora: salto e golpe no chão, em círculo de 4 blocos.
   - Habitadora: fica em guarda por 3 s; bater nele aí devolve um corte reto com o dano guardado. A resposta é esperar.
   - Destruidora: leque de 120° e 5 blocos.
   - Katana: avanço reto de 8 blocos.
-- **2ª parte, com metade da vida:** o mesmo demônio, agora com as quatro espadas giram em volta dele, os golpes saem em
+- **2ª parte, com metade da vida:** o mesmo demônio, agora com as quatro espadas girando em volta. Os golpes saem em
   sequência de dois ou três, e uma pétala da ilha por vez se apaga (aviso de 2 s) e volta depois de 8 s.
 - **Fim:** com a vida no fim ele não morre. Ajoelha e estende a mão. Clicar nele com o botão direito **sela o contrato** e
   libera a Forma União. Afastar-se por 30 s recusa e volta sem o contrato.
 - **Forma pequena:** com o contrato selado ele encolhe (menos de 1 bloco). Ao ligar a Forma União, ele aparece ao lado do
   jogador por 1,5 s e entra nele. É só visual.
-- **Perder** (vida zerada, cair da ilha ou sair do jogo): volta para onde estava com metade da vida, sem perder itens nem
+- **Cair da ilha** custa 6 de dano e devolve ao centro dela.
+- **Perder** (vida zerada ou sair do jogo): volta para onde estava com metade da vida, sem perder itens nem
   XP, e só pode tentar de novo em 10 minutos.
 - Quem já recebeu o contrato por comando continua com ele.
 
