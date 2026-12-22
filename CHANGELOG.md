@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.5 (não lançado)
+
+- **Masmorra Arcana, etapa B:**
+  - planta nova: as câmaras da Sentinela, do Espectro e do Mago, a Biblioteca da Ordem e o cofre existem em toda masmorra;
+  - **Runa do Guardião** e os três guardiões, que largam as **Pedras de Selo**; pedestais e **Parede Selada**;
+  - **Chave Arcana** escondida nas **Estantes da Ordem** e **Porta Arcana** do cofre, com tabela de tesouro própria;
+  - itens **Cristal do Vazio** e **Fragmento Ilegível** (o uso vem com o Arquivista);
+  - o cofre, os selos e a arena são protegidos contra quebrar, construir, explodir e entrar por teleporte;
+  - config `[dungeon]`. Só vale para masmorras geradas a partir desta versão.
+
 ## 2.5.4 (não lançado)
 
 - **Magia Espacial, etapa 5 (concluída):**

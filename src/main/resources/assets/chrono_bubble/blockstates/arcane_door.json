@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "keyhole=false": {
+      "model": "chrono_bubble:block/arcane_door"
+    },
+    "keyhole=true": {
+      "model": "chrono_bubble:block/arcane_door_keyhole"
+    }
+  }
+}

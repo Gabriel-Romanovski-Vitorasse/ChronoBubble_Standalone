@@ -10,7 +10,7 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 > **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
 >
 > Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura e mobs prontos; faltam selos, cofre, chefe e Arquivista).
+> **Masmorra Arcana** (estrutura, mobs, selos e cofre prontos; faltam chefe e Arquivista).
 
 ## Grimório do Tempo
 
@@ -296,10 +296,25 @@ Dungeon subterrânea gerada com o mundo (mais ou menos uma a cada 750 blocos, em
 desertos, badlands, selvas, pântanos e áreas de neve). Na superfície, uma **ruína** de pilares quebrados em volta de um
 poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. As salas são sorteadas a cada dungeon:
 
-- o caminho principal é sempre **entrada → corredor → cruzamento → corredor → sala de selos → arena do chefe**;
-- dos lados do cruzamento saem corredores para salas sorteadas: **monstros** (jaula com spawner), **biblioteca
-  perdida** (baú de livros), **cofre** (baús de tesouro atrás de uma grade), **armadilhas** (fosso de magma, passarela e
-  flechas), **curva** com desabamento e outros cruzamentos; passagens que sobram são fechadas por uma parede.
+- o caminho principal é sempre **entrada → cruzamento 1 → cruzamento 2 → sala dos selos → arena do chefe**;
+- dos cruzamentos saem quatro salas que **sempre existem**: as câmaras da **Sentinela**, do **Espectro** e do **Mago** e a
+  **Biblioteca da Ordem**, com o **cofre** atrás dela;
+- depois das câmaras vêm salas sorteadas: **monstros** (jaula com spawner), **biblioteca perdida** (baú de livros),
+  **armadilhas** (fosso de magma, passarela e flechas), **curva** com desabamento e outros cruzamentos; passagens que
+  sobram são fechadas por uma parede.
+
+**Selos, chave e cofre**
+
+- **Guardiões:** a **Runa do Guardião**, no chão de cada câmara, o invoca quando alguém chega a 6 blocos. É o mob da sala
+  com 3x a vida e barra de vida; derrotado, deixa a **Pedra de Selo** em cima da runa. A runa acende de novo em 20 minutos.
+- **Sala dos selos:** clique direito com cada pedra no pedestal da mesma cor. Com as três, a **Parede Selada** se desfaz e
+  a arena se abre (por enquanto vazia: o chefe vem na próxima etapa).
+- **Chave Arcana:** está em uma das quatro **Estantes da Ordem** (um olho entre os livros); as outras mordem. Ela abre só
+  a **Porta Arcana** da masmorra onde foi achada. No cofre há Cristais do Vazio, às vezes um **Fragmento Ilegível**,
+  diamantes, livros encantados e outros tesouros.
+- O cofre, a sala dos selos e a arena não quebram nem aceitam blocos, e quem se teleporta para dentro do cofre ou da arena
+  ainda fechados volta para a sala da frente.
+- Só valem para masmorras geradas a partir da 2.5.5; as antigas continuam como eram. Ajustes em `[dungeon]` na config.
 
 **Mobs da masmorra** (cada um usa o corpo de um mob do jogo, com textura própria; ovos de spawn no criativo):
 
@@ -312,7 +327,7 @@ poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. A
 | **Cavaleiro Rúnico** | esqueleto wither | 50 de vida, armadura 12, espada de ferro e o wither do golpe |
 
 A sala de monstros sorteia Lâminas, Cavaleiros e Sentinelas; a sala de armadilhas tem Espectros voando sobre o fosso.
-Os selos, a chave do cofre, o chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
+O chefe (o Cavaleiro do Vazio), o Arquivista e o desabamento vêm nas próximas etapas.
 
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como

@@ -202,6 +202,7 @@ public class ChronoBubble {
             () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(Codec.BOOL.fieldOf("v")).build());
 
     public ChronoBubble(IEventBus modBus, ModContainer container) {
+        com.gabriel.chronobubble.dungeon.DungeonContent.register(modBus, NeoForge.EVENT_BUS);   // antes: põe blocos e itens nos registros abaixo
         EFFECTS.register(modBus);
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
@@ -241,6 +242,10 @@ public class ChronoBubble {
                 e.accept(BLACK_GRIMOIRE.get());
                 e.accept(SWALLOWTAIL.get());
                 e.accept(GRIMOIRE_ALTAR_ITEM.get());
+                for (var stone : com.gabriel.chronobubble.dungeon.DungeonContent.SEAL_STONES.values()) e.accept(stone.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.ARCANE_KEY.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_CRYSTAL.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.ILLEGIBLE_FRAGMENT.get());
             }
             if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
                 e.accept(RUNIC_SENTINEL_EGG.get());

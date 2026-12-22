@@ -55,17 +55,6 @@
         },
         "projection": "rigid"
       }
-    },
-    {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "location": "chrono_bubble:dungeon/vault",
-        "processors": {
-          "processors": []
-        },
-        "projection": "rigid"
-      }
     }
   ]
 }

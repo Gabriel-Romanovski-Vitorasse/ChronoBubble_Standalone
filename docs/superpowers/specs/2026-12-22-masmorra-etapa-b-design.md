@@ -1,6 +1,6 @@
 # Masmorra Arcana, etapa B — selos, Chave Arcana e cofre
 
-Data: 2026-12-22 · Status: **proposta, esperando a aprovação do autor**. Textos e história: `docs/dungeon_lore.md`.
+Data: 2026-12-22 · Status: aprovado pelo autor (Gabriel) na conversa. Textos e história: `docs/dungeon_lore.md`.
 
 ## Problema
 Hoje todas as salas dos lados são sorteadas: uma masmorra pode nascer sem biblioteca, sem cofre ou sem as salas dos

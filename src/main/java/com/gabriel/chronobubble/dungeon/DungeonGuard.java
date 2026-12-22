@@ -1,0 +1,138 @@
+package com.gabriel.chronobubble.dungeon;
+
+import com.gabriel.chronobubble.ChronoBubble;
+import com.gabriel.chronobubble.common.Messages;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.List;
+
+/**
+ * Proteção da Masmorra Arcana: o cofre, a sala dos selos e a arena não quebram nem recebem blocos, e quem entra no
+ * cofre ou na arena ainda fechados (passo, teleporte, pérola) é devolvido para a sala da frente.
+ */
+public final class DungeonGuard {
+    private static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE, ChronoBubble.id("arcane_dungeons"));
+    private static final String VAULT = "vault", LIBRARY = "order_library", SEALS = "seal_room", ARENA = "boss_room";
+
+    private DungeonGuard() {
+    }
+
+    static void register(IEventBus bus) {
+        bus.addListener((BreakBlockEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && !e.getPlayer().isCreative() && isProtected(level, e.getPos())) deny(e, e.getPlayer());
+        });
+        bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && !(e.getEntity() instanceof ServerPlayer p && p.isCreative())
+                    && isProtected(level, e.getPos())) deny(e, e.getEntity());
+        });
+        bus.addListener((ExplosionEvent.Detonate e) -> {
+            if (e.getLevel() instanceof ServerLevel level) e.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
+        });
+        bus.addListener((PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 5 == 0 && p.isAlive() && !p.isCreative() && !p.isSpectator()) eject(p);
+        });
+    }
+
+    private static void deny(net.neoforged.bus.api.ICancellableEvent e, net.minecraft.world.entity.Entity who) {
+        e.setCanceled(true);
+        if (who instanceof ServerPlayer p) Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "dungeon_protected");
+    }
+
+    /** A masmorra em que {@code pos} está (dimensão e chunk de início), ou null fora de uma gerada com o mundo. */
+    static GlobalPos dungeonAt(ServerLevel level, BlockPos pos) {
+        StructureStart start = start(level, pos);
+        return start.isValid() ? GlobalPos.of(level.dimension(), start.getChunkPos().getWorldPosition()) : null;
+    }
+
+    private static StructureStart start(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) ? level.structureManager().getStructureWithPieceAt(pos, DUNGEONS) : StructureStart.INVALID_START;
+    }
+
+    /** Nome da peça ({@code vault}, {@code seal_room}...). */
+    static String name(StructurePiece piece) {
+        if (!(piece instanceof PoolElementStructurePiece p) || !(p.getElement() instanceof SinglePoolElement e)) return "";
+        String path = e.getTemplateLocation().getPath();
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    private static StructurePiece pieceAt(StructureStart start, BlockPos pos) {
+        for (StructurePiece piece : start.getPieces()) if (piece.getBoundingBox().isInside(pos)) return piece;
+        return null;
+    }
+
+    private static StructurePiece named(StructureStart start, String name) {
+        for (StructurePiece piece : start.getPieces()) if (name(piece).equals(name)) return piece;
+        return null;
+    }
+
+    static boolean isProtected(ServerLevel level, BlockPos pos) {
+        StructureStart start = start(level, pos);
+        // masmorras de antes da biblioteca da Ordem não têm chave nem selos: lá, quebrar é o único jeito de entrar
+        if (!start.isValid() || named(start, LIBRARY) == null) return false;
+        StructurePiece piece = pieceAt(start, pos);
+        return piece != null && List.of(VAULT, SEALS, ARENA).contains(name(piece));
+    }
+
+    private static void eject(ServerPlayer p) {
+        BlockPos to = sentBack(p.level(), p.blockPosition());
+        if (to == null) return;
+        p.stopRiding();
+        p.teleportTo(to.getX() + 0.5D, to.getY(), to.getZ() + 0.5D);
+        Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "dungeon_protected");
+    }
+
+    /**
+     * Quem está em {@code pos} precisa voltar? Dentro do cofre ainda fechado, vai para o meio da biblioteca; dentro da
+     * arena ainda fechada, para o meio da sala dos selos. Fora disso, null.
+     */
+    static BlockPos sentBack(ServerLevel level, BlockPos pos) {
+        StructureStart start = start(level, pos);
+        if (!start.isValid()) return null;
+        StructurePiece room = pieceAt(start, pos);
+        String name = room == null ? "" : name(room);
+        boolean vault = name.equals(VAULT);
+        if (!vault && !name.equals(ARENA)) return null;
+        StructurePiece front = named(start, vault ? LIBRARY : SEALS);
+        StructurePiece gate = vault ? room : front;                          // a parede selada fica na sala dos selos
+        if (front == null || !closed(level, gate, vault ? DungeonContent.ARCANE_DOOR.get() : DungeonContent.SEALED_WALL.get())) return null;
+        return front.getBoundingBox().getCenter().atY(front.getBoundingBox().minY() + 1);
+    }
+
+    /** Ainda há algum bloco da porta na peça? (nas paredes, até a altura da passagem) */
+    private static boolean closed(ServerLevel level, StructurePiece piece, Block door) {
+        BoundingBox b = piece.getBoundingBox();
+        for (BlockPos at : BlockPos.betweenClosed(b.minX(), b.minY() + 1, b.minZ(), b.maxX(), b.minY() + 1, b.maxZ())) {
+            boolean edge = at.getX() == b.minX() || at.getX() == b.maxX() || at.getZ() == b.minZ() || at.getZ() == b.maxZ();
+            if (edge && level.getBlockState(at).is(door)) return true;
+        }
+        return false;
+    }
+
+    /** Desfaz os blocos de uma porta selada, com som e um pouco de poeira de alma. */
+    static void dissolve(ServerLevel level, List<BlockPos> blocks) {
+        for (BlockPos at : blocks) {
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.getX() + 0.5D, at.getY() + 0.5D, at.getZ() + 0.5D, 4, 0.3D, 0.3D, 0.3D, 0.02D);
+        }
+    }
+}

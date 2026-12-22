@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "chrono_bubble:block/sealed_wall"
+    }
+  }
+}
