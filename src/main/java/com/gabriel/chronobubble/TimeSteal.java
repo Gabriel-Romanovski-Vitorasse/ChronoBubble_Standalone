@@ -41,6 +41,7 @@ public final class TimeSteal {
 
     /** O soco armado acertou: dano extra (mágico) e Time para quem bateu. */
     static void onHit(ServerPlayer p, LivingEntity target) {
+        if (target instanceof com.gabriel.chronobubble.dungeon.Archivist) return;     // ele não perde vida: não há Time a tirar
         Long until = ARMED.remove(p.getUUID());
         if (until == null || p.level().getGameTime() > until) return;
         if (!TimeMagic.canAfford(p, Config.f(TimeConfig.STEAL_PUNCH_MANA), 0)) {
@@ -77,6 +78,7 @@ public final class TimeSteal {
 
     /** A esfera do Time Steal acertou: drena parte da vida e dá Time a quem arremessou. */
     static void orbHit(ServerPlayer p, LivingEntity target) {
+        if (target instanceof com.gabriel.chronobubble.dungeon.Archivist) return;
         float drain = StealRules.drain(target.getHealth(), Config.f(TimeConfig.STEAL_THROW_FRACTION), Config.f(TimeConfig.STEAL_THROW_CAP));
         if (drain <= 0.0F) return;
         ServerLevel level = (ServerLevel) p.level();

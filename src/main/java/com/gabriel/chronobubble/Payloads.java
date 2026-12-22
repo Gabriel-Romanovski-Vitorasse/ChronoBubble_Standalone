@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "26";
+    public static final String VERSION = "27";
 
     private Payloads() {
     }
@@ -309,6 +309,36 @@ public final class Payloads {
     }
 
     /**
+     * A tela do Arquivista: a fala, a dica, se ele está numa biblioteca e o estado da masmorra ({@code path}: 3 bits das
+     * pedras nos pedestais, 3 das que estão com o jogador, o Cavaleiro e o cofre), as páginas lidas e a que acabou de ser
+     * lida (ou -1). {@code open} abre a tela; sem ele, só atualiza a que estiver aberta.
+     */
+    public record ArchivistState(int entity, boolean open, String line, String tip, boolean home, int path, int pages, int page) implements CustomPacketPayload {
+        public static final Type<ArchivistState> TYPE = new Type<>(ChronoBubble.id("archivist_state"));
+        public static final StreamCodec<ByteBuf, ArchivistState> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ArchivistState::entity, ByteBufCodecs.BOOL, ArchivistState::open, ByteBufCodecs.STRING_UTF8, ArchivistState::line,
+                ByteBufCodecs.STRING_UTF8, ArchivistState::tip, ByteBufCodecs.BOOL, ArchivistState::home, ByteBufCodecs.VAR_INT, ArchivistState::path,
+                ByteBufCodecs.VAR_INT, ArchivistState::pages, ByteBufCodecs.VAR_INT, ArchivistState::page, ArchivistState::new);
+
+        @Override
+        public Type<ArchivistState> type() {
+            return TYPE;
+        }
+    }
+
+    /** Tela do Arquivista → servidor: uma troca ou leitura ({@link com.gabriel.chronobubble.dungeon.Archive}). */
+    public record ArchivistAction(int entity, int action) implements CustomPacketPayload {
+        public static final Type<ArchivistAction> TYPE = new Type<>(ChronoBubble.id("archivist_action"));
+        public static final StreamCodec<ByteBuf, ArchivistAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ArchivistAction::entity, ByteBufCodecs.VAR_INT, ArchivistAction::action, ArchivistAction::new);
+
+        @Override
+        public Type<ArchivistAction> type() {
+            return TYPE;
+        }
+    }
+
+    /**
      * Avisos do Cavaleiro do Vazio: onde ({@code at}, no chão), direção (na lâmina, quanto anda por tick), raio ou
      * alcance, meia largura (no leque, meio ângulo em graus; na fenda, o raio da explosão) e ticks até acertar.
      */
@@ -448,6 +478,10 @@ public final class Payloads {
         r.playToClient(SpatialThird.TYPE, SpatialThird.CODEC);
         r.playToClient(SpatialBox.TYPE, SpatialBox.CODEC);
         r.playToClient(KnightFx.TYPE, KnightFx.CODEC);
+        r.playToClient(ArchivistState.TYPE, ArchivistState.CODEC);
+        r.playToServer(ArchivistAction.TYPE, ArchivistAction.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) com.gabriel.chronobubble.dungeon.Archive.action(p, a.entity(), a.action());
+        }));
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);

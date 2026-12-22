@@ -39,6 +39,7 @@ public final class Config {
         SpatialConfig.define(s);
         com.gabriel.chronobubble.dungeon.DungeonConfig.define(s);
         com.gabriel.chronobubble.dungeon.BossConfig.define(s);
+        com.gabriel.chronobubble.dungeon.ArchivistConfig.define(s);
         SERVER_SPEC = s.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();

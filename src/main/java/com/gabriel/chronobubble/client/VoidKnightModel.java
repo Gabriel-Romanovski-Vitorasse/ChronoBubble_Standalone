@@ -4,21 +4,13 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,17 +37,12 @@ final class VoidKnightModel extends EntityModel<VoidKnightModel.State> {
     private static JsonObject json;
     private static Map<String, List<Key>> anims;
 
-    private final Map<String, ModelPart> parts = new HashMap<>();
+    private final Map<String, ModelPart> parts;
     private final ModelPart hips;
 
     VoidKnightModel(ModelPart root, int phase) {
         super(root);
-        for (JsonElement e : groups(phase)) {
-            JsonObject g = e.getAsJsonObject();
-            String name = g.get("name").getAsString();
-            ModelPart up = g.get("parent").isJsonNull() ? root : parts.get(g.get("parent").getAsString());
-            parts.put(name, up.getChild(name));
-        }
+        parts = BoxModels.parts(root, groups(phase));
         hips = parts.get("hips");
     }
 
@@ -64,14 +51,7 @@ final class VoidKnightModel extends EntityModel<VoidKnightModel.State> {
     }
 
     private static JsonObject json() {
-        if (json == null) {
-            try (InputStream in = VoidKnightModel.class.getResourceAsStream("/assets/chrono_bubble/boss/void_knight.json")) {
-                if (in == null) throw new IllegalStateException("faltando boss/void_knight.json");
-                json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            } catch (java.io.IOException e) {
-                throw new IllegalStateException("não deu para ler boss/void_knight.json", e);
-            }
-        }
+        if (json == null) json = BoxModels.read("void_knight");
         return json;
     }
 
@@ -79,41 +59,8 @@ final class VoidKnightModel extends EntityModel<VoidKnightModel.State> {
         return json().getAsJsonArray("phases").get(phase - 1).getAsJsonArray();
     }
 
-    private static float[] floats(JsonElement e) {
-        JsonArray a = e.getAsJsonArray();
-        return new float[] { a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat() };
-    }
-
     static LayerDefinition createLayer(int phase) {
-        MeshDefinition mesh = new MeshDefinition();
-        Map<String, PartDefinition> made = new HashMap<>();
-        for (JsonElement e : groups(phase)) {
-            JsonObject g = e.getAsJsonObject();
-            CubeListBuilder cubes = CubeListBuilder.create();
-            List<JsonObject> turned = new ArrayList<>();
-            for (JsonElement be : g.getAsJsonArray("boxes")) {
-                JsonObject b = be.getAsJsonObject();
-                if (b.has("rot")) turned.add(b);
-                else box(cubes, b);
-            }
-            float[] at = floats(g.get("pivot"));
-            PartDefinition up = g.get("parent").isJsonNull() ? mesh.getRoot() : made.get(g.get("parent").getAsString());
-            PartDefinition part = up.addOrReplaceChild(g.get("name").getAsString(), cubes, PartPose.offset(at[0], at[1], at[2]));
-            made.put(g.get("name").getAsString(), part);
-            for (int i = 0; i < turned.size(); i++) {
-                float[] o = floats(turned.get(i).get("pivot")), r = floats(turned.get(i).get("rot"));
-                part.addOrReplaceChild("box_" + i, box(CubeListBuilder.create(), turned.get(i)),
-                        PartPose.offsetAndRotation(o[0], o[1], o[2], r[0] * Mth.DEG_TO_RAD, r[1] * Mth.DEG_TO_RAD, r[2] * Mth.DEG_TO_RAD));
-            }
-        }
-        int size = json().get("texture_size").getAsInt();
-        return LayerDefinition.create(mesh, size, size);
-    }
-
-    private static CubeListBuilder box(CubeListBuilder cubes, JsonObject b) {
-        JsonArray uv = b.getAsJsonArray("uv");
-        float[] f = floats(b.get("from")), s = floats(b.get("size"));
-        return cubes.texOffs(uv.get(0).getAsInt(), uv.get(1).getAsInt()).addBox(f[0], f[1], f[2], s[0], s[1], s[2]);
+        return BoxModels.layer(groups(phase), json().get("texture_size").getAsInt());
     }
 
     private static List<Key> anim(String name) {
@@ -125,7 +72,7 @@ final class VoidKnightModel extends EntityModel<VoidKnightModel.State> {
                     Map<String, float[]> pose = new HashMap<>();
                     for (var p : ke.getAsJsonObject().entrySet()) {
                         if (p.getKey().equals("t")) continue;
-                        float[] v = floats(p.getValue());
+                        float[] v = BoxModels.floats(p.getValue());
                         if (!p.getKey().equals("root")) for (int i = 0; i < 3; i++) v[i] *= Mth.DEG_TO_RAD;
                         pose.put(p.getKey(), v);
                     }

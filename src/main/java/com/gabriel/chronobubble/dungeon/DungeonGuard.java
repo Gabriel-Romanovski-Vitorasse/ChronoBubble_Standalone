@@ -32,7 +32,7 @@ import java.util.List;
  * cofre ou na arena ainda fechados (passo, teleporte, pérola) é devolvido para a sala da frente.
  */
 public final class DungeonGuard {
-    private static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE, ChronoBubble.id("arcane_dungeons"));
+    static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE, ChronoBubble.id("arcane_dungeons"));
     private static final String VAULT = "vault", LIBRARY = "order_library", SEALS = "seal_room", ARENA = "boss_room";
 
     private DungeonGuard() {
@@ -53,8 +53,17 @@ public final class DungeonGuard {
             if (e.getLevel() instanceof ServerLevel level && movesProtected(level, e)) e.setCanceled(true);
         });
         bus.addListener((PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 5 == 0 && p.isAlive() && !p.isCreative() && !p.isSpectator()) eject(p);
+            if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 5 != 0 || !p.isAlive() || p.isSpectator()) return;
+            if (p.isCreative()) greet(p);
+            else eject(p);
         });
+    }
+
+    /** Quem está no criativo não é devolvido nem acorda a arena, mas também encontra o Arquivista. */
+    private static void greet(ServerPlayer p) {
+        ServerLevel level = p.level();
+        StructureStart start = library(level, p.blockPosition());
+        if (start != null && named(start, LIBRARY) instanceof PoolElementStructurePiece library) Archive.visit(level, library);
     }
 
     /** O pistão empurraria, puxaria ou quebraria algum bloco das salas protegidas (ou poria um lá dentro)? */
@@ -117,19 +126,57 @@ public final class DungeonGuard {
         Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "dungeon_protected");
     }
 
-    /** Na arena ou na sala dos selos com a parede já aberta: acorda a arena. Devolve para onde vai quem não é da luta. */
+    /** Na biblioteca, chama o Arquivista; na arena ou na sala dos selos com a parede já aberta, acorda a arena. Devolve para onde vai quem não é da luta. */
     private static BlockPos arena(ServerPlayer p) {
         ServerLevel level = p.level();
         StructureStart start = start(level, p.blockPosition());
         if (!start.isValid()) return null;
         StructurePiece room = pieceAt(start, p.blockPosition());
         String name = room == null ? "" : name(room);
+        if (name.equals(LIBRARY) && room instanceof PoolElementStructurePiece library) Archive.visit(level, library);
         if (!name.equals(ARENA) && !name.equals(SEALS)) return null;
         StructurePiece seals = named(start, SEALS);
         if (seals == null || named(start, LIBRARY) == null || !(named(start, ARENA) instanceof PoolElementStructurePiece piece)
                 || closed(level, seals, DungeonContent.SEALED_WALL.get())) return null;
         KnightArena arena = KnightArena.visit(level, start.getChunkPos().getWorldPosition(), piece);
         return name.equals(ARENA) && arena.shutOut(p) ? middle(seals) : null;
+    }
+
+    /** A masmorra em cuja Biblioteca da Ordem {@code pos} está, ou null. */
+    static StructureStart library(ServerLevel level, BlockPos pos) {
+        StructureStart start = start(level, pos);
+        StructurePiece room = start.isValid() ? pieceAt(start, pos) : null;
+        return room != null && name(room).equals(LIBRARY) ? start : null;
+    }
+
+    /** Que pedras já estão nos pedestais (um bit por {@link GuardianKind}). Com a sala longe demais, nenhuma. */
+    static int sealsPlaced(ServerLevel level, StructureStart start) {
+        StructurePiece seals = named(start, SEALS);
+        if (!loaded(level, seals)) return 0;
+        int filled = 0;
+        BoundingBox b = seals.getBoundingBox();
+        for (BlockPos at : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
+            var s = level.getBlockState(at);
+            if (s.is(DungeonContent.SEAL_PEDESTAL.get()) && s.getValue(SealPedestalBlock.FILLED)) filled |= 1 << s.getValue(SealPedestalBlock.SEAL).ordinal();
+        }
+        return filled;
+    }
+
+    static boolean vaultOpen(ServerLevel level, StructureStart start) {
+        StructurePiece vault = named(start, VAULT);
+        return loaded(level, vault) && !closed(level, vault, DungeonContent.ARCANE_DOOR.get());
+    }
+
+    private static boolean loaded(ServerLevel level, StructurePiece piece) {
+        if (piece == null) return false;
+        BoundingBox b = piece.getBoundingBox();
+        return level.hasChunksAt(b.minX(), b.minZ(), b.maxX(), b.maxZ());
+    }
+
+    /** Marca a masmorra de {@code pos} como conhecida: a busca do mapa não a devolve. */
+    static void claim(ServerLevel level, BlockPos pos) {
+        StructureStart start = start(level, pos);
+        if (start.isValid() && start.canBeReferenced()) level.structureManager().addReference(start);
     }
 
     private static BlockPos middle(StructurePiece room) {

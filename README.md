@@ -10,7 +10,7 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 > **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
 >
 > Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura, mobs, selos, cofre e chefe prontos; falta o Arquivista).
+> **Masmorra Arcana** (estrutura, mobs, selos, cofre, chefe e Arquivista prontos; faltam o desabamento e o contrato).
 
 ## Grimório do Tempo
 
@@ -327,7 +327,25 @@ poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. A
 | **Cavaleiro Rúnico** | esqueleto wither | 50 de vida, armadura 12, espada de ferro e o wither do golpe |
 
 A sala de monstros sorteia Lâminas, Cavaleiros e Sentinelas; a sala de armadilhas tem Espectros voando sobre o fosso.
-O Arquivista e o desabamento vêm nas próximas etapas.
+O desabamento e o contrato com o demônio vêm na próxima etapa.
+
+**O Arquivista.** Fica diante do atril da Biblioteca da Ordem, em toda masmorra gerada a partir da 2.5.5. Nada o fere nem o
+tira do lugar. Clique nele com o botão direito:
+
+- **Conversa:** a dica do que falta naquela masmorra e a lista do caminho (pedras, Cavaleiro e cofre).
+- **Trocas**, sem limite:
+
+| Dá | Recebe |
+|---|---|
+| 2 Cristais do Vazio | **Poção de Mana**: +100 de mana, recarga de 10 s (a Antimagia não tem mana) |
+| 4 Cristais do Vazio | Livro encantado de nível 30, sorteado |
+| 8 Cristais do Vazio | **Mapa da Ordem** para outra masmorra (se não achar, não cobra) |
+| 1 página repetida | 3 Cristais do Vazio |
+
+- **Fragmentos:** 1 Fragmento Ilegível e 1 cristal viram uma das cinco páginas do Grimório Negro. A leitura nunca repete
+  enquanto faltar página; com as cinco lidas, ela devolve uma que você tenha perdido. As lidas ficam salvas em você.
+
+Preços e a mana da poção mudam em `[archivist]` na config.
 
 **O chefe: Cavaleiro do Vazio.** Dorme no trono da arena e acorda quando alguém passa do círculo de runas. A passagem se
 fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra enquanto isso.
