@@ -99,6 +99,10 @@ public final class TimeSteal {
         level.playSound(null, target.getX(), target.getY(), target.getZ(), ChronoBubble.STASIS_END.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
     }
 
+    static void interrupt(ServerPlayer p) {
+        ARMED.remove(p.getUUID());
+    }
+
     static void forget(UUID player) {
         ARMED.remove(player);
         THROW_READY.remove(player);

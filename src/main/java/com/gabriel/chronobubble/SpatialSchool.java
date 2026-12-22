@@ -29,6 +29,11 @@ final class SpatialSchool implements MagicSchool {
     }
 
     @Override
+    public void interrupt(ServerPlayer p) {
+        SpatialCut.interrupt(p);
+    }
+
+    @Override
     public void forget(UUID player) {
         SpatialMagic.COOLDOWNS.forget(player);
         SpaceFragments.forget(player);

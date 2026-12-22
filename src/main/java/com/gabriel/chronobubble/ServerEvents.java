@@ -112,6 +112,10 @@ public final class ServerEvents {
 
     // ---------- Chrono Stasis ----------
 
+    static void disarm(ServerPlayer p) {
+        PUNCH_ARMED.remove(p.getUUID());
+    }
+
     static void armPunch(ServerPlayer p) {
         if (!TimeMagic.canAfford(p, Config.f(TimeConfig.PUNCH_MANA), TimeConfig.PUNCH_TIME.get())) {
             Messages.bar(p, ChatFormatting.RED, "no_mana_or_time");

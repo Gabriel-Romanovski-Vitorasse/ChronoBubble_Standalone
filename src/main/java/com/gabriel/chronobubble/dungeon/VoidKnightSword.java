@@ -3,6 +3,7 @@ package com.gabriel.chronobubble.dungeon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -28,6 +29,7 @@ public final class VoidKnightSword extends Item {
     }
 
     public static boolean pierces(DamageSource source) {
+        if (!source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MOB_ATTACK)) return false;       // feitiço de quem a segura não conta
         ItemStack weapon = source.getWeaponItem();
         return weapon != null && weapon.getItem() instanceof VoidKnightSword;
     }

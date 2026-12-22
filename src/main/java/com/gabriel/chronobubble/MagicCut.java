@@ -31,6 +31,8 @@ public final class MagicCut {
                 continue;
             }
             Sustain.stop(p, -1);
+            MagicSchool school = MagicSchools.of(p);
+            if (school != null) school.interrupt(p);
             if (ticks > 0) p.addEffect(new MobEffectInstance(ChronoBubble.MAGIC_CUT, ticks, 0, false, false, true));
         }
     }

@@ -29,6 +29,11 @@ final class LightningSchool implements MagicSchool {
     }
 
     @Override
+    public void interrupt(ServerPlayer p) {
+        LightningMagic.interrupt(p);
+    }
+
+    @Override
     public void forget(UUID player) {
         LightningMagic.forget(player);
     }

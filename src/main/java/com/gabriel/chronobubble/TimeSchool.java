@@ -72,6 +72,12 @@ final class TimeSchool implements MagicSchool {
     }
 
     @Override
+    public void interrupt(ServerPlayer p) {
+        TimeSteal.interrupt(p);
+        ServerEvents.disarm(p);
+    }
+
+    @Override
     public void forget(UUID player) {
         TimeSteal.forget(player);
         TimeHop.forget(player);

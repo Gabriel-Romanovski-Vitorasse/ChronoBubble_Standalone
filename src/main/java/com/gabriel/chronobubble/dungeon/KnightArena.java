@@ -9,7 +9,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -19,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -75,6 +78,8 @@ final class KnightArena {
             if (!(e.getLevel() instanceof ServerLevel level) || ARENAS.isEmpty()) return;
             for (KnightArena a : List.copyOf(ARENAS.values())) if (a.level == level) a.tick();
         });
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> payOwed(e.getEntity()));
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> payOwed(e.getEntity()));
         bus.addListener((ServerStoppedEvent e) -> ARENAS.clear());
     }
 
@@ -98,6 +103,10 @@ final class KnightArena {
     /** A luta está fechada e {@code p} não faz parte dela? */
     boolean shutOut(ServerPlayer p) {
         return closed >= 0 && !inside.contains(p.getUUID());
+    }
+
+    boolean holds(Entity e) {
+        return box.isInside(e.blockPosition());
     }
 
     private Vec3 at(Vec3 local) {
@@ -139,7 +148,7 @@ final class KnightArena {
     private List<ServerPlayer> present() {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : level.players()) {
-            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && box.isInside(p.blockPosition())) out.add(p);
+            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && holds(p)) out.add(p);
         }
         return out;
     }
@@ -229,9 +238,18 @@ final class KnightArena {
         ARENAS.remove(id, this);
         open(true);
         for (UUID u : fighters) {
-            if (!(level.getServer().getPlayerList().getPlayer(u) instanceof ServerPlayer p)) continue;
-            ItemStack page = new ItemStack(DungeonContent.ILLEGIBLE_FRAGMENT.get());
-            if (!p.addItem(page)) Block.popResource(p.level(), p.blockPosition(), page);
+            if (level.getServer().getPlayerList().getPlayer(u) instanceof ServerPlayer p && p.isAlive()) give(p);
+            else KnightData.of(level).owe(u);                                   // morto ou fora do servidor: recebe quando voltar
         }
+    }
+
+    private static void give(ServerPlayer p) {
+        ItemStack page = new ItemStack(DungeonContent.ILLEGIBLE_FRAGMENT.get());
+        if (!p.addItem(page)) Block.popResource(p.level(), p.blockPosition(), page);
+    }
+
+    private static void payOwed(Player player) {
+        if (!(player instanceof ServerPlayer p) || !p.isAlive()) return;
+        for (ServerLevel l : p.level().getServer().getAllLevels()) while (KnightData.of(l).pay(p.getUUID())) give(p);
     }
 }

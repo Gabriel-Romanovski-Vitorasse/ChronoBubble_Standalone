@@ -194,6 +194,8 @@ public final class VoidKnight extends Monster {
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.isInvulnerableTo(level, source);
+        // de fora do lugar da luta (da porta para lá) nada o atinge: ele também não alcança ninguém lá
+        if (source.getEntity() instanceof ServerPlayer p && !holds(p)) return true;
         return state() != FIGHT || super.isInvulnerableTo(level, source);
     }
 
@@ -217,7 +219,8 @@ public final class VoidKnight extends Monster {
         hideBar();
         blades.clear();
         entityData.set(ATTACK, -1);
-        if (arena != null) arena.victory();
+        clearFx(true);
+        if (arena != null && (state() == FIGHT || state() == CHANGE)) arena.victory();      // /kill nele dormindo não é vitória
     }
 
     @Override
@@ -231,10 +234,19 @@ public final class VoidKnight extends Monster {
         }
     }
 
+    /** Vale para todo jeito de sair do mundo, inclusive o chunk que descarrega. */
     @Override
-    public void remove(RemovalReason reason) {
-        super.remove(reason);
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (reason.shouldDestroy()) clearFx(true);
         hideBar();
+    }
+
+    /** Quem deixa de vê-lo (morreu, viajou) perde a barra na hora, mesmo que ele pare de ser processado. */
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        if (bar != null) bar.removePlayer(player);
     }
 
     // ---------------------------------------------------------------- o que não funciona nele
@@ -345,6 +357,7 @@ public final class VoidKnight extends Monster {
     }
 
     private void nextPhase(ServerLevel level) {
+        clearFx(false);
         entityData.set(PHASE, phase() + 1);
         entityData.set(ATTACK, -1);
         gap = 10;
@@ -539,10 +552,15 @@ public final class VoidKnight extends Monster {
     private List<ServerPlayer> foes(ServerLevel level) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : level.players()) {
-            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && p.getY() > center.y - 3.0D && p.getY() < center.y + 20.0D
-                    && flat(p.position().subtract(center)).length() <= radius + 1.0D) out.add(p);
+            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && holds(p)) out.add(p);
         }
         return out;
+    }
+
+    /** {@code e} está no lugar da luta? (na arena de uma masmorra, a sala inteira, com a passagem) */
+    private boolean holds(Entity e) {
+        if (arena != null) return arena.holds(e);
+        return center == null || Math.abs(e.getY() - center.y) < 20.0D && flat(e.position().subtract(center)).length() <= radius + 1.0D;
     }
 
     private ServerPlayer nearest(List<ServerPlayer> foes) {
@@ -596,6 +614,11 @@ public final class VoidKnight extends Monster {
         if (level() instanceof ServerLevel level) {
             PacketDistributor.sendToPlayersNear(level, null, getX(), getY(), getZ(), 64.0D, new Payloads.KnightFx(kind, at, dir, radius, width, ticks));
         }
+    }
+
+    /** Apaga os avisos do golpe que não vai mais acontecer ({@code all}: também as lâminas e a fenda da cúpula). */
+    private void clearFx(boolean all) {
+        fx(Payloads.KnightFx.CLEAR, position(), Vec3.ZERO, 0.0F, all ? 1.0F : 0.0F, 0);
     }
 
     private void showBar(ServerLevel level) {

@@ -314,7 +314,7 @@ public final class Payloads {
      */
     public record KnightFx(int kind, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 dir, float radius, float width, int ticks)
             implements CustomPacketPayload {
-        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8;
+        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9;
         public static final Type<KnightFx> TYPE = new Type<>(ChronoBubble.id("knight_fx"));
         public static final StreamCodec<ByteBuf, KnightFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, KnightFx::kind, net.minecraft.world.phys.Vec3.STREAM_CODEC, KnightFx::at,

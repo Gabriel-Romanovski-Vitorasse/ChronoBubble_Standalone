@@ -37,6 +37,10 @@ final class ClientKnightFx {
     }
 
     static void handle(Payloads.KnightFx fx, long now) {
+        if (fx.kind() == Payloads.KnightFx.CLEAR) {                             // o golpe foi cortado: os avisos dele somem
+            MARKS.removeIf(m -> fx.width() > 0 || m.fx.kind() != Payloads.KnightFx.BLADE && m.fx.kind() != Payloads.KnightFx.CRACK);
+            return;
+        }
         if (fx.kind() == Payloads.KnightFx.CRACK) MARKS.removeIf(m -> m.fx.kind() == Payloads.KnightFx.CRACK);
         if (MARKS.size() > 60) MARKS.removeFirst();
         MARKS.add(new Mark(fx, now));

@@ -462,6 +462,16 @@ public final class LightningMagic {
         if (FIELD.containsKey(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_FIELD, true));
     }
 
+    /** Desliga Manto, Campo e Tempestade, e solta no nada a rajada e o Salim que estavam saindo. */
+    static void interrupt(ServerPlayer p) {
+        mantleOff(p, null);
+        fieldOff(p, null);
+        stopStorm(p, true);
+        STORM.remove(p.getUUID());
+        LightningOrbs.BARRAGE.remove(p.getUUID());
+        LightningOrbs.CHARGING.remove(p.getUUID());
+    }
+
     static void forget(UUID player) {
         COOLDOWNS.forget(player);
         SECOND_DASH.remove(player);
