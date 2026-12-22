@@ -232,6 +232,16 @@ public final class AntimagicMagic {
         return TimeMagic.get(p).blackEnergy();
     }
 
+    /** Está com a Energia Negra cheia? */
+    public static boolean full(ServerPlayer p) {
+        return energy(p) >= AntimagicConfig.ANTI_MAX_ENERGY.get();
+    }
+
+    /** Lutou (bateu, apanhou ou ficou na Forma Negra) nos últimos {@code ticks}? */
+    public static boolean fought(ServerPlayer p, int ticks) {
+        return p.level().getGameTime() - LAST_FIGHT.getOrDefault(p.getUUID(), AntimagicRules.NEVER) < ticks;
+    }
+
     static void addEnergy(ServerPlayer p, int amount) {
         TimeData d = TimeMagic.get(p);
         int max = AntimagicConfig.ANTI_MAX_ENERGY.get();
@@ -356,7 +366,7 @@ public final class AntimagicMagic {
             return;
         }
         if (!Boolean.TRUE.equals(p.getData(ChronoBubble.DEVIL_CONTRACT))) {
-            Messages.bar(p, ChatFormatting.GRAY, "antimagic_union_locked");
+            com.gabriel.chronobubble.contract.GrimoireDuel.press(p);         // sem o contrato, é o demônio que responde
             return;
         }
         if (energy(p) < AntimagicConfig.UNION_MIN.get() && !p.isCreative()) {

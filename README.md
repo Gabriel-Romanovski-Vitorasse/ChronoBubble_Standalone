@@ -7,10 +7,8 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 
 > Pronto: **Tempo** (Chrono Stasis, Time Steal, Time Hop, zona do tempo, Grigora e Chrono Anastasis) ·
 > **Relâmpago** · **Transmutação** · **Luz** · **Estrela** · **Torre dos Grimórios** com o altar que sorteia o grimório ·
-> **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
->
-> Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura, mobs, selos, cofre, chefe e Arquivista prontos, com o desabamento; falta o contrato).
+> **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago** ·
+> **Masmorra Arcana** · **Antimagia**, com a luta do contrato.
 
 ## Grimório do Tempo
 
@@ -257,7 +255,7 @@ diferentes da Masmorra Arcana, reunidas pelo Arquivista (no criativo, está na a
 | 4 | **Katana Retalhadora de Demônios**: 8 de dano, a mais rápida |
 | 5 | **Forma Negra** (liga/desliga): Força I, Velocidade II e Super Pulo; o braço da espada fica negro com rachaduras vermelhas, garras e um espinho no ombro; do mesmo lado, um chifre na cabeça, o olho negro com a íris vermelha, veias no rosto e uma asa nas costas; uma aura negra sobe em volta; precisa de 20 de energia e gasta 3 por segundo |
 
-- **Forma União** (Shift + 5, precisa do **contrato** com o demônio do grimório; para testar:
+- **Forma União** (Shift + 5, precisa do **contrato** com o demônio do grimório, explicado abaixo; para testar sem lutar:
   `/chronobubble contract <jogador>`): o corpo inteiro fica negro com um X vermelho no peito, dois chifres, os dois olhos
   vermelhos, asas que batem (mais rápido voando) e capa rasgada. Força II, Velocidade II, Super Pulo II, Resistência e
   **voo**; as duas espadas que não estão nas mãos **giram em volta**, desfazem projéteis mágicos que chegam perto e atacam
@@ -377,9 +375,38 @@ fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra 
 - No fim, escombros fecham a passagem para sempre. O resto da masmorra, o cofre e o Arquivista ficam.
 - Se todos saírem de perto ou o servidor parar no meio, ele termina na próxima visita. Ajustes em `[collapse]` na config.
 
+**Depois da masmorra:** o Grimório Negro reunido leva à [luta do contrato](#o-contrato).
+
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como
   argumento, ele desenha as peças, uma dungeon de exemplo e o mapa visto de cima.
+
+## O contrato
+
+Quem tem a Antimagia e ainda não tem o contrato aperta **Shift + 5** com a Energia Negra cheia, com os pés no chão e sem ter lutado nos
+últimos 10 s. O demônio chama; apertar de novo em até 5 s leva o jogador, sozinho, para **dentro do Grimório Negro**: uma ilha de
+cinco pétalas onde não se põe nem se quebra bloco. Lá espera **O Sem-Nome** (300 de vida).
+
+| Golpe | Aviso | O que faz | A resposta |
+|---|---|---|---|
+| Garras | 0,7 s | dois golpes de 5, até 3,5 blocos | recuar |
+| Matadora | 1,4 s | salta e bate num círculo de 4 blocos: 12 | sair do círculo; ele fica aberto 1,4 s |
+| Habitadora | anel azul, 2,7 s | guarda; se apanhar, devolve um corte reto de 10 blocos (6 a 14) | **não bater**: ele cansa e fica aberto 2 s |
+| Destruidora | 1 s | leque de 120° e 5 blocos: 9 | sair do alcance |
+| Katana | 1 s | avanço reto de 8 blocos: 9 | sair da linha; as costas dele ficam abertas |
+| Chuva de espadas (2ª parte) | 0,7 s cada | quatro espadas caem onde o jogador está: 7 cada | não parar; ele desce cansado |
+| Pétala (2ª parte) | 2 s | a pétala do jogador some por 8 s | trocar de pétala ou ir para o centro, que nunca some |
+
+- Com metade da vida as quatro espadas passam a girar em volta dele, e dois golpes podem sair em sequência. Aberto, ele
+  leva 25% a mais de dano.
+- Escudo não segura os golpes dele: é preciso sair do aviso.
+- Cair da ilha custa 6 de dano e devolve ao centro.
+- **Vencer:** ele não morre, ajoelha e estende a mão. O clique direito **sela o contrato** e libera a Forma União.
+  Ficar longe dele por 30 s recusa e volta sem o contrato.
+- **Perder** (vida zerada ou sair do jogo): volta para onde estava com metade da vida, sem perder itens nem experiência, e
+  só pode tentar de novo em 10 minutos.
+- Com o contrato ele fica pequeno, e aparece por um instante para entrar no jogador quando a Forma União liga.
+- Ajustes em `[contract]` na config: vida, dano e espera. Modelo e animações em `tools/models/make_grimoire_demon.py --export`.
 
 ## Swallowtail e Ressurreição do Tempo
 

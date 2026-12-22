@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "chrono_bubble:void_knight"
+    "chrono_bubble:void_knight",
+    "chrono_bubble:grimoire_demon"
   ]
 }

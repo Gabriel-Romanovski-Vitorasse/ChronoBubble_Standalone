@@ -40,6 +40,7 @@ public final class Config {
         com.gabriel.chronobubble.dungeon.DungeonConfig.define(s);
         com.gabriel.chronobubble.dungeon.BossConfig.define(s);
         com.gabriel.chronobubble.dungeon.CollapseConfig.define(s);
+        com.gabriel.chronobubble.contract.ContractConfig.define(s);
         com.gabriel.chronobubble.dungeon.ArchivistConfig.define(s);
         SERVER_SPEC = s.build();
 

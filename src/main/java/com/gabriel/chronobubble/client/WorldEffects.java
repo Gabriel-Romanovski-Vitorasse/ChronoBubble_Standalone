@@ -92,6 +92,7 @@ final class WorldEffects {
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientStarFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientKnightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
+        ClientContractFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientSpatialFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
     }
 }

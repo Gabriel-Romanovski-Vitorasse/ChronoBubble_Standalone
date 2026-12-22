@@ -205,6 +205,7 @@ public class ChronoBubble {
 
     public ChronoBubble(IEventBus modBus, ModContainer container) {
         com.gabriel.chronobubble.dungeon.DungeonContent.register(modBus, NeoForge.EVENT_BUS);   // antes: põe blocos e itens nos registros abaixo
+        com.gabriel.chronobubble.contract.ContractContent.register(NeoForge.EVENT_BUS);
         EFFECTS.register(modBus);
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
@@ -223,6 +224,7 @@ public class ChronoBubble {
             e.put(RUNIC_KNIGHT.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight.attributes().build());
             e.put(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT.get(), com.gabriel.chronobubble.dungeon.VoidKnight.attributes().build());
             e.put(com.gabriel.chronobubble.dungeon.DungeonContent.ARCHIVIST.get(), com.gabriel.chronobubble.dungeon.Archivist.attributes().build());
+            e.put(com.gabriel.chronobubble.contract.ContractContent.GRIMOIRE_DEMON.get(), com.gabriel.chronobubble.contract.GrimoireDemon.attributes().build());
         });
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);

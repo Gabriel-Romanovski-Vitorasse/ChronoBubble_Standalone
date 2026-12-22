@@ -10,6 +10,7 @@ braço direito rachado de vermelho, asas em V com a barra roída e cauda com pon
 - build(1): o demônio.  - build(2): o mesmo, com as quatro espadas em volta (segunda parte da luta).
 - small(): a forma pequena, depois do contrato.
 """
+import json
 import math
 import os
 import sys
@@ -493,8 +494,22 @@ def keys_sheet(path):
     sheet.save(path)
 
 
+def export(path):
+    """O modelo e as animações para o mod: {juntas, peças por junta (8 cantos, cor, brilho), forma pequena, poses-chave}."""
+    def pieces(els):
+        return [[round(v, 2) for q in e["__pts"] for v in q] + ["%02x%02x%02x" % tuple(e["__color"]), int(bool(e.get("__emit")))] for e in els]
+    data = {"joints": [[n, list(o), up or ""] for n, (o, up) in JOINTS.items()],
+            "pieces": {n: pieces(e) for n, e in split().items() if e}, "small": pieces(small()),
+            "anims": {n: [[t, {j: list(v) for j, v in q.items() if any(v)}] for t, q in keys] for n, keys in ANIMS.items()}}
+    with open(path, "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+
+
 if __name__ == "__main__":
     W, H = 640, 760
+    if sys.argv[1] == "--export":
+        export(sys.argv[2])
+        sys.exit()
     k.BACK = (104, 88, 74)                                                                                # fundo claro: o corpo é negro
     if sys.argv[1] == "--keys":
         keys_sheet(sys.argv[2])

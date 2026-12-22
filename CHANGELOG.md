@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.9 (não lançado)
+
+- **Masmorra Arcana, etapa E — o contrato:** Shift + 5 com a Energia Negra cheia chama o demônio do Grimório Negro, e
+  apertar de novo leva para dentro dele.
+  - **O Sem-Nome:** 300 de vida, duas partes, sete golpes avisados no chão, com modelo e animações próprios; no fim ele
+    ajoelha, e o clique direito sela o contrato (Forma União);
+  - dimensão `chrono_bubble:inside_grimoire`, com uma ilha por jogador; entra sozinha em mundos já criados;
+  - perder devolve ao lugar de origem com metade da vida, sem perder nada, e com 10 min de espera; sair do jogo no meio também;
+  - forma pequena do demônio ao ligar a Forma União; fala nova do Arquivista; config `[contract]`. Protocolo 29.
+
 ## 2.5.8 (não lançado)
 
 - **Masmorra Arcana, etapa E — o desabamento:** 5 s depois que o Cavaleiro do Vazio some, a arena cai em 60 s. O chão racha

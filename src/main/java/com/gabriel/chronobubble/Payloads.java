@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "28";
+    public static final String VERSION = "29";
 
     private Payloads() {
     }
@@ -344,7 +344,10 @@ public final class Payloads {
      */
     public record KnightFx(int kind, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 dir, float radius, float width, int ticks)
             implements CustomPacketPayload {
-        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9, ROCK = 10;
+        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9, ROCK = 10,
+                PETAL = 11, GUARD = 12, SWORD = 13;
+        /** Somado ao tipo: o aviso é dos golpes de O Sem-Nome (vermelho). */
+        public static final int RED = 32;
         public static final Type<KnightFx> TYPE = new Type<>(ChronoBubble.id("knight_fx"));
         public static final StreamCodec<ByteBuf, KnightFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, KnightFx::kind, net.minecraft.world.phys.Vec3.STREAM_CODEC, KnightFx::at,
