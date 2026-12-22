@@ -639,5 +639,14 @@
   "archivist.chrono_bubble.page_2": "“Ele não lança feitiços: desfaz os dos outros. Um golpe com a espada, e a barreira do Mestre Arquivista partiu-se como vidro. Ninguém mais quer estudá-lo comigo.”",
   "archivist.chrono_bubble.page_3": "“Há algo do outro lado das páginas. Às vezes fala. Diz que eu fui escolhido porque não tenho medo de perder a minha magia. Ele está certo: eu já não a sinto.”",
   "archivist.chrono_bubble.page_4": "“Abri a fenda. Só um pouco, só para ver. O Vazio não é escuro: é a ausência de tudo, até do tempo. Os Arquivistas falam em selar a sala. Falam em selar a mim.”",
-  "archivist.chrono_bubble.page_5": "“Se alguém ler isto, não destrua o grimório. Ele não é mau; quem o usa é que decide. Ele precisa de alguém que aceite não ter magia nenhuma... e ainda assim continue lutando.”"
+  "archivist.chrono_bubble.page_5": "“Se alguém ler isto, não destrua o grimório. Ele não é mau; quem o usa é que decide. Ele precisa de alguém que aceite não ter magia nenhuma... e ainda assim continue lutando.”",
+  "msg.chrono_bubble.collapse_start": "A arena está desabando! Corra para a saída.",
+  "msg.chrono_bubble.collapse_bar": "A arena está desabando: %s s",
+  "msg.chrono_bubble.collapse_out": "Você escapou por pouco para a sala dos selos.",
+  "death.attack.collapse": "%1$s ficou debaixo dos escombros",
+  "death.attack.collapse.player": "%1$s ficou debaixo dos escombros",
+  "archivist.chrono_bubble.ask_gather": "Reunir as páginas",
+  "archivist.chrono_bubble.pages_missing": "Preciso das cinco páginas diferentes, todas com você.",
+  "archivist.chrono_bubble.gathered": "Está inteiro outra vez. Pense bem antes de abrir: ele leva embora toda a sua mana, e não devolve.",
+  "item.chrono_bubble.antimagic_grimoire.warning": "Quem o abre perde a mana para sempre."
 }

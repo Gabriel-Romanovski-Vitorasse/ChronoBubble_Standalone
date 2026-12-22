@@ -238,6 +238,14 @@ public final class AlchemyMagic {
         }
     }
 
+    /** O lugar deixou de existir (a arena caiu): o bloco original não volta mais ali. */
+    public static void forget(ServerLevel level, BlockPos pos) {
+        if (CHANGES.isEmpty()) return;
+        String k = key(level, pos);
+        CHANGES.remove(k);
+        POSITIONS.remove(k);
+    }
+
     /** Põe o bloco original de volta (se ninguém colocou outra coisa ali no meio tempo). */
     private static void revert(ServerLevel level, BlockPos pos, Change c) {
         BlockState now = level.getBlockState(pos);

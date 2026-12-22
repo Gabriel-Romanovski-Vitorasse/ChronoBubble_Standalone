@@ -27,6 +27,12 @@ public final class ArchivistRules {
         return 0;
     }
 
+    /** Há pelo menos uma de cada página? Então o grimório pode ser refeito. */
+    public static boolean complete(int[] copies) {
+        for (int n : copies) if (n < 1) return false;
+        return copies.length == PAGES;
+    }
+
     /** A primeira página com duas ou mais cópias, ou -1: a única cópia nunca é vendida. */
     public static int repeated(int[] copies) {
         for (int i = 0; i < copies.length; i++) if (copies[i] >= 2) return i;

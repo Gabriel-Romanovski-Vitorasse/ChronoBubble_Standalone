@@ -35,7 +35,7 @@ import java.util.List;
 /** O que o Arquivista faz, no servidor: aparecer na biblioteca, conversar, trocar e ler Fragmentos. */
 public final class Archive {
     /** Ações do cliente ({@link Payloads.ArchivistAction}). */
-    public static final int POTION = 0, BOOK = 1, MAP = 2, REPEATED = 3, READ = 4;
+    public static final int POTION = 0, BOOK = 1, MAP = 2, REPEATED = 3, READ = 4, GATHER = 5;
     /** Diante do atril, na peça {@code order_library} (antes de girar). */
     private static final Vec3 PLACE = new Vec3(7.5D, 1.0D, 5.6D);
     private static final double REACH = 8.0D;
@@ -108,10 +108,12 @@ public final class Archive {
                 page = read(p);
                 yield page < 0 ? "no_fragment" : "read";
             }
+            case GATHER -> gather(p);
             default -> null;
         };
         if (line == null) return;
-        if (line.equals("traded") || line.equals("read")) sound(who, line.equals("read") ? SoundEvents.ENCHANTMENT_TABLE_USE : SoundEvents.AMETHYST_BLOCK_CHIME);
+        if (line.equals("gathered")) sound(who, SoundEvents.WITHER_AMBIENT);
+        else if (line.equals("traded") || line.equals("read")) sound(who, line.equals("read") ? SoundEvents.ENCHANTMENT_TABLE_USE : SoundEvents.AMETHYST_BLOCK_CHIME);
         send(p, who, line, page, false);
     }
 
@@ -140,9 +142,7 @@ public final class Archive {
     }
 
     private static String repeated(ServerPlayer p) {
-        int[] copies = new int[ArchivistRules.PAGES];
-        for (ItemStack s : p.getInventory()) if (GrimoirePageItem.page(s) >= 0) copies[GrimoirePageItem.page(s)] += s.getCount();
-        int page = ArchivistRules.repeated(copies);
+        int page = ArchivistRules.repeated(GrimoirePageItem.copies(p));
         if (page < 0) return "no_repeated";
         for (ItemStack s : p.getInventory()) {
             if (GrimoirePageItem.page(s) != page) continue;
@@ -151,6 +151,21 @@ public final class Archive {
             return "traded";
         }
         return "no_repeated";
+    }
+
+    /** Junta as cinco páginas no Grimório Negro. */
+    private static String gather(ServerPlayer p) {
+        if (!ArchivistRules.complete(GrimoirePageItem.copies(p))) return "pages_missing";
+        int taken = 0;
+        for (ItemStack s : p.getInventory()) {
+            int page = GrimoirePageItem.page(s);
+            if (page < 0 || (taken >> page & 1) != 0) continue;
+            taken |= 1 << page;
+            s.shrink(1);
+        }
+        p.getInventory().setChanged();
+        give(p, new ItemStack(com.gabriel.chronobubble.ChronoBubble.BLACK_GRIMOIRE.get()));
+        return "gathered";
     }
 
     /** Lê um Fragmento Ilegível: devolve a página, ou -1 se faltou o fragmento ou o pagamento. */

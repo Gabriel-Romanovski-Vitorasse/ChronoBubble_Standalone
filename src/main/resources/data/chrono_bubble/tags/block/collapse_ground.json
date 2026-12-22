@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:sculk_replaceable",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "#c:ores",
+    "minecraft:water",
+    "minecraft:lava",
+    "minecraft:smooth_basalt",
+    "minecraft:amethyst_block",
+    "minecraft:cave_air"
+  ]
+}

@@ -15,11 +15,12 @@ import static com.gabriel.chronobubble.client.ClientSpatialFx.argb;
 import static com.gabriel.chronobubble.client.ClientSpatialFx.ribbon;
 
 /**
- * Os avisos dos golpes do Cavaleiro do Vazio, desenhados no chão: a área roxa enche até a hora em que o golpe acerta.
+ * Os avisos dos golpes do Cavaleiro do Vazio, desenhados no chão: a área roxa enche até a hora em que o golpe acerta. As
+ * pedras do desabamento têm sombra vermelha.
  * Também puxa o próprio jogador para a Fenda (quem move o jogador é o cliente dele).
  */
 final class ClientKnightFx {
-    private static final int GLOW = 0xB060FF, HOT = 0xE8C4FF, VOID = 0x0A0412;
+    private static final int GLOW = 0xB060FF, HOT = 0xE8C4FF, DANGER = 0xE02A30, VOID = 0x0A0412;
     private static final Vec3 UP = new Vec3(0, 1, 0);
     /** Ticks a mais de brilho depois que o golpe acerta. */
     private static final int AFTER = 8;
@@ -137,6 +138,11 @@ final class ClientKnightFx {
                 float fall = Math.max(0.0F, (k - 0.75F) * 4.0F);                // o pilar desce da fenda no fim do aviso
                 if (fall > 0) beam(quads, c.add(0, 13.0D * (1.0D - fall), 0), c.add(0, 13.0D, 0), 0.5F * fade + 0.1F, argb((int) (200 * fade), GLOW), argb((int) (230 * fade), HOT), cam);
             }
+            case Payloads.KnightFx.ROCK -> {
+                circle(quads, c, r, k, argb((int) (90 * fade), DANGER), argb((int) (130 * fade), DANGER), argb((int) (230 * fade), 0xFF8070), cam);
+                float fall = (k - 0.6F) / 0.4F;                                 // a pedra aparece no fim do aviso
+                if (fall > 0 && after <= 0) rock(quads, c.add(0, 0.7D + 11.0D * (1.0D - fall * fall), 0), t * 0.15D, cam);
+            }
             case Payloads.KnightFx.CRACK -> {                                   // a fenda aberta no alto da cúpula
                 float in = Math.min(1.0F, t / 6.0F) * (0.9F + 0.1F * (float) Math.sin(t * 0.2F));
                 sector(quads, f.at(), 0, Math.PI * 2, 0, r * in, argb(235, VOID), cam);
@@ -175,6 +181,19 @@ final class ClientKnightFx {
             prevOut = outer;
             prevIn = inner;
         }
+    }
+
+    /** Um bloco de pedra girando. */
+    private static void rock(List<Quad> quads, Vec3 c, double turn, Vec3 cam) {
+        Vec3[] p = new Vec3[8];
+        for (int i = 0; i < 8; i++) {
+            double x = (i & 1) == 0 ? -0.65D : 0.65D, y = (i & 2) == 0 ? -0.55D : 0.55D, z = (i & 4) == 0 ? -0.65D : 0.65D;
+            double w = y * Math.sin(turn) + z * Math.cos(turn);
+            p[i] = c.add(x * Math.cos(turn) - w * Math.sin(turn), y * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + w * Math.cos(turn));
+        }
+        int[][] faces = { { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 3, 7, 5 } };
+        int[] shades = { 0x3A3A40, 0x34343A, 0x26262B, 0x4C4C54, 0x303036, 0x404047 };
+        for (int i = 0; i < 6; i++) add(quads, p[faces[i][0]], p[faces[i][1]], p[faces[i][2]], p[faces[i][3]], argb(255, shades[i]), cam);
     }
 
     private static void beam(List<Quad> quads, Vec3 a, Vec3 b, float half, int color, int core, Vec3 cam) {
