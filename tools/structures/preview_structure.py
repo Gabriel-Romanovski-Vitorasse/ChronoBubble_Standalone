@@ -17,6 +17,8 @@ import nbt  # noqa: E402
 
 # cor por pedaço do nome (o primeiro que bater vale)
 COLORS = [
+    ("sealed_wall", (150, 60, 230)), ("seal_pedestal", (110, 200, 255)), ("arcane_door", (232, 182, 62)),
+    ("order_bookshelf", (220, 150, 60)), ("guardian_rune", (255, 90, 90)),
     ("grimoire_altar", (150, 110, 220)), ("end_rod", (250, 250, 240)), ("lantern", (255, 200, 90)),
     ("glowstone", (255, 220, 130)), ("sea_lantern", (210, 240, 235)), ("shroomlight", (250, 170, 80)),
     ("amethyst", (170, 120, 220)), ("gold", (240, 200, 60)), ("candle", (240, 230, 200)),

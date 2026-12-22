@@ -40,12 +40,14 @@ public class WizardKingArmor extends Item {
         builder.accept(Component.translatable(k + "light", arg).withStyle(ChatFormatting.GOLD));
         builder.accept(Component.translatable(k + "transmutation", arg).withStyle(ChatFormatting.GREEN));
         builder.accept(Component.translatable(k + "star", arg).withStyle(ChatFormatting.LIGHT_PURPLE));
+        builder.accept(Component.translatable(k + "spatial").withStyle(ChatFormatting.BLUE));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set").withStyle(ChatFormatting.LIGHT_PURPLE));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_time").withStyle(ChatFormatting.DARK_AQUA));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_lightning").withStyle(ChatFormatting.YELLOW));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_light").withStyle(ChatFormatting.GOLD));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_transmutation").withStyle(ChatFormatting.GREEN));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_star").withStyle(ChatFormatting.LIGHT_PURPLE));
+        builder.accept(Component.translatable("item.chrono_bubble.wizard_king.set_spatial").withStyle(ChatFormatting.BLUE));
         builder.accept(Component.translatable("item.chrono_bubble.wizard_king.needs_magic").withStyle(ChatFormatting.GRAY));
     }
 }

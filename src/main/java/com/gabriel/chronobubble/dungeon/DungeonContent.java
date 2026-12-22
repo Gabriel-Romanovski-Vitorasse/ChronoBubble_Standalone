@@ -1,0 +1,99 @@
+package com.gabriel.chronobubble.dungeon;
+
+import com.gabriel.chronobubble.ChronoBubble;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/** Blocos, itens e dados da Masmorra Arcana, registrados junto com os do mod. */
+public final class DungeonContent {
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ChronoBubble.MODID);
+
+    /** Parede Selada: fecha a arena até as três Pedras de Selo estarem nos pedestais. */
+    public static final DeferredBlock<Block> SEALED_WALL = ChronoBubble.BLOCKS.registerBlock("sealed_wall", Block::new, () -> unbreakable().lightLevel(s -> 7));
+    public static final DeferredBlock<SealPedestalBlock> SEAL_PEDESTAL = ChronoBubble.BLOCKS.registerBlock("seal_pedestal", SealPedestalBlock::new,
+            () -> unbreakable().noOcclusion().lightLevel(s -> s.getValue(SealPedestalBlock.FILLED) ? 10 : 0));
+    public static final DeferredBlock<ArcaneDoorBlock> ARCANE_DOOR = ChronoBubble.BLOCKS.registerBlock("arcane_door", ArcaneDoorBlock::new, DungeonContent::unbreakable);
+    public static final DeferredBlock<OrderBookshelfBlock> ORDER_BOOKSHELF = ChronoBubble.BLOCKS.registerBlock("order_bookshelf", OrderBookshelfBlock::new, DungeonContent::unbreakable);
+    public static final DeferredBlock<GuardianRuneBlock> GUARDIAN_RUNE = ChronoBubble.BLOCKS.registerBlock("guardian_rune", GuardianRuneBlock::new,
+            () -> unbreakable().lightLevel(s -> s.getValue(GuardianRuneBlock.SPENT) ? 0 : 7));
+    public static final Supplier<BlockEntityType<GuardianRuneBlockEntity>> GUARDIAN_RUNE_ENTITY = BLOCK_ENTITIES.register("guardian_rune",
+            () -> new BlockEntityType<>(GuardianRuneBlockEntity::new, GUARDIAN_RUNE.get()));
+
+    /** De qual masmorra é a Chave Arcana (dimensão e chunk de início). Sem isto, abre portas postas fora de uma masmorra. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> DUNGEON = ChronoBubble.COMPONENTS.registerComponentType("dungeon",
+            b -> b.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
+
+    /** Marca no mob: é o guardião da runa que está em {@code rune}. */
+    public record Guardian(GuardianKind kind, GlobalPos rune) {
+        static final com.mojang.serialization.MapCodec<Guardian> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                GuardianKind.CODEC.fieldOf("kind").forGetter(Guardian::kind), GlobalPos.CODEC.fieldOf("rune").forGetter(Guardian::rune)).apply(i, Guardian::new));
+    }
+
+    public static final Supplier<AttachmentType<Guardian>> GUARDIAN = ChronoBubble.ATTACHMENTS.register("dungeon_guardian",
+            () -> AttachmentType.<Guardian>builder(() -> {
+                throw new IllegalStateException("só com setData");
+            }).serialize(Guardian.CODEC).build());
+
+    public static final Map<GuardianKind, DeferredItem<Item>> SEAL_STONES = new EnumMap<>(GuardianKind.class);
+    public static final DeferredItem<Item> ARCANE_KEY = lore("arcane_key", Rarity.RARE, 1);
+    public static final DeferredItem<Item> VOID_CRYSTAL = lore("void_crystal", Rarity.UNCOMMON, 64);
+    public static final DeferredItem<Item> ILLEGIBLE_FRAGMENT = lore("illegible_fragment", Rarity.RARE, 16);
+
+    static {
+        for (GuardianKind k : GuardianKind.values()) SEAL_STONES.put(k, lore("seal_stone_" + k.getSerializedName(), Rarity.RARE, 16));
+        for (DeferredBlock<?> b : List.of(SEALED_WALL, SEAL_PEDESTAL, ARCANE_DOOR, ORDER_BOOKSHELF, GUARDIAN_RUNE)) ChronoBubble.ITEMS.registerSimpleBlockItem(b);
+    }
+
+    private DungeonContent() {
+    }
+
+    private static BlockBehaviour.Properties unbreakable() {
+        return BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).noLootTable();
+    }
+
+    /** Item simples com uma linha de história na dica ({@code item.chrono_bubble.<id>.lore}). */
+    private static DeferredItem<Item> lore(String id, Rarity rarity, int stack) {
+        return ChronoBubble.ITEMS.registerItem(id, LoreItem::new, () -> new Item.Properties().stacksTo(stack).rarity(rarity));
+    }
+
+    static final class LoreItem extends Item {
+        LoreItem(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
+                                    Consumer<net.minecraft.network.chat.Component> builder, net.minecraft.world.item.TooltipFlag flag) {
+            builder.accept(net.minecraft.network.chat.Component.translatable(getDescriptionId() + ".lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+    }
+
+    /** Chamado no construtor do mod, antes dos registros (carrega esta classe). */
+    public static void register(IEventBus modBus, IEventBus gameBus) {
+        BLOCK_ENTITIES.register(modBus);
+        DungeonGuard.register(gameBus);
+        GuardianRuneBlockEntity.register(gameBus);
+    }
+}

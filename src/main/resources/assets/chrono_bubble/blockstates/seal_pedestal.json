@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "filled=false,seal=sentinel": {
+      "model": "chrono_bubble:block/seal_pedestal_sentinel"
+    },
+    "filled=true,seal=sentinel": {
+      "model": "chrono_bubble:block/seal_pedestal_sentinel_lit"
+    },
+    "filled=false,seal=wraith": {
+      "model": "chrono_bubble:block/seal_pedestal_wraith"
+    },
+    "filled=true,seal=wraith": {
+      "model": "chrono_bubble:block/seal_pedestal_wraith_lit"
+    },
+    "filled=false,seal=mage": {
+      "model": "chrono_bubble:block/seal_pedestal_mage"
+    },
+    "filled=true,seal=mage": {
+      "model": "chrono_bubble:block/seal_pedestal_mage_lit"
+    }
+  }
+}

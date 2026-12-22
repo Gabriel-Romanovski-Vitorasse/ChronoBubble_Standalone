@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chrono_bubble:block/order_bookshelf",
+    "side": "minecraft:block/bookshelf",
+    "top": "minecraft:block/oak_planks"
+  }
+}

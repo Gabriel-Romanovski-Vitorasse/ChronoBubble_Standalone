@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "spent=false": {
+      "model": "chrono_bubble:block/guardian_rune"
+    },
+    "spent=true": {
+      "model": "chrono_bubble:block/guardian_rune_spent"
+    }
+  }
+}

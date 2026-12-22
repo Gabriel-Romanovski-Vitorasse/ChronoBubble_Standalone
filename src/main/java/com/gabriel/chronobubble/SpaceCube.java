@@ -251,6 +251,26 @@ final class SpaceCube {
         }
     }
 
+    /** Antimagia: cubos em tensão e celas a até {@code r} se desfazem (o preso sai). Devolve quantos. */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        for (Iterator<Map.Entry<UUID, Pending>> it = PENDING.entrySet().iterator(); it.hasNext(); ) {
+            Pending pd = it.next().getValue();
+            if (pd.dim() != level.dimension() || pd.box().center().distanceToSqr(c) > r * r) continue;
+            it.remove();
+            Negation.puff(level, pd.box().center());
+            n++;
+        }
+        for (Iterator<Cell> it = CELLS.iterator(); it.hasNext(); ) {
+            Cell cell = it.next();
+            if (cell.dim != level.dimension() || cell.box.getCenter().distanceToSqr(c) > r * r) continue;
+            it.remove();
+            cellFx(level, Payloads.SpatialFx.PRISON_BREAK, cell.prisoner, cell.box, 12);
+            n++;
+        }
+        return n;
+    }
+
     /** Solta {@code e} das celas que não são de {@code by} (o Dissipar num aliado). Devolve quantas quebrou. */
     static int release(ServerLevel level, LivingEntity e, java.util.UUID by) {
         int n = 0;

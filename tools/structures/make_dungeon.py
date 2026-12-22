@@ -1,4 +1,4 @@
-"""Gera as peças da Masmorra Arcana (data/chrono_bubble/structure/dungeon/*.nbt) — ESBOÇO.
+"""Gera as peças da Masmorra Arcana (data/chrono_bubble/structure/dungeon/*.nbt) e a geração dela.
 
 Uso (na raiz do repositório): python3 tools/structures/make_dungeon.py [pasta_das_previas]
 Com a pasta, também desenha cada peça (preview_structure) e um exemplo de dungeon montada (layout.png).
@@ -8,7 +8,7 @@ cristais de ametista e lanternas de alma (luz azul). Desenho nosso.
 
 Módulo: salas de 15x15 (altura 9: piso em y=0, teto em y=8), corredores de 5 de largura (3 por dentro, altura 4 por
 dentro). As passagens ficam no meio de cada lado (x ou z de 6 a 8, y de 1 a 4), então as peças se encaixam umas nas
-outras. Nesta etapa (esboço) ainda não há os blocos de encaixe do jogo (jigsaw): eles entram quando o desenho for aprovado.
+outras.
 
 Peças: entrada (ruína na superfície com escada em espiral descendo), corredor reto, cruzamento, curva, sala de
 armadilhas, sala de selos, sala de monstros, biblioteca perdida, cofre e a arena do chefe.
@@ -272,9 +272,10 @@ def corridor(name="corridor", target=NS + "room_in", pool=NS + "dungeon/rooms"):
     return p
 
 
-def crossing(name="crossing", hub=True):
-    """Cruzamento. O do caminho principal (hub) entra pelo norte, leva às salas pelos lados e aos selos pelo sul; o
-    comum (crossroom) é uma sala qualquer de 4 portas."""
+def crossing(name="crossing", hub=None):
+    """Cruzamento. Os dois do caminho principal ficam colados: o primeiro ({@code hub="a"}) leva às câmaras da Sentinela
+    (leste) e do Espectro (oeste); o segundo ("b"), à câmara do Mago (leste) e à biblioteca da Ordem (oeste), e segue
+    para os selos. O comum (crossroom, sem hub) é uma sala qualquer de 4 portas."""
     p = Piece(name, R, H, R, seed=31)
     p.room_shell("nsew")
     p.rune_floor(7, 7, 3)
@@ -285,10 +286,14 @@ def crossing(name="crossing", hub=True):
     p.put(7, 0, 7, "crying_obsidian")
     p.webs(6)
     if hub:
-        p.door_jig("n", NS + "hub_in")
-        p.door_jig("s", NS + "hub_out", NS + "door", NS + "dungeon/to_seal", priority=MAIN)
-        for side in "ew":
-            p.door_jig(side, NS + "hub_side", NS + "door", NS + "dungeon/corridors")
+        east, west = ("sentinel", "wraith") if hub == "a" else ("mage", "order")
+        p.door_jig("n", NS + ("hub_in" if hub == "a" else "hub2_in"))
+        if hub == "a":
+            p.door_jig("s", NS + "hub_out", NS + "hub2_in", NS + "dungeon/hub2", priority=MAIN)
+        else:
+            p.door_jig("s", NS + "hub_out", NS + "door", NS + "dungeon/to_seal", priority=MAIN)
+        p.door_jig("e", NS + "hub_side", NS + "door", NS + "dungeon/to_" + east, priority=MAIN - 1)
+        p.door_jig("w", NS + "hub_side", NS + "door", NS + "dungeon/to_" + west, priority=MAIN - 1)
     else:
         p.room_doors("nsew")
     return p
@@ -336,28 +341,67 @@ def trap_room():
     return p
 
 
+def guardian_room(kind):
+    """Câmara de um guardião: a sala de um dos três minichefes que guardam as Pedras de Selo. No centro, a Runa do
+    Guardião o invoca quando alguém entra. A porta oeste (local) liga ao cruzamento; a leste segue para salas sorteadas."""
+    p = Piece("guardian_" + kind, R, H, R, seed={"sentinel": 121, "wraith": 122, "mage": 123}[kind])
+    p.room_shell("ew")
+    p.rune_floor(7, 7, 4)
+    p.put(7, 0, 7, NS + "guardian_rune", guardian=kind)
+    if kind == "sentinel":                                               # salão de estátuas: blocos pesados, espaço aberto
+        for z in (2, 12):
+            for x in (4, 7, 10):
+                p.put(x, 1, z, "polished_blackstone")
+                p.put(x, 2, z, "chiseled_deepslate")
+                p.put(x, 3, z, "deepslate_brick_wall", up=True, north="none", south="none", east="none", west="none", waterlogged=False)
+        for x, z in ((3, 4), (11, 4), (3, 10), (11, 10)):
+            p.light(x, 1, z)
+    elif kind == "wraith":                                               # cripta: colunas e cristais, para quebrar a visão
+        for x, z in ((4, 4), (10, 4), (4, 10), (10, 10)):
+            for y in range(1, H - 1):
+                p.put(x, y, z, "amethyst_block" if y % 3 == 2 else "polished_deepslate")
+        for x, z in ((2, 5), (12, 9), (5, 12), (9, 2)):
+            p.put(x, 1, z, "amethyst_cluster", facing="up", waterlogged=False)
+        p.light(2, 1, 2 + 1)
+        p.light(12, 1, 11)
+        p.webs(14)
+    else:                                                                # escritório saqueado: estantes e um tablado
+        for x in range(3, 12):
+            if x != 7:
+                for y in range(1, 4):
+                    p.put(x, y, 2, "bookshelf" if (x + y) % 4 else "cobweb")
+        for x in range(4, 11):
+            p.put(x, 1, 12, "polished_deepslate")
+        p.put(7, 2, 12, "lectern", facing="north", has_book=False, powered=False)
+        for x in (4, 10):
+            p.put(x, 2, 12, "candle", candles=4, lit=True, waterlogged=False)
+        p.light(2, 1, 11)
+        p.light(12, 1, 11)
+    p.door_jig("w", NS + kind + "_in")
+    p.door_jig("e", NS + "guardian_out", NS + "door", NS + "dungeon/corridors")
+    return p
+
+
 def seal_room():
-    """Selos: a passagem norte é fechada por uma parede de runas (vitral roxo e obsidiana chorona). Quatro pedestais,
-    um para cada magia (tempo, relâmpago, transmutação, luz); na versão final, lançar uma magia perto do pedestal certo
-    acende o selo, e com todos acesos a parede se abre."""
+    """Selos: a passagem sul é fechada pela Parede Selada (não quebra). Três pedestais, um para cada Pedra de Selo
+    (Sentinela, Espectro, Mago); com as três no lugar, a parede se desfaz e a arena do chefe se abre."""
     p = Piece("seal_room", R, H, R, seed=61)
     p.room_shell("ns")
-    for i in range(-1, 2):                                               # a parede selada (no lugar da porta norte)
+    for i in range(-1, 2):                                               # a parede selada (no lugar da porta sul)
         for y in range(1, DOOR_H + 1):
-            p.put(7 + i, y, 0, "crying_obsidian" if (i + y) % 2 == 0 else "purple_stained_glass")
+            p.put(7 + i, y, R - 1, NS + "sealed_wall")
     p.rune_floor(7, 7, 5)
     p.rune_floor(7, 7, 2)
-    for (x, z, mark) in ((4, 4, "light_blue_stained_glass"), (10, 4, "yellow_stained_glass"),
-                         (4, 10, "lime_stained_glass"), (10, 10, "white_stained_glass")):
-        p.put(x, 1, z, "polished_blackstone")                            # pedestal
-        p.put(x, 2, z, "chiseled_polished_blackstone")
-        p.put(x, 3, z, mark)                                             # a cor da magia: tempo, raio, transmutação, luz
-    for x in (2, 12):
-        p.put(x, 1, 7, "amethyst_cluster", facing="up", waterlogged=False)
-    p.light(7, 1, 12)
-    p.door_jig("s", NS + "seal_in")
-    # a parede selada (norte) d\u00e1 direto na arena do chefe; o encaixe vira parte da parede de runas
-    p.door_jig("n", NS + "seal_out", NS + "boss_in", NS + "dungeon/boss", final="minecraft:crying_obsidian", priority=MAIN)
+    for (x, z, kind) in ((3, 8, "sentinel"), (7, 5, "wraith"), (11, 8, "mage")):
+        p.put(x, 1, z, NS + "seal_pedestal", seal=kind, filled=False)
+    for x in (3, 11):
+        for y in range(1, 4):                                            # moldura da parede selada
+            p.put(x, y, 12, "chiseled_deepslate" if y == 3 else "polished_deepslate")
+        p.put(x, 4, 12, "amethyst_cluster", facing="up", waterlogged=False)
+    p.light(2, 1, 4)
+    p.light(12, 1, 4)
+    p.door_jig("n", NS + "seal_in")
+    p.door_jig("s", NS + "seal_out", NS + "boss_in", NS + "dungeon/boss", final=NS + "sealed_wall", priority=MAIN)
     return p
 
 
@@ -417,25 +461,51 @@ def library():
     return p
 
 
+def order_library():
+    """Biblioteca da Ordem (sempre existe): quatro Estantes da Ordem escondem a Chave Arcana (só uma a tem; as outras
+    mordem). A porta oeste dá no cofre, atrás da Porta Arcana."""
+    p = Piece("order_library", R, H, R, seed=131)
+    p.room_shell("ew")
+    for z in (1, 13):                                                    # estantes altas nas paredes norte e sul
+        for x in range(2, 13):
+            for y in range(1, 6):
+                p.put(x, y, z, "bookshelf")
+    for x in (4, 10):                                                    # estantes em ilha
+        for z in (3, 4, 5, 9, 10, 11):
+            for y in range(1, 4):
+                p.put(x, y, z, "bookshelf")
+    for x, y, z in ((3, 2, 1), (11, 2, 1), (3, 2, 13), (11, 2, 13)):
+        p.put(x, y, z, NS + "order_bookshelf", facing="south" if z == 1 else "north", searched=False)
+    p.rune_floor(7, 7, 2)
+    p.put(7, 1, 4, "lectern", facing="south", has_book=False, powered=False)
+    for x, z in ((6, 4), (8, 4), (7, 11)):
+        p.put(x, 1, z, "candle", candles=3, lit=True, waterlogged=False)
+    p.light(2, 1, 10)
+    p.light(12, 1, 4)
+    p.webs(6)
+    p.door_jig("e", NS + "order_in")
+    p.door_jig("w", NS + "order_out", NS + "vault_in", NS + "dungeon/vault", priority=MAIN - 1)
+    return p
+
+
 def vault():
-    """Cofre: porta de ferro trancada (na versão final, abre com uma chave achada em outra sala), baús de tesouro num
-    tablado e cristais em volta."""
+    """Cofre da Ordem, atrás da biblioteca: a Porta Arcana (não quebra) só abre com a Chave Arcana desta masmorra."""
     p = Piece("vault", R, H, R, seed=91)
-    p.room_shell("s")
-    for i in range(-1, 2):                                               # grade na entrada (o "cadeado")
+    p.room_shell("e")
+    for i in range(-1, 2):
         for y in range(1, DOOR_H + 1):
-            p.put(7 + i, y, R - 1, "iron_bars")
-    for x in range(4, 11):                                               # tablado
-        for z in range(3, 8):
+            p.put(R - 1, y, 7 + i, NS + "arcane_door", keyhole=(i == 0 and y == 2))
+    for x in range(3, 8):                                                # tablado
+        for z in range(4, 11):
             p.put(x, 1, z, "polished_deepslate")
-    for x in (5, 7, 9):
-        p.chest(x, 2, 5, "south", "minecraft:chests/ancient_city")
-    for x, z in ((3, 3), (11, 3), (3, 9), (11, 9)):
+    for z in (5, 7, 9):
+        p.chest(4, 2, z, "east", NS + "chests/dungeon_vault")
+    for x, z in ((3, 3), (9, 3), (3, 11), (9, 11)):
         p.put(x, 1, z, "amethyst_cluster", facing="up", waterlogged=False)
-    p.rune_floor(7, 10, 2)
-    p.light(2, 1, 12)
+    p.rune_floor(10, 7, 2)
+    p.light(12, 1, 2)
     p.light(12, 1, 12)
-    p.room_doors("s")
+    p.door_jig("e", NS + "vault_in", final=NS + "arcane_door[keyhole=false]")
     return p
 
 
@@ -536,10 +606,13 @@ def cap(name):
     return p
 
 
-PIECES = [entrance, corridor, crossing, corner, trap_room, seal_room, monster_room, library, vault, boss_room,
+PIECES = [entrance, corridor, lambda: crossing("crossing", "a"), corner, trap_room, seal_room, monster_room, library, vault,
+          boss_room, order_library, *[(lambda k=k: guardian_room(k)) for k in ("sentinel", "wraith", "mage")],
+          lambda: crossing("crossing2", "b"),
+          *[(lambda k=k: corridor("corridor_" + k, NS + k + "_in", NS + "dungeon/" + k)) for k in ("sentinel", "wraith", "mage", "order")],
           lambda: corridor("corridor_hub", NS + "hub_in", NS + "dungeon/hub"),
           lambda: corridor("corridor_seal", NS + "seal_in", NS + "dungeon/seal"),
-          lambda: crossing("crossroom", hub=False),
+          lambda: crossing("crossroom"),
           lambda: cap(NS + "door"), lambda: cap(NS + "room_in")]
 
 # grupos de peças (template pools): nome -> ([(peça, peso)], grupo reserva)
@@ -548,8 +621,13 @@ POOLS = {
     "to_hub": ([("corridor_hub", 1)], "minecraft:empty"),
     "hub": ([("crossing", 1)], "minecraft:empty"),
     "corridors": ([("corridor", 1)], NS + "dungeon/caps_door"),
-    "rooms": ([("crossroom", 2), ("corner", 2), ("trap_room", 2), ("monster_room", 3), ("library", 2), ("vault", 1)],
+    "rooms": ([("crossroom", 2), ("corner", 2), ("trap_room", 2), ("monster_room", 3), ("library", 2)],
               NS + "dungeon/caps_room"),
+    "hub2": ([("crossing2", 1)], "minecraft:empty"),
+    **{"to_" + k: ([("corridor_" + k, 1)], NS + "dungeon/caps_door") for k in ("sentinel", "wraith", "mage", "order")},
+    **{k: ([("guardian_" + k, 1)], NS + "dungeon/caps_room") for k in ("sentinel", "wraith", "mage")},
+    "order": ([("order_library", 1)], NS + "dungeon/caps_room"),
+    "vault": ([("vault", 1)], NS + "dungeon/caps_room"),
     "to_seal": ([("corridor_seal", 1)], NS + "dungeon/caps_door"),
     "seal": ([("seal_room", 1)], NS + "dungeon/caps_room"),
     "boss": ([("boss_room", 1)], NS + "dungeon/caps_room"),
@@ -595,13 +673,14 @@ def rotated(piece):
 
 
 # dungeon de exemplo (só para a prévia): (peça, x, z) — salas de 15 com corredores de 15 entre elas
-EXAMPLE = [("entrance", 0, 0), ("corridor", 5, 15), ("crossing", 0, 30),
-           ("corridor_ew", -15, 35), ("monster_room", -30, 30), ("corridor", -25, 15), ("vault", -30, 0),
-           ("corridor_ew", 15, 35), ("library", 30, 30),
-           ("corridor", 5, 45), ("seal_room", 0, 60), ("corridor", 5, 75), ("trap_room", 0, 90),
-           ("corridor", 5, 105), ("boss_room", -7, 120)]
-LABELS = {"entrance": "Entrada", "crossing": "Cruzamento", "monster_room": "Monstros", "vault": "Cofre",
-          "library": "Biblioteca", "seal_room": "Selos", "trap_room": "Armadilhas", "boss_room": "Chefe"}
+EXAMPLE = [("entrance", 0, 0), ("corridor", 5, 15), ("crossing", 0, 30), ("crossing2", 0, 45),
+           ("corridor_ew", 15, 35), ("guardian_sentinel", 30, 30), ("corridor_ew", -15, 35), ("guardian_wraith", -30, 30),
+           ("corridor_ew", 15, 50), ("guardian_mage", 30, 45), ("corridor_ew", -15, 50), ("order_library", -30, 45),
+           ("vault", -45, 45), ("corridor_ew", 45, 35), ("monster_room", 60, 30), ("corridor_ew", -45, 35),
+           ("library", -60, 30), ("corridor", 5, 60), ("seal_room", 0, 75), ("boss_room", -7, 90)]
+LABELS = {"entrance": "Entrada", "crossing": "Cruzamento 1", "crossing2": "Cruzamento 2", "guardian_sentinel": "Sentinela",
+          "guardian_wraith": "Espectro", "guardian_mage": "Mago", "order_library": "Bibl. da Ordem", "vault": "Cofre",
+          "monster_room": "(sorteada)", "library": "(sorteada)", "seal_room": "Selos", "boss_room": "Chefe"}
 
 
 def layout(pieces):

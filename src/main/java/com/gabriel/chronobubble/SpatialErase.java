@@ -67,10 +67,14 @@ final class SpatialErase {
 
     /** Um pacote só com todos os blocos que voltaram neste tick (o cliente desenha o brilho de cada um). */
     private static void seams(ServerLevel level, PackedBlocks<BlockState> back) {
-        List<Long> list = new ArrayList<>(back.size());
-        for (int i = 0; i < back.size(); i++) list.add(back.pos(i));
-        Vec3 c = new Vec3(back.x(0) + 0.5D, back.y(0) + 0.5D, back.z(0) + 0.5D);
-        PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 48.0D, new Payloads.SpatialSeams(list));
+        int from = 0;
+        for (int size : com.gabriel.chronobubble.common.Batches.split(back.size(), 512)) {   // o pacote aceita até 512
+            List<Long> list = new ArrayList<>(size);
+            for (int i = from; i < from + size; i++) list.add(back.pos(i));
+            Vec3 c = new Vec3(back.x(from) + 0.5D, back.y(from) + 0.5D, back.z(from) + 0.5D);
+            PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 48.0D, new Payloads.SpatialSeams(list));
+            from += size;
+        }
     }
 
     static void tick(MinecraftServer server) {

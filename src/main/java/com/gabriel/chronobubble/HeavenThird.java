@@ -64,7 +64,7 @@ final class HeavenThird {
         if (THIRDS.containsKey(p.getUUID())) remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.END);   // uma por mago
         Vec3 c = SpatialAim.point(p, SpatialConfig.THIRD_RANGE.get());
         long now = level.getGameTime();
-        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialConfig.THIRD_TICKS.get());
+        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialRules.kingThird(SpatialConfig.THIRD_TICKS.get(), TimeMagic.fullSet(p)));
         THIRDS.put(p.getUUID(), t);
         send(level, t, Payloads.SpatialThird.SUMMON, now);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
@@ -241,6 +241,44 @@ final class HeavenThird {
         if (d == null || t == null || t.id() != d.thirdId() || server == null) return;
         ServerLevel level = server.getLevel(t.dim());                         // os clientes tiram o orbe parado no núcleo
         if (level != null) send(level, t, Payloads.SpatialThird.STATE, level.getGameTime());
+    }
+
+    /** Duas entidades de magos que não se poupam, com os centros mais perto que o raio, se anulam. */
+    static void collide(MinecraftServer server) {
+        if (THIRDS.size() < 2) return;
+        java.util.List<Third> all = new java.util.ArrayList<>(THIRDS.values());
+        double r = radius();
+        for (int i = 0; i < all.size(); i++) {
+            Third a = all.get(i);
+            if (!THIRDS.containsValue(a)) continue;
+            for (int j = i + 1; j < all.size(); j++) {
+                Third b = all.get(j);
+                if (a.dim() != b.dim() || !THIRDS.containsValue(b)) continue;
+                double d = a.center().distanceTo(b.center());
+                if (!SpatialClash.hostile(server, a.owner(), b.owner(), d, r)) continue;
+                ServerLevel level = server.getLevel(a.dim());
+                if (level == null) continue;
+                PENDING.remove(a.owner());
+                PENDING.remove(b.owner());
+                remove(server, a.owner(), Payloads.SpatialThird.END);
+                remove(server, b.owner(), Payloads.SpatialThird.END);
+                SpatialClash.fx(level, a.center().add(b.center()).scale(0.5D).add(0, 7.0D, 0), 4.0F);
+                break;
+            }
+        }
+    }
+
+    /** Antimagia: a entidade cuja área encosta no corte se desfaz (e um Apagar o Mundo a caminho não sai). */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        double reach = r + radius();
+        for (Third t : new java.util.ArrayList<>(THIRDS.values())) {
+            if (t.dim() != level.dimension() || t.center().distanceToSqr(c) > reach * reach) continue;
+            PENDING.remove(t.owner());
+            remove(level.getServer(), t.owner(), Payloads.SpatialThird.END);
+            n++;
+        }
+        return n;
     }
 
     /** Servidor fechando: tudo some. */

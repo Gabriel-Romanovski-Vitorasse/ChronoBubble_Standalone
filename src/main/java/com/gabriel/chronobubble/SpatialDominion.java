@@ -45,7 +45,7 @@ final class SpatialDominion {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_barrier_off");
             return;
         }
-        float perTick = perTick();
+        float perTick = perTick(p);
         if (!p.isCreative() && DominionRules.empty(TimeMagic.get(p).mana(), perTick)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
@@ -56,14 +56,15 @@ final class SpatialDominion {
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
     }
 
-    private static float perTick() {
-        return (float) (SpatialConfig.BARRIER_MANA_PER_SECOND.get() / 20.0D);
+    /** Mana por tick da barreira; o Manto do Rei Mago corta pela metade. */
+    private static float perTick(ServerPlayer p) {
+        return (float) (SpatialRules.kingBarrier(SpatialConfig.BARRIER_MANA_PER_SECOND.get(), TimeMagic.robe(p)) / 20.0D);
     }
 
     /** Avisa os jogadores perto que a barreira de {@code p} ligou (dura até o "desligou") ou desligou. */
     private static void barrierFx(ServerPlayer p, boolean on) {
         double r = SpatialConfig.BARRIER_RADIUS.get();
-        PacketDistributor.sendToPlayersNear(p.level(), null, p.getX(), p.getY(), p.getZ(), 96.0D,
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,                     // quem vê o mago, de qualquer distância
                 new Payloads.SpatialFx(on ? Payloads.SpatialFx.BARRIER : Payloads.SpatialFx.BARRIER_OFF, p.getId(),
                         Vec3.ZERO, new Vec3(r, 0, 0), 0));
     }
@@ -77,7 +78,6 @@ final class SpatialDominion {
     }
 
     static void tick(MinecraftServer server) {
-        float perTick = perTick();
         for (Iterator<UUID> it = BARRIER.iterator(); it.hasNext(); ) {
             ServerPlayer p = server.getPlayerList().getPlayer(it.next());
             if (p == null) {
@@ -90,7 +90,7 @@ final class SpatialDominion {
                 continue;
             }
             if (!p.isCreative()) {
-                float mana = TimeMagic.get(p).mana();
+                float mana = TimeMagic.get(p).mana(), perTick = perTick(p);
                 if (DominionRules.empty(mana, perTick)) {
                     it.remove();
                     barrierFx(p, false);
@@ -201,6 +201,25 @@ final class SpatialDominion {
                 new Payloads.SpatialFx(Payloads.SpatialFx.DISSIPATE, p.getId(), c, new Vec3(half * 2.0D, 0, 0), 16));
         level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 0.6F);
         if (enemy + helped == 0) Messages.bar(p, ChatFormatting.GRAY, "spatial_dissipate_nothing");
+    }
+
+    /** Antimagia: as barreiras que encostam na área se desfazem. Devolve quantas. */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        double reach = r + SpatialConfig.BARRIER_RADIUS.get();
+        for (ServerPlayer p : level.players()) {
+            if (!BARRIER.contains(p.getUUID()) || p.position().distanceToSqr(c) > reach * reach) continue;
+            BARRIER.remove(p.getUUID());
+            barrierFx(p, false);
+            Messages.bar(p, ChatFormatting.RED, "spatial_barrier_negated");
+            n++;
+        }
+        return n;
+    }
+
+    /** Trocou de dimensão com a barreira ligada: o cliente limpou o desenho, então ela é reenviada. */
+    static void changedDimension(ServerPlayer p) {
+        if (BARRIER.contains(p.getUUID())) barrierFx(p, true);
     }
 
     static void forget(UUID player) {

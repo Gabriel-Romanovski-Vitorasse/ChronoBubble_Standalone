@@ -1,6 +1,6 @@
 # Magia Espacial — design
 
-Data: 2026-12-19 · Status: aprovado pelo autor (Gabriel) na conversa de brainstorm.
+Data: 2026-12-19 · Status: aprovado pelo autor (Gabriel) na conversa de brainstorm; implementado nas etapas 1 a 5 (PRs #49 a #54).
 
 ## Intenção
 

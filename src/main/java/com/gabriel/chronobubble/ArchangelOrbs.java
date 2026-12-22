@@ -311,6 +311,68 @@ final class ArchangelOrbs {
         PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 96.0D, new Payloads.SpatialOrbs(s.id, -1, List.of()));
     }
 
+    // ---------------------------------------------------------------- colisão e Antimagia
+
+    /** Orbes de magos que não se poupam se anulam ao se encontrar (os dois somem). */
+    static void collide(MinecraftServer server) {
+        for (int i = 0; i < SWARMS.size(); i++) {
+            Swarm a = SWARMS.get(i);
+            for (int j = i + 1; j < SWARMS.size(); j++) {
+                Swarm b = SWARMS.get(j);
+                if (a.dim != b.dim || a.owner.equals(b.owner)) continue;
+                ServerLevel level = server.getLevel(a.dim);
+                if (level == null) continue;
+                for (Orb oa : a.orbs) {
+                    if (!oa.alive) continue;
+                    for (Orb ob : b.orbs) {
+                        if (!ob.alive) continue;
+                        double d = oa.pos.distanceTo(ob.pos);
+                        if (d > SpatialClash.REACH || !SpatialClash.hostile(server, a.owner, b.owner, d, SpatialClash.REACH)) continue;
+                        oa.alive = false;
+                        ob.alive = false;
+                        SpatialClash.fx(level, oa.pos.add(ob.pos).scale(0.5D), 0.6F);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /** O estalo de um corte de {@code p} de {@code from} a {@code to}: os orbes de outros magos no caminho se anulam. */
+    static int cutThrough(ServerPlayer p, Vec3 from, Vec3 to) {
+        int n = 0;
+        ServerLevel level = p.level();
+        double[] a = { from.x, from.y, from.z }, b = { to.x, to.y, to.z };
+        for (Swarm s : SWARMS) {
+            if (s.dim != level.dimension() || s.owner.equals(p.getUUID()) || SpatialDominion.spares(p, s.owner)) continue;
+            for (Orb o : s.orbs) {
+                if (!o.alive) continue;
+                double d = CollisionRules.segmentDistance(a, b, new double[] { o.pos.x, o.pos.y, o.pos.z });
+                if (!CollisionRules.collides(d, SpatialClash.REACH, false, false)) continue;
+                o.alive = false;
+                SpatialClash.fx(level, o.pos, 0.6F);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Antimagia: todo orbe a até {@code r} se desfaz. Devolve quantos. */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        for (Swarm s : SWARMS) {
+            if (s.dim != level.dimension()) continue;
+            for (Orb o : s.orbs) {
+                if (o.alive && o.pos.distanceToSqr(c) <= r * r) {
+                    o.alive = false;
+                    Negation.puff(level, o.pos);
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     static void forget(UUID player) {
         SWARMS.removeIf(s -> s.owner.equals(player));
     }

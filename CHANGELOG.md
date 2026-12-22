@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.5.5 (não lançado)
+
+- **Masmorra Arcana, etapa B:**
+  - planta nova: as câmaras da Sentinela, do Espectro e do Mago, a Biblioteca da Ordem e o cofre existem em toda masmorra;
+  - **Runa do Guardião** e os três guardiões, que largam as **Pedras de Selo**; pedestais e **Parede Selada**;
+  - **Chave Arcana** escondida nas **Estantes da Ordem** e **Porta Arcana** do cofre, com tabela de tesouro própria;
+  - itens **Cristal do Vazio** e **Fragmento Ilegível** (o uso vem com o Arquivista);
+  - o cofre, os selos e a arena são protegidos contra quebrar, construir, explodir e entrar por teleporte;
+  - config `[dungeon]`. Só vale para masmorras geradas a partir desta versão; uma que tenha sido gerada pela metade antes da
+    atualização pode ficar com salas que não se ligam.
+
+## 2.5.4 (não lançado)
+
+- **Magia Espacial, etapa 5 (concluída):**
+  - **Rei Mago:** Estrela — os Fragmentos de Espaço não somem fora de luta; Manto — a barreira gasta metade da mana;
+    Vestes — o Corte Espacial recarrega 25% mais rápido; Botas — o Corte e Passo vai 50% mais longe; conjunto — o
+    Terço do Céu dura 50% mais.
+  - **Colisão** entre feitiços espaciais de magos que podem se ferir: orbe × orbe, corte × orbes e Terço × Terço se
+    anulam num estouro de vidro (sem dano e sem quebrar blocos).
+  - **Antimagia:** desfaz cortes em tensão, cubos, celas, orbes, barreiras, portais abrindo e o Terço do Céu
+    (`SpatialNegate`, somado na `Negation.area`, então dá Energia Negra).
+- **Ajustes:** o pacote dos blocos voltando é dividido em lotes de até 512 (`common/Batches`); o aviso de barreira
+  ligada/desligada vai a todos que veem o mago; o portal cancela se o mago muda de dimensão; o cliente limpa a
+  entidade e as barreiras ao trocar de dimensão. Protocolo 25.
+
 ## 2.5.3 (não lançado)
 
 - **Magia Espacial, etapa 4 — Terço do Céu** (slot 5):

@@ -10,7 +10,7 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 > **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
 >
 > Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura e mobs prontos; faltam selos, cofre, chefe e Arquivista).
+> **Masmorra Arcana** (estrutura, mobs, selos e cofre prontos; faltam chefe e Arquivista).
 
 ## Grimório do Tempo
 
@@ -210,7 +210,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 - **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
   ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
-## Grimório do Espaço — Magia Espacial (em construção)
+## Grimório do Espaço — Magia Espacial
 
 A sétima magia: **recortar e quebrar o espaço**. Os cortes se abrem como vidro ciano e branco, com o vazio roxo-negro
 dentro, e recortam também os blocos do caminho, que **voltam sozinhos** depois de 30 s. Usa mana e, além dela, os
@@ -235,6 +235,11 @@ quadradinhos); fora de luta eles somem devagar.
   apagar). Eles ficam salvos e continuam depois de morrer. O Levar vai ao escolhido, só na mesma dimensão: mexer mais
   de 1,5 bloco, levar dano ou trocar de magia enquanto o portal abre cancela (a mana fica gasta). Se o ponto estiver
   bloqueado, procura lugar até 3 blocos acima; sem lugar, não vai e a mana volta. Chefes não são levados.
+- **Colisão:** dois feitiços espaciais de magos que podem se ferir se anulam quando se encontram (orbe com orbe, um
+  corte passando pelos orbes do outro, duas entidades do Terço do Céu perto demais), num estouro de vidro que não
+  fere e não quebra blocos. Aliados não se anulam.
+- **Antimagia:** as espadas e os golpes especiais desfazem cortes em tensão, cubos, a prisão, os orbes, a barreira,
+  o portal abrindo e o Terço do Céu (e um Apagar o Mundo a caminho não sai).
 - O plano completo está em `docs/superpowers/specs/2026-12-19-magia-espacial-design.md`.
 
 ## Grimório Negro — Antimagia (em construção)
@@ -291,10 +296,25 @@ Dungeon subterrânea gerada com o mundo (mais ou menos uma a cada 750 blocos, em
 desertos, badlands, selvas, pântanos e áreas de neve). Na superfície, uma **ruína** de pilares quebrados em volta de um
 poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. As salas são sorteadas a cada dungeon:
 
-- o caminho principal é sempre **entrada → corredor → cruzamento → corredor → sala de selos → arena do chefe**;
-- dos lados do cruzamento saem corredores para salas sorteadas: **monstros** (jaula com spawner), **biblioteca
-  perdida** (baú de livros), **cofre** (baús de tesouro atrás de uma grade), **armadilhas** (fosso de magma, passarela e
-  flechas), **curva** com desabamento e outros cruzamentos; passagens que sobram são fechadas por uma parede.
+- o caminho principal é sempre **entrada → cruzamento 1 → cruzamento 2 → sala dos selos → arena do chefe**;
+- dos cruzamentos saem quatro salas que **sempre existem**: as câmaras da **Sentinela**, do **Espectro** e do **Mago** e a
+  **Biblioteca da Ordem**, com o **cofre** atrás dela;
+- depois das câmaras vêm salas sorteadas: **monstros** (jaula com spawner), **biblioteca perdida** (baú de livros),
+  **armadilhas** (fosso de magma, passarela e flechas), **curva** com desabamento e outros cruzamentos; passagens que
+  sobram são fechadas por uma parede.
+
+**Selos, chave e cofre**
+
+- **Guardiões:** a **Runa do Guardião**, no chão de cada câmara, o invoca quando alguém chega a 6 blocos. É o mob da sala
+  com 3x a vida e barra de vida; derrotado, deixa a **Pedra de Selo** em cima da runa. A runa acende de novo em 20 minutos.
+- **Sala dos selos:** clique direito com cada pedra no pedestal da mesma cor. Com as três, a **Parede Selada** se desfaz e
+  a arena se abre (por enquanto vazia: o chefe vem na próxima etapa).
+- **Chave Arcana:** está em uma das quatro **Estantes da Ordem** (um olho entre os livros); as outras mordem. Ela abre só
+  a **Porta Arcana** da masmorra onde foi achada. No cofre há Cristais do Vazio, às vezes um **Fragmento Ilegível**,
+  diamantes, livros encantados e outros tesouros.
+- O cofre, a sala dos selos e a arena não quebram nem aceitam blocos, e quem se teleporta para dentro do cofre ou da arena
+  ainda fechados volta para a sala da frente.
+- Só valem para masmorras geradas a partir da 2.5.5; as antigas continuam como eram. Ajustes em `[dungeon]` na config.
 
 **Mobs da masmorra** (cada um usa o corpo de um mob do jogo, com textura própria; ovos de spawn no criativo):
 
@@ -307,7 +327,7 @@ poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. A
 | **Cavaleiro Rúnico** | esqueleto wither | 50 de vida, armadura 12, espada de ferro e o wither do golpe |
 
 A sala de monstros sorteia Lâminas, Cavaleiros e Sentinelas; a sala de armadilhas tem Espectros voando sobre o fosso.
-Os selos, a chave do cofre, o chefe (o Cavaleiro do Vazio), o desabamento e o Arquivista vêm nas próximas etapas.
+O chefe (o Cavaleiro do Vazio), o Arquivista e o desabamento vêm nas próximas etapas.
 
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como
@@ -339,16 +359,16 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
 branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela |
-|---|---|---|---|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela | Espaço |
+|---|---|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x | os Fragmentos de Espaço não somem fora de luta |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro | + a barreira gasta metade da mana |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite | o Corte Espacial recarrega 25% mais rápido |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe | + o Corte e Passo vai 50% mais longe |
 
 **Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
 metade da mana; Luz — a Forma de Luz gasta metade da mana; Transmutação — um bloco igual ao lado do
-escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas. A descrição de cada peça lista o bônus de cada magia.
+escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas; Espaço — o Terço do Céu dura 50% mais. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no
