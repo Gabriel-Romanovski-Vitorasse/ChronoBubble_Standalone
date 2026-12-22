@@ -648,5 +648,22 @@
   "archivist.chrono_bubble.ask_gather": "Reunir as páginas",
   "archivist.chrono_bubble.pages_missing": "Preciso das cinco páginas diferentes, todas com você.",
   "archivist.chrono_bubble.gathered": "Está inteiro outra vez. Pense bem antes de abrir: ele leva embora toda a sua mana, e não devolve.",
-  "item.chrono_bubble.antimagic_grimoire.warning": "Quem o abre perde a mana para sempre."
+  "item.chrono_bubble.antimagic_grimoire.warning": "Quem o abre perde a mana para sempre.",
+  "entity.chrono_bubble.grimoire_demon": "O Sem-Nome",
+  "boss.chrono_bubble.contract_call": "Cinco páginas e nenhuma mana. Venha cá. Quero ver quem está segurando o meu livro.",
+  "boss.chrono_bubble.contract_part1": "São minhas, essas espadas. Mostre que sabe usá-las.",
+  "boss.chrono_bubble.contract_part2": "Aldren parou aqui. E você?",
+  "boss.chrono_bubble.contract_lost": "Ainda não. Volte quando doer menos.",
+  "boss.chrono_bubble.contract_end": "Ele queria o meu poder. Você só não quis cair. Está bem: me dê um nome depois. Agora, a mão.",
+  "msg.chrono_bubble.contract_accept": "Aperte Shift + 5 de novo para entrar no grimório.",
+  "msg.chrono_bubble.contract_energy": "O demônio do grimório só fala com a Energia Negra cheia (%s).",
+  "msg.chrono_bubble.contract_fighting": "Em combate, o grimório fica calado. Espere 10 segundos.",
+  "msg.chrono_bubble.contract_wait": "O demônio não quer falar com você. Tente de novo em %s min.",
+  "msg.chrono_bubble.contract_retry": "Você perdeu. Poderá tentar de novo em %s min.",
+  "msg.chrono_bubble.contract_offer": "Clique nele com o botão direito para selar o contrato. Afaste-se por 30 s para recusar.",
+  "msg.chrono_bubble.contract_sealed": "Contrato selado: a Forma União (Shift + 5) é sua.",
+  "msg.chrono_bubble.contract_refused": "Você voltou sem o contrato.",
+  "archivist.chrono_bubble.contract": "Ele está quieto. Em todos estes anos, nunca o ouvi quieto.",
+  "death.attack.nameless": "%1$s caiu dentro do grimório",
+  "death.attack.nameless.player": "%1$s caiu diante de %2$s"
 }

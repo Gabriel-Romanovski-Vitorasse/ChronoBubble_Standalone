@@ -123,6 +123,7 @@ public final class ChronoBubbleClient {
             ClientStarFx.clear();
             ClientSpatialFx.clear();
             ClientKnightFx.clear();
+            ClientContractFx.clear();
             ClientSpatialOrbs.clear();
             ClientHeavenThird.clear();
             ClientTimeArts.clear();
@@ -137,6 +138,7 @@ public final class ChronoBubbleClient {
             ClientHeavenThird.clear();                 // trocou de dimensão (ou renasceu): o servidor reenvia o que ainda vale
             ClientSpatialFx.clearBarriers();
             ClientKnightFx.clear();
+            ClientContractFx.clear();
         });
     }
 

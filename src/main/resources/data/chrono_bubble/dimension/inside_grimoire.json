@@ -1,0 +1,13 @@
+{
+  "type": "chrono_bubble:inside_grimoire",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "chrono_bubble:inside_grimoire",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

@@ -66,7 +66,8 @@ public final class Archive {
 
     static void talk(ServerPlayer p, Archivist who) {
         int memory = p.getData(DungeonContent.ARCHIVIST_MEMORY);
-        String line = (memory & MET) == 0 ? "intro" : (memory & ArchivistRules.ALL_PAGES) == ArchivistRules.ALL_PAGES ? "five_pages"
+        String line = (memory & MET) == 0 ? "intro"
+                : Boolean.TRUE.equals(p.getData(com.gabriel.chronobubble.ChronoBubble.DEVIL_CONTRACT)) ? "contract" : (memory & ArchivistRules.ALL_PAGES) == ArchivistRules.ALL_PAGES ? "five_pages"
                 : Magic.ANTIMAGIC.equals(TimeMagic.magic(p)) ? "antimagic" : "";
         p.setData(DungeonContent.ARCHIVIST_MEMORY, memory | MET);
         sound(who, SoundEvents.BOOK_PAGE_TURN);

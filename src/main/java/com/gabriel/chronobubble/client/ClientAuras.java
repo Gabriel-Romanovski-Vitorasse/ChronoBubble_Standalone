@@ -28,6 +28,7 @@ final class ClientAuras {
             if (on && mc.level != null) SHEATH_START.put(entityId, mc.level.getGameTime());
             else SHEATH_START.remove(entityId);
         }
+        if (on && kind == com.gabriel.chronobubble.AntimagicMagic.AURA_UNION) ClientContractFx.union(entityId);
         if (on) AURAS.computeIfAbsent(entityId, k -> new HashSet<>()).add(kind);
         else {
             Set<Integer> s = AURAS.get(entityId);

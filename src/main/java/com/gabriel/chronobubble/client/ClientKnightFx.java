@@ -2,6 +2,7 @@ package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.Payloads;
 import com.gabriel.chronobubble.client.ClientSpatialFx.Quad;
+import com.gabriel.chronobubble.contract.ContractRules;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,11 +17,11 @@ import static com.gabriel.chronobubble.client.ClientSpatialFx.ribbon;
 
 /**
  * Os avisos dos golpes do Cavaleiro do Vazio, desenhados no chão: a área roxa enche até a hora em que o golpe acerta. As
- * pedras do desabamento têm sombra vermelha.
+ * pedras do desabamento têm sombra vermelha, como os golpes de O Sem-Nome ({@link Payloads.KnightFx#RED}).
  * Também puxa o próprio jogador para a Fenda (quem move o jogador é o cliente dele).
  */
 final class ClientKnightFx {
-    private static final int GLOW = 0xB060FF, HOT = 0xE8C4FF, DANGER = 0xE02A30, VOID = 0x0A0412;
+    private static final int GLOW = 0xB060FF, HOT = 0xE8C4FF, DANGER = 0xE02A30, EMBER = 0xFF8070, GUARD = 0x3AA8D0, FROST = 0xBFF0FF, VOID = 0x0A0412;
     private static final Vec3 UP = new Vec3(0, 1, 0);
     /** Ticks a mais de brilho depois que o golpe acerta. */
     private static final int AFTER = 8;
@@ -39,7 +40,12 @@ final class ClientKnightFx {
 
     static void handle(Payloads.KnightFx fx, long now) {
         if (fx.kind() == Payloads.KnightFx.CLEAR) {                             // o golpe foi cortado: os avisos dele somem
+            ClientContractFx.clearSwords();
             MARKS.removeIf(m -> fx.width() > 0 || m.fx.kind() != Payloads.KnightFx.BLADE && m.fx.kind() != Payloads.KnightFx.CRACK);
+            return;
+        }
+        if (fx.kind() == Payloads.KnightFx.SWORD) {
+            ClientContractFx.sword(fx, now);
             return;
         }
         if (fx.kind() == Payloads.KnightFx.CRACK) MARKS.removeIf(m -> m.fx.kind() == Payloads.KnightFx.CRACK);
@@ -75,16 +81,21 @@ final class ClientKnightFx {
         ClientSpatialFx.flush(stack, out, cam, quads);
     }
 
-    private static boolean lingers(int kind) {
+    private static boolean lingers(int flagged) {
+        int kind = flagged & ~Payloads.KnightFx.RED;
         return kind != Payloads.KnightFx.BLADE && kind != Payloads.KnightFx.WAVE && kind != Payloads.KnightFx.CRACK;
     }
 
     private static void draw(List<Quad> quads, Payloads.KnightFx f, float t, float k, float after, Vec3 cam) {
         Vec3 c = f.at().add(0, 0.06D, 0);
         float r = f.radius(), fade = 1.0F - after;
-        int soft = argb((int) ((after > 0 ? 170 : 45) * fade), GLOW), full = argb((int) ((after > 0 ? 200 : 80) * fade), after > 0 ? HOT : GLOW),
-                line = argb((int) (230 * fade), HOT);
-        switch (f.kind()) {
+        int kind = f.kind() & ~Payloads.KnightFx.RED;
+        boolean red = kind != f.kind(), guard = kind == Payloads.KnightFx.GUARD;
+        int glow = red ? DANGER : guard ? GUARD : GLOW, hot = red ? EMBER : guard ? FROST : HOT;
+        // no vermelho o aviso é mais cheio: o chão da ilha é negro
+        int soft = argb((int) ((after > 0 ? 170 : red ? 80 : 45) * fade), glow), full = argb((int) ((after > 0 ? 200 : red ? 120 : 80) * fade), after > 0 ? hot : glow),
+                line = argb((int) (230 * fade), hot);
+        switch (kind) {
             case Payloads.KnightFx.FAN -> {
                 double mid = Math.atan2(f.dir().z, f.dir().x), half = Math.toRadians(f.width());
                 sector(quads, c, mid - half, mid + half, 0, r, soft, cam);
@@ -116,7 +127,7 @@ final class ClientKnightFx {
                 }
                 sector(quads, c, 0, Math.PI * 2, Math.max(0, at - 1.2F), at, argb(70, GLOW), cam);
             }
-            case Payloads.KnightFx.BLADE -> blade(quads, f, t, cam);
+            case Payloads.KnightFx.BLADE -> blade(quads, f, t, glow, hot, cam);
             case Payloads.KnightFx.RIFT -> {
                 float burst = f.width();
                 sector(quads, c, 0, Math.PI * 2, burst, r, argb((int) (26 * fade), GLOW), cam);
@@ -152,8 +163,29 @@ final class ClientKnightFx {
                     strip(quads, at(f.at(), a, r * in).subtract(0, 0.03D, 0), at(f.at(), a + 0.16D, r * in + 0.8D + 0.5D * (i % 3)).subtract(0, 0.03D, 0), 0.12F, argb(200, HOT), cam);
                 }
             }
+            case Payloads.KnightFx.PETAL -> petal(quads, c, (int) f.width(), argb((int) ((((int) t / 4 & 1) == 0 ? 90 : 170) * fade), DANGER), line, cam);
+            case Payloads.KnightFx.GUARD -> {                                   // não bata agora: o anel azul fecha enquanto ele guarda
+                for (double y : new double[] { 0.0D, 0.7D, 1.4D, 2.1D }) arc(quads, c.add(0, y, 0), 0, Math.PI * 2, r, 0.12F, line, cam);
+                if (after <= 0) arc(quads, c.add(0, 0.02D, 0), 0, Math.PI * 2 * (1.0F - k), r + 0.3F, 0.2F, full, cam);
+            }
             default -> {
             }
+        }
+    }
+
+    /** A pétala da ilha que vai sumir, no contorno dela. */
+    private static void petal(List<Quad> quads, Vec3 c, int petal, int fill, int line, Vec3 cam) {
+        double mid = Math.PI / 2 + petal * Math.PI * 2 / ContractRules.PETALS, half = Math.PI / ContractRules.PETALS;
+        int n = 14;
+        for (int i = 0; i < n; i++) {
+            double a = mid - half + 2 * half * i / n, b = mid - half + 2 * half * (i + 1) / n;
+            Vec3 out0 = at(c, a, ContractRules.edge(Math.cos(a), Math.sin(a))), out1 = at(c, b, ContractRules.edge(Math.cos(b), Math.sin(b)));
+            Vec3 in0 = at(c, a, ContractRules.CORE), in1 = at(c, b, ContractRules.CORE);
+            add(quads, in0, out0, out1, in1, fill, cam);
+            strip(quads, out0.add(0, 0.02D, 0), out1.add(0, 0.02D, 0), 0.15F, line, cam);
+            strip(quads, in0.add(0, 0.02D, 0), in1.add(0, 0.02D, 0), 0.15F, line, cam);
+            if (i == 0) strip(quads, in0.add(0, 0.02D, 0), out0.add(0, 0.02D, 0), 0.15F, line, cam);
+            if (i == n - 1) strip(quads, in1.add(0, 0.02D, 0), out1.add(0, 0.02D, 0), 0.15F, line, cam);
         }
     }
 
@@ -164,7 +196,7 @@ final class ClientKnightFx {
     }
 
     /** Lâmina em meia-lua, deitada, com a ponta da curva para a frente. */
-    private static void blade(List<Quad> quads, Payloads.KnightFx f, float t, Vec3 cam) {
+    private static void blade(List<Quad> quads, Payloads.KnightFx f, float t, int glow, int hot, Vec3 cam) {
         Vec3 c = f.at().add(f.dir().scale(t)), fwd = f.dir().normalize();
         Vec3 side = fwd.cross(UP);
         if (side.lengthSqr() < 1.0E-4D) side = new Vec3(1, 0, 0);
@@ -175,8 +207,8 @@ final class ClientKnightFx {
             Vec3 outer = c.add(side.scale(Math.sin(a))).add(fwd.scale((Math.cos(a) - 0.6D) * f.radius()));
             Vec3 inner = c.add(side.scale(Math.sin(a) * 0.94D)).add(fwd.scale((Math.cos(a) * 0.45D - 0.6D) * f.radius()));
             if (prevOut != null) {
-                add(quads, prevIn, prevOut, outer, inner, argb(210, GLOW), cam);
-                ribbon(quads, prevOut, outer, 0.12F, argb(240, HOT), cam);
+                add(quads, prevIn, prevOut, outer, inner, argb(210, glow), cam);
+                ribbon(quads, prevOut, outer, 0.12F, argb(240, hot), cam);
             }
             prevOut = outer;
             prevIn = inner;

@@ -43,6 +43,7 @@ final class ClientRenderers {
                     DungeonRenderers.register(e);
                     e.registerEntityRenderer(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT.get(), VoidKnightRenderer::new);
                     e.registerEntityRenderer(com.gabriel.chronobubble.dungeon.DungeonContent.ARCHIVIST.get(), ArchivistRenderer::new);
+                    e.registerEntityRenderer(com.gabriel.chronobubble.contract.ContractContent.GRIMOIRE_DEMON.get(), GrimoireDemonRenderer::new);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
