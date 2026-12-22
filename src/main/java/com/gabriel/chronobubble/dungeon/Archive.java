@@ -4,6 +4,7 @@ import com.gabriel.chronobubble.Magic;
 import com.gabriel.chronobubble.Payloads;
 import com.gabriel.chronobubble.TimeMagic;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -29,8 +30,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** O que o Arquivista faz, no servidor: aparecer na biblioteca, conversar, trocar e ler Fragmentos. */
 public final class Archive {
@@ -42,6 +44,13 @@ public final class Archive {
     private static final int SEARCH_REST = 100;
     /** No dado salvo do jogador: os cinco primeiros bits são as páginas lidas; este, se já conversaram. */
     private static final int MET = 1 << ArchivistRules.PAGES;
+
+    /** O Arquivista de cada biblioteca visitada, para nunca haver dois. */
+    private static final Map<GlobalPos, Archivist> RESIDENTS = new HashMap<>();
+
+    static void clear() {
+        RESIDENTS.clear();
+    }
 
     private Archive() {
     }
@@ -61,6 +70,8 @@ public final class Archive {
         Archivist who = DungeonContent.ARCHIVIST.get().create(level, EntitySpawnReason.STRUCTURE);
         if (who == null) return;
         who.settle(at);
+        Archivist away = RESIDENTS.put(GlobalPos.of(level.dimension(), BlockPos.containing(at)), who);
+        if (away != null && !away.isRemoved()) away.discard();                  // o antigo foi levado (/tp) para um lugar não carregado
         level.addFreshEntity(who);
     }
 

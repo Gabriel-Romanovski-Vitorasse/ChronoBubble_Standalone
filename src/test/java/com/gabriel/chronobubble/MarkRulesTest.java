@@ -41,4 +41,12 @@ class MarkRulesTest {
         assertEquals(3, MarkRules.safeOffset(new boolean[] { false, false, false, true, true }, 3));
         assertEquals(-1, MarkRules.safeOffset(new boolean[] { true }, 3));
     }
+
+    @Test
+    void absorptionRunningOutIsNotDamage() {
+        assertFalse(MarkRules.hurt(20.0F, 20.0F, 4.0F, 0.0F, false));
+        assertTrue(MarkRules.hurt(20.0F, 20.0F, 4.0F, 1.0F, true));
+        assertTrue(MarkRules.hurt(20.0F, 18.0F, 0.0F, 0.0F, false));
+        assertFalse(MarkRules.hurt(18.0F, 20.0F, 0.0F, 0.0F, true));
+    }
 }

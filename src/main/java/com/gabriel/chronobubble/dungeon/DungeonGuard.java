@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble.dungeon;
 
+import com.gabriel.chronobubble.AlchemyMagic;
 import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
@@ -10,6 +11,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -18,7 +21,11 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
@@ -40,11 +47,18 @@ public final class DungeonGuard {
 
     static void register(IEventBus bus) {
         bus.addListener((BreakBlockEvent e) -> {
-            if (e.getLevel() instanceof ServerLevel level && !e.getPlayer().isCreative() && isProtected(level, e.getPos())) deny(e, e.getPlayer());
+            if (e.getLevel() instanceof ServerLevel level && !e.getPlayer().isCreative() && isProtected(level, e.getPos())
+                    && !AlchemyMagic.isTemporary(level, e.getPos())) deny(e, e.getPlayer());
         });
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof ServerLevel level && !(e.getEntity() instanceof ServerPlayer p && p.isCreative())
                     && isProtected(level, e.getPos())) deny(e, e.getEntity());
+        });
+        bus.addListener((PlayerInteractEvent.RightClickItem e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && !p.isCreative() && pours(p, e.getItemStack())) {
+                deny(e, p);
+                p.containerMenu.sendAllDataToRemote();                          // o cliente já tinha esvaziado o balde
+            }
         });
         bus.addListener((ExplosionEvent.Detonate e) -> {
             if (e.getLevel() instanceof ServerLevel level) e.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
@@ -64,6 +78,13 @@ public final class DungeonGuard {
         ServerLevel level = p.level();
         StructureStart start = library(level, p.blockPosition());
         if (start != null && named(start, LIBRARY) instanceof PoolElementStructurePiece library) Archive.visit(level, library);
+    }
+
+    /** O balde cheio derramaria numa sala protegida? */
+    private static boolean pours(ServerPlayer p, ItemStack stack) {
+        if (!(stack.getItem() instanceof BucketItem bucket) || bucket.content == Fluids.EMPTY) return false;
+        return p.pick(p.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && (isProtected(p.level(), hit.getBlockPos()) || isProtected(p.level(), hit.getBlockPos().relative(hit.getDirection())));
     }
 
     /** O pistão empurraria, puxaria ou quebraria algum bloco das salas protegidas (ou poria um lá dentro)? */

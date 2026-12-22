@@ -175,7 +175,8 @@ final class SpatialDominion {
                 else e.discard();
                 enemy++;
             } else if (e instanceof net.minecraft.world.entity.LivingEntity le) {
-                boolean ally = le instanceof ServerPlayer other ? spares(p, other.getUUID()) : com.gabriel.chronobubble.common.Combat.isPetOf(p, le);
+                boolean ally = le instanceof ServerPlayer other ? spares(p, other.getUUID())
+                        : le instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null && spares(p, pet.getOwnerReference().getUUID());
                 if (MatterGolem.isGolem(le)) {
                     String o = MatterGolem.ownerOf(le);
                     ally = !o.isEmpty() && spares(p, UUID.fromString(o));

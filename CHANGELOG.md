@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.0 (não lançado)
+
+- **Correções das pendências:**
+  - **Contrato:** se o servidor cair no meio da luta, a ilha continua sendo do jogador e os itens soltos nela voltam com ele;
+    num servidor lento o demônio não some mais logo depois da entrada; o `/kill` nele encerra a luta sem punição;
+  - **Cavaleiro do Vazio:** com 5 ou mais jogadores a vida continua crescendo além do limite de 1024 do jogo (o excesso vira
+    resistência); quem chega no meio de um golpe vê a animação no ponto certo; o laço da Magia de Estrela não o prende mais;
+  - **Masmorra Arcana:** balde cheio não derrama nas salas protegidas; os blocos temporários da Alquimia podem ser quebrados lá;
+    a biblioteca nunca fica com dois Arquivistas, e ele não sai da dimensão dela;
+  - **Magia Espacial:** o Corte e Passo atravessa água; os orbes não mordem através de vidro, cerca ou parede fina e não se
+    cruzam mais sem colidir; quem sai da prisão de vidro não leva a queda acumulada; a parede da prisão funciona com bichos
+    muito baixos; a Antimagia desfaz um corte em tensão em qualquer ponto da linha; coração amarelo vencendo não cancela o
+    portal; o Terço do Céu aparece na hora para quem renasce; o Dissipar trata o bicho de um aliado como aliado.
+
 ## 2.5.9 (não lançado)
 
 - **Masmorra Arcana, etapa E — o contrato:** Shift + 5 com a Energia Negra cheia chama o demônio do Grimório Negro, e

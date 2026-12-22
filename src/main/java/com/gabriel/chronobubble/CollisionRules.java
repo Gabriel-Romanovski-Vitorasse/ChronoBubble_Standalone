@@ -19,4 +19,10 @@ public final class CollisionRules {
     public static boolean collides(double dist, double reach, boolean sameOwner, boolean spared) {
         return !sameOwner && !spared && dist <= reach;
     }
+
+    /** A menor distância entre dois pontos que se movem ao mesmo tempo, em linha reta: a0 a a1 e b0 a b1. */
+    public static double closest(double[] a0, double[] a1, double[] b0, double[] b1) {
+        return segmentDistance(new double[] { a0[0] - b0[0], a0[1] - b0[1], a0[2] - b0[2] },
+                new double[] { a1[0] - b1[0], a1[1] - b1[1], a1[2] - b1[2] }, new double[3]);
+    }
 }

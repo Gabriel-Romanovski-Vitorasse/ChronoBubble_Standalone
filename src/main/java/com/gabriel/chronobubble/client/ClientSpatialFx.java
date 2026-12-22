@@ -275,10 +275,6 @@ final class ClientSpatialFx {
         square(quads, c.add(toCam), cam.subtract(c).normalize(), 0.12D + 0.1D * k, k * 1.5D, 0.02F, argb((int) (200 * fade), CYAN), cam);
     }
 
-    /**
-     * A mordida de um orbe: o vazio abre num disco maior (aro branco, roxo, negro) e fecha de estalo, e quatro cacos de
-     * vidro saem para os lados.
-     */
     /** Colisão: um disco de vazio que estoura e um anel de cacos ciano e roxo que se expande (tamanho em b.x). */
     private static void clashFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
         float size = (float) Math.max(0.3D, f.b().x);
@@ -298,6 +294,10 @@ final class ClientSpatialFx {
         }
     }
 
+    /**
+     * A mordida de um orbe: o vazio abre num disco maior (aro branco, roxo, negro) e fecha de estalo, e quatro cacos de
+     * vidro saem para os lados.
+     */
     private static void biteFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
         float open = k < 0.3F ? k / 0.3F : Math.max(0.0F, 1.0F - (k - 0.3F) / 0.2F);
         float r = 0.5F * open * (f.ticks() <= 6 ? 0.5F : 1.0F);

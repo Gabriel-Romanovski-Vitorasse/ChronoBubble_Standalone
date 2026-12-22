@@ -84,4 +84,19 @@ public final class BossRules {
             case RAIN -> dist <= 28.0D ? 2.5D : 0.0D;
         };
     }
+
+    /** O jogo limita a vida de uma criatura: o que passar do limite vira resistência (por quanto dividir cada perda de vida). */
+    public static double toughness(double wanted, double limit) {
+        return Math.max(1.0D, wanted / limit);
+    }
+
+    /** A vida depois de um golpe que a levaria de {@code from} para {@code to}, com a resistência. */
+    public static float soften(float from, float to, double toughness) {
+        return (float) (from - (from - to) / toughness);
+    }
+
+    /** Há quantos ticks algo começou, para quem passa a ver agora; diferenças pequenas são só o atraso da rede. */
+    public static int elapsed(int now, int since) {
+        return now - since <= 5 ? 0 : now - since;
+    }
 }

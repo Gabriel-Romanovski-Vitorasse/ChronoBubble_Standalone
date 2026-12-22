@@ -173,6 +173,16 @@ final class HeavenThird {
                 new Payloads.SpatialThird(kind, t.id(), t.ownerEntity(), c, (float) radius(), (int) Math.max(0L, t.until() - now)));
     }
 
+    /** Quem renasceu ou trocou de dimensão perdeu o desenho: manda de novo as entidades perto dele. */
+    static void sendTo(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        for (Third t : THIRDS.values()) {
+            if (t.dim() != p.level().dimension() || t.center().distanceToSqr(p.position()) > 128.0D * 128.0D) continue;
+            PacketDistributor.sendToPlayer(p, new Payloads.SpatialThird(Payloads.SpatialThird.STATE, t.id(), t.ownerEntity(), t.center(),
+                    (float) radius(), (int) Math.max(0L, t.until() - now)));
+        }
+    }
+
     /** Tira a entidade de {@code owner} e avisa os clientes ({@code END} ou {@code DELETE}). */
     static void remove(MinecraftServer server, UUID owner, int endKind) {
         Third t = THIRDS.remove(owner);

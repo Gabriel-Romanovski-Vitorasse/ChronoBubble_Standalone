@@ -90,4 +90,23 @@ class BossRulesTest {
         assertTrue(BossRules.gateYields(3 * 1200, 3));
         assertFalse(BossRules.gateYields(1_000_000, 0));                        // 0 = só abre no fim da luta
     }
+
+    @Test
+    void healthAboveTheGameLimitBecomesToughness() {
+        assertEquals(1.0D, BossRules.toughness(800.0D, 1024.0D), 1.0E-9);
+        assertEquals(1600.0D / 1024.0D, BossRules.toughness(1600.0D, 1024.0D), 1.0E-9);
+        // 1600 de dano, de 100 em 100, esvaziam a barra de 1024
+        float health = 1024.0F;
+        for (int i = 0; i < 16; i++) health = BossRules.soften(health, health - 100.0F, 1600.0D / 1024.0D);
+        assertEquals(0.0F, health, 0.01F);
+        assertEquals(700.0F, BossRules.soften(800.0F, 700.0F, 1.0D), 1.0E-4F);
+    }
+
+    @Test
+    void lateViewersSeeTheAttackWhereItIs() {
+        assertEquals(0, BossRules.elapsed(100, 100));
+        assertEquals(0, BossRules.elapsed(103, 100));       // atraso normal da rede: começa do começo, sem pular
+        assertEquals(0, BossRules.elapsed(98, 100));
+        assertEquals(20, BossRules.elapsed(120, 100));
+    }
 }

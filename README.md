@@ -217,7 +217,7 @@ quadradinhos); fora de luta eles somem devagar.
 
 | Tecla | Magia |
 |---|---|
-| 1 | **Corte Espacial:** o espaço racha por 0,25 s e estala num corte à frente (11 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
+| 1 | **Corte Espacial:** o espaço racha por 0,25 s e estala num corte à frente (11 de dano, metade ignora a armadura) · Shift: **corte e passo**, você reaparece até 10 blocos à frente (também através da água) ferindo quem estava no caminho · Alt: **sequência** de 3 cortes com passos, e mais um por Fragmento (até 3 a mais) |
 | 2 | **Orbes do Arcanjo:** revoada de 12 orbes roxos que buscam os inimigos à frente e mordem 2 de dano cada · Shift: **guarda**, os orbes giram em volta de você por 5 s e se lançam em quem chegar perto · Alt: **foco**, todos no alvo da mira |
 | 3 | **Sacrifício do Cubo:** um **poliedro 3×3×15** que sai da sua frente na direção do olhar e, depois de 0,4 s de tensão, estala: 12 de dano em quem estiver dentro e **todos os blocos de dentro somem** (e voltam) · Shift: **prisão de vidro** de 4 s (o preso não sai e projéteis não passam; chefes não) · Alt: **cubo grande** 5×5×5 onde você mira, gastando 3 Fragmentos |
 | 4 | **Domínio do Espaço:** liga e desliga uma **barreira** (casca de placas de vidro, 3 de mana por segundo) que desfaz o que vem na sua direção: flechas e tridentes batem e caem, bolas e magias projéteis somem · Shift: **Dissipar**, um cubo de 8 blocos onde você mira desfaz a magia dos inimigos (invocações, projéteis, zonas) e tira dos aliados só as magias ruins (Chrono Stasis, sapo, encolhido, prisão de vidro); 1 Fragmento se desfez algo de inimigo · Alt: **Levar**, um portal (60 de mana, 3 s abrindo) até o **ponto marcado** escolhido, levando junto o alvo da mira a até 8 blocos |
@@ -350,7 +350,7 @@ Preços e a mana da poção mudam em `[archivist]` na config.
 **O chefe: Cavaleiro do Vazio.** Dorme no trono da arena e acorda quando alguém passa do círculo de runas. A passagem se
 fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra enquanto isso.
 
-- **400 de vida**, armadura 10, e +50% de vida por jogador além do primeiro. Em cada troca de fase (65% e 30%) fica 2 s
+- **400 de vida**, armadura 10, e +50% de vida por jogador além do primeiro (sem teto). Em cada troca de fase (65% e 30%) fica 2 s
   invulnerável, e nenhum golpe pula uma fase.
 - Todo golpe é **desenhado no chão** antes de acertar:
 
