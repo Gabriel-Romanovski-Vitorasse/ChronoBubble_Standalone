@@ -58,6 +58,11 @@ final class KnightData extends SavedData {
         return collapsed.contains(dungeon);
     }
 
+    /** Há alguma arena caída, ou caindo, nesta dimensão? */
+    boolean anyCollapse() {
+        return !collapsing.isEmpty() || !collapsed.isEmpty();
+    }
+
     /** A arena começou a desabar ({@code done}: terminou). */
     void collapse(BlockPos dungeon, boolean done) {
         collapsing.remove(dungeon);

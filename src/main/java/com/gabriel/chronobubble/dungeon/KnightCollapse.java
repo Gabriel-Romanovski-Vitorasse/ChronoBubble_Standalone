@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble.dungeon;
 
+import com.gabriel.chronobubble.AlchemyMagic;
 import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.Payloads;
 import com.gabriel.chronobubble.common.Messages;
@@ -57,13 +58,14 @@ final class KnightCollapse {
     private static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, ChronoBubble.id("collapse_ground"));
     /** Do fim da luta até tremer: a queda do Cavaleiro e mais 5 s. */
     private static final int DELAY = VoidKnight.DEATH_TICKS + 100;
-    private static final int PIT = 5, TOP = 13, ROCK_EVERY = 12;
+    static final int PIT = 5;
+    private static final int TOP = 13, ROCK_EVERY = 12;
     /** Sem avisar vizinhos: a sala inteira cai, e nada deve se soltar ou escorrer por conta de cada bloco. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final Map<GlobalPos, KnightCollapse> RUNNING = new HashMap<>();
 
-    private record Rock(int x, int z, int at) {
+    private record Rock(int x, int y, int z, int at) {
     }
 
     private final ServerLevel level;
@@ -160,7 +162,7 @@ final class KnightCollapse {
             if (p.isAlive() && box.isInside(p.blockPosition())) bar.addPlayer(p);
             else bar.removePlayer(p);
         }
-        for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (p.level() != level) bar.removePlayer(p);
+        for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (p.level() != level || p.isRemoved() || !p.isAlive()) bar.removePlayer(p);
     }
 
     /** As casas que racham e as que somem neste tick. */
@@ -183,19 +185,27 @@ final class KnightCollapse {
 
     /** O chão da casa (ou o degrau, o entulho e o trono em cima dela) racha em roxo. */
     private void crack(int x, int z) {
-        BlockState glow = Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        level.setBlock(at(x, surface(x, z), z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), QUIET);
+    }
+
+    /** A altura do bloco em que se pisa na casa: o chão, ou até três blocos cheios em cima dele. */
+    private int surface(int x, int z) {
         int y = 0;
         while (y < 3 && level.getBlockState(at(x, y + 1, z)).isCollisionShapeFullBlock(level, at(x, y + 1, z))) y++;
-        level.setBlock(at(x, y, z), glow, QUIET);
+        return y;
     }
 
     /** O chão, o que está de pé em cima dele e um pouco da rocha embaixo. */
     private void drop(int x, int z) {
         int up = 1;
         while (up < TOP && !level.getBlockState(at(x, up, z)).isAir()) up++;
-        for (int y = up - 1; y >= 0; y--) level.setBlock(at(x, y, z), Blocks.AIR.defaultBlockState(), QUIET);
+        for (int y = up - 1; y >= 0; y--) {
+            level.setBlock(at(x, y, z), Blocks.AIR.defaultBlockState(), QUIET);
+            AlchemyMagic.forget(level, at(x, y, z));
+        }
         for (int y = -1; y >= -PIT; y--) {
             BlockPos p = at(x, y, z);
+            AlchemyMagic.forget(level, p);
             if (level.getBlockState(p).is(GROUND)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         }
     }
@@ -214,15 +224,16 @@ final class KnightCollapse {
                 }
             }
             if (CollapseRules.fallsAt(x, z, total) > time + CollapseRules.ROCK_WARN) {
-                rocks.add(new Rock(x, z, time + CollapseRules.ROCK_WARN));
-                Vec3 c = Vec3.atBottomCenterOf(at(x, 1, z));
+                int y = surface(x, z) + 1;
+                rocks.add(new Rock(x, y, z, time + CollapseRules.ROCK_WARN));
+                Vec3 c = Vec3.atBottomCenterOf(at(x, y, z));
                 PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 48.0D,
                         new Payloads.KnightFx(Payloads.KnightFx.ROCK, c, Vec3.ZERO, 1.0F, 0.0F, CollapseRules.ROCK_WARN));
             }
         }
         rocks.removeIf(r -> {
             if (r.at > time) return false;
-            Vec3 c = Vec3.atBottomCenterOf(at(r.x, 1, r.z));
+            Vec3 c = Vec3.atBottomCenterOf(at(r.x, r.y, r.z));
             debris(c, 14);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.5F, 0.5F);
             for (ServerPlayer p : here) if (CollapseRules.rockHits(p.getX() - c.x, p.getZ() - c.z, p.getY() - c.y)) hurt(p);
@@ -234,15 +245,15 @@ final class KnightCollapse {
     private void rescue(boolean all) {
         AABB area = new AABB(box.minX(), box.minY() - PIT - 1, box.minZ(), box.maxX() + 1, all ? box.maxY() + 1 : box.minY() + 0.6D, box.maxZ() + 1);
         for (Entity e : level.getEntities((Entity) null, area, e -> !(e instanceof Enemy) && !(e instanceof Player p && !counts(p)))) {
-            if (!area.contains(e.position()) || !all && !hole(e) || e.isPassenger() && !(e instanceof Player)) continue;
+            if (!area.contains(e.position()) || !(all && e.getY() >= box.minY()) && !hole(level, e.blockPosition(), box.minY()) || e.isPassenger() && !(e instanceof Player)) continue;
             move(e);
         }
     }
 
     /** Está num buraco aberto pelo desabamento? (e não num túnel que alguém cavou embaixo da arena) */
-    private boolean hole(Entity e) {
-        BlockPos p = e.blockPosition();
-        return level.getBlockState(p.atY(box.minY())).isAir();
+    static boolean hole(ServerLevel level, BlockPos pos, int floor) {
+        for (int y = pos.getY(); y <= floor; y++) if (!level.getBlockState(pos.atY(y)).isAir()) return false;
+        return true;
     }
 
     private void move(Entity e) {
@@ -267,6 +278,7 @@ final class KnightCollapse {
         for (int x = 13; x <= 15; x++) {
             for (int z = 0; z < CollapseRules.DOORSTEP; z++) {
                 for (int y = 1; y <= KnightArena.DOOR_HEIGHT; y++) {
+                    AlchemyMagic.forget(level, at(x, y, z));
                     level.setBlock(at(x, y, z), rubble[level.getRandom().nextInt(rubble.length)].defaultBlockState(), Block.UPDATE_ALL);
                 }
             }

@@ -129,9 +129,14 @@ public final class DungeonGuard {
     /** Na biblioteca, chama o Arquivista; na arena ou na sala dos selos com a parede já aberta, acorda a arena. Devolve para onde vai quem não é da luta. */
     private static BlockPos arena(ServerPlayer p) {
         ServerLevel level = p.level();
-        StructureStart start = start(level, p.blockPosition());
-        if (!start.isValid()) return null;
-        StructurePiece room = pieceAt(start, p.blockPosition());
+        BlockPos pos = p.blockPosition();
+        StructureStart start = start(level, pos);
+        if (!start.isValid()) {
+            pos = overPit(level, pos);
+            if (pos == null) return null;
+            start = start(level, pos);
+        }
+        StructurePiece room = pieceAt(start, pos);
         String name = room == null ? "" : name(room);
         if (name.equals(LIBRARY) && room instanceof PoolElementStructurePiece library) Archive.visit(level, library);
         if (!name.equals(ARENA) && !name.equals(SEALS)) return null;
@@ -142,6 +147,22 @@ public final class DungeonGuard {
         if (KnightCollapse.visit(level, id, piece, front)) return name.equals(ARENA) ? front : null;       // já desabou
         KnightArena arena = KnightArena.visit(level, id, piece, front);
         return name.equals(ARENA) && arena.shutOut(p) ? front : null;
+    }
+
+    /** Quem está no fundo do buraco de uma arena caída conta como dentro dela: o lugar do chão em cima dele, ou null. */
+    private static BlockPos overPit(ServerLevel level, BlockPos pos) {
+        KnightData data = KnightData.of(level);
+        if (!data.anyCollapse()) return null;
+        for (int i = 1; i <= KnightCollapse.PIT + 1; i++) {
+            BlockPos up = pos.above(i);
+            StructureStart start = start(level, up);
+            if (!start.isValid()) continue;
+            StructurePiece room = pieceAt(start, up);
+            BlockPos id = start.getChunkPos().getWorldPosition();
+            return room != null && name(room).equals(ARENA) && (data.collapsed(id) || data.collapsing(id))
+                    && KnightCollapse.hole(level, pos, room.getBoundingBox().minY()) ? up : null;
+        }
+        return null;
     }
 
     /** A masmorra em cuja Biblioteca da Ordem {@code pos} está, ou null. */
