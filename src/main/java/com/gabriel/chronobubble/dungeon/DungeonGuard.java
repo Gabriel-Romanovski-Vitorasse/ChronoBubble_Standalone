@@ -53,8 +53,17 @@ public final class DungeonGuard {
             if (e.getLevel() instanceof ServerLevel level && movesProtected(level, e)) e.setCanceled(true);
         });
         bus.addListener((PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 5 == 0 && p.isAlive() && !p.isCreative() && !p.isSpectator()) eject(p);
+            if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 5 != 0 || !p.isAlive() || p.isSpectator()) return;
+            if (p.isCreative()) greet(p);
+            else eject(p);
         });
+    }
+
+    /** Quem está no criativo não é devolvido nem acorda a arena, mas também encontra o Arquivista. */
+    private static void greet(ServerPlayer p) {
+        ServerLevel level = p.level();
+        StructureStart start = library(level, p.blockPosition());
+        if (start != null && named(start, LIBRARY) instanceof PoolElementStructurePiece library) Archive.visit(level, library);
     }
 
     /** O pistão empurraria, puxaria ou quebraria algum bloco das salas protegidas (ou poria um lá dentro)? */

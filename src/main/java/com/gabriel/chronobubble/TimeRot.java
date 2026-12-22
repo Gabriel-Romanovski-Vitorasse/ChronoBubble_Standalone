@@ -65,7 +65,7 @@ public final class TimeRot {
             return;
         }
         LivingEntity target = targetInSight(p, TimeConfig.ROT_REACH.get());
-        if (target == null) {
+        if (target == null || target instanceof com.gabriel.chronobubble.dungeon.Archivist) {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }

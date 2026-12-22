@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -30,6 +29,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+
+import java.util.List;
 
 /** O que o Arquivista faz, no servidor: aparecer na biblioteca, conversar, trocar e ler Fragmentos. */
 public final class Archive {
@@ -49,7 +50,14 @@ public final class Archive {
     static void visit(ServerLevel level, PoolElementStructurePiece library) {
         Vec3 at = StructureTemplate.transform(PLACE, Mirror.NONE, library.getRotation(), BlockPos.ZERO).add(Vec3.atLowerCornerOf(library.getPosition()));
         if (!level.isPositionEntityTicking(BlockPos.containing(at))) return;
-        if (!level.getEntitiesOfClass(Archivist.class, AABB.of(library.getBoundingBox())).isEmpty()) return;
+        List<Archivist> here = level.getEntitiesOfClass(Archivist.class, AABB.of(library.getBoundingBox()), Archivist::isAlive);
+        if (!here.isEmpty()) {                                                  // sobrou um (ovo, /tp): o residente cede o lugar
+            for (Archivist extra : here) if (here.size() > 1 && !extra.shouldBeSaved()) {
+                extra.discard();
+                break;
+            }
+            return;
+        }
         Archivist who = DungeonContent.ARCHIVIST.get().create(level, EntitySpawnReason.STRUCTURE);
         if (who == null) return;
         who.settle(at);
@@ -182,7 +190,7 @@ public final class Archive {
 
     private static void give(ServerPlayer p, ItemStack stack) {
         p.addItem(stack);
-        if (!stack.isEmpty()) Block.popResource(p.level(), p.blockPosition(), stack);
+        if (!stack.isEmpty()) p.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 
     private static void sound(Archivist who, SoundEvent s) {

@@ -39,6 +39,8 @@ public final class ArchivistScreen extends Screen {
 
     private Payloads.ArchivistState state;
     private Component line;
+    /** O resultado da última troca ou leitura, até trocar de aba. */
+    private Component notice;
     private int tab, page = -1, w, px, py, x, right;
     private final List<Trade> trades = new ArrayList<>();
     private final List<Button> tradeButtons = new ArrayList<>(), pageButtons = new ArrayList<>(), talkButtons = new ArrayList<>(), tabs = new ArrayList<>();
@@ -63,7 +65,7 @@ public final class ArchivistScreen extends Screen {
 
     private void update(Payloads.ArchivistState s) {
         state = s;
-        line = say(s.line());
+        notice = line = say(s.line());
         if (s.page() >= 0) page = s.page();
         refresh();
     }
@@ -87,15 +89,18 @@ public final class ArchivistScreen extends Screen {
             tabs.add(add(say(names[i]), x + i * (tw + 4), py - TAB_H, tw, TAB_H, () -> {
                 tab = t;
                 line = say(state.tip());
+                notice = null;
                 refresh();
             }));
         }
         String[] asks = { "ask_who", "ask_knight", "ask_now" };
-        int aw = (inner - 8) / 3;
+        int spare = inner - 4, bx = x;                                          // o que sobra dos textos é dividido por igual
+        for (String ask : asks) spare -= font.width(say(ask));
         for (int i = 0; i < 3; i++) {
-            int q = i;
-            talkButtons.add(add(say(asks[i]), x + i * (aw + 4), py + H - 24, aw, 16, () -> line = say(
+            int q = i, bw = font.width(say(asks[i])) + spare / 3;
+            talkButtons.add(add(say(asks[i]), bx, py + H - 24, bw, 16, () -> line = say(
                     q == 0 ? "who" : q == 2 ? state.tip() : knightDown() ? "knight_after" : "knight")));
+            bx += bw + 2;
         }
         trades.clear();
         ItemStack crystal = new ItemStack(DungeonContent.VOID_CRYSTAL.get());
@@ -235,7 +240,7 @@ public final class ArchivistScreen extends Screen {
 
     private void trades(GuiGraphicsExtractor g) {
         LocalPlayer p = player();
-        Component head = state.line().equals("traded") || state.line().startsWith("no_") || state.line().startsWith("map_") ? line
+        Component head = notice != null ? notice
                 : say("crystals").copy().append(" " + (p == null ? 0 : Archive.count(p, DungeonContent.VOID_CRYSTAL.get())));
         g.text(font, fit(head, right - x), x, py + 10, BLUE, true);
         for (int i = 0; i < trades.size(); i++) {
@@ -262,17 +267,20 @@ public final class ArchivistScreen extends Screen {
 
     private void pages(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, Component.translatable("archivist.chrono_bubble.pages_read", Integer.bitCount(state.pages()), ArchivistRules.PAGES), x, py + 9, BLUE, true);
-        boolean said = state.line().equals("no_fragment") && page < 0;
-        wrapped(g, page >= 0 ? GrimoirePageItem.text(page) : said ? line : say(state.pages() == 0 ? "pages_none" : "pages_pick"), py + 68, page >= 0 ? INK : SOFT);
+        wrapped(g, page >= 0 ? GrimoirePageItem.text(page) : notice != null ? notice : say(state.pages() == 0 ? "pages_none" : "pages_pick"), py + 68, page >= 0 ? INK : SOFT);
         int y = py + H - 24;
         g.fill(x, y - 6, right, y - 5, LINE);
-        ItemStack fragment = new ItemStack(DungeonContent.ILLEGIBLE_FRAGMENT.get()),
-                price = new ItemStack(DungeonContent.VOID_CRYSTAL.get(), Math.max(1, ArchivistConfig.READING_PRICE.get()));
+        ItemStack fragment = new ItemStack(DungeonContent.ILLEGIBLE_FRAGMENT.get());
         g.item(fragment, x, y);
+        boolean over = mouseY >= y && mouseY < y + 16 && mouseX >= x;
+        if (over && mouseX < x + 18) g.setTooltipForNextFrame(font, fragment, mouseX, mouseY);
+        int cost = ArchivistConfig.READING_PRICE.get();
+        if (cost == 0) return;
+        ItemStack price = new ItemStack(DungeonContent.VOID_CRYSTAL.get(), cost);
         g.text(font, "+", x + 20, y + 5, SOFT, true);
         g.item(price, x + 28, y);
         g.itemDecorations(font, price, x + 28, y);
-        if (mouseY >= y && mouseY < y + 16 && mouseX >= x && mouseX < x + 44) g.setTooltipForNextFrame(font, mouseX < x + 20 ? fragment : price, mouseX, mouseY);
+        if (over && mouseX >= x + 28 && mouseX < x + 44) g.setTooltipForNextFrame(font, price, mouseX, mouseY);
     }
 
     /** Botão chato com borda de pergaminho, no estilo da tela; os das páginas mostram a folha. */
@@ -295,7 +303,7 @@ public final class ArchivistScreen extends Screen {
                 g.item(GrimoirePageItem.of(pageButtons.indexOf(this)), x0 + (getWidth() - 16) / 2, y0 + 6);
                 if (!active) g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 13, 0xC01E2138);
             }
-            FormattedCharSequence label = fit(getMessage(), getWidth() - 4);
+            FormattedCharSequence label = fit(getMessage(), getWidth() - 2);
             g.text(font, label, x0 + (getWidth() - font.width(label)) / 2, ty, bright ? isPage ? INK : GOLD : FAINT, true);
         }
     }
