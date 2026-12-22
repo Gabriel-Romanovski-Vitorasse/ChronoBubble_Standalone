@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "25";
+    public static final String VERSION = "26";
 
     private Payloads() {
     }
@@ -309,6 +309,25 @@ public final class Payloads {
     }
 
     /**
+     * Avisos do Cavaleiro do Vazio: onde ({@code at}, no chão), direção (na lâmina, quanto anda por tick), raio ou
+     * alcance, meia largura (no leque, meio ângulo em graus; na fenda, o raio da explosão) e ticks até acertar.
+     */
+    public record KnightFx(int kind, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 dir, float radius, float width, int ticks)
+            implements CustomPacketPayload {
+        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9;
+        public static final Type<KnightFx> TYPE = new Type<>(ChronoBubble.id("knight_fx"));
+        public static final StreamCodec<ByteBuf, KnightFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, KnightFx::kind, net.minecraft.world.phys.Vec3.STREAM_CODEC, KnightFx::at,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, KnightFx::dir, ByteBufCodecs.FLOAT, KnightFx::radius,
+                ByteBufCodecs.FLOAT, KnightFx::width, ByteBufCodecs.VAR_INT, KnightFx::ticks, KnightFx::new);
+
+        @Override
+        public Type<KnightFx> type() {
+            return TYPE;
+        }
+    }
+
+    /**
      * O Terço do Céu: {@code id} da entidade, o dono (id de entidade, para o orbe do Apagar o Mundo), centro, raio e
      * ticks que faltam (no {@code DELETE}, os ticks do orbe voando).
      */
@@ -405,7 +424,7 @@ public final class Payloads {
             if (ctx.player() instanceof ServerPlayer sp && MagicSchools.of(sp) instanceof MagicSchool school) school.onRelease(sp, p.spell());
         }));
         r.playToServer(LightGlide.TYPE, LightGlide.CODEC, (g, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp && g.on()) LightGliding.startGlide(sp);
+            if (ctx.player() instanceof ServerPlayer sp && g.on() && !MagicCut.blocks(sp)) LightGliding.startGlide(sp);
         }));
         r.playToServer(Release.TYPE, Release.CODEC, (h, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Sustain.stop(p, h.spell());
@@ -428,6 +447,7 @@ public final class Payloads {
         r.playToClient(SpatialOrbs.TYPE, SpatialOrbs.CODEC);
         r.playToClient(SpatialThird.TYPE, SpatialThird.CODEC);
         r.playToClient(SpatialBox.TYPE, SpatialBox.CODEC);
+        r.playToClient(KnightFx.TYPE, KnightFx.CODEC);
         r.playToClient(FrogForm.TYPE, FrogForm.CODEC);
         r.playToClient(Disguise.TYPE, Disguise.CODEC);
         r.playToClient(Cooldown.TYPE, Cooldown.CODEC);
@@ -441,6 +461,7 @@ public final class Payloads {
                         .withStyle(net.minecraft.ChatFormatting.GREEN));
                 return;
             }
+            if (MagicCut.blocks(p)) return;
             MagicSchool school = MagicSchools.of(p);
             if (school == null) {
                 p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("msg.chrono_bubble.not_awakened")

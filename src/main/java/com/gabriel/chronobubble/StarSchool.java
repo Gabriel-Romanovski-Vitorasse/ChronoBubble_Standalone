@@ -24,6 +24,11 @@ final class StarSchool implements MagicSchool {
     }
 
     @Override
+    public void interrupt(ServerPlayer p) {
+        StarOrbit.orbitOff(p, "star_orbit_off");
+    }
+
+    @Override
     public void forget(UUID player) {
         StarGarden.forget(player);
     }

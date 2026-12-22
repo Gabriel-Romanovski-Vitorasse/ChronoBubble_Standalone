@@ -50,6 +50,10 @@ final class ClientPayloads {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.owner(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
             });
+            e.register(Payloads.KnightFx.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientKnightFx.handle(p, mc.level.getGameTime());
+            });
             e.register(Payloads.SpatialBox.TYPE, (p, ctx) -> {
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialFx.handleBox(p.kind(), p.origin(), p.dir(), p.width(), p.height(), p.length(), p.ticks(),

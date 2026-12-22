@@ -22,6 +22,10 @@ public interface MagicSchool {
     default void onRelease(ServerPlayer p, int spell) {
     }
 
+    /** O Corte da Magia: desliga o que está ligado, armado ou a caminho no jogador, sem mexer nas recargas. */
+    default void interrupt(ServerPlayer p) {
+    }
+
     /** A cada tick do servidor (para todos os jogadores). */
     default void tick(MinecraftServer server) {
     }

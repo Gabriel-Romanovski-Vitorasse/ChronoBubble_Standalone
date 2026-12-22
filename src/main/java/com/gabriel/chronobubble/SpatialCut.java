@@ -338,6 +338,10 @@ final class SpatialCut {
         }
     }
 
+    static void interrupt(ServerPlayer p) {
+        SEQUENCES.remove(p.getUUID());
+    }
+
     static void forget(UUID player) {
         PENDING.remove(player);
         SEQUENCES.remove(player);

@@ -110,10 +110,30 @@ public final class DungeonGuard {
 
     private static void eject(ServerPlayer p) {
         BlockPos to = sentBack(p.level(), p.blockPosition());
+        if (to == null) to = arena(p);
         if (to == null) return;
         p.stopRiding();
         p.teleportTo(to.getX() + 0.5D, to.getY(), to.getZ() + 0.5D);
         Messages.bar(p, ChatFormatting.LIGHT_PURPLE, "dungeon_protected");
+    }
+
+    /** Na arena ou na sala dos selos com a parede já aberta: acorda a arena. Devolve para onde vai quem não é da luta. */
+    private static BlockPos arena(ServerPlayer p) {
+        ServerLevel level = p.level();
+        StructureStart start = start(level, p.blockPosition());
+        if (!start.isValid()) return null;
+        StructurePiece room = pieceAt(start, p.blockPosition());
+        String name = room == null ? "" : name(room);
+        if (!name.equals(ARENA) && !name.equals(SEALS)) return null;
+        StructurePiece seals = named(start, SEALS);
+        if (seals == null || named(start, LIBRARY) == null || !(named(start, ARENA) instanceof PoolElementStructurePiece piece)
+                || closed(level, seals, DungeonContent.SEALED_WALL.get())) return null;
+        KnightArena arena = KnightArena.visit(level, start.getChunkPos().getWorldPosition(), piece);
+        return name.equals(ARENA) && arena.shutOut(p) ? middle(seals) : null;
+    }
+
+    private static BlockPos middle(StructurePiece room) {
+        return room.getBoundingBox().getCenter().atY(room.getBoundingBox().minY() + 1);
     }
 
     /**
@@ -130,7 +150,7 @@ public final class DungeonGuard {
         StructurePiece front = named(start, vault ? LIBRARY : SEALS);
         StructurePiece gate = vault ? room : front;                          // a parede selada fica na sala dos selos
         if (front == null || !closed(level, gate, vault ? DungeonContent.ARCANE_DOOR.get() : DungeonContent.SEALED_WALL.get())) return null;
-        return front.getBoundingBox().getCenter().atY(front.getBoundingBox().minY() + 1);
+        return middle(front);
     }
 
     /** Ainda há algum bloco da porta na peça? (nas paredes, até a altura da passagem) */
