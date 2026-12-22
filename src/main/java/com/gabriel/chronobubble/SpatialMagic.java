@@ -45,6 +45,10 @@ public final class SpatialMagic {
     }
 
     static void tick(MinecraftServer server) {
+        SpatialNegate.TICK.busy(() -> tickAll(server));   // a Antimagia no meio do tick espera o fim dele
+    }
+
+    private static void tickAll(MinecraftServer server) {
         SpaceFragments.tick(server);
         SpatialCut.tick(server);
         ArchangelOrbs.tick(server);

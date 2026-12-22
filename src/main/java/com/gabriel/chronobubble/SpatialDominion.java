@@ -217,6 +217,11 @@ final class SpatialDominion {
         return n;
     }
 
+    /** Trocou de dimensão com a barreira ligada: o cliente limpou o desenho, então ela é reenviada. */
+    static void changedDimension(ServerPlayer p) {
+        if (BARRIER.contains(p.getUUID())) barrierFx(p, true);
+    }
+
     static void forget(UUID player) {
         BARRIER.remove(player);
     }
