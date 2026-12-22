@@ -1,4 +1,4 @@
-"""Gera as peças da Masmorra Arcana (data/chrono_bubble/structure/dungeon/*.nbt) — ESBOÇO.
+"""Gera as peças da Masmorra Arcana (data/chrono_bubble/structure/dungeon/*.nbt) e a geração dela.
 
 Uso (na raiz do repositório): python3 tools/structures/make_dungeon.py [pasta_das_previas]
 Com a pasta, também desenha cada peça (preview_structure) e um exemplo de dungeon montada (layout.png).
@@ -8,7 +8,7 @@ cristais de ametista e lanternas de alma (luz azul). Desenho nosso.
 
 Módulo: salas de 15x15 (altura 9: piso em y=0, teto em y=8), corredores de 5 de largura (3 por dentro, altura 4 por
 dentro). As passagens ficam no meio de cada lado (x ou z de 6 a 8, y de 1 a 4), então as peças se encaixam umas nas
-outras. Nesta etapa (esboço) ainda não há os blocos de encaixe do jogo (jigsaw): eles entram quando o desenho for aprovado.
+outras.
 
 Peças: entrada (ruína na superfície com escada em espiral descendo), corredor reto, cruzamento, curva, sala de
 armadilhas, sala de selos, sala de monstros, biblioteca perdida, cofre e a arena do chefe.

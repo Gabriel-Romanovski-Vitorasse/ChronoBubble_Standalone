@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -48,9 +49,23 @@ public final class DungeonGuard {
         bus.addListener((ExplosionEvent.Detonate e) -> {
             if (e.getLevel() instanceof ServerLevel level) e.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
         });
+        bus.addListener((PistonEvent.Pre e) -> {
+            if (e.getLevel() instanceof ServerLevel level && movesProtected(level, e)) e.setCanceled(true);
+        });
         bus.addListener((PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 5 == 0 && p.isAlive() && !p.isCreative() && !p.isSpectator()) eject(p);
         });
+    }
+
+    /** O pistão empurraria, puxaria ou quebraria algum bloco das salas protegidas (ou poria um lá dentro)? */
+    private static boolean movesProtected(ServerLevel level, PistonEvent.Pre e) {
+        var moves = e.getStructureHelper();
+        if (moves == null || !moves.resolve()) return false;
+        for (BlockPos pos : moves.getToPush()) {
+            if (isProtected(level, pos) || isProtected(level, pos.relative(moves.getPushDirection()))) return true;
+        }
+        for (BlockPos pos : moves.getToDestroy()) if (isProtected(level, pos)) return true;
+        return false;
     }
 
     private static void deny(net.neoforged.bus.api.ICancellableEvent e, net.minecraft.world.entity.Entity who) {

@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.UUID;
@@ -49,6 +51,23 @@ public final class GuardianRuneBlockEntity extends BlockEntity {
 
     static void register(IEventBus bus) {
         bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, GuardianRuneBlockEntity::onDeath);
+        bus.addListener((EntityJoinLevelEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && isStray(level, e.getEntity())) e.setCanceled(true);
+        });
+    }
+
+    /** É o guardião de alguma runa? */
+    public static boolean isGuardian(Entity e) {
+        return e.hasData(DungeonContent.GUARDIAN.get());
+    }
+
+    /** Guardião que a runa já deu como perdido e trocou por outro (voltou de um portal ou de um chunk descarregado). */
+    private static boolean isStray(ServerLevel level, Entity e) {
+        if (!isGuardian(e)) return false;
+        GlobalPos home = e.getData(DungeonContent.GUARDIAN.get()).rune();
+        return home.dimension() == level.dimension() && level.isLoaded(home.pos())
+                && level.getChunkSource().getChunkNow(home.pos().getX() >> 4, home.pos().getZ() >> 4) != null
+                && level.getBlockEntity(home.pos()) instanceof GuardianRuneBlockEntity rune && !e.getUUID().equals(rune.guardian);
     }
 
     void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
@@ -87,13 +106,19 @@ public final class GuardianRuneBlockEntity extends BlockEntity {
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.TRIGGERED, null);
         var health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.setBaseValue(health.getBaseValue() * DungeonConfig.GUARDIAN_HEALTH.get());
+        if (health != null) health.removeModifiers();                      // o "líder" sorteado do zumbi teria até 5x mais vida
+        var calls = mob.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
+        if (calls != null) calls.removeModifiers();
         mob.setHealth(mob.getMaxHealth());
         mob.setCustomName(Component.translatable("entity.chrono_bubble.guardian_" + kind.getSerializedName()));
         mob.setPersistenceRequired();
         mob.setData(DungeonContent.GUARDIAN.get(), new DungeonContent.Guardian(kind, GlobalPos.of(level.dimension(), pos.immutable())));
         mob.setTarget(target);
-        if (!level.addFreshEntity(mob)) return;
-        guardian = mob.getUUID();
+        guardian = mob.getUUID();                                           // antes de entrar no mundo: quem não é o da runa não entra
+        if (!level.addFreshEntity(mob)) {
+            guardian = null;
+            return;
+        }
         missing = 0;
         setChanged();
         level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.0F, 0.7F);
@@ -135,6 +160,7 @@ public final class GuardianRuneBlockEntity extends BlockEntity {
         ServerLevel home = here.getServer().getLevel(mark.rune().dimension());
         BlockPos pos = mark.rune().pos();
         if (home != null && home.getBlockEntity(pos) instanceof GuardianRuneBlockEntity rune) {
+            if (!dead.getUUID().equals(rune.guardian)) return;               // já foi trocado por outro: sem pedra
             rune.defeated(home, pos);
             drop(home, Vec3.atBottomCenterOf(pos.above()), mark.kind());
         } else {

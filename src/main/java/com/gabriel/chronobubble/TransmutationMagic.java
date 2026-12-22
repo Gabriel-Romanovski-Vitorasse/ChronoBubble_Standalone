@@ -282,7 +282,8 @@ public final class TransmutationMagic {
     /** Por que este alvo não pode virar sapo (chave da mensagem), ou null se pode. */
     private static String immune(ServerPlayer caster, LivingEntity t) {
         if (t instanceof Frog || t.hasEffect(ChronoBubble.FROG_FORM)) return "frog_already";
-        if (t instanceof WitherBoss || t instanceof EnderDragon || t instanceof Warden) return "frog_immune";
+        if (t instanceof WitherBoss || t instanceof EnderDragon || t instanceof Warden
+                || com.gabriel.chronobubble.dungeon.GuardianRuneBlockEntity.isGuardian(t)) return "frog_immune";
         if (t instanceof Player victim) {
             if (!TransmutationConfig.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim) || robeGuard(victim)) return "frog_immune";
             return null;
@@ -320,6 +321,7 @@ public final class TransmutationMagic {
 
     /** Salva o mob inteiro, coloca um sapo no lugar dele (guardando o mob) e tira o mob do mundo. */
     private static void transform(Mob mob) {
+        if (com.gabriel.chronobubble.dungeon.GuardianRuneBlockEntity.isGuardian(mob)) return;   // trocaria a entidade que a runa vigia
         ServerLevel level = (ServerLevel) mob.level();
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         if (!mob.saveAsPassenger(out)) return;

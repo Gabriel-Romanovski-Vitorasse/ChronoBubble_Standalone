@@ -8,7 +8,8 @@
   - **Chave Arcana** escondida nas **Estantes da Ordem** e **Porta Arcana** do cofre, com tabela de tesouro própria;
   - itens **Cristal do Vazio** e **Fragmento Ilegível** (o uso vem com o Arquivista);
   - o cofre, os selos e a arena são protegidos contra quebrar, construir, explodir e entrar por teleporte;
-  - config `[dungeon]`. Só vale para masmorras geradas a partir desta versão.
+  - config `[dungeon]`. Só vale para masmorras geradas a partir desta versão; uma que tenha sido gerada pela metade antes da
+    atualização pode ficar com salas que não se ligam.
 
 ## 2.5.4 (não lançado)
 
