@@ -27,6 +27,10 @@ def small(parts, at, f=U / 16):
     out = []
     for e in parts:
         q = dict(e)
+        if "__pts" in e:
+            q["__pts"] = [tuple(v * f + at[i] * U for i, v in enumerate(c)) for c in e["__pts"]]
+            out.append(q)
+            continue
         q["from"] = [v * f + at[i] * U for i, v in enumerate(e["from"])]
         q["to"] = [v * f + at[i] * U for i, v in enumerate(e["to"])]
         if e.get("rotation"):

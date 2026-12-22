@@ -25,15 +25,16 @@
   novo em até 5 s aceita. Não funciona em combate (dano nos últimos 10 s).
 - A luta é sozinho, **dentro do Grimório Negro**: uma dimensão própria e vazia, com uma ilha de pedra negra em forma de
   cinco pétalas e páginas gigantes em volta. Cada jogador tem a sua ilha. Lá não se põe nem se quebra bloco.
-- **O Sem-Nome** (300 de vida, uns 2,5 blocos com o cabelo), bem perto da referência que Gabriel escolheu: corpo negro e
-  magro que esfumaça no contorno, cabelo claro espetado, chifres de carneiro, lágrimas negras, sorriso largo de dentes
-  pontudos, gola de pele em pingos, braço direito rachado com a mão vermelha, asas de morcego em gomos e cauda em tridente.
+- **O Sem-Nome** (300 de vida, 2,6 blocos até o alto da cabeça), seguindo de perto a última foto que Gabriel mandou:
+  corpo negro e esguio que esfumaça no contorno, cabelo branco em pontas, chifres de carneiro nas têmporas, lágrimas
+  negras, sorriso fino de dentes pontudos, gola rasgada com a linha negra até o queixo, braço direito rachado de vermelho,
+  asas em V com a barra roída e cauda com ponta de âncora. É um desenho só para a luta inteira, sem trevo no peito.
 - **1ª parte, "Mostre as espadas":** luta com uma das quatro espadas do jogador por vez, sempre com aviso no chão.
   - Matadora: golpe no chão em círculo de 6 blocos.
   - Habitadora: fica em guarda por 3 s; bater nele aí devolve um corte reto com o dano guardado. A resposta é esperar.
   - Destruidora: leque de 120° e 5 blocos.
   - Katana: avanço reto de 8 blocos.
-- **2ª parte, com metade da vida:** cabelo e chifres ficam negros, a testa ganha a marca vermelha, as asas crescem, as quatro espadas giram em volta dele, os golpes saem em
+- **2ª parte, com metade da vida:** o mesmo demônio, agora com as quatro espadas giram em volta dele, os golpes saem em
   sequência de dois ou três, e uma pétala da ilha por vez se apaga (aviso de 2 s) e volta depois de 8 s.
 - **Fim:** com a vida no fim ele não morre. Ajoelha e estende a mão. Clicar nele com o botão direito **sela o contrato** e
   libera a Forma União. Afastar-se por 30 s recusa e volta sem o contrato.
