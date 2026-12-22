@@ -226,6 +226,9 @@ public class ChronoBubble {
         TransmutationMagic.register(NeoForge.EVENT_BUS);
         LightMagic.register(NeoForge.EVENT_BUS);
         StarMagic.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) SpatialDominion.changedDimension(p);
+        });
         AntimagicMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

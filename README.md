@@ -210,7 +210,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 - **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
   ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
-## Grimório do Espaço — Magia Espacial (em construção)
+## Grimório do Espaço — Magia Espacial
 
 A sétima magia: **recortar e quebrar o espaço**. Os cortes se abrem como vidro ciano e branco, com o vazio roxo-negro
 dentro, e recortam também os blocos do caminho, que **voltam sozinhos** depois de 30 s. Usa mana e, além dela, os
@@ -235,6 +235,11 @@ quadradinhos); fora de luta eles somem devagar.
   apagar). Eles ficam salvos e continuam depois de morrer. O Levar vai ao escolhido, só na mesma dimensão: mexer mais
   de 1,5 bloco, levar dano ou trocar de magia enquanto o portal abre cancela (a mana fica gasta). Se o ponto estiver
   bloqueado, procura lugar até 3 blocos acima; sem lugar, não vai e a mana volta. Chefes não são levados.
+- **Colisão:** dois feitiços espaciais de magos que podem se ferir se anulam quando se encontram (orbe com orbe, um
+  corte passando pelos orbes do outro, duas entidades do Terço do Céu perto demais), num estouro de vidro que não
+  fere e não quebra blocos. Aliados não se anulam.
+- **Antimagia:** as espadas e os golpes especiais desfazem cortes em tensão, cubos, a prisão, os orbes, a barreira,
+  o portal abrindo e o Terço do Céu (e um Apagar o Mundo a caminho não sai).
 - O plano completo está em `docs/superpowers/specs/2026-12-19-magia-espacial-design.md`.
 
 ## Grimório Negro — Antimagia (em construção)
@@ -339,16 +344,16 @@ Config sincronizada: `swallowtail.capacity`, `swallowtail.transfer_per_use`, `re
 Quatro peças de armadura com o visual tirado da skin do Rei Mago feita pelo Gabriel (manto bordô com gola de pele
 branca e barras douradas; a estrela na testa, desenhada em 3D e presa na cabeça). Cada peça vale para **qualquer magia**, mas o bônus muda conforme a sua:
 
-| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela |
-|---|---|---|---|---|---|---|
-| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x |
-| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro |
-| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite |
-| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe |
+| Peça | Receita | Tempo | Relâmpago | Luz | Transmutação | Estrela | Espaço |
+|---|---|---|---|---|---|---|---|
+| Estrela do Rei Mago (capacete) | diamante no meio, lápis-lazúli em cruz | Time regenera 2x | Carga regenera 2x | a Radiância nunca fica abaixo de 1,0x e a Forma de Luz já liga com 1 de Fulgor | Disfarce e Tamanho duram o dobro | o Brilho Estelar nunca fica abaixo de 1,0x | os Fragmentos de Espaço não somem fora de luta |
+| Manto do Rei Mago (peitoral) | `WDW` / `RGR` / `RRR` (lã branca, diamante, lã vermelha, ouro) | +250 de mana máxima e +50% de regeneração (todas as magias) | + quem bate corpo a corpo leva 2 de choque | + a Explosão Solar é 50% mais forte | + imune a virar sapo e a ser encolhido | + as estrelas duram o dobro | + a barreira gasta metade da mana |
+| Vestes do Rei Mago (calças) | `RDR` / `R R` / `G G` | magias gastam 25% menos Time | magias gastam 25% menos Carga | recargas 20% mais curtas (a da Forma de Luz também) | magias gastam 25% menos mana | +2 estrelas no limite | o Corte Espacial recarrega 25% mais rápido |
+| Botas do Rei Mago | ` D ` / `L L` / `G G` (diamante, couro, ouro) | sem dano de queda (todas as magias) | + Passo Relâmpago 50% mais longo | + Passo de Luz 50% mais longe e voo de luz 50% mais rápido | + golens duram 50% mais | + Conjunção alcança 50% mais longe | + o Corte e Passo vai 50% mais longe |
 
 **Conjunto completo** (as 4 peças): Tempo — o Grigora pega 2 blocos a mais de raio; Relâmpago — o Manto de Raios gasta
 metade da mana; Luz — a Forma de Luz gasta metade da mana; Transmutação — um bloco igual ao lado do
-escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas. A descrição de cada peça lista o bônus de cada magia.
+escolhido também vira golem; Estrela — os Quartis gastam só 3 estrelas; Espaço — o Terço do Céu dura 50% mais. A descrição de cada peça lista o bônus de cada magia.
 
 O conjunto é **3D** e justo no corpo, seguindo a skin: gola alta e pele nos ombros, os dois broches (vermelho e
 verde) com a corrente e a cruz, faixa de pele creme na abertura do manto, punhos de pele, cordão dourado com borla no
