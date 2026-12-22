@@ -44,4 +44,16 @@ class SpatialRulesTest {
         assertFalse(SpatialRules.canAffordFragments(2, 3));
         assertTrue(SpatialRules.canAffordFragments(0, 0));
     }
+
+    @org.junit.jupiter.api.Test
+    void wizardKingBonuses() {
+        org.junit.jupiter.api.Assertions.assertEquals(12, SpatialRules.kingCooldown(16, true));
+        org.junit.jupiter.api.Assertions.assertEquals(16, SpatialRules.kingCooldown(16, false));
+        org.junit.jupiter.api.Assertions.assertEquals(15, SpatialRules.kingStep(10, true));
+        org.junit.jupiter.api.Assertions.assertEquals(10, SpatialRules.kingStep(10, false));
+        org.junit.jupiter.api.Assertions.assertEquals(1.5, SpatialRules.kingBarrier(3, true), 1e-9);
+        org.junit.jupiter.api.Assertions.assertEquals(3.0, SpatialRules.kingBarrier(3, false), 1e-9);
+        org.junit.jupiter.api.Assertions.assertEquals(900, SpatialRules.kingThird(600, true));
+        org.junit.jupiter.api.Assertions.assertEquals(600, SpatialRules.kingThird(600, false));
+    }
 }

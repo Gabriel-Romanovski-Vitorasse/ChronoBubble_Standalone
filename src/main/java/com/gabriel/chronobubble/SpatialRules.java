@@ -39,4 +39,26 @@ public final class SpatialRules {
     public static boolean canAffordFragments(int have, int cost) {
         return cost <= 0 || have >= cost;
     }
+
+    // ---------------------------------------------------------------- Rei Mago (Espaço)
+
+    /** Vestes: o Corte Espacial recarrega 25% mais rápido. */
+    public static int kingCooldown(int base, boolean legs) {
+        return legs ? (int) Math.round(base * 0.75D) : base;
+    }
+
+    /** Botas: o Corte e Passo vai 50% mais longe. */
+    public static int kingStep(int base, boolean boots) {
+        return boots ? (int) Math.round(base * 1.5D) : base;
+    }
+
+    /** Manto: a barreira gasta metade da mana. */
+    public static double kingBarrier(double perSecond, boolean robe) {
+        return robe ? perSecond * 0.5D : perSecond;
+    }
+
+    /** Conjunto completo: o Terço do Céu dura 50% mais. */
+    public static int kingThird(int ticks, boolean full) {
+        return full ? (int) Math.round(ticks * 1.5D) : ticks;
+    }
 }
