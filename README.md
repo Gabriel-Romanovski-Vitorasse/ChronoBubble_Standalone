@@ -10,7 +10,7 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 > **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
 >
 > Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura, mobs, selos e cofre prontos; faltam chefe e Arquivista).
+> **Masmorra Arcana** (estrutura, mobs, selos, cofre e chefe prontos; falta o Arquivista).
 
 ## Grimório do Tempo
 
@@ -327,7 +327,27 @@ poço; uma **escada em espiral** desce uns 30 blocos até o salão de entrada. A
 | **Cavaleiro Rúnico** | esqueleto wither | 50 de vida, armadura 12, espada de ferro e o wither do golpe |
 
 A sala de monstros sorteia Lâminas, Cavaleiros e Sentinelas; a sala de armadilhas tem Espectros voando sobre o fosso.
-O chefe (o Cavaleiro do Vazio), o Arquivista e o desabamento vêm nas próximas etapas.
+O Arquivista e o desabamento vêm nas próximas etapas.
+
+**O chefe: Cavaleiro do Vazio.** Dorme no trono da arena e acorda quando alguém passa do círculo de runas. A passagem se
+fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra enquanto isso.
+
+- **400 de vida**, armadura 10, e +50% de vida por jogador além do primeiro. Em cada troca de fase (65% e 30%) fica 2 s
+  invulnerável, e nenhum golpe pula uma fase.
+- Todo golpe é **desenhado no chão** antes de acertar:
+
+| Fase | Golpes novos |
+|---|---|
+| 1 | Corte largo (leque), Estocada (corredor de 10 blocos), Golpe no chão (pule a onda; a espada fica presa 2 s e ele toma +25%) |
+| 2 | Passo do Vazio (some e reaparece atrás de você), Lâminas (os pilares bloqueiam), Fenda (puxa e explode) |
+| 3 | Corte da Magia (desfaz a sua magia e deixa 6 s sem lançar; a Antimagia não sente), Chuva do Vazio |
+
+- Quem fica longe dele por 5 s recebe as Lâminas em qualquer fase.
+- Não vira sapo, não encolhe, não congela, não cabe no cubo espacial e não é empurrado. A espada antidemônio tem vantagem.
+- Se todos morrerem ou saírem por 10 s, ele volta ao trono com a vida cheia. Derrotado, não volta naquela masmorra.
+- **Prêmio:** a **Espada do Cavaleiro** (dano de netherite; 30% do golpe ignora encantamentos de proteção e as barreiras
+  mágicas do mod), 4 a 6 Cristais do Vazio, a experiência de um Wither e um Fragmento Ilegível para cada participante.
+- No Pacífico ele não acorda. Ajustes em `[boss]` na config.
 
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como

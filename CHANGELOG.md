@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.5.6 (não lançado)
+
+- **Masmorra Arcana, etapa C — o Cavaleiro do Vazio:**
+  - o chefe dorme no trono da arena; três fases, oito golpes, todos avisados com desenhos no chão, falas no chat e barra
+    de vida; o corpo racha e ganha brilho a cada fase;
+  - a passagem da arena fecha na luta e abre sozinha depois de 3 minutos; vale também para masmorras geradas na 2.5.5;
+  - **Corte da Magia:** desfaz a magia ativa e deixa sem lançar por 6 s (a Antimagia é imune);
+  - prêmios: **Espada do Cavaleiro**, Cristais do Vazio, experiência e um Fragmento Ilegível por participante;
+  - config `[boss]`; ovo de spawn no criativo. Modelo e animações em `tools/models/make_void_knight.py --export`.
+- **Correção — saque dos mobs da masmorra e do cofre:** as mesas usavam nomes que a 26.3 ignora em silêncio, então toda
+  pilha vinha com 1 item e o Fragmento Ilegível do cofre vinha sempre. Agora valem as quantidades e as chances certas.
+- Protocolo 26.
+- Chefes de outros mods (tag `c:bosses`) também não viram sapo nem servem de disfarce.
+
 ## 2.5.5 (não lançado)
 
 - **Masmorra Arcana, etapa B:**
