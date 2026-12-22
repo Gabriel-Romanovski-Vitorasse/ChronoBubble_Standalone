@@ -219,12 +219,15 @@ def corners(e):
 FACES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
 
 
+BACK = (24, 22, 30)             # cor de fundo das prévias
+
+
 def render(els, yaw, pitch, roll, px, size, title, center=(8, 8, 8)):
     """Desenho com z-buffer (numpy): cada face vira dois triângulos; só as peças que brilham ganham o halo."""
     import numpy as np
     W, H = size
     color = np.zeros((H, W, 3), np.float32)
-    color[:] = (24, 22, 30)
+    color[:] = BACK
     zbuf = np.full((H, W), -1e9, np.float32)
     emit = np.zeros((H, W), np.float32)
     view = mat_mul(mat_mul(rx(pitch), ry(yaw)), rz(roll))
