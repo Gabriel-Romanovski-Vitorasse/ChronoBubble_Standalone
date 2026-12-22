@@ -526,5 +526,6 @@
   "item.chrono_bubble.wizard_king_robe.spatial": "Espaço: a barreira do Domínio gasta metade da mana",
   "item.chrono_bubble.wizard_king_leggings.spatial": "Espaço: o Corte Espacial recarrega 25%% mais rápido",
   "item.chrono_bubble.wizard_king_boots.spatial": "Espaço: o Corte e Passo vai 50%% mais longe",
-  "item.chrono_bubble.wizard_king.set_spatial": "  Espaço: o Terço do Céu dura 50%% mais"
+  "item.chrono_bubble.wizard_king.set_spatial": "  Espaço: o Terço do Céu dura 50%% mais",
+  "msg.chrono_bubble.spatial_barrier_negated": "A Antimagia cortou a sua barreira do espaço."
 }

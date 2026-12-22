@@ -203,6 +203,20 @@ final class SpatialDominion {
         if (enemy + helped == 0) Messages.bar(p, ChatFormatting.GRAY, "spatial_dissipate_nothing");
     }
 
+    /** Antimagia: as barreiras que encostam na área se desfazem. Devolve quantas. */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        double reach = r + SpatialConfig.BARRIER_RADIUS.get();
+        for (ServerPlayer p : level.players()) {
+            if (!BARRIER.contains(p.getUUID()) || p.position().distanceToSqr(c) > reach * reach) continue;
+            BARRIER.remove(p.getUUID());
+            barrierFx(p, false);
+            Messages.bar(p, ChatFormatting.RED, "spatial_barrier_negated");
+            n++;
+        }
+        return n;
+    }
+
     static void forget(UUID player) {
         BARRIER.remove(player);
     }

@@ -69,6 +69,19 @@ final class SpatialCut {
     private SpatialCut() {
     }
 
+    /** Antimagia: cortes em tensão que começam a até {@code r} não estalam. Devolve quantos. */
+    static int negate(net.minecraft.server.level.ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        for (java.util.Iterator<Pending> it = PENDING.values().iterator(); it.hasNext(); ) {
+            Pending pd = it.next();
+            if (pd.dim() != level.dimension() || pd.eye().distanceToSqr(c) > r * r) continue;
+            it.remove();
+            Negation.puff(level, pd.eye());
+            n++;
+        }
+        return n;
+    }
+
     static void cast(ServerPlayer p, int mode) {
         if (mode == Payloads.SHIFT) step(p);
         else if (mode == Payloads.ALT) sequence(p);

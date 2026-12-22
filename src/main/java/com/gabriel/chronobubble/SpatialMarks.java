@@ -186,6 +186,20 @@ final class SpatialMarks {
         level.playSound(null, to.x, to.y, to.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
     }
 
+    /** Antimagia: portais abrindo de magos a até {@code r} se desfazem (a mana fica gasta). Devolve quantos. */
+    static int negate(ServerLevel level, Vec3 c, double r) {
+        int n = 0;
+        for (ServerPlayer p : level.players()) {
+            Opening o = OPENING.get(p.getUUID());
+            if (o == null || p.position().distanceToSqr(c) > r * r) continue;
+            OPENING.remove(p.getUUID());
+            portalFx(p, Payloads.SpatialFx.PORTAL_CLOSE, Vec3.atBottomCenterOf(o.dest), 10);
+            Messages.bar(p, ChatFormatting.RED, "spatial_portal_cancel");
+            n++;
+        }
+        return n;
+    }
+
     static void forget(UUID player) {
         OPENING.remove(player);
     }

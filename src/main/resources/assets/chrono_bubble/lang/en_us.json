@@ -526,5 +526,6 @@
   "item.chrono_bubble.wizard_king_robe.spatial": "Space: the Dominion barrier costs half the mana",
   "item.chrono_bubble.wizard_king_leggings.spatial": "Space: Spatial Cut recharges 25%% faster",
   "item.chrono_bubble.wizard_king_boots.spatial": "Space: Cut and Step goes 50%% farther",
-  "item.chrono_bubble.wizard_king.set_spatial": "  Space: Heaven's Third lasts 50%% longer"
+  "item.chrono_bubble.wizard_king.set_spatial": "  Space: Heaven's Third lasts 50%% longer",
+  "msg.chrono_bubble.spatial_barrier_negated": "Anti-magic cut your space barrier."
 }
