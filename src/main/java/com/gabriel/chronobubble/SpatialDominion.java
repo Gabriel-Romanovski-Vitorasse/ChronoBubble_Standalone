@@ -45,7 +45,7 @@ final class SpatialDominion {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_barrier_off");
             return;
         }
-        float perTick = perTick();
+        float perTick = perTick(p);
         if (!p.isCreative() && DominionRules.empty(TimeMagic.get(p).mana(), perTick)) {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
@@ -56,8 +56,9 @@ final class SpatialDominion {
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
     }
 
-    private static float perTick() {
-        return (float) (SpatialConfig.BARRIER_MANA_PER_SECOND.get() / 20.0D);
+    /** Mana por tick da barreira; o Manto do Rei Mago corta pela metade. */
+    private static float perTick(ServerPlayer p) {
+        return (float) (SpatialRules.kingBarrier(SpatialConfig.BARRIER_MANA_PER_SECOND.get(), TimeMagic.robe(p)) / 20.0D);
     }
 
     /** Avisa os jogadores perto que a barreira de {@code p} ligou (dura até o "desligou") ou desligou. */
@@ -77,7 +78,6 @@ final class SpatialDominion {
     }
 
     static void tick(MinecraftServer server) {
-        float perTick = perTick();
         for (Iterator<UUID> it = BARRIER.iterator(); it.hasNext(); ) {
             ServerPlayer p = server.getPlayerList().getPlayer(it.next());
             if (p == null) {
@@ -90,7 +90,7 @@ final class SpatialDominion {
                 continue;
             }
             if (!p.isCreative()) {
-                float mana = TimeMagic.get(p).mana();
+                float mana = TimeMagic.get(p).mana(), perTick = perTick(p);
                 if (DominionRules.empty(mana, perTick)) {
                     it.remove();
                     barrierFx(p, false);

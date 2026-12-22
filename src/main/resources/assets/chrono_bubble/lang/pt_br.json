@@ -521,5 +521,10 @@
   "spell.chrono_bubble.heaven_third.normal_n": "Invoca onde você mira (até %s blocos) uma entidade gigante de vidro e luz que domina %s blocos em volta por %s s: lá dentro, a magia inimiga se desfaz e os projéteis somem. Continua de pé mesmo se você morrer. Uma por vez. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.heaven_third.shift_n": "Apagar o Mundo: com a entidade de pé, o orbe da varinha voa até ela e tudo no alcance é apagado: %s de dano, mais %s por Fragmento de Espaço além do primeiro, e uma esfera de blocos que somem (e voltam) de raio %s até %s. Gasta todos os Fragmentos (precisa de 1) e a entidade se parte. Custo: %s de mana. Recarga: %s s.",
   "spell.chrono_bubble.heaven_third.alt_n": "Chamar: a entidade vai para onde você mira. Custo: %s de mana. Recarga: %s s.",
-  "msg.chrono_bubble.spatial_third_fading": "O Terço do Céu vai se desfazer antes do orbe chegar."
+  "msg.chrono_bubble.spatial_third_fading": "O Terço do Céu vai se desfazer antes do orbe chegar.",
+  "item.chrono_bubble.wizard_king_star.spatial": "Espaço: os Fragmentos de Espaço não somem fora de luta",
+  "item.chrono_bubble.wizard_king_robe.spatial": "Espaço: a barreira do Domínio gasta metade da mana",
+  "item.chrono_bubble.wizard_king_leggings.spatial": "Espaço: o Corte Espacial recarrega 25%% mais rápido",
+  "item.chrono_bubble.wizard_king_boots.spatial": "Espaço: o Corte e Passo vai 50%% mais longe",
+  "item.chrono_bubble.wizard_king.set_spatial": "  Espaço: o Terço do Céu dura 50%% mais"
 }

@@ -69,7 +69,7 @@ final class SpaceFragments {
                 it.remove();
                 continue;
             }
-            if (h.count > 0 && SpatialRules.decays(p.level().getGameTime(), h.lastHit, grace, interval)) {
+            if (h.count > 0 && !TimeMagic.star(p) && SpatialRules.decays(p.level().getGameTime(), h.lastHit, grace, interval)) {
                 h.count--;
                 sync(p);
             }

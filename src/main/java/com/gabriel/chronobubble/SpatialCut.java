@@ -73,7 +73,7 @@ final class SpatialCut {
         if (mode == Payloads.SHIFT) step(p);
         else if (mode == Payloads.ALT) sequence(p);
         else if (!PENDING.containsKey(p.getUUID())
-                && SpatialMagic.pay(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(), SpatialConfig.CUT_COOLDOWN.get())) {
+                && SpatialMagic.pay(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.CUT_COOLDOWN.get(), TimeMagic.leggings(p)))) {
             prepare(p);
         }
     }
@@ -163,14 +163,14 @@ final class SpatialCut {
         if (!SpatialMagic.COOLDOWNS.ready(p, KEY_STEP)) return;
         Vec3 dir = flat(p);
         if (dir == null) return;
-        int max = SpatialConfig.STEP_RANGE.get();
+        int max = SpatialRules.kingStep(SpatialConfig.STEP_RANGE.get(), TimeMagic.boots(p));      // Botas do Rei Mago: +50%
         StepPlan plan = plan(p, dir, max);
         int d = SpatialShapes.stepDistance(plan.passable, max);
         if (d == 0) {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_no_room");
             return;
         }
-        if (!SpatialMagic.pay(p, KEY_STEP, SpatialMagic.CUT, SpatialConfig.STEP_MANA.get(), SpatialConfig.STEP_COOLDOWN.get())) return;
+        if (!SpatialMagic.pay(p, KEY_STEP, SpatialMagic.CUT, SpatialConfig.STEP_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.STEP_COOLDOWN.get(), TimeMagic.leggings(p)))) return;
         move(p, plan, d, true);
     }
 
@@ -275,7 +275,7 @@ final class SpatialCut {
 
     static void sequence(ServerPlayer p) {
         if (SEQUENCES.containsKey(p.getUUID())) return;
-        if (!SpatialMagic.pay(p, KEY_SEQUENCE, SpatialMagic.CUT, SpatialConfig.SEQUENCE_MANA.get(), SpatialConfig.SEQUENCE_COOLDOWN.get())) return;
+        if (!SpatialMagic.pay(p, KEY_SEQUENCE, SpatialMagic.CUT, SpatialConfig.SEQUENCE_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.SEQUENCE_COOLDOWN.get(), TimeMagic.leggings(p)))) return;
         int extra = SpaceFragments.spend(p, SpatialConfig.SEQUENCE_MAX_EXTRA.get());
         int n = SpatialRules.sequenceCuts(extra, SpatialConfig.SEQUENCE_BASE.get(), SpatialConfig.SEQUENCE_MAX_EXTRA.get());
         SEQUENCES.put(p.getUUID(), new Sequence(n, p.level().getGameTime(), p.level().dimension()));

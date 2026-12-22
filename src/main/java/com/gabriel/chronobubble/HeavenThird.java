@@ -64,7 +64,7 @@ final class HeavenThird {
         if (THIRDS.containsKey(p.getUUID())) remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.END);   // uma por mago
         Vec3 c = SpatialAim.point(p, SpatialConfig.THIRD_RANGE.get());
         long now = level.getGameTime();
-        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialConfig.THIRD_TICKS.get());
+        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialRules.kingThird(SpatialConfig.THIRD_TICKS.get(), TimeMagic.fullSet(p)));
         THIRDS.put(p.getUUID(), t);
         send(level, t, Payloads.SpatialThird.SUMMON, now);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
