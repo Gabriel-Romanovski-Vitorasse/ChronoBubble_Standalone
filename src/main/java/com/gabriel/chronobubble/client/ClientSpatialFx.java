@@ -66,6 +66,11 @@ final class ClientSpatialFx {
         return f == null ? 0 : f[1];
     }
 
+    /** Trocou de dimensão: as barreiras desenhadas eram da outra. */
+    static void clearBarriers() {
+        BARRIERS.clear();
+    }
+
     static void clear() {
         FRAGMENTS.clear();
         EFFECTS.clear();

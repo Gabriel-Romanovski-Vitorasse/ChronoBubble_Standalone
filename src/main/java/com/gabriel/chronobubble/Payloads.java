@@ -308,7 +308,6 @@ public final class Payloads {
         }
     }
 
-    /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
     /**
      * O Terço do Céu: {@code id} da entidade, o dono (id de entidade, para o orbe do Apagar o Mundo), centro, raio e
      * ticks que faltam (no {@code DELETE}, os ticks do orbe voando).
@@ -328,6 +327,7 @@ public final class Payloads {
         }
     }
 
+    /** As posições dos orbes de uma revoada (x, y, z por orbe; NaN = desfeito); lista vazia = a revoada acabou. */
     public record SpatialOrbs(int swarm, int owner, java.util.List<Float> xyz) implements CustomPacketPayload {
         public static final Type<SpatialOrbs> TYPE = new Type<>(ChronoBubble.id("spatial_orbs"));
         public static final StreamCodec<ByteBuf, SpatialOrbs> CODEC = StreamCodec.composite(

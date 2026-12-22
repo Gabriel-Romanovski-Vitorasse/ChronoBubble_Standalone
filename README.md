@@ -210,7 +210,7 @@ Pronta (etapas 1 a 3); a versão de união da cúpula, que também para o Tempo,
 - **Estrela e tempo:** dentro da Zona do Tempo de outro jogador as estrelas ficam paradas (não atiram nem se apagam,
   ficam azuladas) e os feixes delas param na borda da zona; a Conjunção tira você do Chrono Stasis.
 
-## Grimório do Espaço — Magia Espacial (em construção)
+## Grimório do Espaço — Magia Espacial
 
 A sétima magia: **recortar e quebrar o espaço**. Os cortes se abrem como vidro ciano e branco, com o vazio roxo-negro
 dentro, e recortam também os blocos do caminho, que **voltam sozinhos** depois de 30 s. Usa mana e, além dela, os
@@ -235,6 +235,11 @@ quadradinhos); fora de luta eles somem devagar.
   apagar). Eles ficam salvos e continuam depois de morrer. O Levar vai ao escolhido, só na mesma dimensão: mexer mais
   de 1,5 bloco, levar dano ou trocar de magia enquanto o portal abre cancela (a mana fica gasta). Se o ponto estiver
   bloqueado, procura lugar até 3 blocos acima; sem lugar, não vai e a mana volta. Chefes não são levados.
+- **Colisão:** dois feitiços espaciais de magos que podem se ferir se anulam quando se encontram (orbe com orbe, um
+  corte passando pelos orbes do outro, duas entidades do Terço do Céu perto demais), num estouro de vidro que não
+  fere e não quebra blocos. Aliados não se anulam.
+- **Antimagia:** as espadas e os golpes especiais desfazem cortes em tensão, cubos, a prisão, os orbes, a barreira,
+  o portal abrindo e o Terço do Céu (e um Apagar o Mundo a caminho não sai).
 - O plano completo está em `docs/superpowers/specs/2026-12-19-magia-espacial-design.md`.
 
 ## Grimório Negro — Antimagia (em construção)

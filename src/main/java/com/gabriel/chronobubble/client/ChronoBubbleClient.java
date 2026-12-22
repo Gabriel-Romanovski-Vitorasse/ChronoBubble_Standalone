@@ -130,7 +130,11 @@ public final class ChronoBubbleClient {
             MatterGolemLayer.forgetAll();
             ClientFrogs.clear();
         });
-        game.addListener((ClientPlayerNetworkEvent.Clone e) -> ClientStasis.clear());
+        game.addListener((ClientPlayerNetworkEvent.Clone e) -> {
+            ClientStasis.clear();
+            ClientHeavenThird.clear();                 // trocou de dimensão (ou renasceu): o servidor reenvia o que ainda vale
+            ClientSpatialFx.clearBarriers();
+        });
     }
 
     private static final net.minecraft.resources.Identifier WIZARD_KING_TEX = ChronoBubble.id("textures/entity/equipment/wizard_king_3d.png");

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.5.4 (não lançado)
+
+- **Magia Espacial, etapa 5 (concluída):**
+  - **Rei Mago:** Estrela — os Fragmentos de Espaço não somem fora de luta; Manto — a barreira gasta metade da mana;
+    Vestes — o Corte Espacial recarrega 25% mais rápido; Botas — o Corte e Passo vai 50% mais longe; conjunto — o
+    Terço do Céu dura 50% mais.
+  - **Colisão** entre feitiços espaciais de magos que podem se ferir: orbe × orbe, corte × orbes e Terço × Terço se
+    anulam num estouro de vidro (sem dano e sem quebrar blocos).
+  - **Antimagia:** desfaz cortes em tensão, cubos, celas, orbes, barreiras, portais abrindo e o Terço do Céu
+    (`SpatialNegate`, somado na `Negation.area`, então dá Energia Negra).
+- **Ajustes:** o pacote dos blocos voltando é dividido em lotes de até 512 (`common/Batches`); o aviso de barreira
+  ligada/desligada vai a todos que veem o mago; o portal cancela se o mago muda de dimensão; o cliente limpa a
+  entidade e as barreiras ao trocar de dimensão. Protocolo 25.
+
 ## 2.5.3 (não lançado)
 
 - **Magia Espacial, etapa 4 — Terço do Céu** (slot 5):

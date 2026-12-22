@@ -64,7 +64,7 @@ final class SpatialDominion {
     /** Avisa os jogadores perto que a barreira de {@code p} ligou (dura até o "desligou") ou desligou. */
     private static void barrierFx(ServerPlayer p, boolean on) {
         double r = SpatialConfig.BARRIER_RADIUS.get();
-        PacketDistributor.sendToPlayersNear(p.level(), null, p.getX(), p.getY(), p.getZ(), 96.0D,
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,                     // quem vê o mago, de qualquer distância
                 new Payloads.SpatialFx(on ? Payloads.SpatialFx.BARRIER : Payloads.SpatialFx.BARRIER_OFF, p.getId(),
                         Vec3.ZERO, new Vec3(r, 0, 0), 0));
     }
