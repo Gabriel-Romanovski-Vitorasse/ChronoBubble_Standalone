@@ -658,6 +658,7 @@
   "msg.chrono_bubble.contract_accept": "Press Shift + 5 again to enter the grimoire.",
   "msg.chrono_bubble.contract_energy": "The grimoire's devil only speaks when your Black Energy is full (%s).",
   "msg.chrono_bubble.contract_fighting": "The grimoire stays silent in combat. Wait 10 seconds.",
+  "msg.chrono_bubble.contract_ground": "Stand on the ground to talk to the devil.",
   "msg.chrono_bubble.contract_wait": "The devil does not want to talk to you. Try again in %s min.",
   "msg.chrono_bubble.contract_retry": "You lost. You can try again in %s min.",
   "msg.chrono_bubble.contract_offer": "Right-click him to seal the contract. Stay away for 30 s to refuse.",

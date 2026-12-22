@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -56,6 +57,8 @@ public final class GrimoireDuel {
     private static final int CALL_TICKS = 100, CALM_TICKS = 200;
     /** Mais longe que isto do centro (ou abaixo disto) é cair da ilha. */
     private static final double OUT = 24.0D, UNDER = 8.0D, ABOVE = 30.0D;
+    /** Um item, flecha ou tridente que passe disto volta para o centro. */
+    private static final double LOOSE = 32.0D;
     private static final float FALL_DAMAGE = 6.0F;
     private static final int PETAL_EVERY = 280, PETAL_WARN = 40, PETAL_GONE = 160;
 
@@ -83,6 +86,9 @@ public final class GrimoireDuel {
 
     static void register(IEventBus bus) {
         bus.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
+        bus.addListener((ServerStoppingEvent e) -> {                            // antes de o mundo salvar: nem todo jogador recebe o evento de saída
+            for (ServerPlayer p : new ArrayList<>(e.getServer().getPlayerList().getPlayers())) loggedOut(p);
+        });
         bus.addListener((ServerStoppedEvent e) -> {
             DUELS.clear();
             CALLED.clear();
@@ -130,6 +136,10 @@ public final class GrimoireDuel {
         }
         if (!AntimagicMagic.full(p) && !p.isCreative()) {
             Messages.bar(p, ChatFormatting.GRAY, "contract_energy", AntimagicConfig.ANTI_MAX_ENERGY.get());
+            return;
+        }
+        if (!p.onGround() || p.isPassenger() || p.isInLava()) {                  // ele volta exatamente para cá
+            Messages.bar(p, ChatFormatting.GRAY, "contract_ground");
             return;
         }
         Integer called = CALLED.remove(p.getUUID());
@@ -193,8 +203,7 @@ public final class GrimoireDuel {
 
     /** O chão volta inteiro (ele se ajoelhou). */
     void calm() {
-        if (petal >= 0) island.petal(petal, true);
-        petal = -1;
+        restore(player());
     }
 
     // ---------------------------------------------------------------- a cada tick
@@ -224,14 +233,23 @@ public final class GrimoireDuel {
         Vec3 off = p.position().subtract(island.center);
         if (!p.isSpectator() && (off.y < -UNDER || off.y > ABOVE || off.horizontalDistance() > OUT)) {
             toCenter(p);
-            demon.hit(p, FALL_DAMAGE);
+            demon.hurt(p, FALL_DAMAGE);
         }
         for (Entity e : loose()) {
-            if (e.getY() > island.center.y - UNDER) continue;
+            Vec3 far = e.position().subtract(island.center);
+            if (far.y > -UNDER && far.horizontalDistance() < LOOSE) continue;
             e.setDeltaMovement(Vec3.ZERO);
             e.setPos(island.center.add(0, 0.5D, 0));
         }
         if (demon.part() == 2 && demon.fighting()) petals(p);
+    }
+
+    /** A pétala volta. Quem está caindo no buraco sai antes, para não ficar preso na pedra. */
+    private void restore(ServerPlayer p) {
+        if (petal < 0) return;
+        if (p != null && p.level() == inside && p.getY() < island.center.y - 0.01D) toCenter(p);
+        island.petal(petal, true);
+        petal = -1;
     }
 
     private void toCenter(ServerPlayer p) {
@@ -255,8 +273,7 @@ public final class GrimoireDuel {
         } else if (petalTicks == PETAL_WARN) {
             island.petal(petal, false);
         } else if (petalTicks >= PETAL_WARN + PETAL_GONE) {
-            island.petal(petal, true);
-            petal = -1;
+            restore(p);
         }
     }
 

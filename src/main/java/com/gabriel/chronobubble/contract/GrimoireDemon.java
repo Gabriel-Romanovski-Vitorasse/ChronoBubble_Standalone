@@ -434,10 +434,14 @@ public final class GrimoireDemon extends Monster {
     }
 
     /** Cada golpe conta, mesmo logo depois de outro. */
-    void hit(ServerPlayer p, float damage) {
+    private void hit(ServerPlayer p, float damage) {
+        hurt(p, damage * Config.f(ContractConfig.DAMAGE));
+    }
+
+    /** O mesmo, sem o multiplicador da config (a queda da ilha). */
+    void hurt(ServerPlayer p, float damage) {
         p.setInvulnerableTime(0);
-        p.hurtServer(p.level(), new DamageSource(registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(NAMELESS), this),
-                damage * Config.f(ContractConfig.DAMAGE));
+        p.hurtServer(p.level(), new DamageSource(registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(NAMELESS), this), damage);
     }
 
     // ---------------------------------------------------------------- apoio

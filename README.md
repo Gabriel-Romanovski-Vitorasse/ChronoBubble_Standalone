@@ -383,8 +383,8 @@ fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra 
 
 ## O contrato
 
-Quem tem a Antimagia e ainda não tem o contrato aperta **Shift + 5** com a Energia Negra cheia, sem ter lutado nos últimos
-10 s. O demônio chama; apertar de novo em até 5 s leva o jogador, sozinho, para **dentro do Grimório Negro**: uma ilha de
+Quem tem a Antimagia e ainda não tem o contrato aperta **Shift + 5** com a Energia Negra cheia, com os pés no chão e sem ter lutado nos
+últimos 10 s. O demônio chama; apertar de novo em até 5 s leva o jogador, sozinho, para **dentro do Grimório Negro**: uma ilha de
 cinco pétalas onde não se põe nem se quebra bloco. Lá espera **O Sem-Nome** (300 de vida).
 
 | Golpe | Aviso | O que faz | A resposta |
@@ -399,6 +399,7 @@ cinco pétalas onde não se põe nem se quebra bloco. Lá espera **O Sem-Nome** 
 
 - Com metade da vida as quatro espadas passam a girar em volta dele, e dois golpes podem sair em sequência. Aberto, ele
   leva 25% a mais de dano.
+- Escudo não segura os golpes dele: é preciso sair do aviso.
 - Cair da ilha custa 6 de dano e devolve ao centro.
 - **Vencer:** ele não morre, ajoelha e estende a mão. O clique direito **sela o contrato** e libera a Forma União.
   Ficar longe dele por 30 s recusa e volta sem o contrato.

@@ -41,7 +41,10 @@ final class ClientKnightFx {
     static void handle(Payloads.KnightFx fx, long now) {
         if (fx.kind() == Payloads.KnightFx.CLEAR) {                             // o golpe foi cortado: os avisos dele somem
             ClientContractFx.clearSwords();
-            MARKS.removeIf(m -> fx.width() > 0 || m.fx.kind() != Payloads.KnightFx.BLADE && m.fx.kind() != Payloads.KnightFx.CRACK);
+            MARKS.removeIf(m -> {                                               // a pétala some do mesmo jeito: o aviso dela fica
+                int kind = m.fx.kind() & ~Payloads.KnightFx.RED;
+                return fx.width() > 0 || kind != Payloads.KnightFx.BLADE && kind != Payloads.KnightFx.CRACK && kind != Payloads.KnightFx.PETAL;
+            });
             return;
         }
         if (fx.kind() == Payloads.KnightFx.SWORD) {

@@ -658,6 +658,7 @@
   "msg.chrono_bubble.contract_accept": "Aperte Shift + 5 de novo para entrar no grimório.",
   "msg.chrono_bubble.contract_energy": "O demônio do grimório só fala com a Energia Negra cheia (%s).",
   "msg.chrono_bubble.contract_fighting": "Em combate, o grimório fica calado. Espere 10 segundos.",
+  "msg.chrono_bubble.contract_ground": "Fique com os pés no chão para falar com o demônio.",
   "msg.chrono_bubble.contract_wait": "O demônio não quer falar com você. Tente de novo em %s min.",
   "msg.chrono_bubble.contract_retry": "Você perdeu. Poderá tentar de novo em %s min.",
   "msg.chrono_bubble.contract_offer": "Clique nele com o botão direito para selar o contrato. Afaste-se por 30 s para recusar.",
