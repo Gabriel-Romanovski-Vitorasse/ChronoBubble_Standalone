@@ -83,7 +83,7 @@ public final class LightStored {
         Stored s = STORED.remove(t.getUUID());
         if (s == null || !t.isAlive()) return;
         float dmg = Math.min(s.damage(), Config.f(LightConfig.STORED_LIGHT_CAP));
-        if (t instanceof net.minecraft.world.entity.boss.wither.WitherBoss || t instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+        if (TimeAging.isBoss(t)) {
             dmg = Math.min(dmg, t.getMaxHealth() * 0.2F);
         }
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(s.owner());

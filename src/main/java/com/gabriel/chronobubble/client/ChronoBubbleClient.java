@@ -104,6 +104,7 @@ public final class ChronoBubbleClient {
         game.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
+            ClientKnightFx.tick(mc);
             int mode = castMode(mc);
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
@@ -121,6 +122,7 @@ public final class ChronoBubbleClient {
             ClientLightFx.clear();
             ClientStarFx.clear();
             ClientSpatialFx.clear();
+            ClientKnightFx.clear();
             ClientSpatialOrbs.clear();
             ClientHeavenThird.clear();
             ClientTimeArts.clear();
@@ -134,6 +136,7 @@ public final class ChronoBubbleClient {
             ClientStasis.clear();
             ClientHeavenThird.clear();                 // trocou de dimensão (ou renasceu): o servidor reenvia o que ainda vale
             ClientSpatialFx.clearBarriers();
+            ClientKnightFx.clear();
         });
     }
 

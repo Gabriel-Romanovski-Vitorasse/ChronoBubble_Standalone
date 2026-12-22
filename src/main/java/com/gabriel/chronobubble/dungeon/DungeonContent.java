@@ -66,6 +66,15 @@ public final class DungeonContent {
         for (DeferredBlock<?> b : List.of(SEALED_WALL, SEAL_PEDESTAL, ARCANE_DOOR, ORDER_BOOKSHELF, GUARDIAN_RUNE)) ChronoBubble.ITEMS.registerSimpleBlockItem(b);
     }
 
+    public static final DeferredItem<VoidKnightSword> VOID_KNIGHT_SWORD = ChronoBubble.ITEMS.registerItem("void_knight_sword", VoidKnightSword::new,
+            () -> new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 3.0F, -2.4F).rarity(Rarity.EPIC).fireResistant());
+    /** O chefe não é salvo no mundo: a arena o põe de volta no trono ({@link KnightArena}). */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<VoidKnight>> VOID_KNIGHT =
+            ChronoBubble.ENTITIES.registerEntityType("void_knight", VoidKnight::new, net.minecraft.world.entity.MobCategory.MONSTER,
+                    b -> b.sized(1.4F, 3.7F).eyeHeight(3.3F).fireImmune().noSave().clientTrackingRange(10).updateInterval(1));
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> VOID_KNIGHT_EGG = ChronoBubble.ITEMS.registerItem("void_knight_spawn_egg",
+            net.minecraft.world.item.SpawnEggItem::new, () -> new Item.Properties().spawnEgg(VOID_KNIGHT.get()));
+
     private DungeonContent() {
     }
 
@@ -95,5 +104,7 @@ public final class DungeonContent {
         BLOCK_ENTITIES.register(modBus);
         DungeonGuard.register(gameBus);
         GuardianRuneBlockEntity.register(gameBus);
+        KnightArena.register(gameBus);
+        VoidKnightSword.register(gameBus);
     }
 }

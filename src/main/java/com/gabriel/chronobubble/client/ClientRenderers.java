@@ -41,10 +41,15 @@ final class ClientRenderers {
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
                     e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
                     DungeonRenderers.register(e);
+                    e.registerEntityRenderer(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT.get(), VoidKnightRenderer::new);
                 });
         // conjunto do Rei Mago em 3D: um modelo pr\u00f3prio para cada pe\u00e7a, no lugar do modelo normal de armadura
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (String piece : WizardKingModel.PIECES) e.registerLayerDefinition(WizardKingModel.layer(piece), () -> WizardKingModel.createLayer(piece));
+            for (int i = 1; i <= 3; i++) {
+                int phase = i;
+                e.registerLayerDefinition(VoidKnightModel.layer(phase), () -> VoidKnightModel.createLayer(phase));
+            }
             e.registerLayerDefinition(WizardKingModel.MANTLE_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.MANTLE_JSON, "mantle"));
             e.registerLayerDefinition(WizardKingModel.WINGS_LAYER, () -> WizardKingModel.createLayer(WizardKingModel.WINGS_JSON, "light"));
         });

@@ -36,7 +36,7 @@ public final class TimeAging {
     }
 
     static boolean isBoss(LivingEntity e) {
-        return e instanceof WitherBoss || e instanceof EnderDragon;
+        return e instanceof WitherBoss || e instanceof EnderDragon || e instanceof com.gabriel.chronobubble.dungeon.VoidKnight;
     }
 
     /** O Chrono Stasis acabou sozinho em {@code target}. */

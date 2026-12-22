@@ -189,8 +189,10 @@ public final class StarShield {
         for (Shield s : new ArrayList<>(SHIELDS)) {
             if (s.dim != level.dimension() || s.cross(a, b) == null) continue;
             if (src instanceof ServerPlayer sp && sp.getUUID().equals(s.owner)) continue;          // o dono atravessa
-            event.setCanceled(true);
             s.hp -= event.getAmount();
+            if (com.gabriel.chronobubble.dungeon.VoidKnightSword.pierces(event.getSource()))
+                event.setAmount(event.getAmount() * com.gabriel.chronobubble.dungeon.VoidKnightSword.PIERCE);   // o resto a barreira segura
+            else event.setCanceled(true);
             Fx.sound(level, b, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 1.4F);
             if (s.hp <= 0) breakShield(level, s);
             return;

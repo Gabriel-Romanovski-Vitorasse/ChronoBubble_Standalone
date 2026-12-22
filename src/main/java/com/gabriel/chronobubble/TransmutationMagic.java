@@ -20,8 +20,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.frog.Frog;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -153,7 +151,7 @@ public final class TransmutationMagic {
         }
         if (!ready(p, DISGUISE)) return;
         LivingEntity target = TimeRot.targetInSight(p, TransmutationConfig.HEX_RANGE.get());
-        if (!(target instanceof Mob mob) || mob instanceof WitherBoss || mob instanceof EnderDragon || mob instanceof Warden) {
+        if (!(target instanceof Mob mob) || TimeAging.isBoss(mob) || mob instanceof Warden) {
             Messages.bar(p, ChatFormatting.GRAY, target == null ? "no_target" : "disguise_cannot");
             return;
         }
@@ -239,7 +237,7 @@ public final class TransmutationMagic {
                 Messages.bar(p, ChatFormatting.GRAY, "no_target");
                 return;
             }
-            if (target instanceof WitherBoss || target instanceof EnderDragon || target instanceof Warden
+            if (TimeAging.isBoss(target) || target instanceof Warden
                     || target instanceof Player victim && (!TransmutationConfig.HEX_PLAYERS.get() || !p.canHarmPlayer(victim) || robeGuard(victim))) {
                 Messages.bar(p, ChatFormatting.GRAY, "frog_immune");
                 return;
@@ -272,7 +270,7 @@ public final class TransmutationMagic {
             Messages.bar(victim, ChatFormatting.GREEN, "frog_you");
             return true;
         }
-        if (target instanceof Mob mob && !(mob instanceof WitherBoss || mob instanceof EnderDragon || mob instanceof Warden)) {
+        if (target instanceof Mob mob && !(TimeAging.isBoss(mob) || mob instanceof Warden)) {
             transform(mob);
             return true;
         }
@@ -282,7 +280,7 @@ public final class TransmutationMagic {
     /** Por que este alvo não pode virar sapo (chave da mensagem), ou null se pode. */
     private static String immune(ServerPlayer caster, LivingEntity t) {
         if (t instanceof Frog || t.hasEffect(ChronoBubble.FROG_FORM)) return "frog_already";
-        if (t instanceof WitherBoss || t instanceof EnderDragon || t instanceof Warden
+        if (TimeAging.isBoss(t) || t instanceof Warden
                 || com.gabriel.chronobubble.dungeon.GuardianRuneBlockEntity.isGuardian(t)) return "frog_immune";
         if (t instanceof Player victim) {
             if (!TransmutationConfig.HEX_PLAYERS.get() || !caster.canHarmPlayer(victim) || robeGuard(victim)) return "frog_immune";

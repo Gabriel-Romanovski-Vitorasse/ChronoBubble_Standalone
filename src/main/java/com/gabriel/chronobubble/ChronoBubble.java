@@ -56,6 +56,8 @@ public class ChronoBubble {
     /** Disfarce (transmuta\u00e7\u00e3o): o jogador vira o mob que copiou. */
     public static final DeferredHolder<MobEffect, DisguiseEffect> DISGUISE = EFFECTS.register("disguise", DisguiseEffect::new);
     /** Reflexo de Luz (magia da luz): os pr\u00f3ximos golpes s\u00e3o desviados sozinhos. */
+    /** Sem magia (Corte da Magia do Cavaleiro do Vazio). */
+    public static final DeferredHolder<MobEffect, MagicCut.Effect> MAGIC_CUT = EFFECTS.register("magic_cut", MagicCut.Effect::new);
     public static final DeferredHolder<MobEffect, LightReflexEffect> LIGHT_REFLEX = EFFECTS.register("light_reflex", LightReflexEffect::new);
 
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(MODID);
@@ -219,6 +221,7 @@ public class ChronoBubble {
             e.put(RENEGADE_MAGE.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RenegadeMage.attributes().build());
             e.put(WANDERING_BLADE.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.WanderingBlade.attributes().build());
             e.put(RUNIC_KNIGHT.get(), com.gabriel.chronobubble.dungeon.DungeonMobs.RunicKnight.attributes().build());
+            e.put(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT.get(), com.gabriel.chronobubble.dungeon.VoidKnight.attributes().build());
         });
         ServerEvents.register(NeoForge.EVENT_BUS);
         GrimoireEvents.register(NeoForge.EVENT_BUS);
@@ -253,12 +256,14 @@ public class ChronoBubble {
                 e.accept(RENEGADE_MAGE_EGG.get());
                 e.accept(WANDERING_BLADE_EGG.get());
                 e.accept(RUNIC_KNIGHT_EGG.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT_EGG.get());
             }
             if (e.getTabKey() == CreativeModeTabs.COMBAT) {
                 e.accept(DEMON_DWELLER_SWORD.get());
                 e.accept(DEMON_DESTROYER_SWORD.get());
                 e.accept(DEMON_SLAYER_SWORD.get());
                 e.accept(DEMON_SLASHER_KATANA.get());
+                e.accept(com.gabriel.chronobubble.dungeon.DungeonContent.VOID_KNIGHT_SWORD.get());
                 e.accept(WIZARD_KING_STAR.get());
                 e.accept(WIZARD_KING_ROBE.get());
                 e.accept(WIZARD_KING_LEGGINGS.get());

@@ -1,6 +1,8 @@
 """Cavaleiro do Vazio (chefe da Masmorra Arcana): modelo 3D próprio, em caixas com juntas, e a prévia.
 
-Uso (na raiz): python3 tools/models/make_void_knight.py previa.png
+Uso (na raiz): python3 tools/models/make_void_knight.py previa.png            a prévia das poses
+               python3 tools/models/make_void_knight.py --frames previa.png   os quadros de cada golpe
+               python3 tools/models/make_void_knight.py --export              modelo (JSON) e texturas do jogo
 
 Medidas em pixels do modelo (16 = 1 bloco), pés em y = 0, frente para -z, mão direita em +x. Uns 3,7 blocos de altura
 (o Steve tem 2). Cada parte (tronco, cabeça, braços, coxas, canelas, capa, espada) gira na sua junta, então as poses
@@ -36,7 +38,7 @@ JOINTS = {
     "fore_r": ((12.5, 31, 0), "arm_r"), "fore_l": ((-12.5, 31, 0), "arm_l"),
     "sword": ((12.5, 23, -1), "fore_r"), "cape": ((0, 45, 5.5), "torso"),
     "leg_r": ((4, 24, 0), "hips"), "leg_l": ((-4, 24, 0), "hips"),
-    "shin_r": ((4, 13, 0), "leg_r"), "shin_l": ((-4, 13, 0), "leg_l"),
+    "shards": ((0, 0, 0), None), "shin_r": ((4, 13, 0), "leg_r"), "shin_l": ((-4, 13, 0), "leg_l"),
 }
 
 
@@ -174,6 +176,11 @@ def parts(phase=1):
                 far = 3.4 + (1.6 if (i + s) % 2 else 0.8) + (0.8 if phase == 3 else 0)
                 a, c = sorted((s * 3.2, s * far))
                 g("sword", sx - 0.5, sy + a, sz + z, sx + 0.5, sy + c, sz + z + 3, color=HOT if i % 3 == 0 else GLOW)
+        n = 7 if phase == 2 else 12                                         # lascas do Vazio girando em volta
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            x, z, y = math.cos(a) * 23, math.sin(a) * 23, 24 + 14 * math.sin(i * 2.4)
+            out["shards"].append(b(x - 1, y - 2, z - 1, x + 1, y + 2, z + 1, GLOW if i % 2 else VOID, rot(x, y, z, "z", i * 40), i % 2 == 1))
     return out
 
 
@@ -202,23 +209,19 @@ def posed(phase=1, pose=None, at=(0, 0, 0), yaw=0):
             for m, o in steps:
                 q = k.apply(m, [p[i] - o[i] for i in range(3)])
                 p = [q[i] + o[i] for i in range(3)]
-            p = k.apply(face, p)
+            p = k.apply(face, [p[i] + (pose.get("root") or (0, 0, 0))[i] for i in range(3)])
             return tuple(p[i] + at[i] for i in range(3))
         els += [k.moved(e, fn) for e in boxes]
-    if phase > 1:                                                           # lascas do Vazio girando em volta
-        n = 7 if phase == 2 else 12
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            x, z, y = math.cos(a) * 23 + at[0], math.sin(a) * 23 + at[2], 24 + 14 * math.sin(i * 2.4) + at[1]
-            els.append(b(x - 1, y - 2, z - 1, x + 1, y + 2, z + 1, GLOW if i % 2 else VOID, rot(x, y, z, "z", i * 40), i % 2 == 1))
     return els
 
 
 GUARD = {"torso": (-4, 14, 0), "head": (4, -10, 0), "arm_r": (24, 0, 22), "fore_r": (40, 0, 0), "sword": (14, 0, 12),
          "arm_l": (18, 0, -12), "fore_l": (35, 0, 0), "leg_r": (-12, 0, 3), "leg_l": (16, 0, -3), "shin_l": (-14, 0, 0), "shin_r": (-4, 0, 0),
          "cape": (8, 0, 0)}
-THRONE = {"torso": (-8, 0, 0), "head": (-22, 0, 0), "leg_r": (88, 0, 0), "leg_l": (88, 0, 0), "shin_r": (-88, 0, 0), "shin_l": (-88, 0, 0),
-          "arm_l": (20, 0, -8), "fore_l": (60, 0, 0), "arm_r": (30, 0, 10), "fore_r": (52, 0, 0), "sword": (-164, 0, 0)}
+THRONE = {"root": (0, -5, 0), "torso": (-8, 0, 0), "head": (-22, 0, 0), "leg_r": (76, 0, 4), "leg_l": (76, 0, -4), "shin_r": (-76, 0, 0),
+          "shin_l": (-76, 0, 0), "arm_l": (20, 0, -8), "fore_l": (60, 0, 0), "arm_r": (30, 0, 10), "fore_r": (52, 0, 0), "sword": (-164, 0, 0)}
+RISE = {"root": (0, -3, 0), "torso": (-26, 0, 0), "head": (14, 0, 0), "leg_r": (48, 0, 4), "leg_l": (58, 0, -4), "shin_r": (-52, 0, 0),
+        "shin_l": (-64, 0, 0), "arm_l": (24, 0, -14), "fore_l": (30, 0, 0), "arm_r": (40, 0, 10), "fore_r": (26, 0, 0), "sword": (-140, 0, 0)}
 SLASH = {"hips": (0, 0, 0), "torso": (-10, 52, 0), "head": (6, -40, 0), "arm_r": (78, -30, 40), "fore_r": (18, 0, 0), "sword": (8, 0, 0),
          "arm_l": (-24, 0, -24), "fore_l": (26, 0, 0), "leg_r": (-22, 0, 4), "leg_l": (28, 0, -4), "shin_l": (-26, 0, 0), "shin_r": (-10, 0, 0),
          "cape": (26, 0, 8)}
@@ -227,6 +230,135 @@ SMASH = {"torso": (10, 0, 0), "head": (-10, 0, 0), "arm_r": (150, 0, -12), "fore
          "cape": (18, 0, 0)}
 CUT = {"torso": (4, -12, 0), "head": (-4, 10, 0), "arm_r": (168, 0, -6), "fore_r": (4, 0, 0), "sword": (-80, 0, 0),
        "arm_l": (60, 0, -42), "fore_l": (30, 0, 0), "leg_r": (-10, 0, 5), "leg_l": (12, 0, -5), "shin_l": (-8, 0, 0), "cape": (30, 0, 0)}
+
+
+SLASH_HIT = {"torso": (-14, -50, 0), "head": (6, 38, 0), "arm_r": (74, 34, -14), "fore_r": (10, 0, 0), "sword": (-62, 0, 70),
+             "arm_l": (-30, 0, -30), "fore_l": (20, 0, 0), "leg_r": (26, 0, 4), "leg_l": (-24, 0, -4), "shin_r": (-26, 0, 0), "shin_l": (-8, 0, 0),
+             "cape": (30, 0, -10)}
+LUNGE_WIND = {"root": (0, -2, 2), "torso": (-16, 34, 0), "head": (10, -30, 0), "arm_r": (-38, 0, 16), "fore_r": (84, 0, 0), "sword": (-46, -30, 0),
+              "arm_l": (64, 0, -10), "fore_l": (24, 0, 0), "leg_r": (30, 0, 4), "leg_l": (-26, 0, -4), "shin_r": (-34, 0, 0), "shin_l": (-18, 0, 0),
+              "cape": (10, 0, 0)}
+LUNGE_HIT = {"root": (0, -4, -3), "torso": (-30, -26, 0), "head": (26, 24, 0), "arm_r": (96, 20, 0), "fore_r": (6, 0, 0), "sword": (-72, 0, 0),
+             "arm_l": (-46, 0, -20), "fore_l": (14, 0, 0), "leg_r": (-34, 0, 4), "leg_l": (46, 0, -4), "shin_r": (-20, 0, 0), "shin_l": (-34, 0, 0),
+             "cape": (58, 0, 0)}
+SMASH_HIT = {"root": (0, -5, 0), "torso": (-44, 0, 0), "head": (24, 0, 0), "arm_r": (62, 0, -20), "fore_r": (16, 0, 0), "sword": (-84, 0, 0),
+             "arm_l": (62, 0, 26), "fore_l": (22, 0, 0), "leg_r": (40, 0, 6), "leg_l": (-10, 0, -6), "shin_r": (-56, 0, 0), "shin_l": (-40, 0, 0),
+             "cape": (40, 0, 0)}
+RIFT = {"torso": (4, -24, 0), "head": (-4, 20, 0), "arm_l": (96, -10, 0), "fore_l": (8, 0, 0), "arm_r": (-14, 0, 26), "fore_r": (24, 0, 0),
+        "sword": (-30, 0, 0), "leg_r": (16, 0, 4), "leg_l": (-14, 0, -4), "shin_r": (-14, 0, 0), "cape": (34, 0, 0)}
+RIFT_HIT = {"torso": (-12, 20, 0), "head": (4, -16, 0), "arm_l": (40, 0, 20), "fore_l": (100, 0, 0), "arm_r": (-24, 0, 30), "fore_r": (20, 0, 0),
+            "sword": (-30, 0, 0), "leg_r": (-12, 0, 4), "leg_l": (18, 0, -4), "shin_l": (-14, 0, 0), "cape": (50, 0, 0)}
+ROAR = {"torso": (18, 0, 0), "head": (24, 0, 0), "arm_r": (-16, 0, 56), "fore_r": (24, 0, 0), "sword": (-20, 0, 0), "arm_l": (-16, 0, -56),
+        "fore_l": (24, 0, 0), "leg_r": (-8, 0, 8), "leg_l": (-8, 0, -8), "cape": (44, 0, 0)}
+KNEEL = {"root": (0, -10, 0), "torso": (-28, 0, 0), "head": (-26, 0, 0), "arm_r": (56, 0, 4), "fore_r": (30, 0, 0), "sword": (-168, 0, 0),
+         "arm_l": (24, 0, -6), "fore_l": (10, 0, 0), "leg_r": (84, 0, 4), "leg_l": (6, 0, -4), "shin_r": (-84, 0, 0), "shin_l": (-88, 0, 0),
+         "cape": (6, 0, 0)}
+
+# quadros: (tick, pose). Os tempos batem com KnightAttack.java; entre dois quadros o jogo interpola os ângulos
+ANIMS = {
+    "SLEEP": [(0, THRONE)],
+    "WAKE": [(0, THRONE), (28, THRONE), (44, RISE), (80, GUARD)],
+    "GUARD": [(0, GUARD)],
+    "CHANGE": [(0, GUARD), (8, ROAR), (32, ROAR), (40, GUARD)],
+    "DEATH": [(0, GUARD), (14, KNEEL), (50, KNEEL)],
+    "SLASH": [(0, GUARD), (9, SLASH), (13, SLASH), (16, SLASH_HIT), (21, SLASH_HIT), (30, GUARD)],
+    "LUNGE": [(0, GUARD), (12, LUNGE_WIND), (18, LUNGE_WIND), (20, LUNGE_HIT), (28, LUNGE_HIT), (44, GUARD)],
+    "SLAM": [(0, GUARD), (12, SMASH), (17, SMASH), (20, SMASH_HIT), (60, SMASH_HIT), (66, GUARD)],
+    "STEP": [(0, GUARD), (8, SLASH), (18, SLASH), (21, SLASH_HIT), (26, SLASH_HIT), (36, GUARD)],
+    "BLADES": [(0, GUARD), (10, SLASH), (15, SLASH), (18, SLASH_HIT), (24, SLASH_HIT), (34, GUARD)],
+    "RIFT": [(0, GUARD), (10, RIFT), (47, RIFT), (51, RIFT_HIT), (57, RIFT_HIT), (64, GUARD)],
+    "MAGIC_CUT": [(0, GUARD), (14, CUT), (27, CUT), (31, SMASH_HIT), (38, SMASH_HIT), (46, GUARD)],
+    "RAIN": [(0, GUARD), (10, CUT), (26, CUT), (40, GUARD)],
+}
+OUT = "src/main/resources/assets/chrono_bubble/"
+SIZE = 256
+
+
+def mc_rot(v):
+    """Ângulos daqui (y para cima, direita em +x) para os do modelo do jogo (y para baixo, direita em -x)."""
+    return [-v[0], -v[1], v[2]]
+
+
+def export():
+    """Escreve o modelo das três fases, as animações e duas texturas por fase (a cor e só o que brilha)."""
+    import json
+    import random
+    out = {"texture_size": SIZE, "phases": [], "anims": {
+        name: [{"t": t, **{part: [round(c, 3) for c in ((-v[0], -v[1], v[2]) if part == "root" else mc_rot(v))] for part, v in pose.items()}}
+               for t, pose in keys] for name, keys in ANIMS.items()}}
+    for phase in (1, 2, 3):
+        boxes, base, lit = parts(phase), Image.new("RGBA", (SIZE, SIZE)), Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        rnd, todo, groups = random.Random(phase), [], []
+        for name, (pivot, parent) in JOINTS.items():
+            up = JOINTS[parent][0] if parent else (0, 24, 0)
+            g = {"name": name, "parent": parent, "pivot": [-(pivot[0] - up[0]), -(pivot[1] - up[1]), pivot[2] - up[2]], "boxes": []}
+            groups.append(g)
+            for e in boxes[name]:
+                r = e.get("rotation")
+                o = r["origin"] if r else pivot
+                f, t = e["from"], e["to"]
+                size = [round(t[i] - f[i], 3) for i in range(3)]
+                j = {"from": [round(-(t[0] - o[0]), 3), round(-(t[1] - o[1]), 3), round(f[2] - o[2], 3)], "size": size}
+                if r:
+                    j["pivot"] = [round(-(o[0] - pivot[0]), 3), round(-(o[1] - pivot[1]), 3), round(o[2] - pivot[2], 3)]
+                    j["rot"] = mc_rot([r["angle"] if a == r["axis"] else 0 for a in "xyz"])
+                g["boxes"].append(j)
+                todo.append((j, e))
+        x = y = row = 0
+        for j, e in sorted(todo, key=lambda q: -math.ceil(q[0]["size"][1] + q[0]["size"][2])):       # em prateleiras
+            w, h, d = j["size"]
+            W, H = math.ceil(2 * (w + d)) + 1, math.ceil(h + d) + 1
+            if x + W > SIZE:
+                x, y, row = 0, y + row, 0
+            assert y + H <= SIZE, "textura cheia"
+            j["uv"] = [x, y]
+            paint(base, lit, x, y, w, h, d, e["__color"], e["__emit"], rnd)
+            x, row = x + W, max(row, H)
+        out["phases"].append(groups)
+        os.makedirs(OUT + "textures/entity/dungeon", exist_ok=True)
+        base.save(OUT + "textures/entity/dungeon/void_knight_%d.png" % phase)
+        lit.save(OUT + "textures/entity/dungeon/void_knight_%d_glow.png" % phase)
+    os.makedirs(OUT + "boss", exist_ok=True)
+    with open(OUT + "boss/void_knight.json", "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    icons()
+    return out
+
+
+def paint(base, lit, u, v, w, h, d, color, glow, rnd):
+    """As seis faces da caixa no desenho do jogo: metal com grão e borda gasta clara; o que brilha vai nas duas texturas."""
+    faces = [(u + d, v, w, d, 1.12), (u + d + w, v, w, d, 0.7), (u, v + d, d, h, 0.88), (u + d, v + d, w, h, 1.0),
+             (u + d + w, v + d, d, h, 0.88), (u + 2 * d + w, v + d, w, h, 0.94)]
+    for fx, fy, fw, fh, shade in faces:
+        x0, y0, x1, y1 = math.floor(fx), math.floor(fy), math.ceil(fx + fw), math.ceil(fy + fh)
+        for py in range(y0, y1):
+            for px in range(x0, x1):
+                if glow:
+                    c = color
+                    lit.putpixel((px, py), tuple(c) + (255,))
+                else:
+                    edge = (x1 - x0 > 3 and y1 - y0 > 3) and (px in (x0, x1 - 1) or py in (y0, y1 - 1))
+                    m = shade * (1.28 if edge and py == y0 else 1.14 if edge else 1.0) * rnd.uniform(0.9, 1.08)
+                    m *= 0.72 if not edge and rnd.random() < 0.03 else 1.0                                  # arranhões
+                    c = [max(0, min(255, int(q * m))) for q in color]
+                base.putpixel((px, py), tuple(c) + (255,))
+
+
+def icons():
+    """Ícone do efeito Magia Cortada (18x18) e o ovo do criativo (o do Cavaleiro Rúnico, mais escuro e roxo)."""
+    im = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    star = [(9, y) for y in range(2, 16)] + [(x, 9) for x in range(2, 16)] + [(8, y) for y in range(5, 13)] + [(10, y) for y in range(5, 13)] \
+        + [(x, 8) for x in range(5, 13)] + [(x, 10) for x in range(5, 13)]
+    for x, y in star:
+        im.putpixel((x, y), GLOW + (255,) if abs(x - 9) + abs(y - 9) > 2 else HOT + (255,))
+    for i in range(18):                                                     # o corte
+        for q in (-1, 0, 1):
+            if 0 <= 17 - i + q < 18:
+                im.putpixel((i, 17 - i + q), (0, 0, 0, 0) if q else (24, 10, 36, 255))
+    im.save(OUT + "textures/mob_effect/magic_cut.png")
+    egg = Image.open(OUT + "textures/item/runic_knight_spawn_egg.png").convert("RGBA")
+    egg.putdata([(int(r * 0.55 + 18), int(g * 0.4), min(255, int(bl * 0.75 + 34)), a) if a else (0, 0, 0, 0) for r, g, bl, a in egg.getdata()])
+    egg.save(OUT + "textures/item/void_knight_spawn_egg.png")
 
 
 def throne():
@@ -242,10 +374,27 @@ def steve(dx):
             b(dx - 4.1, 30, -4.1, dx + 4.1, 32.2, 4.1, hair)]
 
 
+def frames(path):
+    """Um quadro por pose-chave de cada animação, para conferir os movimentos."""
+    shown = [(n, i, t, p) for n, keys in ANIMS.items() for i, (t, p) in enumerate(keys) if i == 0 and len(keys) == 1 or i and p is not GUARD and p is not keys[i - 1][1]]
+    S, cols = 300, 6
+    sheet = Image.new("RGB", (S * cols, S * math.ceil(len(shown) / cols)), (24, 22, 30))
+    for q, (name, i, t, pose) in enumerate(shown):
+        phase = 3 if name in ("MAGIC_CUT", "RAIN", "DEATH") else 2 if name in ("STEP", "BLADES", "RIFT", "CHANGE") else 1
+        sheet.paste(k.render(posed(phase, pose), 215, -10, 0, 2.7, (S, S), "%s t=%d" % (name, t), (0, 34, 0)), (q % cols * S, q // cols * S))
+    sheet.save(path)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--export":
+        export()
+        sys.exit()
+    if sys.argv[1] == "--frames":
+        frames(sys.argv[2])
+        sys.exit()
     W, H, C = 620, 620, (0, 34, 0)
     views = [
-        ("dormindo no trono", posed(1, THRONE, (0, -1, -12)) + throne(), 212, -10, (0, 34, 0), 5.4),
+        ("dormindo no trono", posed(1, THRONE, (0, 0, -8)) + throne(), 212, -10, (0, 34, 0), 5.4),
         ("fase 1: a espada (em guarda; Steve ao lado)", posed(1, GUARD) + steve(-40), 205, -8, (-8, 34, 0), 6.0),
         ("fase 1: de costas", posed(1, GUARD), 30, -8, C, 6.4),
         ("fase 2: o vazio (corte largo)", posed(2, SLASH), 200, -8, (0, 34, 0), 5.8),
