@@ -234,7 +234,13 @@ public class ChronoBubble {
         LightMagic.register(NeoForge.EVENT_BUS);
         StarMagic.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
-            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) SpatialDominion.changedDimension(p);
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+                SpatialDominion.changedDimension(p);
+                HeavenThird.sendTo(p);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) HeavenThird.sendTo(p);
         });
         AntimagicMagic.register(NeoForge.EVENT_BUS);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {

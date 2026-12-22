@@ -43,7 +43,8 @@ final class ArchangelOrbs {
     private static final double CONE_DEGREES = 60.0D, RING = 1.6D;
 
     private static final class Orb {
-        Vec3 pos, vel = Vec3.ZERO;
+        /** Onde está e onde estava no tick anterior (null: acabou de nascer). */
+        Vec3 pos, before, vel = Vec3.ZERO;
         int target = -1, life;
         boolean flying, alive = true;
     }
@@ -181,6 +182,7 @@ final class ArchangelOrbs {
             for (int i = 0; i < s.orbs.length; i++) {
                 Orb o = s.orbs[i];
                 if (!o.alive) continue;
+                o.before = o.pos;
                 if (!o.flying) {
                     if (!guarding) {                                       // a guarda acabou: os orbes do anel se desfazem
                         o.alive = false;
@@ -252,17 +254,25 @@ final class ArchangelOrbs {
 
     /** Em quem o orbe encostou neste passo: o alvo, ou (sem alvo) qualquer um que ele possa ferir no caminho. */
     private static LivingEntity touched(ServerPlayer p, Orb o, Vec3 next, LivingEntity target) {
-        if (target != null) return hits(target, o.pos, next) ? target : null;
+        if (target != null) return hits(p, target, o.pos, next) ? target : null;
         AABB path = new AABB(o.pos, next).inflate(0.4D);
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, path, e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
-            if (hits(e, o.pos, next)) return e;
+            if (hits(p, e, o.pos, next)) return e;
         }
         return null;
     }
 
-    private static boolean hits(LivingEntity e, Vec3 from, Vec3 to) {
-        AABB box = e.getBoundingBox().inflate(0.3D);
-        return box.contains(to) || box.clip(from, to).isPresent();
+    /** O orbe encosta em {@code e} neste passo, sem uma parede, cerca ou vidraça entre os dois? */
+    private static boolean hits(ServerPlayer p, LivingEntity e, Vec3 from, Vec3 to) {
+        AABB body = e.getBoundingBox(), box = body.inflate(0.3D);
+        Vec3 at = box.contains(from) ? from : box.clip(from, to).orElse(box.contains(to) ? to : null);
+        if (at == null) return false;
+        Vec3 skin = new Vec3(Math.clamp(at.x, body.minX, body.maxX), Math.clamp(at.y, body.minY, body.maxY), Math.clamp(at.z, body.minZ, body.maxZ));
+        return clear(p, from, at) && clear(p, at, skin);
+    }
+
+    private static boolean clear(ServerPlayer p, Vec3 from, Vec3 to) {
+        return p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
 
     private static boolean seen(ServerLevel level, Vec3 from, LivingEntity e) {
@@ -326,7 +336,8 @@ final class ArchangelOrbs {
                     if (!oa.alive) continue;
                     for (Orb ob : b.orbs) {
                         if (!ob.alive) continue;
-                        double d = oa.pos.distanceTo(ob.pos);
+                        double d = CollisionRules.closest(xyz(oa.before == null ? oa.pos : oa.before), xyz(oa.pos),
+                                xyz(ob.before == null ? ob.pos : ob.before), xyz(ob.pos));
                         if (d > SpatialClash.REACH || !SpatialClash.hostile(server, a.owner, b.owner, d, SpatialClash.REACH)) continue;
                         oa.alive = false;
                         ob.alive = false;
@@ -336,6 +347,10 @@ final class ArchangelOrbs {
                 }
             }
         }
+    }
+
+    private static double[] xyz(Vec3 v) {
+        return new double[] { v.x, v.y, v.z };
     }
 
     /** O estalo de um corte de {@code p} de {@code from} a {@code to}: os orbes de outros magos no caminho se anulam. */

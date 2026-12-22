@@ -31,4 +31,18 @@ public final class PrisonRules {
         if (speed < 0.05D) return Wall.IGNORE;
         return arrowLike ? Wall.BOUNCE : Wall.DISCARD;
     }
+
+    /**
+     * O ponto está a até {@code t} da parede da cela, por dentro ou por fora? Numa cela estreita (a de um bicho muito
+     * baixo) a faixa de dentro encolhe, para sempre sobrar um meio.
+     */
+    public static boolean inWall(double[] p, double[] min, double[] max, double t) {
+        boolean inner = true;
+        for (int i = 0; i < 3; i++) {
+            if (p[i] < min[i] - t || p[i] > max[i] + t) return false;
+            double in = Math.min(t, (max[i] - min[i]) / 4.0D);
+            if (p[i] < min[i] + in || p[i] > max[i] - in) inner = false;
+        }
+        return !inner;
+    }
 }

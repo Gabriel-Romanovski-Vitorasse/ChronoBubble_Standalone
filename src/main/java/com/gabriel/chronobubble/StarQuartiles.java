@@ -221,6 +221,10 @@ public final class StarQuartiles {
             Messages.bar(p, ChatFormatting.GRAY, "star_no_target");
             return;
         }
+        if (target instanceof com.gabriel.chronobubble.dungeon.VoidKnight || target instanceof com.gabriel.chronobubble.contract.GrimoireDemon) {
+            Messages.bar(p, ChatFormatting.GRAY, "star_boss");
+            return;
+        }
         if (!pay(p, FLAGELLUM + 20, FLAGELLUM, StarConfig.WHIP_MANA.get(), StarConfig.WHIP_COOLDOWN.get())) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 c = target.position().add(0, target.getBbHeight() * 0.5D, 0);

@@ -194,6 +194,11 @@ public final class AlchemyMagic {
         return level.dimension().identifier() + "|" + pos.asLong();
     }
 
+    /** Há um bloco temporário nosso ali? (Quebrar um só devolve o original.) */
+    public static boolean isTemporary(Level level, BlockPos pos) {
+        return tracked(level, pos);
+    }
+
     private static boolean tracked(Level level, BlockPos pos) {
         return CHANGES.containsKey(key(level, pos));
     }

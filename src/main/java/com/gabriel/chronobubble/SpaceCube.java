@@ -220,6 +220,7 @@ final class SpaceCube {
                 it.remove();
                 continue;
             }
+            prisoner.resetFallDistance();                                          // preso no ar: a queda conta de quando ele sai
             AABB body = prisoner.getBoundingBox(), wall = c.box.inflate(1.0E-3D);
             if (body.minX < wall.minX || body.maxX > wall.maxX || body.minY < wall.minY || body.maxY > wall.maxY
                     || body.minZ < wall.minZ || body.maxZ > wall.maxZ) {             // escapou (pérola, teleporte, empurrão)
@@ -237,7 +238,8 @@ final class SpaceCube {
     private static void stopProjectiles(ServerLevel level, AABB box) {
         for (var proj : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box.inflate(4.0D))) {
             Vec3 now = proj.position(), next = now.add(proj.getDeltaMovement());
-            boolean inWall = box.inflate(0.5D).contains(now) && !box.deflate(0.5D).contains(now);
+            boolean inWall = PrisonRules.inWall(new double[] { now.x, now.y, now.z }, new double[] { box.minX, box.minY, box.minZ },
+                    new double[] { box.maxX, box.maxY, box.maxZ }, 0.5D);
             boolean crosses = box.contains(now) != box.contains(next) || (!box.contains(now) && box.clip(now, next).isPresent());
             if (!inWall && !crosses) continue;
             boolean arrowLike = proj instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow;

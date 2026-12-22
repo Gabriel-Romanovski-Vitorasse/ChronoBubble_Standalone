@@ -85,7 +85,10 @@ final class KnightArena {
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> payOwed(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> payOwed(e.getEntity()));
-        bus.addListener((ServerStoppedEvent e) -> ARENAS.clear());
+        bus.addListener((ServerStoppedEvent e) -> {
+            ARENAS.clear();
+            Archive.clear();
+        });
     }
 
     /** Alguém está na arena ou na sala dos selos dela ({@code seals}: o meio da sala), com a Parede Selada já aberta. */

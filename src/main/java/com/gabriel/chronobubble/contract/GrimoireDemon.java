@@ -161,6 +161,12 @@ public final class GrimoireDemon extends Monster {
         return super.hurtServer(level, source, a != null && a.open(attackTick) ? damage * 1.25F : damage);
     }
 
+    /** O {@code /kill} encerra a luta sem punir ninguém: ele some, e o jogador volta. */
+    @Override
+    public void kill(ServerLevel level) {
+        discard();
+    }
+
     @Override
     public void onRemoval(RemovalReason reason) {
         super.onRemoval(reason);

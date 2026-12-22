@@ -34,4 +34,9 @@ public final class MarkRules {
         for (int i = 0; i <= max && i + 1 < free.length; i++) if (free[i] && free[i + 1]) return i;
         return -1;
     }
+
+    /** Levou dano desde a última olhada? Coração amarelo que só venceu ({@code hit} falso) não conta. */
+    public static boolean hurt(float healthBefore, float health, float extraBefore, float extra, boolean hit) {
+        return health < healthBefore || hit && extra < extraBefore;
+    }
 }

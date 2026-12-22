@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -61,6 +62,12 @@ public final class Archivist extends Mob {
         setDeltaMovement(Vec3.ZERO);
         if (isPassenger()) stopRiding();
         if (position().distanceToSqr(home) > 0.01D) teleportTo(home.x, home.y, home.z);
+    }
+
+    /** O residente não sai da dimensão da biblioteca: a cópia ficaria morando do outro lado. */
+    @Override
+    public Entity teleport(TeleportTransition to) {
+        return resident && to.newLevel() != level() ? null : super.teleport(to);
     }
 
     @Override

@@ -354,6 +354,7 @@
   "menu.chrono_bubble.quartile": "Quartiles",
   "menu.chrono_bubble.quartile_text": "Each Quartile spends 4 of your stars (up to %s blocks away): first the ones you placed in the world, closest first; only if that's not enough, the orbiting ones. They fade and their light runs along threads into the spear, the whip or the shield. Without enough stars, nothing is spent.",
   "msg.chrono_bubble.star_need": "You need %s stars nearby (you have %s).",
+  "msg.chrono_bubble.star_boss": "Too strong for the lasso.",
   "msg.chrono_bubble.star_no_target": "No target in sight.",
   "msg.chrono_bubble.star_lasso": "%s is lassoed for %s s.",
   "msg.chrono_bubble.star_shield": "Quartile Shield for %s s.",

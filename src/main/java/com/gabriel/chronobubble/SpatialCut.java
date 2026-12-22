@@ -69,12 +69,14 @@ final class SpatialCut {
     private SpatialCut() {
     }
 
-    /** Antimagia: cortes em tensão que começam a até {@code r} não estalam. Devolve quantos. */
+    /** Antimagia: cortes em tensão cuja linha passa a até {@code r} não estalam. Devolve quantos. */
     static int negate(net.minecraft.server.level.ServerLevel level, Vec3 c, double r) {
         int n = 0;
         for (java.util.Iterator<Pending> it = PENDING.values().iterator(); it.hasNext(); ) {
             Pending pd = it.next();
-            if (pd.dim() != level.dimension() || pd.eye().distanceToSqr(c) > r * r) continue;
+            Vec3 end = pd.eye().add(pd.dir().scale(SpatialConfig.CUT_RANGE.get()));
+            if (pd.dim() != level.dimension() || CollisionRules.segmentDistance(new double[] { pd.eye().x, pd.eye().y, pd.eye().z },
+                    new double[] { end.x, end.y, end.z }, new double[] { c.x, c.y, c.z }) > r) continue;
             it.remove();
             Negation.puff(level, pd.eye());
             n++;
@@ -240,9 +242,8 @@ final class SpatialCut {
         return plan;
     }
 
-    /** O bloco em {@code pos} encosta na caixa (ou tem líquido)? */
+    /** O bloco em {@code pos} encosta na caixa? (A água não segura o passo; a lava já foi recusada.) */
     private static boolean collides(ServerLevel level, BlockPos pos, BlockState st, AABB box) {
-        if (!st.getFluidState().isEmpty()) return true;
         for (AABB part : st.getCollisionShape(level, pos).toAabbs()) {
             if (part.move(pos).intersects(box)) return true;
         }

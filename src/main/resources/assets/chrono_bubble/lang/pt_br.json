@@ -354,6 +354,7 @@
   "menu.chrono_bubble.quartile": "Quartis",
   "menu.chrono_bubble.quartile_text": "Cada Quartil gasta 4 das suas estrelas (a até %s blocos): primeiro as que você colocou no mundo, das mais perto para as mais longe; só se faltar, as da órbita. Elas se apagam e a luz delas corre por fios até virar a lança, o chicote ou o escudo. Sem estrelas suficientes, nada é gasto.",
   "msg.chrono_bubble.star_need": "Precisa de %s estrelas por perto (você tem %s).",
+  "msg.chrono_bubble.star_boss": "Forte demais para o laço.",
   "msg.chrono_bubble.star_no_target": "Nenhum alvo na mira.",
   "msg.chrono_bubble.star_lasso": "%s está laçado por %s s.",
   "msg.chrono_bubble.star_shield": "Quartil Escudo por %s s.",

@@ -6,12 +6,14 @@ import com.gabriel.chronobubble.ChronoBubble;
 import com.gabriel.chronobubble.Payloads;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.TriState;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
@@ -67,9 +70,11 @@ public final class GrimoireDuel {
     private static final Map<UUID, GrimoireDuel> DUELS = new HashMap<>();
     /** Quem ele chamou, e em que tick do servidor. */
     private static final Map<UUID, Integer> CALLED = new HashMap<>();
+    /** Quem voltou a uma ilha depois de o servidor cair, e há quantos ticks espera os itens dela carregarem. */
+    private static final Map<UUID, Integer> WAITING = new HashMap<>();
+    private static final int LOAD_TICKS = 200;
 
     private final UUID id;
-    private final int slot;
     private final ServerLevel inside;
     private final GrimoireIsland island;
     private GrimoireDemon demon;
@@ -79,7 +84,6 @@ public final class GrimoireDuel {
 
     private GrimoireDuel(UUID id, int slot, ServerLevel inside) {
         this.id = id;
-        this.slot = slot;
         this.inside = inside;
         this.island = new GrimoireIsland(inside, slot);
     }
@@ -92,6 +96,7 @@ public final class GrimoireDuel {
         bus.addListener((ServerStoppedEvent e) -> {
             DUELS.clear();
             CALLED.clear();
+            WAITING.clear();
         });
         bus.addListener(EventPriority.HIGHEST, false, LivingDeathEvent.class, GrimoireDuel::onDeath);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
@@ -154,9 +159,8 @@ public final class GrimoireDuel {
     }
 
     private static void start(ServerPlayer p, ServerLevel inside) {
-        int slot = 0;
-        while (taken(slot)) slot++;
-        GrimoireDuel duel = new GrimoireDuel(p.getUUID(), slot, inside);
+        GrimoireDuel duel = new GrimoireDuel(p.getUUID(), GrimoireSlots.of(inside).take(p.getUUID()), inside);
+        duel.hold();
         duel.island.build();
         ContractState.Place back = new ContractState.Place(p.level().dimension(), p.position(), p.getYRot(), p.getXRot(), p.getHealth(), false);
         p.setData(ContractContent.STATE, new ContractState(Optional.of(back), 0L));
@@ -167,6 +171,7 @@ public final class GrimoireDuel {
         Vec3 c = duel.island.center;
         if (!p.teleportTo(inside, c.x, c.y, c.z + 6.0D, Set.of(), 180.0F, 0.0F, true) || p.level() != inside) {
             DUELS.remove(p.getUUID());
+            GrimoireSlots.of(inside).free(p.getUUID());
             p.setData(ContractContent.STATE, ContractState.NONE);
             return;
         }
@@ -175,11 +180,6 @@ public final class GrimoireDuel {
         if (duel.demon == null) return;                                         // o tick percebe e devolve
         duel.demon.begin(duel, c);
         inside.addFreshEntity(duel.demon);
-    }
-
-    private static boolean taken(int slot) {
-        for (GrimoireDuel d : DUELS.values()) if (d.slot == slot) return true;
-        return false;
     }
 
     // ---------------------------------------------------------------- chamados pelo demônio
@@ -304,13 +304,48 @@ public final class GrimoireDuel {
         boolean inside = p.level().dimension() == INSIDE;
         if (!inside && !p.hasData(ContractContent.STATE)) return;
         boolean came = p.getData(ContractContent.STATE).back().isPresent();
-        if (inside && (came || !p.isCreative() && !p.isSpectator())) giveBack(p, came);
-        else if (came) settle(p);
+        if (inside && (came || !p.isCreative() && !p.isSpectator())) {
+            if (came && !leftovers(p)) return;
+            giveBack(p, came);
+        } else if (came) settle(p);
+    }
+
+    /** O servidor caiu no meio da luta: o que ficou solto na ilha dele volta com ele. Falso: ainda carregando. */
+    private static boolean leftovers(ServerPlayer p) {
+        ServerLevel inside = p.level();
+        Integer slot = GrimoireSlots.of(inside).get(p.getUUID());
+        if (slot == null) return true;
+        GrimoireDuel d = new GrimoireDuel(p.getUUID(), slot, inside);
+        if (!d.loaded()) {
+            if (p.getY() < d.island.center.y - UNDER) d.toCenter(p);
+            int waited = WAITING.merge(p.getUUID(), 1, Integer::sum);
+            if (waited == 1) d.hold();
+            if (waited < LOAD_TICKS) return false;
+            WAITING.remove(p.getUUID());
+            return true;                                                        // não carregou: a ilha segue dele, e os itens voltam no fim da próxima luta
+        }
+        WAITING.remove(p.getUUID());
+        d.collect(p, p.getData(ContractContent.STATE).back().orElse(null));
+        return true;
+    }
+
+    /** Segura a ilha carregada por 15 s, até a presença do jogador bastar (senão o demônio some num servidor lento). */
+    private void hold() {
+        inside.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(BlockPos.containing(island.center)), 4);
+    }
+
+    /** Os itens e flechas de toda a ilha já foram lidos do disco? */
+    private boolean loaded() {
+        int r = (int) LOOSE, x = (int) Math.floor(island.center.x), z = (int) Math.floor(island.center.z);
+        for (int cx = x - r >> 4; cx <= x + r >> 4; cx++)
+            for (int cz = z - r >> 4; cz <= z + r >> 4; cz++) if (!inside.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return false;
+        return true;
     }
 
     /** Saiu do jogo no meio: conta como derrota. O lugar de volta continua salvo; o tick devolve quando ele entrar de novo. */
     private static void loggedOut(ServerPlayer p) {
         CALLED.remove(p.getUUID());
+        WAITING.remove(p.getUUID());
         GrimoireDuel d = DUELS.get(p.getUUID());
         if (d == null) return;
         ContractState s = p.getData(ContractContent.STATE);
@@ -349,16 +384,17 @@ public final class GrimoireDuel {
         p.setData(ContractContent.STATE, new ContractState(Optional.empty(), s.back().filter(ContractState.Place::settled).isPresent() ? s.retry() : retry(p)));
     }
 
-    /** O que ele deixou solto na ilha volta com ele: para a mochila ou, se não couber, para o chão do lugar de volta. */
+    /** O que ele deixou solto na ilha volta com ele: para a mochila ou, se não couber, para o chão do lugar de volta. A ilha fica livre. */
     private void collect(ServerPlayer p, ContractState.Place back) {
         ServerLevel to = back == null ? null : inside.getServer().getLevel(back.level());
         for (Entity e : loose()) {
             ItemStack stack = (e instanceof AbstractArrow a ? a.getPickupItemStackOrigin() : ((ItemEntity) e).getItem()).copy();
             e.discard();
             if (p.getInventory().add(stack) || stack.isEmpty() || to == null) continue;
-            to.getChunkAt(net.minecraft.core.BlockPos.containing(back.at()));
+            to.getChunkAt(BlockPos.containing(back.at()));
             to.addFreshEntity(new ItemEntity(to, back.at().x, back.at().y + 0.3D, back.at().z, stack));
         }
+        GrimoireSlots.of(inside).free(id);
     }
 
     private List<Entity> loose() {

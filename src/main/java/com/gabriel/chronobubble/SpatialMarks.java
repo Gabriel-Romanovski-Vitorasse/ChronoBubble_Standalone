@@ -73,9 +73,9 @@ final class SpatialMarks {
         final BlockPos dest;
         final long doneAt;
         final float mana;
-        float life;
+        float life, extra;
 
-        Opening(int target, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 start, BlockPos dest, long doneAt, float mana, float life) {
+        Opening(int target, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 start, BlockPos dest, long doneAt, float mana, float life, float extra) {
             this.target = target;
             this.dim = dim;
             this.start = start;
@@ -83,14 +83,11 @@ final class SpatialMarks {
             this.doneAt = doneAt;
             this.mana = mana;
             this.life = life;
+            this.extra = extra;
         }
     }
 
     private static final Map<UUID, Opening> OPENING = new HashMap<>();
-
-    private static float life(LivingEntity e) {
-        return e.getHealth() + e.getAbsorptionAmount();
-    }
 
     /**
      * Abre um portal para o ponto escolhido (mesma dimensão). Custa caro e leva alguns segundos: mexer, levar dano ou
@@ -117,7 +114,7 @@ final class SpatialMarks {
         int ticks = SpatialConfig.PORTAL_OPEN_TICKS.get();
         BlockPos dest = BlockPos.of(m.pos());
         OPENING.put(p.getUUID(), new Opening(target == null ? -1 : target.getId(), p.level().dimension(), p.position(), dest,
-                p.level().getGameTime() + ticks, p.isCreative() ? 0.0F : mana, life(p)));
+                p.level().getGameTime() + ticks, p.isCreative() ? 0.0F : mana, p.getHealth(), p.getAbsorptionAmount()));
         portalFx(p, Payloads.SpatialFx.PORTAL, Vec3.atBottomCenterOf(dest), ticks);
         Messages.bar(p, ChatFormatting.AQUA, "spatial_portal_opening");
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
@@ -144,9 +141,9 @@ final class SpatialMarks {
                 it.remove();
                 continue;
             }
-            float now = life(p);
-            boolean hurt = now < o.life;
-            o.life = now;
+            boolean hurt = MarkRules.hurt(o.life, p.getHealth(), o.extra, p.getAbsorptionAmount(), p.hurtTime > 0);
+            o.life = p.getHealth();
+            o.extra = p.getAbsorptionAmount();
             boolean same = Magic.SPATIAL.equals(TimeMagic.magic(p)) && p.level().dimension() == o.dim;   // trocar de dimensão cancela
             if (!MarkRules.keepsOpening(p.position().distanceTo(o.start), hurt, same, MAX_MOVE)) {
                 it.remove();

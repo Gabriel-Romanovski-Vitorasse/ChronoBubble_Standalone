@@ -62,6 +62,9 @@ public final class VoidKnight extends Monster {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(VoidKnight.class, EntityDataSerializers.INT);
     /** Golpe em curso (ordinal), ou -1. */
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(VoidKnight.class, EntityDataSerializers.INT);
+    /** Quando o estado e o golpe atuais começaram (tempo do mundo), para quem chega no meio. */
+    private static final EntityDataAccessor<Integer> STATE_AT = SynchedEntityData.defineId(VoidKnight.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ATTACK_AT = SynchedEntityData.defineId(VoidKnight.class, EntityDataSerializers.INT);
 
     /** Uma lâmina do Vazio voando. */
     private static final class Blade {
@@ -82,6 +85,8 @@ public final class VoidKnight extends Monster {
     private double radius = 16.0D;
 
     private int stateTicks, attackTick, gap = 20, unreached;
+    /** Com muitos jogadores a vida passa do limite do jogo: o resto vira resistência. */
+    private double toughness = 1.0D;
     private boolean forced, dashed, spokeCut;
     private KnightAttack last;
     private final Map<KnightAttack, Long> ready = new EnumMap<>(KnightAttack.class);
@@ -107,14 +112,14 @@ public final class VoidKnight extends Monster {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
-        data.define(STATE, SLEEP).define(PHASE, 1).define(ATTACK, -1);
+        data.define(STATE, SLEEP).define(PHASE, 1).define(ATTACK, -1).define(STATE_AT, 0).define(ATTACK_AT, 0);
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (STATE.equals(key)) stateSince = tickCount;
-        if (ATTACK.equals(key)) attackSince = tickCount;
+        if (STATE_AT.equals(key)) stateSince = tickCount - BossRules.elapsed((int) level().getGameTime(), entityData.get(STATE_AT));
+        if (ATTACK_AT.equals(key)) attackSince = tickCount - BossRules.elapsed((int) level().getGameTime(), entityData.get(ATTACK_AT));
     }
 
     public int state() {
@@ -141,6 +146,7 @@ public final class VoidKnight extends Monster {
 
     private void state(int s) {
         entityData.set(STATE, s);
+        entityData.set(STATE_AT, (int) level().getGameTime(), true);
         stateTicks = 0;
     }
 
@@ -175,7 +181,9 @@ public final class VoidKnight extends Monster {
         noPhysics = false;
         setNoGravity(false);
         var max = getAttribute(Attributes.MAX_HEALTH);
-        if (max != null) max.setBaseValue(BossRules.health(BossConfig.HEALTH.get(), BossConfig.HEALTH_PER_PLAYER.get(), fighters));
+        double wanted = BossRules.health(BossConfig.HEALTH.get(), BossConfig.HEALTH_PER_PLAYER.get(), fighters);
+        if (max != null) max.setBaseValue(wanted);
+        toughness = BossRules.toughness(wanted, getMaxHealth());
         entityData.set(PHASE, 1);
         super.setHealth(getMaxHealth());
         state(FIGHT);
@@ -188,7 +196,7 @@ public final class VoidKnight extends Monster {
     @Override
     public void setHealth(float health) {
         if (level().isClientSide() || forced || health >= getHealth()) super.setHealth(health);
-        else if (state() == FIGHT) super.setHealth(Math.min(getHealth(), BossRules.capped(health, phase(), getMaxHealth())));
+        else if (state() == FIGHT) super.setHealth(Math.min(getHealth(), BossRules.capped(BossRules.soften(getHealth(), health, toughness), phase(), getMaxHealth())));
     }
 
     @Override
@@ -376,6 +384,7 @@ public final class VoidKnight extends Monster {
         struck.clear();
         dashed = false;
         entityData.set(ATTACK, a.ordinal());
+        entityData.set(ATTACK_AT, (int) level.getGameTime(), true);
         Vec3 to = flat(target.position().subtract(position()));
         if (to.lengthSqr() > 1.0E-4D) aim = to.normalize();
         turn(aim, 360.0F);
