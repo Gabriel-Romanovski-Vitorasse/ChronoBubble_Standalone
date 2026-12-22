@@ -639,5 +639,14 @@
   "archivist.chrono_bubble.page_2": "“It casts no spells: it undoes those of others. One strike of the sword, and the Master Archivist's barrier broke like glass. No one wants to study it with me anymore.”",
   "archivist.chrono_bubble.page_3": "“There is something on the other side of the pages. Sometimes it speaks. It says I was chosen because I am not afraid to lose my magic. It is right: I no longer feel it.”",
   "archivist.chrono_bubble.page_4": "“I opened the rift. Just a little, just to see. The Void is not dark: it is the absence of everything, even time. The Archivists speak of sealing the room. They speak of sealing me.”",
-  "archivist.chrono_bubble.page_5": "“If anyone reads this, do not destroy the grimoire. It is not evil; the one who uses it decides. It needs someone who accepts having no magic at all... and still keeps fighting.”"
+  "archivist.chrono_bubble.page_5": "“If anyone reads this, do not destroy the grimoire. It is not evil; the one who uses it decides. It needs someone who accepts having no magic at all... and still keeps fighting.”",
+  "msg.chrono_bubble.collapse_start": "The arena is collapsing! Run for the exit.",
+  "msg.chrono_bubble.collapse_bar": "The arena is collapsing: %s s",
+  "msg.chrono_bubble.collapse_out": "You barely made it out to the seal room.",
+  "death.attack.collapse": "%1$s was buried in rubble",
+  "death.attack.collapse.player": "%1$s was buried in rubble",
+  "archivist.chrono_bubble.ask_gather": "Gather the pages",
+  "archivist.chrono_bubble.pages_missing": "I need the five different pages, all with you.",
+  "archivist.chrono_bubble.gathered": "Whole once more. Think before you open it: it takes all of your mana, and gives nothing back.",
+  "item.chrono_bubble.antimagic_grimoire.warning": "Whoever opens it loses their mana forever."
 }

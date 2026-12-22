@@ -122,6 +122,7 @@ public final class DungeonContent {
         DungeonGuard.register(gameBus);
         GuardianRuneBlockEntity.register(gameBus);
         KnightArena.register(gameBus);
+        KnightCollapse.register(gameBus);
         VoidKnightSword.register(gameBus);
     }
 }

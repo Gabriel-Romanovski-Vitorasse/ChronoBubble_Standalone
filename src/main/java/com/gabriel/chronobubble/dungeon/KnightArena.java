@@ -42,7 +42,8 @@ final class KnightArena {
     /** Medidas da peça {@code boss_room} (tools/structures/make_dungeon.py), antes de girar. */
     private static final Vec3 CENTER = new Vec3(14.5D, 1.0D, 14.5D), THRONE = new Vec3(14.5D, 4.0D, 23.9D),
             FOOT = new Vec3(14.5D, 1.0D, 19.5D), INSIDE = new Vec3(14.5D, 1.0D, 4.6D);
-    private static final int DOOR_HEIGHT = 4, GATE_Z = 1;
+    static final int DOOR_HEIGHT = 4;
+    private static final int GATE_Z = 1;
     private static final double RADIUS = 12.0D, WAKES_AT = 10.0D;
     /** Ticks sem ninguém: a luta acaba (10 s), ou o Cavaleiro que dorme deixa de existir até a próxima visita. */
     private static final int EMPTY = 200;
@@ -51,6 +52,8 @@ final class KnightArena {
 
     private final ServerLevel level;
     private final GlobalPos id;
+    private final PoolElementStructurePiece piece;
+    private final BlockPos seals;
     private final BoundingBox box;
     private final BlockPos origin;
     private final Rotation rotation;
@@ -64,9 +67,11 @@ final class KnightArena {
     /** Quem lutou (para o prêmio) e quem ainda pode estar lá dentro com a passagem fechada. */
     private final Set<UUID> fighters = new HashSet<>(), inside = new HashSet<>();
 
-    private KnightArena(ServerLevel level, GlobalPos id, PoolElementStructurePiece piece) {
+    private KnightArena(ServerLevel level, GlobalPos id, PoolElementStructurePiece piece, BlockPos seals) {
         this.level = level;
         this.id = id;
+        this.piece = piece;
+        this.seals = seals;
         this.box = piece.getBoundingBox();
         this.origin = piece.getPosition();
         this.rotation = piece.getRotation();
@@ -83,12 +88,12 @@ final class KnightArena {
         bus.addListener((ServerStoppedEvent e) -> ARENAS.clear());
     }
 
-    /** Alguém está na arena ou na sala dos selos dela, com a Parede Selada já aberta. */
-    static KnightArena visit(ServerLevel level, BlockPos dungeon, PoolElementStructurePiece piece) {
+    /** Alguém está na arena ou na sala dos selos dela ({@code seals}: o meio da sala), com a Parede Selada já aberta. */
+    static KnightArena visit(ServerLevel level, BlockPos dungeon, PoolElementStructurePiece piece, BlockPos seals) {
         GlobalPos id = GlobalPos.of(level.dimension(), dungeon.immutable());
         KnightArena a = ARENAS.get(id);
         if (a == null) {
-            a = new KnightArena(level, id, piece);
+            a = new KnightArena(level, id, piece, seals);
             a.open(false);                                                      // sobra de um reinício no meio da luta
             if (KnightData.of(level).defeated(id.pos())) return a;
             ARENAS.put(id, a);
@@ -237,6 +242,7 @@ final class KnightArena {
         KnightData.of(level).defeat(id.pos());
         ARENAS.remove(id, this);
         open(true);
+        KnightCollapse.start(level, id, piece, seals);
         for (UUID u : fighters) {
             if (level.getServer().getPlayerList().getPlayer(u) instanceof ServerPlayer p && p.isAlive()) give(p);
             else KnightData.of(level).owe(u);                                   // morto ou fora do servidor: recebe quando voltar

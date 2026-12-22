@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArchivistRulesTest {
@@ -47,5 +48,12 @@ class ArchivistRulesTest {
         assertEquals(-1, ArchivistRules.repeated(new int[] { 1, 1, 0, 1, 1 }));
         assertEquals(2, ArchivistRules.repeated(new int[] { 1, 0, 2, 1, 3 }));
         assertTrue(ArchivistRules.nextPage(0, 0, 0.0D) >= 0);
+    }
+
+    @Test
+    void theGrimoireNeedsTheFiveDifferentPages() {
+        assertTrue(ArchivistRules.complete(new int[] { 1, 2, 1, 1, 3 }));
+        assertFalse(ArchivistRules.complete(new int[] { 5, 1, 0, 1, 1 }));
+        assertFalse(ArchivistRules.complete(new int[5]));
     }
 }

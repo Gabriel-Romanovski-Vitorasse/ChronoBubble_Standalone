@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "27";
+    public static final String VERSION = "28";
 
     private Payloads() {
     }
@@ -339,12 +339,12 @@ public final class Payloads {
     }
 
     /**
-     * Avisos do Cavaleiro do Vazio: onde ({@code at}, no chão), direção (na lâmina, quanto anda por tick), raio ou
+     * Avisos do Cavaleiro do Vazio e do desabamento da arena dele: onde ({@code at}, no chão), direção (na lâmina, quanto anda por tick), raio ou
      * alcance, meia largura (no leque, meio ângulo em graus; na fenda, o raio da explosão) e ticks até acertar.
      */
     public record KnightFx(int kind, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 dir, float radius, float width, int ticks)
             implements CustomPacketPayload {
-        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9;
+        public static final int FAN = 0, LINE = 1, CIRCLE = 2, WAVE = 3, BLADE = 4, RIFT = 5, CUT = 6, RAIN = 7, CRACK = 8, CLEAR = 9, ROCK = 10;
         public static final Type<KnightFx> TYPE = new Type<>(ChronoBubble.id("knight_fx"));
         public static final StreamCodec<ByteBuf, KnightFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, KnightFx::kind, net.minecraft.world.phys.Vec3.STREAM_CODEC, KnightFx::at,

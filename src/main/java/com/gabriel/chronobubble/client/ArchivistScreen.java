@@ -44,7 +44,7 @@ public final class ArchivistScreen extends Screen {
     private int tab, page = -1, w, px, py, x, right;
     private final List<Trade> trades = new ArrayList<>();
     private final List<Button> tradeButtons = new ArrayList<>(), pageButtons = new ArrayList<>(), talkButtons = new ArrayList<>(), tabs = new ArrayList<>();
-    private Button read;
+    private Button read, gather;
 
     ArchivistScreen(Payloads.ArchivistState state) {
         super(Component.translatable("entity.chrono_bubble.archivist"));
@@ -120,6 +120,10 @@ public final class ArchivistScreen extends Screen {
             pageButtons.add(add(Component.literal(GrimoirePageItem.ROMAN[i]), x + i * (cw + 4), py + 21, cw, 40, () -> page = page == n ? -1 : n));
         }
         read = add(say("ask_read"), right - 76, py + H - 24, 76, 16, () -> send(Archive.READ));
+        gather = add(say("ask_gather"), x, py + H - 50, inner, 16, () -> {
+            page = -1;                                                          // a resposta dele aparece no lugar do texto
+            send(Archive.GATHER);
+        });
         refresh();
     }
 
@@ -148,8 +152,7 @@ public final class ArchivistScreen extends Screen {
         LocalPlayer p = player();
         if (p == null || read == null) return;
         int crystals = Archive.count(p, DungeonContent.VOID_CRYSTAL.get());
-        int[] copies = new int[ArchivistRules.PAGES];
-        for (ItemStack s : p.getInventory()) if (GrimoirePageItem.page(s) >= 0) copies[GrimoirePageItem.page(s)] += s.getCount();
+        int[] copies = GrimoirePageItem.copies(p);
         for (Button b : talkButtons) b.visible = tab == TALK;
         for (int i = 0; i < tradeButtons.size(); i++) {
             Trade t = trades.get(i);
@@ -161,6 +164,7 @@ public final class ArchivistScreen extends Screen {
             pageButtons.get(i).active = (state.pages() >> i & 1) != 0;
         }
         read.visible = tab == PAGES;
+        gather.visible = tab == PAGES && ArchivistRules.complete(copies);
         read.active = crystals >= ArchivistConfig.READING_PRICE.get() && Archive.count(p, DungeonContent.ILLEGIBLE_FRAGMENT.get()) > 0;
     }
 

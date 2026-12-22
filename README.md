@@ -10,7 +10,7 @@ Apesar do nome, o mod hoje tem **seis magias**, cada uma com o seu grimório; ca
 > **menu das magias** e **combat bar** para todas · **Swallowtail** e **Ressurreição do Tempo** · **Conjunto do Rei Mago**.
 >
 > Em construção: **Antimagia** (Grimório Negro, espadas, Forma Negra e Forma União; falta a luta do contrato) e a
-> **Masmorra Arcana** (estrutura, mobs, selos, cofre, chefe e Arquivista prontos; faltam o desabamento e o contrato).
+> **Masmorra Arcana** (estrutura, mobs, selos, cofre, chefe e Arquivista prontos, com o desabamento; falta o contrato).
 
 ## Grimório do Tempo
 
@@ -246,8 +246,8 @@ quadradinhos); fora de luta eles somem devagar.
 
 Quem desperta o **Grimório Negro** de cinco folhas perde a mana e não usa outras magias. No lugar entra a **Energia
 Negra** (máximo 500, começa cheia), que aparece no HUD: volta sozinha 3 por segundo fora da Forma Negra e enche mais 4
-por golpe dado com uma espada da Antimagia e 2 por golpe recebido. Por enquanto o grimório está no criativo (aba Ferramentas); depois ele vai
-vir dos fragmentos da Masmorra Arcana e do contrato com o demônio.
+por golpe dado com uma espada da Antimagia e 2 por golpe recebido. O grimório vem das cinco páginas
+diferentes da Masmorra Arcana, reunidas pelo Arquivista (no criativo, está na aba Ferramentas).
 
 | Tecla | Magia |
 |---|---|
@@ -344,6 +344,8 @@ tira do lugar. Clique nele com o botão direito:
 
 - **Fragmentos:** 1 Fragmento Ilegível e 1 cristal viram uma das cinco páginas do Grimório Negro. A leitura nunca repete
   enquanto faltar página; com as cinco lidas, ela devolve uma que você tenha perdido. As lidas ficam salvas em você.
+- **Reunir as páginas:** com as cinco diferentes na mochila, este botão aparece na aba Fragmentos. Ele consome as cinco e
+  entrega o **Grimório Negro**.
 
 Preços e a mana da poção mudam em `[archivist]` na config.
 
@@ -366,6 +368,14 @@ fecha e abre sozinha depois de 3 minutos; quem está do lado de fora não entra 
 - **Prêmio:** a **Espada do Cavaleiro** (dano de netherite; 30% do golpe ignora encantamentos de proteção e as barreiras
   mágicas do mod), 4 a 6 Cristais do Vazio, a experiência de um Wither e um Fragmento Ilegível para cada participante.
 - No Pacífico ele não acorda. Ajustes em `[boss]` na config.
+
+**O desabamento.** 5 s depois que o Cavaleiro some, a arena começa a cair e dura 60 s (a barra roxa conta o tempo).
+
+- O chão racha em roxo por 2 s e some, do trono para a porta. Um caminho de 3 blocos até a saída é o último a cair.
+- Pedras caem do teto: a sombra vermelha aparece 1,5 s antes. Pedra, buraco ou ficar até o fim: 6 de dano.
+- Quem cai volta à sala dos selos, e os itens que perderam o chão vão para lá também. Nada se perde.
+- No fim, escombros fecham a passagem para sempre. O resto da masmorra, o cofre e o Arquivista ficam.
+- Se todos saírem de perto ou o servidor parar no meio, ele termina na próxima visita. Ajustes em `[collapse]` na config.
 
 - Para achar: `/locate structure chrono_bubble:arcane_dungeon` (operador).
 - Peças geradas por `tools/structures/make_dungeon.py` (também grava os arquivos de geração); com uma pasta como

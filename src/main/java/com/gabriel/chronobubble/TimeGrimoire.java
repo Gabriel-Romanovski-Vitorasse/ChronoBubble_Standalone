@@ -96,6 +96,7 @@ public class TimeGrimoire extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
         builder.accept(Component.translatable("item.chrono_bubble." + magic + "_grimoire.desc").withStyle(ChatFormatting.GRAY));
+        if (Magic.ANTIMAGIC.equals(magic)) builder.accept(Component.translatable("item.chrono_bubble.antimagic_grimoire.warning").withStyle(ChatFormatting.RED));
     }
 
     @Override

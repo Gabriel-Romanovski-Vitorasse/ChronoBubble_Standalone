@@ -138,8 +138,10 @@ public final class DungeonGuard {
         StructurePiece seals = named(start, SEALS);
         if (seals == null || named(start, LIBRARY) == null || !(named(start, ARENA) instanceof PoolElementStructurePiece piece)
                 || closed(level, seals, DungeonContent.SEALED_WALL.get())) return null;
-        KnightArena arena = KnightArena.visit(level, start.getChunkPos().getWorldPosition(), piece);
-        return name.equals(ARENA) && arena.shutOut(p) ? middle(seals) : null;
+        BlockPos id = start.getChunkPos().getWorldPosition(), front = middle(seals);
+        if (KnightCollapse.visit(level, id, piece, front)) return name.equals(ARENA) ? front : null;       // já desabou
+        KnightArena arena = KnightArena.visit(level, id, piece, front);
+        return name.equals(ARENA) && arena.shutOut(p) ? front : null;
     }
 
     /** A masmorra em cuja Biblioteca da Ordem {@code pos} está, ou null. */

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.8 (não lançado)
+
+- **Masmorra Arcana, etapa E — o desabamento:** 5 s depois que o Cavaleiro do Vazio some, a arena cai em 60 s. O chão racha
+  em roxo e some do trono para a porta, com um caminho de 3 blocos por último, e pedras caem onde a sombra vermelha avisa. Quem cai ou
+  fica até o fim volta à sala dos selos com 6 de dano; os itens do chão vão junto. No fim, escombros fecham a passagem.
+  Arenas vencidas antes desta versão não caem. Config `[collapse]`.
+- **Grimório Negro no sobrevivência:** com as cinco páginas diferentes, o Arquivista ganha o botão **Reunir as páginas**.
+  O item avisa que quem o abre perde a mana. Protocolo 28.
+
 ## 2.5.7 (não lançado)
 
 - **Masmorra Arcana, etapa D — o Arquivista:**

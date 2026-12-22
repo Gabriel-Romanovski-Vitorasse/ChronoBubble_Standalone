@@ -33,6 +33,13 @@ public final class GrimoirePageItem extends Item {
         return stack.is(DungeonContent.GRIMOIRE_PAGE.get()) ? Math.clamp(stack.getOrDefault(DungeonContent.PAGE.get(), 0), 0, ArchivistRules.PAGES - 1) : -1;
     }
 
+    /** Quantas cópias de cada página o jogador tem. */
+    public static int[] copies(Player p) {
+        int[] copies = new int[ArchivistRules.PAGES];
+        for (ItemStack s : p.getInventory()) if (page(s) >= 0) copies[page(s)] += s.getCount();
+        return copies;
+    }
+
     public static Component text(int page) {
         return Component.translatable("archivist.chrono_bubble.page_" + (page + 1));
     }
