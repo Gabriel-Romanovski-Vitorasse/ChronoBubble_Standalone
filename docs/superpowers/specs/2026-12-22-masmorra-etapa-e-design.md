@@ -25,10 +25,9 @@
   novo em até 5 s aceita. Não funciona em combate (dano nos últimos 10 s).
 - A luta é sozinho, **dentro do Grimório Negro**: uma dimensão própria e vazia, com uma ilha de pedra negra em forma de
   cinco pétalas e páginas gigantes em volta. Cada jogador tem a sua ilha. Lá não se põe nem se quebra bloco.
-- **O Sem-Nome** (300 de vida, uns 2,3 blocos), na linha das referências que Gabriel mandou, mas com desenho nosso:
-  corpo negro e magro, cabelo claro espetado, chifres de carneiro, lágrimas negras, sorriso de dentes pontudos, braço
-  direito rachado de vermelho, asas rasgadas e cauda. São nossos: as cinco folhas no peito, a faixa de páginas rasgadas na
-  cintura, a ponta da cauda em folha e o anel vermelho nos chifres.
+- **O Sem-Nome** (300 de vida, uns 2,5 blocos com o cabelo), bem perto da referência que Gabriel escolheu: corpo negro e
+  magro que esfumaça no contorno, cabelo claro espetado, chifres de carneiro, lágrimas negras, sorriso largo de dentes
+  pontudos, gola de pele em pingos, braço direito rachado com a mão vermelha, asas de morcego em gomos e cauda em tridente.
 - **1ª parte, "Mostre as espadas":** luta com uma das quatro espadas do jogador por vez, sempre com aviso no chão.
   - Matadora: golpe no chão em círculo de 6 blocos.
   - Habitadora: fica em guarda por 3 s; bater nele aí devolve um corte reto com o dano guardado. A resposta é esperar.

@@ -8,8 +8,7 @@ Medidas em pixels do modelo (16 = 1 bloco), pés em y = 0, frente para -z.
 - build(2): a segunda parte da luta: cabelo e chifres negros, marca vermelha na testa, casaco de fumaça, asas maiores e as
   quatro espadas em volta.
 - small(): a forma pequena, de quem já fez o contrato (menos de 1 bloco).
-Nosso, para não ser igual à inspiração: as cinco folhas no peito, a faixa de páginas rasgadas na cintura, a ponta da
-cauda em folha e o anel vermelho nos chifres.
+Segue de perto a referência escolhida pelo autor do mod; na segunda parte, cinco folhas acendem no peito.
 """
 import math
 import os
@@ -22,10 +21,9 @@ import make_void_knight as vk  # noqa: E402
 from PIL import Image  # noqa: E402
 
 INK, INK_HI, INK_LO = (24, 22, 28), (40, 37, 46), (13, 12, 16)
-SKIN, SKIN_LO, HAIR, HAIR_LO = (226, 220, 210), (190, 182, 174), (232, 228, 212), (184, 178, 160)
-RED, HOT = (214, 26, 38), (255, 96, 86)
-HORN, HORN_LO = (122, 100, 76), (84, 68, 54)
-PAGE, PAGE_LO = (222, 210, 182), (176, 160, 130)
+SKIN, SKIN_LO, HAIR, HAIR_LO = (208, 196, 186), (164, 152, 144), (240, 236, 220), (190, 184, 166)
+RED, RED_LO, HOT = (206, 22, 34), (150, 20, 30), (255, 96, 86)
+HORN, HORN_LO = (84, 76, 56), (52, 46, 34)
 STEEL, STEEL_HI = (52, 50, 60), (128, 124, 138)
 TOOTH = (246, 244, 236)
 b = vk.b
@@ -43,131 +41,165 @@ def spike(p, x, y, z, angle, length, width, color, axis="z"):
         p.append(b(x - w, y + length * i / 5, z - w, x + w, y + length * (i + 1) / 5 + 0.1, z + w, color, r))
 
 
+def line(p, x0, y0, x1, y1, z, w, color, glow=False, d=0.12):
+    """Traço reto de (x0, y0) a (x1, y1) na face da frente z."""
+    n = math.hypot(x1 - x0, y1 - y0)
+    p.append(b(x0 - w, y0, z - d, x0 + w, y0 + n, z + d, color, turn(x0, y0, z, "z", math.degrees(math.atan2(y1 - y0, x1 - x0)) - 90), glow=glow))
+
+
+def path(p, pts, z, w, color, glow=False, d=0.12):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        line(p, x0, y0, x1, y1, z, w, color, glow, d)
+
+
 def head(p, y, hair, hair_lo, dark):
-    """Cabeça de 7x7,5x7 com o queixo em y."""
-    p.append(b(-3.5, y + 1, -3.5, 3.5, y + 7.5, 3.5, SKIN))
-    p.append(b(-2.4, y, -3.4, 2.4, y + 1, 2.0, SKIN))
+    """Cabeça com o queixo em y, uns 7 de largura; o rosto afina para baixo."""
+    p.append(b(-3.4, y + 2.6, -3.4, 3.4, y + 7.5, 3.4, SKIN))
+    p.append(b(-2.9, y + 1.2, -3.4, 2.9, y + 2.7, 2.8, SKIN))
+    p.append(b(-1.9, y + 0.4, -3.3, 1.9, y + 1.3, 2.0, SKIN))
+    p.append(b(-0.9, y - 0.1, -3.2, 0.9, y + 0.5, 1.0, SKIN))
     for s in (1, -1):
-        p.append(b(1.75 * s - 1.35, y + 3.7, -3.75, 1.75 * s + 1.35, y + 5.1, -3.4, INK_LO))            # olho fundo
-        p.append(b(1.7 * s - 0.55, y + 4.05, -3.95, 1.7 * s + 0.55, y + 4.75, -3.7, RED, glow=True))
-        p.append(b(2.1 * s - 0.3, y + 0.6, -3.72, 2.1 * s + 0.3, y + 3.8, -3.4, INK_LO))                 # lágrima negra
-        p.append(b(2.1 * s - 0.25, y + 5.0, -3.72, 2.1 * s + 0.25, y + 6.2, -3.4, INK_LO))
-        p.append(b(3.4 * s - 0.5, y + 3, -0.9, 3.4 * s + 0.9 * s + 0.5, y + 4.6, 0.3, SKIN_LO, turn(3.4 * s, y + 3.4, 0, "z", -24 * s)))
-    p.append(b(-1.9, y + 1.0, -3.7, 1.9, y + 2.2, -3.4, INK_LO))                                         # sorriso
-    for i in range(6):
-        x = -1.75 + i * 0.6
-        p.append(b(x, y + (1.6 if i % 2 else 1.05), -3.85, x + 0.45, y + (2.15 if i % 2 else 1.65), -3.65, TOOTH))
-    # cabelo: topo, franja em pontas e as mechas para cima e para trás
-    p.append(b(-3.8, y + 6.3, -3.8, 3.8, y + 8.4, 3.9, hair))
-    p.append(b(-3.8, y + 2.6, 0.8, 3.8, y + 6.6, 3.9, hair_lo))
-    for x, l in ((-3.0, 1.0), (-1.6, 0.2), (0.0, 1.5), (1.5, 0.3), (3.0, 0.9)):
-        p.append(b(x - 0.75, y + 6.4 - l, -4.1, x + 0.75, y + 7.2, -3.5, hair))
-        p.append(b(x - 0.35, y + 5.8 - l, -4.05, x + 0.35, y + 6.5 - l, -3.55, hair_lo))
-    for x, a, l, z in ((-3.2, 54, 4.2, 0.5), (-2.4, 32, 6.0, -1.5), (-0.9, 11, 7.2, -1.6), (0.9, -9, 7.0, -1.6), (2.4, -32, 6.2, -1.5), (3.2, -54, 4.2, 0.5),
-                       (-2.8, 44, 5.8, 2), (0, 2, 6.6, 1.6), (2.8, -44, 5.8, 2)):
-        spike(p, x, y + 6.8, z, a, l + 0.8, 1.75, hair if z < 0 else hair_lo)
-    for x in (-2.2, 0, 2.2):
-        spike(p, x, y + 6, 3, 66, 5, 1.2, hair_lo, "x")
-    # chifres de carneiro enrolados dos lados, com um anel vermelho perto da raiz
+        # olho fundo inclinado, íris vermelha e a lágrima negra até o queixo
+        path(p, [(0.75 * s, y + 3.95), (3.0 * s, y + 4.9)], -3.5, 0.48, INK_LO)
+        path(p, [(1.35 * s, y + 4.2), (2.2 * s, y + 4.55)], -3.68, 0.24, RED, glow=True)
+        path(p, [(2.3 * s, y + 4.3), (2.75 * s, y + 3.0), (2.55 * s, y + 1.9)], -3.5, 0.3, INK_LO)
+        path(p, [(2.4 * s, y + 4.8), (2.9 * s, y + 6.6)], -3.5, 0.3, INK_LO)
+        for i, w in enumerate((0.95, 0.6, 0.28)):                                                        # orelha pontuda
+            p.append(b(min(3.2 * s, (3.2 + 0.9) * s) + 0.85 * i * s, y + 3.6 - w + 0.35 * i, -0.5, max(3.2 * s, 4.1 * s) + 0.85 * i * s, y + 3.6 + w + 0.35 * i, 0.2, SKIN_LO))
+    line(p, 0, y + 2.75, 0, y + 3.3, -3.45, 0.2, SKIN_LO)                                                # nariz
+    # sorriso largo que sobe nos cantos, com dentes em ponta
+    grin = [(-2.35, y + 2.35), (-1.3, y + 1.55), (0, y + 1.35), (1.3, y + 1.55), (2.35, y + 2.35)]
+    path(p, grin, -3.5, 0.62, INK_LO)
+    path(p, [(-2.0, y + 2.1), (-1.2, y + 1.55), (0, y + 1.36), (1.2, y + 1.55), (2.0, y + 2.1)], -3.62, 0.4, TOOTH)
+    for i in range(8):
+        x = -1.85 + i * 0.46
+        base = y + 1.0 + 0.2 * x * x
+        line(p, x, base, x + 0.23, base + 0.72, -3.74, 0.06, INK_LO, d=0.06)
+        line(p, x + 0.46, base, x + 0.23, base + 0.72, -3.74, 0.06, INK_LO, d=0.06)
+    # cabelo: tufo alto e cheio, franja caindo em pontas entre os olhos e mechas soltas do lado
+    p.append(b(-3.7, y + 6.2, -3.6, 3.7, y + 8.8, 3.7, hair))
+    p.append(b(-3.7, y + 2.2, 0.9, 3.7, y + 6.4, 3.8, hair_lo))
+    for x, a, l, w in ((-3.2, 170, 2.3, 0.8), (-1.9, 172, 1.8, 0.85), (-0.4, 177, 4.0, 0.85), (0.6, -172, 2.9, 0.8), (2.0, -172, 1.7, 0.85), (3.2, -168, 2.3, 0.8)):
+        spike(p, x - 0.25, y + 7.2, -3.3, a, l + 0.35, w, hair_lo)                                       # contorno, para a franja se ler no rosto
+        spike(p, x, y + 7.2, -3.6, a, l, w * 0.9, hair)
     for s in (1, -1):
-        for i in range(12):
-            a, rad, w = 150 - 33 * i, 2.35 - 0.13 * i, 1.25 - 0.075 * i
-            x, cy = (6.0 - rad * math.cos(math.radians(180 - a)) * -1) * s, y + 4.9 + rad * math.sin(math.radians(a))
-            z = -1.6 - 0.16 * i
-            col = RED if i == 2 else dark if dark and i % 2 else (HORN, HORN_LO)[i % 2] if not dark else INK_HI
-            p.append(b(x - 0.75, cy - w, z - w, x + 0.75, cy + w, z + w, col, turn(x, cy, z, "z", (a - 90) * s), glow=i == 2))
+        spike(p, 3.3 * s, y + 4.6, 0.9, -118 * s, 3.4, 1.1, hair)
+        spike(p, 3.2 * s, y + 3.0, 1.3, -138 * s, 3.0, 1.0, hair_lo)
+        spike(p, 2.9 * s, y + 7.6, 0.8, -62 * s, 4.2, 1.4, hair_lo)
+        spike(p, 2.6 * s, y + 7.4, -1.2, -40 * s, 5.6, 1.6, hair)
+        spike(p, 1.5 * s, y + 7.6, -1.6, -20 * s, 7.4, 1.7, hair)
+        spike(p, 1.9 * s, y + 7.4, 1.8, -30 * s, 6.6, 1.7, hair_lo)
+        spike(p, 0.6 * s, y + 7.8, 1.6, -9 * s, 7.8, 1.5, hair_lo)
+    spike(p, 0.1, y + 7.8, -1.8, 1, 9.2, 1.7, hair)
+    for x in (-2.0, 0, 2.0):
+        spike(p, x, y + 6.4, 2.6, 58, 5, 1.4, hair_lo, "x")
+    # chifres de carneiro: uma volta para fora e para baixo, com anéis
+    for s in (1, -1):
+        for i in range(13):
+            a, rad, w = 140 - 30 * i, 1.75 - 0.085 * i, 1.05 - 0.055 * i
+            x, cy = (4.7 + rad * math.cos(math.radians(a))) * s, y + 5.5 + rad * math.sin(math.radians(a))
+            z = -2.0 - 0.17 * i
+            col = (dark if i % 2 else INK_HI) if dark else (HORN, HORN_LO)[i % 2]
+            p.append(b(x - 0.5, cy - w, z - w, x + 0.5, cy + w, z + w, col, turn(x, cy, z, "z", (a - 90) * s)))
 
 
 def wing(p, y, z, span, color, vein=None):
-    """Asa de morcego rasgada: colunas com o alto em arco e a barra em gomos."""
+    """Asa de morcego: sai fina do ombro, sobe para fora e a barra tem gomos arredondados."""
+    step = 1.1
+    n = int(span / step)
     for s in (1, -1):
-        n = int(span / 1.5)
         for i in range(n):
             t = i / (n - 1)
-            x = 2.2 + i * 1.5
-            top = y + 9.5 * math.sin(math.pi * min(1, t * 0.62 + 0.08)) + 7 * t
-            low = y - 7 * (1 - t) - 3 + 15 * t * t + 3.2 * abs(math.sin(t * math.pi * 3.5))
-            if low > top - 1.2:
-                low = top - 1.2
-            zz = z + 4.5 * t
-            x0, x1 = sorted((x * s, (x + 1.55) * s))
+            top = y + 3 + 21 * t ** 1.5
+            low = y - 8 + 9.5 * t ** 1.6
+            bite = (t * 4.6) % 1
+            low += 4.6 * math.sqrt(max(0, 1 - (2 * bite - 1) ** 2)) * (0.45 + 0.6 * t)                          # gomo
+            if t > 0.87:
+                low += (top - low) * ((t - 0.87) / 0.13) ** 1.4 * 0.92                                      # fecha na ponta
+            x, zz = 2.0 + i * step, z + 5 * t
+            x0, x1 = sorted((x * s, (x + step + 0.05) * s))
             p.append(b(x0, low, zz - 0.2, x1, top, zz + 0.2, color))
-            p.append(b(x0, top - 0.6, zz - 0.55, x1, top + 0.7, zz + 0.55, INK_HI))
-            if vein and i % 4 == 2:
-                p.append(b(x0 + 0.5, low + 1, zz - 0.35, x0 + 1.0, top - 1, zz - 0.18, vein, glow=True))
-        x = (2.2 + n * 1.5) * s
-        spike(p, x, top - 0.5, z + 4.5, -52 * s, 4, 0.7, INK_HI)
+            p.append(b(x0, top - 0.9, zz - 0.5, x1, top + 0.5, zz + 0.5, INK_HI))
+            if vein and i % 5 == 3:
+                p.append(b(x0 + 0.4, low + 1, zz - 0.35, x0 + 0.8, top - 1, zz - 0.18, vein, glow=True))
+        spike(p, (2.0 + n * step) * s, y + 23.4, z + 5, -28 * s, 4.5, 0.7, INK_HI)
 
 
-def tail(p, y, length, size=1.0):
-    x, yy, z = 0.0, y, 2.0
-    for i in range(length):
-        a = i / (length - 1)
-        nx, ny, nz = x + 1.45 * size * math.sin(a * 3.4) * 1.1, yy + size * (-1.0 + 2.3 * a), z + 1.05 * size * math.cos(a * 2.2)
-        p.append(b(min(x, nx) - 0.42 * size, min(yy, ny) - 0.42 * size, min(z, nz) - 0.42 * size, max(x, nx) + 0.42 * size, max(yy, ny) + 0.42 * size,
-                   max(z, nz) + 0.42 * size, INK))
-        x, yy, z = nx, ny, nz
-    for i, (w, h) in enumerate(((0.9, 0), (2.0, 1), (2.2, 2), (1.4, 3), (0.6, 4))):                       # ponta em folha
-        p.append(b(x - w * size, yy + h * size, z - 0.35 * size, x + w * size, yy + (h + 1) * size, z + 0.35 * size, INK_LO))
-    p.append(b(x - 0.2 * size, yy + 0.5 * size, z - 0.5 * size, x + 0.2 * size, yy + 4 * size, z + 0.5 * size, RED, glow=True))
+def tail(p, y, size=1.0, tip=None):
+    """Cauda comprida e fina que faz uma onda para o lado e termina em tridente."""
+    tip = tip or INK_LO
+    n, last = 26, None
+    for i in range(n + 1):
+        t = i / n
+        q = (size * 23 * t, y + size * (-4.6 * math.sin(math.pi * t * 0.95) + 3.6 * t * t), 2.0 + size * 4.5 * math.sin(math.pi * min(1, t * 1.2)))
+        if last:
+            w = (0.55 - 0.2 * t) * size
+            p.append(b(-max(q[0], last[0]) - w, min(q[1], last[1]) - w, min(q[2], last[2]) - w, -min(q[0], last[0]) + w, max(q[1], last[1]) + w, max(q[2], last[2]) + w, INK))
+        last = q
+    x, yy, z = -last[0], last[1], last[2]
+    for a, l, w in ((62, 5.2, 0.6), (18, 3.4, 0.55), (106, 3.4, 0.55)):
+        spike(p, x, yy, z, a, l * size, w * size, tip)
 
 
-def cracks(p, x, z, y0, y1, seed):
-    """Rachadura vermelha em zigue-zague na frente e do lado de um membro."""
-    n, side = 5, 1
-    h = (y1 - y0) / n
-    for i in range(n):
-        o = 0.55 * side
-        p.append(b(x + o - 0.3, y0 + i * h, z - 0.22, x + o + 0.3, y0 + (i + 1) * h, z + 0.1, RED, glow=True))
-        p.append(b(x - 0.8, y0 + (i + 1) * h - 0.45, z - 0.22, x + 0.8, y0 + (i + 1) * h, z + 0.1, RED, glow=True))
-        if (i + seed) % 2:
-            p.append(b(x + 0.6 * side, y0 + (i + 0.4) * h, z - 0.22, x + 1.3 * side + 0.3, y0 + (i + 0.4) * h + 0.45, z + 0.1, RED, glow=True))
-        side = -side
+def cracks(p, c, z, s):
+    """Rachadura que desce pelo braço com galhos para os dois lados, e a mesma na face de fora."""
+    main = [(0.3, 26.0), (-0.5, 24.6), (0.4, 23.0), (-0.3, 21.4), (0.6, 19.8), (-0.3, 18.2), (0.4, 16.6), (-0.4, 15.0), (0.1, 13.4)]
+    path(p, [(c + x * s, y) for x, y in main], z, 0.24, RED, glow=True)
+    for i, (dx, dy) in enumerate(((1.0, 0.9), (1.0, 1.0), (-1.1, 0.8), (0.8, 1.1), (-0.9, 0.9), (0.9, 0.9), (-0.9, 0.9))):
+        x, y = main[i + 1]
+        path(p, [(c + x * s, y), (c + (x + dx) * s, y + dy)], z, 0.17, RED, glow=True)
+    side = c + 1.8 * s
+    for i in range(6):
+        y, o = 24.6 - i * 1.9, 0.5 if i % 2 else -0.4
+        p.append(b(side - 0.1, y - 1.9, o - 0.2, side + 0.1, y, o + 0.2, RED, glow=True))
+        p.append(b(side - 0.1, y - 0.3, -0.7, side + 0.1, y + 0.05, 0.8, RED, glow=True))
 
 
 def body(p, phase):
     for s in (1, -1):
-        c = 2.1 * s
-        p.append(b(c - 1.7, 6.5, -1.7, c + 1.7, 14.5, 1.7, INK))
-        p.append(b(c - 1.35, 0, -1.3, c + 1.35, 6.8, 1.5, INK))
-        p.append(b(c - 1.5, 0, -2.8, c + 1.5, 1.2, 1.6, INK_LO))
-        for d in (-1, 0, 1):
-            p.append(b(c + d - 0.28, 0, -3.8, c + d + 0.28, 0.7, -2.8, INK_HI))
-        spike(p, 3.7 * s, 6, 0.4, -28 * s, 2.6, 0.5, INK)                                                # contorno que esfumaça
-    p.append(b(-3.4, 13.5, -1.8, 3.4, 18, 1.8, INK))
-    p.append(b(-2.9, 17.5, -1.7, 2.9, 20, 1.7, INK))
-    p.append(b(-4.2, 19.5, -2.1, 4.2, 26, 2.1, INK))
-    # pescoço e peito claros, com a tinta subindo em pontas e uma linha até o queixo
-    p.append(b(-1.5, 25.5, -1.4, 1.5, 28, 1.4, SKIN_LO))
-    for y0, y1, w in ((25.0, 26.1, 3.0), (24.0, 25.0, 2.3), (23.2, 24.0, 1.5), (22.5, 23.2, 0.8)):          # decote em V
-        p.append(b(-w, y0, -2.3, w, y1, -1.9, SKIN))
-    p.append(b(-0.3, 22.0, -2.45, 0.3, 28.2, -1.35, INK_LO))
-    for x in (-2.5, 2.5):
-        p.append(b(x - 0.3, 24.6, -2.45, x + 0.3, 25.6, -2.2, INK))
-    for i in range(5):                                                                                    # as cinco folhas
-        a = math.radians(90 + 72 * i)
-        x, y = 1.05 * math.cos(a), 20.6 + 1.05 * math.sin(a)
-        p.append(b(x - 0.45, y - 0.45, -2.4, x + 0.45, y + 0.45, -2.0, RED if phase == 1 else HOT, glow=True))
-    # faixa de páginas rasgadas na cintura
-    p.append(b(-3.7, 13.6, -2.1, 3.7, 14.6, 2.1, INK_LO))
-    for x, l in ((-2.8, 4.5), (-1.0, 6.5), (1.4, 3.6), (3.0, 5.6)):
-        r = turn(x, 14, -2, "x", 6)
-        p.append(b(x - 0.8, 14 - l, -2.35, x + 0.8, 14, -2.1, PAGE if l > 5 else PAGE_LO, r))
-        for y in range(1, int(l), 2):
-            p.append(b(x - 0.5, 14 - y - 0.6, -2.45, x + 0.4, 14 - y - 0.25, -2.3, (96, 82, 74), r))
-    # braços; o direito (x > 0) é maior e rachado de vermelho
+        c = 2.0 * s
+        p.append(b(c - 1.75, 8.5, -1.7, c + 1.75, 15.5, 1.7, INK))
+        p.append(b(c - 1.4, 4.5, -1.4, c + 1.4, 8.7, 1.5, INK))
+        p.append(b(c - 1.1, 0, -1.1, c + 1.1, 4.7, 1.3, INK))
+        p.append(b(c - 1.3, 0, -2.6, c + 1.3, 1.0, 1.5, INK_LO))
+        for d in (-0.9, 0, 0.9):
+            p.append(b(c + d - 0.27, 0, -3.7, c + d + 0.27, 0.6, -2.6, INK_HI))
+        # a tinta que esfumaça no contorno
+        for x, y, a, l in ((3.5, 13.2, 14, 3.2), (3.3, 10, 22, 2.4), (3.1, 6, 18, 2.6), (3.0, 2.2, 26, 2.2)):
+            spike(p, x * s, y, 0.4, -a * s, l, 0.5, INK)
+    for y0, y1, w, d in ((14.6, 17.2, 3.5, 1.8), (17.0, 19.6, 3.0, 1.7), (19.4, 22.6, 3.6, 1.9), (22.4, 26.2, 4.3, 2.1)):
+        p.append(b(-w, y0, -d, w, y1, d, INK))
+    # pescoço e gola: a pele aparece no alto do peito e a tinta sobe em pingos, com uma linha até o queixo
+    p.append(b(-1.5, 25.8, -1.4, 1.5, 28.2, 1.4, SKIN_LO))
+    for x0, x1, y in ((-3.1, -2.4, 25.2), (-2.4, -1.7, 24.3), (-1.7, -1.0, 24.7), (-1.0, -0.3, 23.7), (0.3, 1.0, 23.7), (1.0, 1.7, 24.7), (1.7, 2.4, 24.3), (2.4, 3.1, 25.2)):
+        p.append(b(x0, y, -2.3, x1, 26.3, -1.9, SKIN))
+    p.append(b(-0.3, 23.2, -2.36, 0.3, 28.4, -1.36, INK_LO))
+    for s in (1, -1):
+        path(p, [(0.5 * s, 25.9), (2.6 * s, 25.7)], -2.36, 0.14, SKIN_LO, d=0.08)                        # clavícula
+        path(p, [(1.0 * s, 28.0), (0.7 * s, 26.2)], -1.45, 0.12, INK_HI, d=0.08)
+    if phase == 2:
+        for i in range(5):                                                                                # as cinco folhas acendem
+            a = math.radians(90 + 72 * i)
+            x, y = 1.05 * math.cos(a), 20.8 + 1.05 * math.sin(a)
+            p.append(b(x - 0.45, y - 0.45, -2.4, x + 0.45, y + 0.45, -1.8, HOT, glow=True))
+    # braços; o direito (x > 0) é mais grosso, rachado, com a mão vermelha
     for s in (1, -1):
         big = 0.35 if s > 0 or phase == 2 else 0
-        c = 5.7 * s
-        p.append(b(c - 1.4 - big, 19.5, -1.5 - big, c + 1.4 + big, 26, 1.5 + big, INK))
-        p.append(b(c - 1.15 - big, 13.4, -1.4 - big, c + 1.15 + big, 19.7, 1.2 + big, INK_HI if s > 0 else INK))
-        p.append(b(c - 1.3, 11.4, -1.5, c + 1.3, 13.5, 1.0, RED if s > 0 and phase == 1 else INK_LO))
-        for d in (-0.95, 0, 0.95):
-            p.append(b(c + d - 0.27, 9.0, -1.4, c + d + 0.27, 11.5, -0.8, RED if s > 0 and phase == 1 else INK_LO))
+        c = 5.8 * s
+        p.append(b(c - 1.35 - big, 20.0, -1.4 - big, c + 1.35 + big, 26.2, 1.4 + big, INK))
+        p.append(b(c - 1.1 - big, 13.4, -1.3 - big, c + 1.1 + big, 20.2, 1.2 + big, INK))
+        red = s > 0 and phase == 1
+        p.append(b(c - 1.2, 11.2, -1.4, c + 1.2, 13.5, 1.0, RED_LO if red else INK_LO))
+        for d, l in ((-0.95, 2.6), (0, 3.2), (0.95, 2.7)):
+            p.append(b(c + d - 0.27, 11.3 - l, -1.5, c + d + 0.27, 11.3, -0.9, RED_LO if red else INK_LO))
+        p.append(b(c - 1.7 * s - 0.28, 10.4, -1.6, c - 1.7 * s + 0.28, 12.8, -1.0, RED_LO if red else INK_LO))
+        if red:
+            path(p, [(c - 0.6, 13.4), (c, 12.2), (c - 0.4, 11.3)], -1.5, 0.2, RED, glow=True)
+            path(p, [(c + 0.7, 13.4), (c, 12.2)], -1.5, 0.2, RED, glow=True)
         if big:
-            cracks(p, c, -1.5 - big, 13.6, 25.6, 0 if s > 0 else 1)
-        spike(p, c + 1.3 * s, 22, 0.5, -30 * s, 3, 0.5, INK)
-        spike(p, c + 1.1 * s, 16, 0.5, -34 * s, 2.4, 0.4, INK)
+            cracks(p, c, -1.78, s)
+        for x, y, a, l in ((1.5, 23.6, 20, 3), (1.4, 18.2, 24, 2.6), (1.3, 14.4, 28, 2.2)):
+            spike(p, c + x * s, y, 0.5, -a * s, l, 0.5, INK)
 
 
 def sword(p, x, y, z, w, l):
@@ -183,12 +215,12 @@ def build(phase=1):
     body(p, phase)
     if phase == 1:
         head(p, 27.5, HAIR, HAIR_LO, None)
-        wing(p, 22, 2.6, 22, INK_LO)
-        tail(p, 14, 13)
+        wing(p, 22, 2.4, 25, INK_LO)
+        tail(p, 15)
         return p
     head(p, 27.5, INK_HI, INK, INK_LO)
     for i in range(6):                                                                                    # marca em zigue-zague na testa
-        p.append(b(-3.3 + i * 1.1, 33.7 + 0.8 * (i % 2), -4.35, -2.1 + i * 1.1, 34.7 + 0.8 * (i % 2), -4.05, RED, glow=True))
+        p.append(b(-3.3 + i * 1.1, 33.9 + 0.8 * (i % 2), -4.35, -2.1 + i * 1.1, 34.7 + 0.8 * (i % 2), -4.05, RED, glow=True))
     for x, a, l in ((-1.7, 9, 7.5), (0, 0, 9.5), (1.7, -9, 7.5)):                                        # espinhos retos da coroa
         spike(p, x, 35, -2.6, a, l, 0.75, HORN_LO)
     for s in (1, -1):
@@ -203,8 +235,8 @@ def build(phase=1):
             x0, x1 = sorted(((x - 0.9) * s, (x + 0.9) * s))
             p.append(b(x0, 15 - l, 0.6 + 0.4 * i, x1, 15, 1.1 + 0.4 * i, INK_LO if i % 2 else INK, r))
             p.append(b(x0 + 0.5, 15 - l, 0.45 + 0.4 * i, x1 - 0.5, 15 - l + 2.5, 1.25 + 0.4 * i, RED, r, glow=True))
-    wing(p, 23, 3, 30, INK_LO, RED)
-    tail(p, 14, 13)
+    wing(p, 23, 3, 32, INK_LO, RED)
+    tail(p, 15)
     for x, z, w, l in ((-19, -7, 1.9, 21), (-11, -13, 0.9, 19), (11, -13, 1.5, 20), (19, -7, 0.55, 22)):
         sword(p, x, 5, z, w, l)
     return p
@@ -229,7 +261,7 @@ def small():
         elif e["__emit"] and e["from"][2] < -3.5:
             e["__color"] = TOOTH
     p += q
-    tail(p, 3.4, 9, 0.6)
+    tail(p, 3.4, 0.42)
     return p
 
 
@@ -239,9 +271,9 @@ if __name__ == "__main__":
     sheet = Image.new("RGB", (W * 4, H * 2), (24, 22, 30))
     one, two, tiny = build(1), build(2), small()
     c = (0, 21, 0)
-    views = [(one, "1a parte: de frente", 180, 4, 9.5, c), (one, "3/4", 212, 6, 9.5, c), (one, "de lado", 268, 4, 9.5, (0, 21, 4)),
+    views = [(one, "1a parte: de frente", 180, 4, 7.6, (0, 24, 0)), (one, "3/4", 208, 6, 9.5, (0, 24, 0)), (one, "rosto", 180, 2, 26, (0, 32, 0)),
              (one + vk.steve(-26), "tamanho: Steve ao lado", 190, 5, 8.0, (-10, 20, 0)),
-             (two, "2a parte: de frente", 180, 4, 8.0, c), (two, "3/4", 212, 8, 8.0, c), (tiny, "forma pequena, depois do contrato", 200, 8, 22, (0, 9, 0)),
+             (two, "2a parte: de frente", 180, 4, 6.4, (0, 24, 0)), (two, "3/4", 212, 8, 8.0, c), (tiny, "forma pequena, depois do contrato", 200, 8, 22, (0, 9, 0)),
              (tiny + vk.steve(-16), "forma pequena e Steve", 190, 5, 11, (-8, 16, 0))]
     for i, (parts, title, yaw, pitch, px, at) in enumerate(views):
         sheet.paste(k.render(parts, yaw, pitch, 0, px, (W, H), title, at), (i % 4 * W, i // 4 * H))
