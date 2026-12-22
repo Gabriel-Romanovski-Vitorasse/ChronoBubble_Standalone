@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "24";
+    public static final String VERSION = "25";
 
     private Payloads() {
     }
@@ -278,7 +278,7 @@ public final class Payloads {
      */
     public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
             implements CustomPacketPayload {
-        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5, PRISON = 8, PRISON_BREAK = 9, BARRIER = 10, BARRIER_OFF = 11, DISSIPATE = 12, PORTAL = 13, PORTAL_CLOSE = 14;
+        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5, PRISON = 8, PRISON_BREAK = 9, BARRIER = 10, BARRIER_OFF = 11, DISSIPATE = 12, PORTAL = 13, PORTAL_CLOSE = 14, CLASH = 15;
         public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
         public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,

@@ -52,6 +52,7 @@ public final class SpatialMagic {
         SpatialDominion.tick(server);
         SpatialMarks.tick(server);
         HeavenThird.tick(server);
+        SpatialClash.tick(server);
         SpatialErase.tick(server);
     }
 }

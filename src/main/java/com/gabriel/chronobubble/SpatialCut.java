@@ -119,6 +119,7 @@ final class SpatialCut {
         int[][] line = SpatialShapes.line(eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, range);
         for (int i = 1; i < line.length; i++) path.add(new BlockPos(line[i][0], line[i][1], line[i][2]));
         SpatialErase.erase(p, level, path, SpatialConfig.CUT_ERASE_LIMIT.get());
+        ArchangelOrbs.cutThrough(p, eye, eye.add(dir.normalize().scale(range)));     // colisão: orbes de outro mago no caminho
 
         double cos = Math.cos(Math.toRadians(CONE_DEGREES));
         boolean hit = false;

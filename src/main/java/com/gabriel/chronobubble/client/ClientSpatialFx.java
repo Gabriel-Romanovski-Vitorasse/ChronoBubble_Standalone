@@ -132,6 +132,7 @@ final class ClientSpatialFx {
                 case com.gabriel.chronobubble.Payloads.SpatialFx.TENSION -> tensionFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.MARK -> markFx(quads, f, k, partial, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.BITE -> biteFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.CLASH -> clashFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON -> prisonFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_BREAK -> prisonBreakFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
@@ -273,6 +274,25 @@ final class ClientSpatialFx {
      * A mordida de um orbe: o vazio abre num disco maior (aro branco, roxo, negro) e fecha de estalo, e quatro cacos de
      * vidro saem para os lados.
      */
+    /** Colisão: um disco de vazio que estoura e um anel de cacos ciano e roxo que se expande (tamanho em b.x). */
+    private static void clashFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
+        float size = (float) Math.max(0.3D, f.b().x);
+        float flash = Math.max(0.0F, 1.0F - k * 3.0F), fade = 1.0F - k;
+        if (flash > 0.0F) {
+            disc(quads, f.a(), size * (0.6F + k * 2.0F), argb((int) (230 * flash), WHITE), cam, 0.0D);
+            disc(quads, f.a(), size * (0.5F + k * 1.6F), argb((int) (255 * flash), PURPLE), cam, 0.01D);
+            disc(quads, f.a(), size * (0.3F + k * 1.2F), argb((int) (255 * flash), VOID), cam, 0.02D);
+        }
+        ring(quads, f.a(), cam.subtract(f.a()), size * (0.4F + k * 2.2F), 0.05F * size + 0.02F, argb((int) (200 * fade), CYAN), cam);
+        java.util.Random r = new java.util.Random(f.seed());
+        for (int i = 0; i < 10; i++) {
+            Vec3 dir = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6D, r.nextGaussian()).normalize();
+            float spin = k * 9.0F + i;
+            cube(quads, f.a().add(dir.scale(size * (0.3D + 2.0D * k))).add(0, -k * k * size, 0), 0.05F * size + 0.03F, spin, spin * 0.7F,
+                    argb((int) (160 * fade), i % 2 == 0 ? GLASS : PURPLE), argb((int) (230 * fade), WHITE), cam);
+        }
+    }
+
     private static void biteFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
         float open = k < 0.3F ? k / 0.3F : Math.max(0.0F, 1.0F - (k - 0.3F) / 0.2F);
         float r = 0.5F * open * (f.ticks() <= 6 ? 0.5F : 1.0F);
