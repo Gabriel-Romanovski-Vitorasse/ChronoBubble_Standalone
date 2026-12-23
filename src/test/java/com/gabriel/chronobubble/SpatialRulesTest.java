@@ -101,4 +101,15 @@ class SpatialRulesTest {
         assertFalse(book.has("a", "vaca", 1));
         assertTrue(book.has("b", "vaca", 1));
     }
+
+    @Test
+    void theSequenceStopsInFrontOfTheTarget() {
+        double[] reach = { 1.0, 2.0, 3.0 };
+        assertEquals(3, SpatialRules.stepsBefore(reach, Double.POSITIVE_INFINITY, 0.3));   // ninguém na frente
+        assertEquals(3, SpatialRules.stepsBefore(reach, 4.8, 0.3));                         // longe: passo inteiro
+        assertEquals(2, SpatialRules.stepsBefore(reach, 4.7, 0.3));
+        assertEquals(1, SpatialRules.stepsBefore(reach, 2.9, 0.3));
+        assertEquals(0, SpatialRules.stepsBefore(reach, 1.0, 0.3));                         // já está na frente dele: não anda
+        assertEquals(0, SpatialRules.stepsBefore(reach, -0.2, 0.3));
+    }
 }

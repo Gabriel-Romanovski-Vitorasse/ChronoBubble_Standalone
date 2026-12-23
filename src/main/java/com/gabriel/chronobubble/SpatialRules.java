@@ -76,4 +76,20 @@ public final class SpatialRules {
     public static float throughBarrier(float damage, float limit) {
         return Math.max(0.0F, damage - limit);
     }
+
+    /** Folga entre o mago e o inimigo no fim do passo da Sequência: mais perto, ele sairia do cone do próximo corte. */
+    private static final double SEQUENCE_GAP = 1.5D;
+
+    /**
+     * Até qual bloco o passo da Sequência pode ir sem passar do inimigo.
+     *
+     * @param reach a distância à frente de cada bloco do passo
+     * @param front a distância até a frente do inimigo (infinito = ninguém)
+     * @param half  meia largura do mago
+     */
+    public static int stepsBefore(double[] reach, double front, double half) {
+        int d = 0;
+        while (d < reach.length && reach[d] + half + SEQUENCE_GAP <= front + 1.0E-6D) d++;
+        return d;
+    }
 }
