@@ -1,6 +1,6 @@
 # Magia Espacial, revisão — design
 
-Data: 2026-12-22 · Status: aguardando aprovação do autor. Revê a magia feita em `2026-12-19-magia-espacial-design.md`.
+Data: 2026-12-22 · Status: aprovado pelo autor (Gabriel) e implementado na 2.6.1. Revê a magia feita em `2026-12-19-magia-espacial-design.md`.
 
 ## Por quê
 
@@ -46,6 +46,12 @@ revisão liga os golpes entre si, sem golpe nem tecla nova. São dois PRs: **2.6
   passo, poliedro e cubo grande). Os orbes continuam dando 1 por revoada.
 - A **prisão** gasta até 2 Fragmentos, se houver, e dura 1 s a mais por cada um. Em jogadores ela não gasta nem aumenta.
 
+## Correção achada nos testes
+
+Desde a 26.3 do jogo, `setInvulnerableTime(0)` não zera mais a espera entre golpes (agora é `damageCooldownTime`). Por
+isso os 12 orbes tiravam o dano de um só, e a Sequência perdia cortes. Agora todo golpe espacial conta. O mesmo valia
+para o golpe da mão esquerda da Antimagia e para golpes seguidos de O Sem-Nome.
+
 ## Config
 
 Tudo na `SpatialConfig`: bônus do esmagar, tempo e bônus da rachadura, dano, intervalo e aviso da placa, lentidão ligada ou
@@ -56,7 +62,8 @@ poliedro e do Foco; o CHANGELOG avisa.
 
 - Nada disso funciona contra quem o mago não pode ferir (PvP desligado, bichos próprios).
 - A Antimagia desfaz a rachadura junto com o resto, e as placas param quando o Terço some.
-- Sair, morrer, trocar de magia ou de dimensão limpa a rachadura e a recarga da barreira.
+- Sair, morrer, trocar de magia ou de dimensão limpa a rachadura. A recarga da barreira só é limpa ao sair, para que
+  desligar e ligar não a refaça antes da hora.
 
 ## Como vou conferir
 

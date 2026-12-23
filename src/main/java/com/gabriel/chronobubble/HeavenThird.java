@@ -193,6 +193,7 @@ final class HeavenThird {
 
     static void tick(MinecraftServer server) {
         tickDelete(server);
+        tickBlades(server);
         if (THIRDS.isEmpty()) return;
         int interval = SpatialConfig.THIRD_SWEEP_INTERVAL.get();
         for (Iterator<Third> it = THIRDS.values().iterator(); it.hasNext(); ) {
@@ -208,7 +209,11 @@ final class HeavenThird {
                 send(level, t, Payloads.SpatialThird.END, now);
                 continue;
             }
-            if ((now - t.born()) % interval == 0) sweep(server, level, t);
+            if ((now - t.born()) % interval == 0) {
+                sweep(server, level, t);
+                slow(server, level, t);
+            }
+            if (ThirdRules.marks(now - t.born(), SpatialConfig.THIRD_BLADE_INTERVAL.get())) mark(server, level, t, now);
             if ((now - t.born()) % 40 == 20) send(level, t, Payloads.SpatialThird.STATE, now);   // para quem chegou depois
         }
     }
@@ -241,6 +246,83 @@ final class HeavenThird {
             n++;
         }
         if (n > 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
+    }
+
+    // ---------------------------------------------------------------- as placas que cortam
+
+    private static final double BLADE_RADIUS = 1.5D, CORE = 7.0D;
+
+    /** Uma placa a caminho: de quem é a entidade, quem ela mira, onde cai e quando. */
+    private record Blade(UUID owner, int third, int target, Vec3 at, long when) {
+    }
+
+    private static final java.util.List<Blade> BLADES = new java.util.ArrayList<>();
+
+    /** O dono, se está vivo e na dimensão da entidade; sem ele, ela não luta. */
+    private static ServerPlayer fighter(MinecraftServer server, Third t) {
+        ServerPlayer p = server.getPlayerList().getPlayer(t.owner());
+        return p != null && p.isAlive() && p.level().dimension() == t.dim() ? p : null;
+    }
+
+    /** Monstros, quem mira o mago e o jogador que o feriu por último, na área. */
+    private static java.util.List<net.minecraft.world.entity.LivingEntity> foes(ServerLevel level, ServerPlayer p, Third t) {
+        double r = radius();
+        return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(t.center(), t.center()).inflate(r), e -> e != p && e.isAlive()
+                && !e.isInvulnerable() && e.position().distanceToSqr(t.center()) <= r * r && com.gabriel.chronobubble.common.Combat.canHurt(p, e)
+                && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p
+                || e instanceof Player && p.getLastHurtByMob() == e));
+    }
+
+    private static void slow(MinecraftServer server, ServerLevel level, Third t) {
+        ServerPlayer p = SpatialConfig.THIRD_SLOW.get() ? fighter(server, t) : null;
+        if (p == null) return;
+        for (var e : foes(level, p, t)) {
+            if (!TimeAging.isBoss(e)) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS,
+                    SpatialConfig.THIRD_SWEEP_INTERVAL.get() + 10, 0, false, false), p);
+        }
+    }
+
+    /** Escolhe o inimigo à vista mais perto do centro e marca o chão embaixo dele. */
+    private static void mark(MinecraftServer server, ServerLevel level, Third t, long now) {
+        ServerPlayer p = SpatialConfig.THIRD_BLADE_DAMAGE.get() > 0.0D ? fighter(server, t) : null;
+        if (p == null) return;
+        var foe = foes(level, p, t).stream().filter(e -> sees(level, t.center().add(0, CORE, 0), e) || sees(level, t.center().add(0, 1.5D, 0), e))
+                .min(java.util.Comparator.comparingDouble(e -> e.position().distanceToSqr(t.center()))).orElse(null);
+        if (foe == null) return;
+        int warn = SpatialConfig.THIRD_BLADE_WARN.get();
+        Vec3 at = foe.position();
+        BLADES.add(new Blade(t.owner(), t.id(), foe.getId(), at, now + warn));
+        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
+                new Payloads.KnightFx(Payloads.KnightFx.CIRCLE, at, Vec3.ZERO, (float) BLADE_RADIUS, 0.0F, Math.max(1, warn)));
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 0.6F);
+    }
+
+    private static boolean sees(ServerLevel level, Vec3 from, net.minecraft.world.entity.LivingEntity e) {
+        return level.clip(new net.minecraft.world.level.ClipContext(from, e.getBoundingBox().getCenter(), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, e)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    /** A placa cai no lugar marcado: quem saiu dele não é atingido. */
+    private static void tickBlades(MinecraftServer server) {
+        for (Iterator<Blade> it = BLADES.iterator(); it.hasNext(); ) {
+            Blade b = it.next();
+            Third t = THIRDS.get(b.owner());
+            ServerPlayer p = t == null || t.id() != b.third() ? null : fighter(server, t);
+            if (p == null) {
+                it.remove();
+                continue;
+            }
+            ServerLevel level = p.level();
+            if (level.getGameTime() < b.when()) continue;
+            it.remove();
+            PacketDistributor.sendToPlayersNear(level, null, b.at().x, b.at().y, b.at().z, 64.0D,
+                    new Payloads.SpatialFx(Payloads.SpatialFx.CUT, -1, t.center().add(0, CORE, 0), b.at(), CutTimeline.TOTAL));
+            level.playSound(null, b.at().x, b.at().y, b.at().z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
+            if (level.getEntity(b.target()) instanceof net.minecraft.world.entity.LivingEntity e && e.isAlive()
+                    && com.gabriel.chronobubble.common.Combat.canHurt(p, e)
+                    && ThirdRules.struck(e.position().subtract(b.at()).horizontalDistance(), e.getY() - b.at().y, e.getBbWidth() * 0.5D, BLADE_RADIUS))
+                SpatialCut.hurt(p, e, SpatialConfig.THIRD_BLADE_DAMAGE.get().floatValue());
+        }
     }
 
     /** Morte ou saída do dono: a entidade continua, só o Apagar o Mundo a caminho é desfeito. */
@@ -294,6 +376,7 @@ final class HeavenThird {
     /** Servidor fechando: tudo some. */
     static void clear() {
         THIRDS.clear();
+        BLADES.clear();
         PENDING.clear();
     }
 }

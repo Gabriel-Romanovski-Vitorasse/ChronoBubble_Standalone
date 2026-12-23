@@ -38,6 +38,7 @@ final class SpatialSchool implements MagicSchool {
         SpatialMagic.COOLDOWNS.forget(player);
         SpaceFragments.forget(player);
         SpatialCut.forget(player);
+        SpatialCracks.forget(player);
         ArchangelOrbs.forget(player);
         SpaceCube.forget(player);
         SpatialDominion.forget(player);
@@ -54,6 +55,7 @@ final class SpatialSchool implements MagicSchool {
         SpatialMagic.COOLDOWNS.clear();
         SpaceFragments.clear();
         SpatialCut.clear();
+        SpatialCracks.clear();
         ArchangelOrbs.clear();
         SpaceCube.clear();
         SpatialDominion.clear();

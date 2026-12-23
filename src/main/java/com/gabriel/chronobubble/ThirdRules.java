@@ -34,4 +34,14 @@ public final class ThirdRules {
     public static double deleteRadius(double base, double perFragment, double max, int fragments) {
         return Math.min(max, base + perFragment * Math.max(0, fragments - 1));
     }
+
+    /** Neste tick de vida uma placa marca onde vai cortar? */
+    public static boolean marks(long age, int interval) {
+        return age > 0 && age % interval == 0;
+    }
+
+    /** O alvo ainda está no círculo marcado? ({@code dist}: na horizontal; {@code dy}: diferença de altura.) */
+    public static boolean struck(double dist, double dy, double halfWidth, double radius) {
+        return dist <= radius + halfWidth && Math.abs(dy) <= 3.0D;
+    }
 }

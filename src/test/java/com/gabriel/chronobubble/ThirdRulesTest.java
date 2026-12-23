@@ -46,4 +46,17 @@ class ThirdRulesTest {
         assertTrue(ThirdRules.showsBlast(Payloads.SpatialThird.ERASED));
         assertFalse(ThirdRules.showsBlast(Payloads.SpatialThird.END));
     }
+
+    @org.junit.jupiter.api.Test
+    void theBladeWarnsBeforeItFalls() {
+        int marks = 0;
+        for (long age = 1; age <= 120; age++) {
+            if (ThirdRules.marks(age, 40)) marks++;
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(3, marks);
+        org.junit.jupiter.api.Assertions.assertFalse(ThirdRules.marks(0, 40));           // não no instante em que ela nasce
+        org.junit.jupiter.api.Assertions.assertTrue(ThirdRules.struck(0.5, 1.0, 0.3, 1.5));
+        org.junit.jupiter.api.Assertions.assertFalse(ThirdRules.struck(1.9, 0.0, 0.3, 1.5));   // saiu do círculo
+        org.junit.jupiter.api.Assertions.assertFalse(ThirdRules.struck(0.0, 4.0, 0.3, 1.5));   // está noutro andar
+    }
 }

@@ -133,6 +133,48 @@ final class SpatialDominion {
         }
     }
 
+    // ---------------------------------------------------------------- o golpe corpo a corpo
+
+    /** O último golpe segurado: quando, quanto e quando a barreira volta a segurar (desligar e ligar não adianta). */
+    private record HeldHit(long at, float amount, long ready) {
+    }
+
+    private static final java.util.Map<UUID, HeldHit> HELD_HITS = new java.util.HashMap<>();
+
+    /** A barreira segura um golpe corpo a corpo, trinca e empurra. Os chefes do mod e a Antimagia passam por ela. */
+    static void onIncoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !barrierOn(p) || event.isCanceled() || event.getAmount() <= 0.0F) return;
+        var src = event.getSource();
+        if (!(src.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity foe) || src.getEntity() != foe || foe == p
+                || !(src.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK) || src.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
+                || src.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK))) return;
+        if (foe instanceof com.gabriel.chronobubble.dungeon.VoidKnight || foe instanceof com.gabriel.chronobubble.contract.GrimoireDemon
+                || foe instanceof ServerPlayer other && AntimagicMagic.has(other)) return;
+        if (p.isBlocking() || p.damageCooldownTime > 10) return;                      // o escudo ou a invulnerabilidade já cuidam deste
+        float limit = SpatialConfig.BARRIER_HOLD.get().floatValue(), mana = SpatialConfig.BARRIER_HOLD_MANA.get().floatValue();
+        long now = p.level().getServer().overworld().getGameTime();
+        HeldHit last = HELD_HITS.get(p.getUUID());
+        if (last != null && now - last.at() < 10 && event.getAmount() <= last.amount()) {      // como depois de um golpe comum: a multidão não fura no mesmo instante
+            event.setCanceled(true);
+            return;
+        }
+        if (limit <= 0.0F || !TimeMagic.canAffordCharge(p, mana, 0)) return;
+        ServerLevel level = p.level();
+        if (last != null && now < last.ready() && SpaceFragments.spend(p, 1) == 0) return;
+        HELD_HITS.put(p.getUUID(), new HeldHit(now, Math.min(event.getAmount(), limit), now + SpatialConfig.BARRIER_HOLD_COOLDOWN.get()));
+        TimeMagic.spendCharge(p, mana, 0);
+        float through = SpatialRules.throughBarrier(event.getAmount(), limit);
+        if (through <= 0.0F) event.setCanceled(true);
+        else event.setAmount(through);
+        Vec3 away = foe.position().subtract(p.position());
+        if (!TimeAging.isBoss(foe)) foe.knockback(1.0D, -away.x, -away.z, p.damageSources().playerAttack(p), 0.0F);
+        Vec3 c = p.position().add(0, p.getBbHeight() * 0.5D, 0);
+        Vec3 at = c.add(away.lengthSqr() < 1.0E-4D ? new Vec3(0, 0, 1) : away.normalize());
+        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
+                new Payloads.SpatialFx(Payloads.SpatialFx.CLASH, -1, at, new Vec3(0.8D, 0, 0), 12));
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.3F);
+    }
+
     // ---------------------------------------------------------------- Dissipar (Shift)
 
     private static final int KEY_DISSIPATE = 13;
@@ -224,10 +266,12 @@ final class SpatialDominion {
     }
 
     static void forget(UUID player) {
+        HELD_HITS.remove(player);
         BARRIER.remove(player);
     }
 
     static void clear() {
+        HELD_HITS.clear();
         BARRIER.clear();
     }
 }

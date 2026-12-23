@@ -196,7 +196,7 @@ public final class AntimagicMagic {
         if (target == null || target instanceof net.minecraft.world.entity.player.Player victim && !p.canHarmPlayer(victim)
                 || target instanceof net.minecraft.world.entity.OwnableEntity pet && p.equals(pet.getOwner())) return;
         ServerLevel level = (ServerLevel) p.level();
-        target.setInvulnerableTime(0);                              // senão o golpe logo depois do da direita não conta
+        target.damageCooldownTime = 0;                              // senão o golpe logo depois do da direita não conta
         OFFHAND_HIT.add(p.getUUID());
         target.hurtServer(level, p.damageSources().playerAttack(p), (float) (sword.damage + 1.0D));
         OFFHAND_HIT.remove(p.getUUID());

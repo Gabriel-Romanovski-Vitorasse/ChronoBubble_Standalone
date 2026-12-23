@@ -89,6 +89,7 @@ final class ClientSpatialFx {
         }
         if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL_CLOSE)                     // o portal que estava abrindo dá lugar ao zíper
             EFFECTS.removeIf(f -> f.kind() == com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL && (owner >= 0 ? f.owner() == owner : f.a().distanceToSqr(a) < 0.25D));
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.MARK) EFFECTS.removeIf(f -> f.kind() == kind && f.owner() == owner);   // a rachadura nova toma o lugar da antiga
         if (EFFECTS.size() > 200) EFFECTS.remove(0);
         EFFECTS.add(new Fx(kind, owner, a, b, now, Math.max(1, ticks), now * 31L + (long) (a.x * 7 + a.z * 13)));
     }

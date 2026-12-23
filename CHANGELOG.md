@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.6.1 (não lançado)
+
+- **Correção de dano:** golpes seguidos no mesmo alvo voltam a contar. Os orbes tiravam o dano de um só (2 em vez de 24) e a
+  Sequência perdia cortes. O mesmo valia para o golpe da mão esquerda da Antimagia e para golpes seguidos de O Sem-Nome.
+- **Magia Espacial, revisão da luta:**
+  - **Prender e esmagar:** poliedro ou cubo grande em quem está na sua prisão estilhaça a cela e tira 50% a mais;
+  - **Rachadura:** o Corte racha o alvo por 4 s, e o Foco nele morde com 50% a mais;
+  - **Terço do Céu:** uma placa corta um inimigo a cada 2 s (6 de dano, com aviso no chão), e os inimigos na área ficam lentos;
+  - **Barreira:** segura até 10 de dano de um golpe corpo a corpo, empurra e se refaz em 5 s (na hora com 1 Fragmento);
+  - **Fragmentos:** até 3 por golpe, conforme os inimigos acertados; a prisão gasta até 2 para durar mais;
+  - poliedro de 12 para 16 de dano, Foco de 35 para 30 de mana. **Quem já tem o arquivo de config continua com os valores
+    antigos:** mude `prism_damage` e `focus_mana` em `chrono_bubble-synced.toml`.
+
 ## 2.6.0 (não lançado)
 
 - **Correções das pendências:**

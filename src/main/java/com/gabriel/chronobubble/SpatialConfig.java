@@ -45,6 +45,10 @@ public final class SpatialConfig {
     private SpatialConfig() {
     }
 
+    public static ModConfigSpec.DoubleValue CRUSH_BONUS, CRACK_BONUS, BARRIER_HOLD, BARRIER_HOLD_MANA, THIRD_BLADE_DAMAGE;
+    public static ModConfigSpec.IntValue PRISON_FRAGMENTS, CRACK_TICKS, BARRIER_HOLD_COOLDOWN, THIRD_BLADE_INTERVAL, THIRD_BLADE_WARN;
+    public static ModConfigSpec.BooleanValue THIRD_SLOW;
+
     static void define(ModConfigSpec.Builder s) {
         s.comment("Magia Espacial: cortes que recortam o espa\u00e7o (e os blocos, que voltam sozinhos) e os Fragmentos de Espa\u00e7o")
                 .push("spatial");
@@ -67,11 +71,11 @@ public final class SpatialConfig {
         GUARD_TICKS = s.comment("Ticks em que os orbes ficam em volta do mago").defineInRange("guard_ticks", 100, 10, 72000);
         GUARD_RADIUS = s.comment("Dist\u00e2ncia em que a Guarda ataca quem chega perto (blocos)").defineInRange("guard_radius", 4.0, 1.0, 32.0);
         GUARD_COOLDOWN = s.comment("Recarga da Guarda (ticks)").defineInRange("guard_cooldown", 200, 0, 72000);
-        FOCUS_MANA = s.comment("Mana do Foco (Alt)").defineInRange("focus_mana", 35.0, 0.0, 1000.0);
+        FOCUS_MANA = s.comment("Mana do Foco (Alt)").defineInRange("focus_mana", 30.0, 0.0, 1000.0);
         FOCUS_RANGE = s.comment("Alcance da mira do Foco (blocos)").defineInRange("focus_range", 24, 1, 64);
         FOCUS_COOLDOWN = s.comment("Recarga do Foco (ticks)").defineInRange("focus_cooldown", 100, 0, 72000);
         PRISM_MANA = s.comment("Mana do Sacrif\u00edcio do Cubo (poliedro, toque)").defineInRange("prism_mana", 30.0, 0.0, 1000.0);
-        PRISM_DAMAGE = s.comment("Dano do poliedro").defineInRange("prism_damage", 12.0, 0.0, 1000.0);
+        PRISM_DAMAGE = s.comment("Dano do poliedro").defineInRange("prism_damage", 16.0, 0.0, 1000.0);
         PRISM_WIDTH = s.comment("Largura do poliedro (blocos)").defineInRange("prism_width", 3.0, 1.0, 9.0);
         PRISM_HEIGHT = s.comment("Altura do poliedro (blocos)").defineInRange("prism_height", 3.0, 1.0, 9.0);
         PRISM_LENGTH = s.comment("Comprimento do poliedro (blocos)").defineInRange("prism_length", 15.0, 1.0, 48.0);
@@ -90,6 +94,17 @@ public final class SpatialConfig {
         PRISON_TICKS = s.comment("Ticks que o alvo fica preso").defineInRange("prison_ticks", 80, 10, 72000);
         PRISON_RANGE = s.comment("Alcance da mira da pris\u00e3o (blocos)").defineInRange("prison_range", 12, 1, 64);
         PRISON_COOLDOWN = s.comment("Recarga da pris\u00e3o (ticks)").defineInRange("prison_cooldown", 300, 0, 72000);
+        CRUSH_BONUS = s.comment("Prender e esmagar: quanto multiplica o dano do poliedro e do cubo grande em quem está na prisão do mago").defineInRange("crush_bonus", 1.5, 1.0, 10.0);
+        PRISON_FRAGMENTS = s.comment("Fragmentos que a prisão gasta, se houver (1 s a mais cada; não vale contra jogadores)").defineInRange("prison_fragments", 2, 0, 64);
+        CRACK_TICKS = s.comment("Rachadura do Corte: quanto dura no alvo (ticks; 0 desliga)").defineInRange("crack_ticks", 80, 0, 1200);
+        CRACK_BONUS = s.comment("Rachadura: quanto multiplica a mordida do Foco").defineInRange("crack_bonus", 1.5, 1.0, 10.0);
+        BARRIER_HOLD = s.comment("Barreira: dano corpo a corpo que ela segura num golpe (0 desliga)").defineInRange("barrier_hold", 10.0, 0.0, 1000.0);
+        BARRIER_HOLD_MANA = s.comment("Barreira: mana de cada golpe segurado").defineInRange("barrier_hold_mana", 8.0, 0.0, 1000.0);
+        BARRIER_HOLD_COOLDOWN = s.comment("Barreira: ticks para se refazer depois de um golpe (com 1 Fragmento, na hora)").defineInRange("barrier_hold_cooldown", 100, 0, 72000);
+        THIRD_BLADE_DAMAGE = s.comment("Placa do Terço do Céu: dano (0 desliga)").defineInRange("third_blade_damage", 6.0, 0.0, 1000.0);
+        THIRD_BLADE_INTERVAL = s.comment("Placa do Terço do Céu: ticks entre um corte e outro").defineInRange("third_blade_interval", 40, 5, 1200);
+        THIRD_BLADE_WARN = s.comment("Placa do Terço do Céu: ticks de aviso no chão antes do corte").defineInRange("third_blade_warn", 10, 0, 100);
+        THIRD_SLOW = s.comment("Os inimigos na área do Terço do Céu ficam lentos").define("third_slow", true);
         BARRIER_MANA_PER_SECOND = s.comment("Mana por segundo da barreira do Dom\u00ednio do Espa\u00e7o (ligada)").defineInRange("barrier_mana_per_second", 3.0, 0.0, 1000.0);
         BARRIER_RADIUS = s.comment("Raio da barreira (blocos)").defineInRange("barrier_radius", 3.0, 1.0, 16.0);
         DISSIPATE_MANA = s.comment("Mana do Dissipar (Shift do Dom\u00ednio)").defineInRange("dissipate_mana", 25.0, 0.0, 1000.0);

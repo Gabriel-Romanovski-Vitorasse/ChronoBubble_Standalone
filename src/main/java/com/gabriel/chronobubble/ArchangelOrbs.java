@@ -56,6 +56,8 @@ final class ArchangelOrbs {
         final Orb[] orbs;
         long guardUntil;
         boolean scored;
+        /** O Foco num alvo rachado: quem morde mais, ou -1. */
+        int cracked = -1;
         int age;
 
         Swarm(int id, UUID owner, ResourceKey<Level> dim, int n) {
@@ -105,6 +107,7 @@ final class ArchangelOrbs {
         }
         if (!SpatialMagic.pay(p, KEY_FOCUS, SpatialMagic.ORBS, SpatialConfig.FOCUS_MANA.get(), SpatialConfig.FOCUS_COOLDOWN.get())) return;
         Swarm s = spawn(p);
+        if (SpatialCracks.take(p, target)) s.cracked = target.getId();
         for (int i = 0; i < s.orbs.length; i++) launch(s.orbs[i], target.getId(), fanVelocity(p, i, s.orbs.length));
         sound(p, 1.6F);
     }
@@ -280,11 +283,10 @@ final class ArchangelOrbs {
                 .getType() == HitResult.Type.MISS;
     }
 
-    /** A mordida: cada orbe conta (zera a invulnerabilidade de quem levou a mordida anterior), um por orbe. */
+    /** A mordida: cada orbe conta, um por orbe. */
     private static void bite(ServerLevel level, ServerPlayer p, Swarm s, Orb o, LivingEntity e) {
         o.alive = false;
-        e.setInvulnerableTime(0);
-        SpatialCut.hurt(p, e, SpatialConfig.ORBS_DAMAGE.get().floatValue());
+        SpatialCut.hurt(p, e, SpatialConfig.ORBS_DAMAGE.get().floatValue() * (e.getId() == s.cracked ? SpatialConfig.CRACK_BONUS.get().floatValue() : 1.0F));
         Vec3 at = e.getBoundingBox().clip(o.pos, o.pos.add(o.vel)).orElse(o.pos);
         fx(level, at, o.vel, 8);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.6F, 1.4F);

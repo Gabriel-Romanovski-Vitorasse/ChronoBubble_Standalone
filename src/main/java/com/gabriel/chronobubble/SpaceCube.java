@@ -136,13 +136,14 @@ final class SpaceCube {
         List<BlockPos> positions = new ArrayList<>(c.blocks().length);
         for (int[] b : c.blocks()) positions.add(new BlockPos(b[0], b[1], b[2]));
         SpatialErase.erase(p, level, positions, c.eraseLimit());
-        boolean hit = false;
+        int hits = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, c.box().bounds().inflate(1.0D),
                 e -> e != p && e.isAlive() && com.gabriel.chronobubble.common.Combat.canHurt(p, e) && c.box().holds(e))) {
-            SpatialCut.hurt(p, e, c.damage());
-            hit = true;
+            float crush = shatter(level, e, p.getUUID()) ? SpatialConfig.CRUSH_BONUS.get().floatValue() : 1.0F;
+            SpatialCut.hurt(p, e, c.damage() * crush);
+            hits++;
         }
-        if (hit) SpaceFragments.add(p);
+        SpaceFragments.add(p, hits);
         send(level, p, Payloads.SpatialBox.SNAP, c.box(), CubeTimeline.TOTAL);
         Vec3 m = c.box().center();
         level.playSound(null, m.x, m.y, m.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.6F, 0.7F);
@@ -197,6 +198,7 @@ final class SpaceCube {
         AABB body = target.getBoundingBox();
         AABB box = new AABB(body.minX - 0.6D, body.minY, body.minZ - 0.6D, body.maxX + 0.6D, body.maxY + 0.4D, body.maxZ + 0.6D);
         int ticks = SpatialConfig.PRISON_TICKS.get();
+        if (!(target instanceof net.minecraft.world.entity.player.Player)) ticks += 20 * SpaceFragments.spend(p, SpatialConfig.PRISON_FRAGMENTS.get());
         CELLS.add(new Cell(target.getId(), p.getUUID(), level.dimension(), box, level.getGameTime() + ticks));
         cellFx(level, Payloads.SpatialFx.PRISON, target.getId(), box, ticks);
         Vec3 c = box.getCenter();
@@ -271,6 +273,21 @@ final class SpaceCube {
             n++;
         }
         return n;
+    }
+
+    /** Prender e esmagar: o golpe de {@code owner} estilhaça a cela dele em volta de {@code e}. Falso se não havia. */
+    private static boolean shatter(ServerLevel level, LivingEntity e, UUID owner) {
+        boolean any = false;
+        for (Iterator<Cell> it = CELLS.iterator(); it.hasNext(); ) {
+            Cell c = it.next();
+            if (c.prisoner != e.getId() || c.dim != level.dimension() || !c.owner.equals(owner)) continue;
+            it.remove();
+            cellFx(level, Payloads.SpatialFx.PRISON_BREAK, c.prisoner, c.box, 12);
+            Vec3 m = c.box.getCenter();
+            level.playSound(null, m.x, m.y, m.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.8F, 0.5F);
+            any = true;
+        }
+        return any;
     }
 
     /** Solta {@code e} das celas que não são de {@code by} (o Dissipar num aliado). Devolve quantas quebrou. */

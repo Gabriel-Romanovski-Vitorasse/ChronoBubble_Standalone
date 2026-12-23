@@ -23,7 +23,12 @@ public final class SpatialRules {
 
     /** Fragmentos depois de um corte que acertou (no máximo {@code max}). */
     public static int fragmentsAfterHit(int count, int max) {
-        return Math.min(max, count + 1);
+        return fragmentsAfterHit(count, 1, max);
+    }
+
+    /** O mesmo, ganhando {@code gain} de uma vez. */
+    public static int fragmentsAfterHit(int count, int gain, int max) {
+        return Math.min(max, count + gain);
     }
 
     /**
@@ -60,5 +65,15 @@ public final class SpatialRules {
     /** Conjunto completo: o Terço do Céu dura 50% mais. */
     public static int kingThird(int ticks, boolean full) {
         return full ? (int) Math.round(ticks * 1.5D) : ticks;
+    }
+
+    /** Fragmentos de um golpe que acertou {@code hits} inimigos: 1 com um, 2 com dois ou três, 3 com quatro ou mais. */
+    public static int fragmentsFor(int hits) {
+        return hits <= 0 ? 0 : hits == 1 ? 1 : hits < 4 ? 2 : 3;
+    }
+
+    /** O que passa pela barreira de um golpe corpo a corpo, com ela segurando até {@code limit}. */
+    public static float throughBarrier(float damage, float limit) {
+        return Math.max(0.0F, damage - limit);
     }
 }
