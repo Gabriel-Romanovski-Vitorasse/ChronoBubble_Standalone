@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.3 (não lançado)
+
+- **Magia Espacial:** os passos da Sequência param na frente do inimigo, em vez de passar dele, para os cortes seguintes
+  também acertarem. Se ele morrer no meio, ela segue em frente.
+
 ## 2.6.2 (não lançado)
 
 - **Magia Espacial, revisão do visual** (tudo desenhado por código, sem partículas):

@@ -34,7 +34,7 @@ import java.util.UUID;
  * <ul>
  *   <li>tecla: um corte à frente;</li>
  *   <li>Shift: corte e passo, o mago reaparece do outro lado do corte;</li>
- *   <li>Alt: sequência de cortes, cada um com um passo, e um corte a mais por Fragmento de Espaço.</li>
+ *   <li>Alt: sequência de cortes, cada um com um passo que para na frente do inimigo, e um corte a mais por Fragmento de Espaço.</li>
  * </ul>
  */
 final class SpatialCut {
@@ -122,12 +122,12 @@ final class SpatialCut {
     // ---------------------------------------------------------------- o corte
 
     /** Um corte à frente, na mira de agora (a sequência não tem tensão). */
-    static void cut(ServerPlayer p) {
-        cut(p, p.getEyePosition(), p.getViewVector(1.0F));
+    static List<LivingEntity> cut(ServerPlayer p) {
+        return cut(p, p.getEyePosition(), p.getViewVector(1.0F));
     }
 
-    /** O estalo: apaga a fenda nos blocos, fere quem está no cone e dá um fragmento se acertou alguém. */
-    static void cut(ServerPlayer p, Vec3 eye, Vec3 dir) {
+    /** O estalo: apaga a fenda nos blocos, fere quem está no cone e dá fragmentos se acertou alguém. Devolve os acertados. */
+    static List<LivingEntity> cut(ServerPlayer p, Vec3 eye, Vec3 dir) {
         ServerLevel level = (ServerLevel) p.level();
         double range = SpatialConfig.CUT_RANGE.get();
         List<BlockPos> path = new ArrayList<>();
@@ -137,7 +137,7 @@ final class SpatialCut {
         ArchangelOrbs.cutThrough(p, eye, eye.add(dir.normalize().scale(range)));     // colisão: orbes de outro mago no caminho
 
         double cos = Math.cos(Math.toRadians(CONE_DEGREES));
-        int hits = 0;
+        List<LivingEntity> hits = new ArrayList<>();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range + 1.0D),
                 e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
@@ -147,15 +147,16 @@ final class SpatialCut {
             if (!p.hasLineOfSight(e)) continue;
             hurt(p, e);
             SpatialCracks.crack(p, e, dir);
-            hits++;
+            hits.add(e);
         }
-        SpaceFragments.add(p, hits);
+        SpaceFragments.add(p, hits.size());
         Vec3 end = eye.add(dir.scale(range));
         fx(level, Payloads.SpatialFx.CUT, p, start(eye, dir), end.subtract(0, 0.25D, 0), CutTimeline.TOTAL);
         Vec3 mid = eye.add(dir.scale(range * 0.5D));
         level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.6F);
         level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.6F);
+        return hits;
     }
 
     /** Dano do corte: parte ignora a armadura ({@link SpatialRules#blendArmor}). */
@@ -300,6 +301,27 @@ final class SpatialCut {
         SEQUENCES.put(p.getUUID(), new Sequence(n, p.level().getGameTime(), p.level().dimension()));
     }
 
+    /**
+     * Quantos blocos do passo cabem antes do inimigo mais perto: quem o corte acertou e continua vivo, ou quem está à
+     * vista bem no caminho (um bicho baixo pode escapar do corte).
+     */
+    private static int inFront(ServerPlayer p, StepPlan plan, Vec3 dir, List<LivingEntity> hit) {
+        Vec3 from = p.position(), side = new Vec3(-dir.z, 0, dir.x);
+        double half = p.getBbWidth() / 2.0D, front = Double.POSITIVE_INFINITY;
+        double[] reach = new double[plan.dest.length];
+        for (int i = 0; i < reach.length; i++) reach[i] = plan.dest[i].subtract(from).dot(dir);
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(reach.length + 4.0D),
+                e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
+            Vec3 to = e.position().subtract(from);
+            double wide = e.getBbWidth() / 2.0D, ahead = to.dot(dir);
+            if (ahead <= 0.0D) continue;                                    // já ficou para trás
+            boolean inPath = Math.abs(to.dot(side)) < half + wide + 0.5D && e.getBoundingBox().minY < p.getBoundingBox().maxY
+                    && e.getBoundingBox().maxY > p.getBoundingBox().minY && p.hasLineOfSight(e);
+            if (inPath || hit.contains(e)) front = Math.min(front, ahead - wide);
+        }
+        return SpatialRules.stepsBefore(reach, front, half);
+    }
+
     static void tick(MinecraftServer server) {
         tickPending(server);
         if (SEQUENCES.isEmpty()) return;
@@ -312,12 +334,12 @@ final class SpatialCut {
                 continue;
             }
             if (p.level().getGameTime() < s.next) continue;
-            cut(p);
+            List<LivingEntity> hit = cut(p);
             Vec3 dir = flat(p);
             int stepMax = (int) Math.round(SpatialConfig.SEQUENCE_STEP.get());
             if (dir != null && stepMax > 0) {
                 StepPlan plan = plan(p, dir, stepMax);
-                int d = SpatialShapes.stepDistance(plan.passable, stepMax);
+                int d = Math.min(SpatialShapes.stepDistance(plan.passable, stepMax), inFront(p, plan, dir, hit));
                 if (d > 0) move(p, plan, d, false);
             }
             s.left--;
