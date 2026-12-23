@@ -69,17 +69,6 @@ public final class SpatialShapes {
         return new int[] { (int) Math.floor(y), (int) Math.floor(y + height - 1.0E-4D) };
     }
 
-    /** Os blocos de um cubo de lado {@code size} (ímpar; par vira o ímpar de baixo; mínimo 1) em volta do centro, em ordem y, z, x. */
-    public static int[][] cube(int cx, int cy, int cz, int size) {
-        int r = Math.max(0, (size - 1) / 2), n = 2 * r + 1;
-        int[][] out = new int[n * n * n][];
-        int i = 0;
-        for (int y = -r; y <= r; y++)
-            for (int z = -r; z <= r; z++)
-                for (int x = -r; x <= r; x++) out[i++] = new int[] { cx + x, cy + y, cz + z };
-        return out;
-    }
-
     /** Os blocos de um cubo de lado {@code size}, par ou ímpar: em cada eixo, de {@code c - size / 2} em diante. */
     public static int[][] block(int cx, int cy, int cz, int size) {
         int[][] out = new int[size * size * size][];

@@ -29,6 +29,7 @@ import java.util.UUID;
  *   <li>Alt: um cubo grande onde se mira, gastando Fragmentos de Espaço;</li>
  *   <li>Shift: a prisão de vidro.</li>
  * </ul>
+ * O círculo do Mana Method ({@link ManaCircles}) amplia os três; ele só se gasta quando a magia sai.
  * Os dois golpes têm tensão (as arestas se traçando) e o dano sai no estalo, como o Corte.
  */
 final class SpaceCube {
@@ -84,13 +85,19 @@ final class SpaceCube {
     // ---------------------------------------------------------------- poliedro (toque)
 
     private static void prism(ServerPlayer p) {
-        if (!SpatialMagic.pay(p, KEY_PRISM, SpatialMagic.CUBE, SpatialConfig.PRISM_MANA.get(), SpatialConfig.PRISM_COOLDOWN.get())) return;
+        int stage = ManaCircles.stage(p);
+        if (!SpatialMagic.pay(p, KEY_PRISM, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.PRISM_MANA.get(), stage), SpatialConfig.PRISM_COOLDOWN.get())) return;
+        ManaCircles.spend(p);
+        double[] size = ManaMethodRules.prism(stage, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
         Vec3 dir = p.getViewVector(1.0F).normalize(), origin = p.getEyePosition().add(dir);
-        Box box = new Box(origin, dir, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
+        Box box = new Box(origin, dir, size[0], size[1], size[2]);
+        // com largura par, o centro de um bloco pode cair bem na borda dos dois lados: o desvio mínimo escolhe um só
+        Vec3 o = stage > 0 ? origin.add(box.side().add(box.up()).scale(1.0E-4D)) : origin;
         AABB body = p.getBoundingBox();
-        int[][] blocks = SpatialShapes.outsideColumn(SpatialShapes.prism(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, box.width(),
+        int[][] blocks = SpatialShapes.outsideColumn(SpatialShapes.prism(o.x, o.y, o.z, dir.x, dir.y, dir.z, box.width(),
                 box.height(), box.length()), body.minX, body.minZ, body.maxX, body.maxZ, body.maxY);
-        prepare(p, box, blocks, SpatialConfig.PRISM_DAMAGE.get().floatValue(), SpatialConfig.PRISM_ERASE_LIMIT.get(), SpatialConfig.PRISM_WINDUP.get());
+        prepare(p, box, blocks, SpatialConfig.PRISM_DAMAGE.get().floatValue() + ManaMethodRules.bonus(stage),
+                ManaMethodRules.eraseLimit(stage, SpatialConfig.PRISM_ERASE_LIMIT.get()), ManaMethodRules.windup(stage, SpatialConfig.PRISM_WINDUP.get()));
     }
 
     // ---------------------------------------------------------------- cubo grande (Alt)
@@ -105,13 +112,20 @@ final class SpaceCube {
         double range = SpatialConfig.BIG_CUBE_RANGE.get();
         LivingEntity target = SpatialAim.entity(p, range);
         BlockPos c = BlockPos.containing(target != null ? target.getBoundingBox().getCenter() : SpatialAim.point(p, range));
-        if (!SpatialMagic.pay(p, KEY_BIG, SpatialMagic.CUBE, SpatialConfig.BIG_CUBE_MANA.get(), SpatialConfig.BIG_CUBE_COOLDOWN.get())) return;
+        int stage = ManaCircles.stage(p);
+        if (!SpatialMagic.pay(p, KEY_BIG, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.BIG_CUBE_MANA.get(), stage), SpatialConfig.BIG_CUBE_COOLDOWN.get())) return;
+        ManaCircles.spend(p);
         SpaceFragments.spend(p, cost);
-        int size = SpatialConfig.BIG_CUBE_SIZE.get() | 1;
-        Vec3 center = Vec3.atCenterOf(c);
-        Box box = new Box(center.subtract(size / 2.0D, 0, 0), new Vec3(1, 0, 0), size, size, size);
-        prepare(p, box, SpatialShapes.cube(c.getX(), c.getY(), c.getZ(), size), SpatialConfig.BIG_CUBE_DAMAGE.get().floatValue(),
-                SpatialConfig.BIG_CUBE_ERASE_LIMIT.get(), SpatialConfig.BIG_CUBE_WINDUP.get());
+        int size = ManaMethodRules.cube(stage, SpatialConfig.BIG_CUBE_SIZE.get() | 1);
+        Vec3 corner = new Vec3(c.getX() - size / 2, c.getY() - size / 2, c.getZ() - size / 2);
+        Box box = new Box(corner.add(0, size / 2.0D, size / 2.0D), new Vec3(1, 0, 0), size, size, size);
+        int[][] blocks = SpatialShapes.block(c.getX(), c.getY(), c.getZ(), size);
+        if (stage > 0) {                                                       // ampliado, ele alcança o próprio mago: o chão dele fica
+            AABB body = p.getBoundingBox();
+            blocks = SpatialShapes.outsideColumn(blocks, body.minX, body.minZ, body.maxX, body.maxZ, body.maxY);
+        }
+        prepare(p, box, blocks, SpatialConfig.BIG_CUBE_DAMAGE.get().floatValue() + ManaMethodRules.bonus(stage),
+                ManaMethodRules.eraseLimit(stage, SpatialConfig.BIG_CUBE_ERASE_LIMIT.get()), ManaMethodRules.windup(stage, SpatialConfig.BIG_CUBE_WINDUP.get()));
     }
 
     // ---------------------------------------------------------------- tensão e estalo
@@ -189,16 +203,48 @@ final class SpaceCube {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_no_target");
             return;
         }
-        if (TimeAging.isBoss(target) || target.getType().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)) {
+        if (isBoss(target)) {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_boss");
             return;
         }
-        if (!SpatialMagic.pay(p, KEY_PRISON, SpatialMagic.CUBE, SpatialConfig.PRISON_MANA.get(), SpatialConfig.PRISON_COOLDOWN.get())) return;
+        int stage = ManaCircles.stage(p);
+        if (!SpatialMagic.pay(p, KEY_PRISON, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.PRISON_MANA.get(), stage), SpatialConfig.PRISON_COOLDOWN.get())) return;
+        ManaCircles.spend(p);
         ServerLevel level = (ServerLevel) p.level();
+        int ticks = SpatialConfig.PRISON_TICKS.get(), extra = target instanceof net.minecraft.world.entity.player.Player ? 0
+                : 20 * SpaceFragments.spend(p, SpatialConfig.PRISON_FRAGMENTS.get());
+        lock(p, level, target, ticks + extra);
+        if (stage > 0) {
+            level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(PRISON_SPREAD), e -> e != p && e != target && e.isAlive()
+                            && e.distanceToSqr(target) <= PRISON_SPREAD * PRISON_SPREAD && enemy(p, e) && !isBoss(e) && !locked(level, e))
+                    .stream().sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(target))).limit(ManaMethodRules.extraPrisoners(stage))
+                    .forEach(e -> lock(p, level, e, ticks));
+        }
+    }
+
+    /** Até onde do alvo a prisão ampliada procura mais inimigos. */
+    private static final double PRISON_SPREAD = 5.0D;
+
+    private static boolean isBoss(LivingEntity e) {
+        return TimeAging.isBoss(e) || e.getType().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES);
+    }
+
+    /** Alguém que a prisão pega sem ter sido mirado: monstros, jogadores que dá para ferir e quem está atacando o mago. */
+    private static boolean enemy(ServerPlayer p, LivingEntity e) {
+        if (!com.gabriel.chronobubble.common.Combat.canHurt(p, e)) return false;
+        return e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.player.Player
+                || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p;
+    }
+
+    private static boolean locked(ServerLevel level, LivingEntity e) {
+        for (Cell c : CELLS) if (c.prisoner == e.getId() && c.dim == level.dimension()) return true;
+        return false;
+    }
+
+    /** Fecha uma cela em volta de {@code target} por {@code ticks}. */
+    private static void lock(ServerPlayer p, ServerLevel level, LivingEntity target, int ticks) {
         AABB body = target.getBoundingBox();
         AABB box = new AABB(body.minX - 0.6D, body.minY, body.minZ - 0.6D, body.maxX + 0.6D, body.maxY + 0.4D, body.maxZ + 0.6D);
-        int ticks = SpatialConfig.PRISON_TICKS.get();
-        if (!(target instanceof net.minecraft.world.entity.player.Player)) ticks += 20 * SpaceFragments.spend(p, SpatialConfig.PRISON_FRAGMENTS.get());
         CELLS.add(new Cell(target.getId(), p.getUUID(), level.dimension(), box, level.getGameTime() + ticks));
         cellFx(level, Payloads.SpatialFx.PRISON, target.getId(), box, ticks);
         Vec3 c = box.getCenter();

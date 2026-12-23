@@ -43,16 +43,6 @@ class SpatialShapesTest {
     }
 
     @Test
-    void cubeHasSizeCubedBlocksAroundTheCenter() {
-        assertEquals(27, SpatialShapes.cube(0, 64, 0, 3).length);
-        assertEquals(125, SpatialShapes.cube(0, 64, 0, 5).length);
-        assertEquals(27, SpatialShapes.cube(0, 64, 0, 4).length);
-        assertArrayEquals(new int[] { -1, 63, -1 }, SpatialShapes.cube(0, 64, 0, 3)[0]);
-        assertArrayEquals(new int[] { 1, 65, 1 }, SpatialShapes.cube(0, 64, 0, 3)[26]);
-        assertEquals(1, SpatialShapes.cube(5, 5, 5, 0).length);
-    }
-
-    @Test
     void prismAlongXHas135BlocksInFrontOfTheOrigin() {
         int[][] b = SpatialShapes.prism(0.5, 64.5, 0.5, 1, 0, 0, 3, 3, 15);
         assertEquals(135, b.length);
