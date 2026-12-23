@@ -56,4 +56,49 @@ class SpatialRulesTest {
         org.junit.jupiter.api.Assertions.assertEquals(900, SpatialRules.kingThird(600, true));
         org.junit.jupiter.api.Assertions.assertEquals(600, SpatialRules.kingThird(600, false));
     }
+
+    @Test
+    void hittingMoreEnemiesGivesMoreFragments() {
+        assertEquals(0, SpatialRules.fragmentsFor(0));
+        assertEquals(1, SpatialRules.fragmentsFor(1));
+        assertEquals(2, SpatialRules.fragmentsFor(2));
+        assertEquals(2, SpatialRules.fragmentsFor(3));
+        assertEquals(3, SpatialRules.fragmentsFor(4));
+        assertEquals(3, SpatialRules.fragmentsFor(20));
+    }
+
+    @Test
+    void theBarrierHoldsUpToItsLimit() {
+        assertEquals(0.0F, SpatialRules.throughBarrier(4.0F, 10.0F), 1e-6F);
+        assertEquals(0.0F, SpatialRules.throughBarrier(10.0F, 10.0F), 1e-6F);
+        assertEquals(3.5F, SpatialRules.throughBarrier(13.5F, 10.0F), 1e-6F);
+    }
+
+    @Test
+    void aCrackBelongsToOneMageAndRunsOut() {
+        CrackBook<String> book = new CrackBook<>();
+        book.crack("a", "zumbi", 100);
+        assertTrue(book.has("a", "zumbi", 99));
+        assertFalse(book.has("a", "zumbi", 100));
+        assertFalse(book.has("b", "zumbi", 50));
+        book.crack("a", "zumbi", 180);                       // outro corte renova
+        assertTrue(book.has("a", "zumbi", 150));
+        assertTrue(book.take("a", "zumbi", 150));            // o Foco gasta
+        assertFalse(book.take("a", "zumbi", 150));
+        book.crack("a", "vaca", 100);
+        book.crack("b", "vaca", 100);
+        book.forgetOwner("a");
+        assertFalse(book.has("a", "vaca", 1));
+        assertTrue(book.has("b", "vaca", 1));
+        book.heal("vaca");
+        assertFalse(book.has("b", "vaca", 1));
+        book.crack("a", "vaca", 10);
+        book.expire(10);
+        assertEquals(0, book.size());
+        book.crack("a", "vaca", 100);
+        book.crack("b", "vaca", 100);
+        book.keepOwners("b"::equals);                        // "a" morreu ou trocou de magia
+        assertFalse(book.has("a", "vaca", 1));
+        assertTrue(book.has("b", "vaca", 1));
+    }
 }

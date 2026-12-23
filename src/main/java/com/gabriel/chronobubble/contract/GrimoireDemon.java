@@ -446,7 +446,7 @@ public final class GrimoireDemon extends Monster {
 
     /** O mesmo, sem o multiplicador da config (a queda da ilha). */
     void hurt(ServerPlayer p, float damage) {
-        p.setInvulnerableTime(0);
+        p.damageCooldownTime = 0;
         p.hurtServer(p.level(), new DamageSource(registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(NAMELESS), this), damage);
     }
 

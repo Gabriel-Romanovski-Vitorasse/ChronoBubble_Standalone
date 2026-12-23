@@ -137,7 +137,7 @@ final class SpatialCut {
         ArchangelOrbs.cutThrough(p, eye, eye.add(dir.normalize().scale(range)));     // colisão: orbes de outro mago no caminho
 
         double cos = Math.cos(Math.toRadians(CONE_DEGREES));
-        boolean hit = false;
+        int hits = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range + 1.0D),
                 e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
@@ -146,11 +146,10 @@ final class SpatialCut {
             if (to.scale(1.0D / dist).dot(dir) < cos) continue;
             if (!p.hasLineOfSight(e)) continue;
             hurt(p, e);
-            PacketDistributor.sendToPlayersNear(level, null, e.getX(), e.getY(), e.getZ(), 64.0D,
-                    new Payloads.SpatialFx(Payloads.SpatialFx.MARK, e.getId(), e.getBoundingBox().getCenter(), dir, 12));
-            hit = true;
+            SpatialCracks.crack(p, e, dir);
+            hits++;
         }
-        if (hit) SpaceFragments.add(p);
+        SpaceFragments.add(p, hits);
         Vec3 end = eye.add(dir.scale(range));
         fx(level, Payloads.SpatialFx.CUT, p, start(eye, dir), end.subtract(0, 0.25D, 0), CutTimeline.TOTAL);
         Vec3 mid = eye.add(dir.scale(range * 0.5D));
@@ -164,12 +163,16 @@ final class SpatialCut {
         hurt(p, e, SpatialConfig.CUT_DAMAGE.get().floatValue());
     }
 
-    /** Dano espacial {@code raw} (orbes, cubo...): o mesmo tipo e a mesma parte que ignora a armadura do corte. */
+    /**
+     * Dano espacial {@code raw} (orbes, cubo...): o mesmo tipo e a mesma parte que ignora a armadura do corte.
+     * Cada um conta, mesmo logo depois de outro (as mordidas e a Sequência chegam juntas).
+     */
     static void hurt(ServerPlayer p, LivingEntity e, float raw) {
         ServerLevel level = (ServerLevel) p.level();
         DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), p);
         float toughness = e.getAttributes().hasAttribute(Attributes.ARMOR_TOUGHNESS) ? (float) e.getAttributeValue(Attributes.ARMOR_TOUGHNESS) : 0.0F;
         float armored = CombatRules.getDamageAfterAbsorb(e, raw, source, e.getArmorValue(), toughness);
+        e.damageCooldownTime = 0;
         e.hurtServer(level, source, SpatialRules.blendArmor(raw, armored, SpatialConfig.CUT_PIERCE.get().floatValue()));
     }
 
@@ -263,13 +266,14 @@ final class SpatialCut {
         AABB arrive = p.getBoundingBox().move(dest.subtract(from));
         if (!level.noCollision(p, arrive)) return;                         // algo mudou no caminho: não teleporta para dentro da parede
         if (hurt) {
-            boolean hit = false;
+            int hits = 0;
             AABB box = new AABB(from, dest).inflate(0.6D, 0.0D, 0.6D).expandTowards(0, p.getBbHeight(), 0);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive() && Combat.canHurt(p, e))) {
                 hurt(p, e);
-                hit = true;
+                SpatialCracks.crack(p, e, dest.subtract(from));
+                hits++;
             }
-            if (hit) SpaceFragments.add(p);
+            SpaceFragments.add(p, hits);
         }
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
         fx(level, Payloads.SpatialFx.STEP, p, from.add(mid), dest.add(mid), 10);

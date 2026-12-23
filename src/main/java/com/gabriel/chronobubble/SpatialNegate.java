@@ -19,6 +19,7 @@ final class SpatialNegate {
 
     static int negate(ServerLevel level, Vec3 c, double r) {
         int orbs = ArchangelOrbs.negate(level, c, r);           // só marca os orbes: seguro a qualquer hora
+        SpatialCracks.negate(level, c, r);
         int[] rest = new int[1];
         boolean now = TICK.runOrDefer(() -> rest[0] = SpatialCut.negate(level, c, r) + SpaceCube.negate(level, c, r)
                 + SpatialDominion.negate(level, c, r) + SpatialMarks.negate(level, c, r) + HeavenThird.negate(level, c, r));

@@ -50,6 +50,7 @@ public final class SpatialMagic {
 
     private static void tickAll(MinecraftServer server) {
         SpaceFragments.tick(server);
+        SpatialCracks.tick(server);
         SpatialCut.tick(server);
         ArchangelOrbs.tick(server);
         SpaceCube.tick(server);
