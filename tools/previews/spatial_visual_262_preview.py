@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 CYAN, WHITE, GLASS, PURPLE, VOID = (127, 232, 255), (240, 252, 255), (190, 236, 255), (150, 80, 230), (24, 10, 40)
+GLOW = [CYAN, WHITE, PURPLE]   # as cores que brilham em volta
 W, H, SS = 480, 330, 2
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 
@@ -101,7 +102,7 @@ class Scene:
                 continue
             s = [(w / 2 + p[0] / p[2] * self.f, h / 2 - p[1] / p[2] * self.f) for p in c]
             d.polygon(s, fill=col)
-            if col[:3] in (CYAN, WHITE, PURPLE):
+            if col[:3] in GLOW:
                 g.polygon(s, fill=col)
             elif col[3] > 200:
                 g.polygon(s, fill=(0, 0, 0, 255))

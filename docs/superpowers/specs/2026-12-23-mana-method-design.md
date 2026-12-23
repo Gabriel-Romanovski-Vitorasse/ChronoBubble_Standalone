@@ -1,6 +1,7 @@
 # Mana Method — design
 
-Data: 2026-12-23 · Status: aguardando a aprovação do autor.
+Data: 2026-12-23 · Status: design aprovado pelo autor, que pediu a **mana natural** no centro da técnica; esta versão
+traz essa correção e a prévia do visual.
 
 ## Intenção
 
@@ -10,6 +11,7 @@ Cubo chegando a **512 blocos de volume**. Não há varinha: o autor preferiu só
 
 ## Metas
 
+- A força vem da **mana natural** do lugar, não da reserva do mago.
 - Um momento marcante: o círculo de runas crescendo em volta do mago, desenhado por código.
 - Ampliar as cinco magias espaciais. O Sacrifício do Cubo chega a 512 no círculo máximo.
 - Ampliar custa tempo e risco, para a versão normal continuar útil.
@@ -17,7 +19,7 @@ Cubo chegando a **512 blocos de volume**. Não há varinha: o autor preferiu só
 
 ## Não-metas
 
-- Varinha ou outro item. Runas escolhidas no menu. Outras magias agora. Bônus por bioma.
+- Varinha ou outro item. Runas escolhidas no menu. Outras magias agora. Mana natural que se esgota no lugar.
 
 ## Antimetas
 
@@ -39,10 +41,27 @@ Cubo chegando a **512 blocos de volume**. Não há varinha: o autor preferiu só
 - **Risco:** levar dano enquanto escreve quebra o círculo. Dano que a barreira segurou por inteiro não conta.
 - **Soltar:** o círculo pronto acompanha o mago por 6 s. A próxima magia espacial sai ampliada e gasta o círculo. Também
   dá para lançar sem soltar a tecla. Soltar antes do estágio 1 não gasta nada.
-- **Custo:** a magia gasta a mana normal, porque o resto vem do ambiente. Depois de usar, o Mana Method recarrega por 8,
+- **Custo:** a mana natural paga parte da magia (abaixo). Depois de usar, o Mana Method recarrega por 8,
   14 ou 20 s, conforme o estágio. Se o círculo quebrar ou vencer, a recarga é de 5 s.
 - **Se a magia não sair** (sem mana, sem Fragmentos, em recarga, sem alvo), o círculo continua.
 - **Perde o círculo quem** morre, troca de magia ou de dimensão, sai do jogo ou é atingido pela Antimagia.
+
+## Mana natural
+
+- **Escrever o círculo não gasta a mana do mago.** Ela sai da terra e das plantas em volta: fios de luz que viram runas.
+- **Ela também paga a magia ampliada:** no estágio 1 o mago paga 2/3 da mana, no 2 paga 1/3 e no 3 não paga nada.
+  Fragmentos de Espaço, recargas e o gasto por segundo da barreira continuam por conta dele.
+- **O lugar importa** (pelo bioma; a lista fica em tags e pode ser mudada por datapack):
+
+| Lugar | Exemplos | Tempo para escrever | Estágio máximo |
+|---|---|---|---|
+| Rico | florestas, selva, taiga, pântano, oceanos, caverna exuberante, campo de cogumelos | 25% mais rápido (3 em 2,6 s) | 3 |
+| Comum | planícies, montanhas, rios, cavernas, Torre e Masmorra | normal (3 em 3,5 s) | 3 |
+| Pobre | deserto, mesa, Nether, End, Escuridão Profunda | 50% mais lento (2 em 3 s) | 2 |
+
+- O indicador perto da mira mostra se o lugar é rico, comum ou pobre.
+- Na obra a técnica é limitada aos atributos da natureza, com a Magia Espacial citada como exceção na versão em inglês da
+  wiki; por isso o mago do Espaço pode usá-la aqui.
 
 ## O que cada magia ganha (estágio 1 / 2 / 3)
 
@@ -75,18 +94,21 @@ Desligar a barreira também não gasta o círculo.
 
 ## Visual
 
-- Círculo no chão, ciano e roxo, com anel, runas próprias (desenhos nossos) e placas de vidro. A cada estágio entra um anel
-  maior, até 3, girando em sentidos opostos.
-- As runas sobem do chão para o anel enquanto ele escreve. Pronto, o círculo encolhe e acompanha os pés do mago.
-- Ao lançar, o anel se fecha na magia. Ao quebrar, ele se parte em cacos.
+- Referências do autor: runas soltas, grossas e curvas, de contorno aceso, sem linhas de anel. Os desenhos são nossos.
+- **Escrevendo**, as runas são douradas com contorno âmbar (a mana natural). Estágio 1: círculo na frente das mãos; 2: faixa
+  em volta do corpo; 3: matriz gigante no chão, com runas grandes em pé em volta.
+- **Pronto**, elas tomam a cor do Espaço (branco com contorno roxo) e ficam nas mãos e nos pés do mago.
+- Em primeira pessoa, o círculo das mãos fica baixo e a faixa some perto da câmera, para não tapar a mira.
+- Ao lançar, as runas voam para a magia. Ao quebrar, elas se espalham e se apagam.
 - Outros jogadores veem o círculo e o estágio: é o aviso. Um indicador pequeno perto da mira mostra o estágio e a recarga.
-- **O autor vê uma prévia em imagem antes de entrar no jogo.**
+- Prévia: `tools/previews/mana_method_preview.py`.
 
 ## Partes
 
 - `ManaMethodRules` (pura, testada): estágio por tempo, recarga, validade e as medidas e danos de cada magia.
 - `ManaCircles` (servidor): quem está escrevendo ou com o círculo pronto; quebra, vence, gasta. Não conhece a Magia
   Espacial: cada escola diz se aceita o Mana Method, e só a Espacial aceita por enquanto.
+- `NaturalMana` (servidor): lê o bioma pelas tags e diz se o lugar é rico, comum ou pobre.
 - As classes da Magia Espacial perguntam o estágio e só gastam o círculo quando a magia saiu.
 - Cliente: tecla, desenho do círculo e indicador. Pacotes novos, então o protocolo sobe.
 - Config `[mana_method]`: ligar ou não, tempos, lentidão, validade e recargas.
