@@ -47,7 +47,7 @@ estágio e gasta o círculo só quando a magia saiu. O cliente desenha as runas 
 - `int eraseLimit(int stage, int config)`: sem círculo, a config; com ele, 512. `int windup(int stage, int base)`; `int extraPrisoners(int stage)`.
 - `SpatialShapes.block(int cx, int cy, int cz, int size)`: como `cube`, aceitando par: de `c − size/2` a `c − size/2 + size − 1`.
 
-- [ ] **Step 1: testes que falham**
+- [x] **Step 1: testes que falham**
 
 ```java
 assertArrayEquals(new int[] { 15, 30, 53 }, times(BASE, RICH));      // BASE = {20, 40, 70}
@@ -61,10 +61,10 @@ assertEquals(512, eraseLimit(3, 1000)); assertEquals(200, eraseLimit(0, 200));
 // volumes: block(…, 6/7/8) = 216/343/512 sem repetir; prism reto 4×4×16/24/32 = 256/384/512 partindo de um canto de bloco
 ```
 
-- [ ] **Step 2:** `./gradlew test --tests '*ManaMethodRules*' --tests '*SpatialShapes*'` → FAIL (não compila: classe ausente)
-- [ ] **Step 3:** implementar. Arredondar os tempos com `Math.round`.
-- [ ] **Step 4:** o mesmo comando → PASS
-- [ ] **Step 5:** commit "Mana Method: contas"
+- [x] **Step 2:** `./gradlew test --tests '*ManaMethodRules*' --tests '*SpatialShapes*'` → FAIL (não compila: classe ausente)
+- [x] **Step 3:** implementar. Arredondar os tempos com `Math.round`.
+- [x] **Step 4:** o mesmo comando → PASS
+- [x] **Step 5:** commit "Mana Method: contas"
 
 ### Task 2: O círculo no servidor
 
@@ -88,12 +88,12 @@ Decisões:
 - Depois de lançar é preciso soltar e apertar de novo. Lançar no estágio 0 sai normal e a escrita continua.
 - Sai sem recarga: soltar antes do estágio 1. Perde: morte, troca de magia ou dimensão, saída, Antimagia, `MagicCut.blocks`.
 
-- [ ] **Step 1:** config `[mana_method]` (`enabled`, `stage_ticks_1..3`, `slowness`, `ready_ticks`, `recharge_1..3`, `recharge_broken`), tags e pacotes
-- [ ] **Step 2:** `NaturalMana` e `ManaCircles`, ligados aos eventos e à Antimagia
-- [ ] **Step 3:** cenário temporário no servidor com jogador simulado. Esperado: estágios nos ticks 20, 40 e 70 na planície;
+- [x] **Step 1:** config `[mana_method]` (`enabled`, `stage_ticks_1..3`, `slowness`, `ready_ticks`, `recharge_1..3`, `recharge_broken`), tags e pacotes
+- [x] **Step 2:** `NaturalMana` e `ManaCircles`, ligados aos eventos e à Antimagia
+- [x] **Step 3:** cenário temporário no servidor com jogador simulado. Esperado: estágios nos ticks 20, 40 e 70 na planície;
   15, 30 e 53 na floresta; 30 e 60 no deserto, sem o 3; velocidade −40% escrevendo e normal depois; dano quebra com recarga
   100; pronto vence em 120; tecla presa vira pronto; dano e lançamento no mesmo tick gastam uma vez só
-- [ ] **Step 4:** `./gradlew build` → SUCCESSFUL; commit "Mana Method: círculo no servidor" sem o cenário
+- [x] **Step 4:** `./gradlew build` → SUCCESSFUL; commit "Mana Method: círculo no servidor" sem o cenário
 
 ### Task 3: O Sacrifício do Cubo ampliado
 
@@ -107,13 +107,13 @@ Decisões:
 - Prisão: os extras são os inimigos vivos mais perto do alvo, a até 5 blocos, que `Combat.canHurt` aceita, sem chefes e sem
   quem já está preso. Os Fragmentos gastos alongam só a cela do alvo.
 
-- [ ] **Step 1:** cenário no servidor, antes de mudar o código, pedindo 512 num chão cheio de pedra. Esperado: falha com 125 e 135
-- [ ] **Step 2:** implementar nos três modos
-- [ ] **Step 3:** o cenário de novo. Esperado: cubo 216, 343 e 512; poliedro reto 256, 384 e 512; inclinado nunca passa de 512;
+- [x] **Step 1:** cenário no servidor, antes de mudar o código, pedindo 512 num chão cheio de pedra. Esperado: falha com 125 e 135
+- [x] **Step 2:** implementar nos três modos
+- [x] **Step 3:** o cenário de novo. Esperado: cubo 216, 343 e 512; poliedro reto 256, 384 e 512; inclinado nunca passa de 512;
   dano 23 e 25 no estágio 3 (sem armadura); mana gasta 0 no estágio 3; prisão com 4 presos; chão sob o mago intacto; todos os
   blocos voltam; sem círculo, 125 e 135 como hoje; Antimagia no meio da tensão desfaz
-- [ ] **Step 4:** cenários antigos da luta espacial (`withcheckH`, `withcheckJ`) → iguais aos da 2.6.3
-- [ ] **Step 5:** `./gradlew build` → SUCCESSFUL; commit "Sacrifício do Cubo até 512 blocos"
+- [x] **Step 4:** cenários antigos da luta espacial (`withcheckH`, `withcheckJ`) → iguais aos da 2.6.3
+- [x] **Step 5:** `./gradlew build` → SUCCESSFUL; commit "Sacrifício do Cubo até 512 blocos"
 
 ### Task 4: Tecla, runas e indicador
 
@@ -129,17 +129,17 @@ Decisões:
 - Indicador perto da mira: 3 marcas que enchem, cor do lugar (verde, dourado, cinza) e a recarga.
 - Cubinhos: acima de 200 blocos de volume só a casca é desenhada (296 no cubo de 8, contra 372).
 
-- [ ] **Step 1:** teste `RuneShapes`: 12 runas, todos os pontos entre −1 e 1, nenhuma vazia → FAIL, implementar, PASS
-- [ ] **Step 2:** tecla, estado no cliente, desenho e indicador
-- [ ] **Step 3:** fotos no Minecraft de verdade, em primeira e terceira pessoa: os 3 estágios, pronto, quebra, cubo de 8×8×8 e
+- [x] **Step 1:** teste `RuneShapes`: 12 runas, todos os pontos entre −1 e 1, nenhuma vazia → FAIL, implementar, PASS
+- [x] **Step 2:** tecla, estado no cliente, desenho e indicador
+- [x] **Step 3:** fotos no Minecraft de verdade, em primeira e terceira pessoa: os 3 estágios, pronto, quebra, cubo de 8×8×8 e
   poliedro de 32 com a magia lançada de verdade. Esperado: mira livre, runas legíveis, cores da prévia. Comparar e corrigir
-- [ ] **Step 4:** `./gradlew build` → SUCCESSFUL; commit "Mana Method: runas, tecla e indicador"
+- [x] **Step 4:** `./gradlew build` → SUCCESSFUL; commit "Mana Method: runas, tecla e indicador"
 
 ### Task 5: Textos e entrega
 
 **Files:** Modify `SpellsScreen.java`, `lang/*.json`, `README.md`, `CHANGELOG.md`, `gradle.properties`
 
-- [ ] **Step 1:** menu de magias com a técnica e os números vindos da config; README, CHANGELOG, versão 2.6.4, protocolo 31
-- [ ] **Step 2:** conferir que nenhum teste temporário, mundo ou config local ficou; `./gradlew clean build` → SUCCESSFUL, 0 falhas
-- [ ] **Step 3:** revisão do ramo inteiro, com os 5 pontos do Review Focus; corrigir o que for importante
-- [ ] **Step 4:** push e PR #64 para a `main`
+- [x] **Step 1:** menu de magias com a técnica e os números vindos da config; README, CHANGELOG, versão 2.6.4, protocolo 31
+- [x] **Step 2:** conferir que nenhum teste temporário, mundo ou config local ficou; `./gradlew clean build` → SUCCESSFUL, 0 falhas
+- [x] **Step 3:** revisão do ramo inteiro, com os 5 pontos do Review Focus; corrigir o que for importante
+- [x] **Step 4:** push e PR #64 para a `main`

@@ -40,6 +40,9 @@ public final class ChronoBubbleClient {
     /** Abre o menu das magias (descri\u00e7\u00e3o e funcionamento de cada uma). */
     public static final KeyMapping MENU_KEY = new KeyMapping("key.chrono_bubble.menu", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_M, CATEGORY);
+    /** Mana Method: segurar escreve o círculo de runas que amplia a próxima magia. */
+    public static final KeyMapping MANA_KEY = new KeyMapping("key.chrono_bubble.mana_method", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_V, CATEGORY);
     /** Atalhos diretos para cada magia (sem tecla por padr\u00e3o; a combat bar j\u00e1 cobre tudo). */
     /** Chrono Stasis: aperta para armar o soco; com Shift, arremessa a esfera. */
     public static final KeyMapping STASIS_KEY = new KeyMapping("key.chrono_bubble.stasis", InputConstants.Type.KEYBOARD,
@@ -62,6 +65,7 @@ public final class ChronoBubbleClient {
             e.registerCategory(CATEGORY);
             e.register(COMBAT_KEY);
             e.register(MENU_KEY);
+            e.register(MANA_KEY);
             e.register(STASIS_KEY);
             e.register(STEAL_KEY);
             e.register(HOP_KEY);
@@ -72,6 +76,7 @@ public final class ChronoBubbleClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> {
             e.registerAboveAll(ChronoBubble.id("time_hud"), Hud::render);
             e.registerAboveAll(ChronoBubble.id("combat_bar"), (g, delta) -> CombatBar.render(g));
+            e.registerAboveAll(ChronoBubble.id("mana_method"), (g, delta) -> ClientManaCircles.hud(g, delta.getGameTimeDeltaPartialTick(false)));
         });
         modBus.addListener(ClientPayloads::register);
 
@@ -105,6 +110,7 @@ public final class ChronoBubbleClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             ClientKnightFx.tick(mc);
+            ClientManaCircles.keyTick(mc);
             int mode = castMode(mc);
             while (STASIS_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STASIS, mode));
             while (STEAL_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new Payloads.Cast(Payloads.STEAL, mode));
@@ -125,6 +131,7 @@ public final class ChronoBubbleClient {
             ClientKnightFx.clear();
             ClientContractFx.clear();
             ClientSpatialOrbs.clear();
+            ClientManaCircles.clear();
             ClientHeavenThird.clear();
             ClientTimeArts.clear();
             ClientClock.clear();
@@ -137,6 +144,7 @@ public final class ChronoBubbleClient {
             ClientStasis.clear();
             ClientHeavenThird.clear();                 // trocou de dimensão (ou renasceu): o servidor reenvia o que ainda vale
             ClientSpatialFx.clearBarriers();
+            ClientManaCircles.clear();
             ClientKnightFx.clear();
             ClientContractFx.clear();
         });

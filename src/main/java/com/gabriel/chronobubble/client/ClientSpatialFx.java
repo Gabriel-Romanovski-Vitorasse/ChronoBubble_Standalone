@@ -120,7 +120,7 @@ final class ClientSpatialFx {
     }
 
     static void submit(PoseStack stack, SubmitNodeCollector out, Vec3 cam, long now, float partial) {
-        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && BARRIERS.isEmpty() && ClientSpatialOrbs.isEmpty() && ClientHeavenThird.isEmpty()) return;
+        if (FRAGMENTS.isEmpty() && EFFECTS.isEmpty() && BOXES.isEmpty() && BARRIERS.isEmpty() && ClientManaCircles.isEmpty() && ClientSpatialOrbs.isEmpty() && ClientHeavenThird.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         float t = now + partial;
@@ -173,6 +173,7 @@ final class ClientSpatialFx {
             else boxFx(quads, b, age, cam);
         }
         ClientSpatialOrbs.collect(quads, cam, t);
+        ClientManaCircles.collect(quads, level, cam, t, partial);
         ClientHeavenThird.collect(stack, out, quads, cam, t, partial);
         flush(stack, out, cam, quads);
     }
@@ -683,9 +684,15 @@ final class ClientSpatialFx {
     }
 
     static void add(List<Quad> quads, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, Vec3 cam) {
-        double dist = a.add(b).add(c).add(d).scale(0.25D).distanceToSqr(cam);
-        quads.add(new Quad(a, b, c, d, argb, dist));
-        quads.add(new Quad(d, c, b, a, argb, dist));
+        add(quads, a, b, c, d, argb, a.add(b).add(c).add(d).scale(0.25D).distanceToSqr(cam), cam);
+    }
+
+    /** Vira a face para a câmera (o jogo escurece as de costas) e a põe duas vezes: a transparência dos efeitos conta com isso. */
+    static void add(List<Quad> quads, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb, double dist, Vec3 cam) {
+        boolean front = c.subtract(a).cross(d.subtract(b)).dot(cam.subtract(a)) >= 0.0D;
+        Quad q = front ? new Quad(a, b, c, d, argb, dist) : new Quad(d, c, b, a, argb, dist);
+        quads.add(q);
+        quads.add(q);
     }
 
     static void flush(PoseStack stack, SubmitNodeCollector out, Vec3 cam, List<Quad> quads) {

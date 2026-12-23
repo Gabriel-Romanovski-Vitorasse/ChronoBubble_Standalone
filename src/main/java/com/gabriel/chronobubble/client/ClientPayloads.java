@@ -50,6 +50,10 @@ final class ClientPayloads {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientSpatialFx.handle(p.kind(), p.owner(), p.a(), p.b(), p.ticks(), mc.level.getGameTime());
             });
+            e.register(Payloads.ManaCircle.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientManaCircles.handle(p, mc.level.getGameTime());
+            });
             e.register(Payloads.ArchivistState.TYPE, (p, ctx) -> ArchivistScreen.receive(p));
             e.register(Payloads.KnightFx.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
