@@ -46,12 +46,17 @@ public final class ServerEvents {
         bus.addListener(ServerEvents::onEffectRemoved);
         bus.addListener(ServerEvents::onStartTracking);
         bus.addListener(ServerEvents::onIncomingDamage);
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
+            if (e.getInflictedDamage() > 0.0F && e.getEntity() instanceof ServerPlayer p) ManaCircles.hurt(p);
+        });
         bus.addListener(ServerEvents::onLogout);
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             MagicSchools.tick(e.getServer());
+            ManaCircles.tick(e.getServer());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
             MagicSchools.clear();
+            ManaCircles.clear();
         });
     }
 
@@ -270,6 +275,9 @@ public final class ServerEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PUNCH_ARMED.remove(event.getEntity().getUUID());
         THROW_READY.remove(event.getEntity().getUUID());
-        if (event.getEntity() instanceof ServerPlayer sp) MagicSchools.forget(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            MagicSchools.forget(sp);
+            ManaCircles.forget(sp.getUUID());
+        }
     }
 }

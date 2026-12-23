@@ -18,6 +18,11 @@ public interface MagicSchool {
     /** O jogador apertou a tecla da magia {@code spell} (slot 0 a 4) no modo {@code mode} ({@link Payloads#NORMAL} etc.). */
     void onCast(ServerPlayer p, int spell, int mode);
 
+    /** Aceita o círculo de runas do Mana Method ({@link ManaCircles})? */
+    default boolean usesManaMethod() {
+        return false;
+    }
+
     /** O jogador soltou a tecla (magias de segurar). */
     default void onRelease(ServerPlayer p, int spell) {
     }

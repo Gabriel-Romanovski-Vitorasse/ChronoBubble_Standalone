@@ -14,9 +14,38 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "30";
+    public static final String VERSION = "31";
 
     private Payloads() {
+    }
+
+    /** Cliente -> servidor: a tecla do Mana Method foi apertada ou solta. */
+    public record ManaKey(boolean down) implements CustomPacketPayload {
+        public static final Type<ManaKey> TYPE = new Type<>(ChronoBubble.id("mana_key"));
+        public static final StreamCodec<ByteBuf, ManaKey> CODEC = ByteBufCodecs.BOOL.map(ManaKey::new, ManaKey::down);
+
+        @Override
+        public Type<ManaKey> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * O círculo de runas de {@code owner}. {@code ticks}: escrevendo, há quanto tempo; pronto, quanto ainda dura; no
+     * fim (lançado, quebrado ou sumido), a recarga. {@code times}: em que tick cada estágio se completa.
+     */
+    public record ManaCircle(int owner, int state, int place, int stage, int ticks, java.util.List<Integer> times) implements CustomPacketPayload {
+        public static final int WRITING = 0, READY = 1, CAST = 2, BROKEN = 3, OFF = 4;
+        public static final Type<ManaCircle> TYPE = new Type<>(ChronoBubble.id("mana_circle"));
+        public static final StreamCodec<ByteBuf, ManaCircle> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ManaCircle::owner, ByteBufCodecs.VAR_INT, ManaCircle::state, ByteBufCodecs.VAR_INT, ManaCircle::place,
+                ByteBufCodecs.VAR_INT, ManaCircle::stage, ByteBufCodecs.VAR_INT, ManaCircle::ticks,
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(3)), ManaCircle::times, ManaCircle::new);
+
+        @Override
+        public Type<ManaCircle> type() {
+            return TYPE;
+        }
     }
 
     /** Servidor -> cliente: a entidade ficou congelada por {@code ticks} (0 = acabou). */
@@ -455,6 +484,10 @@ public final class Payloads {
         r.playToServer(SpatialMarkAction.TYPE, SpatialMarkAction.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) SpatialMarks.action(p, a.action(), a.index());
         }));
+        r.playToServer(ManaKey.TYPE, ManaKey.CODEC, (k, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) ManaCircles.key(p, k.down());
+        }));
+        r.playToClient(ManaCircle.TYPE, ManaCircle.CODEC);
         r.playToServer(KeyUp.TYPE, KeyUp.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && MagicSchools.of(sp) instanceof MagicSchool school) school.onRelease(sp, p.spell());
         }));

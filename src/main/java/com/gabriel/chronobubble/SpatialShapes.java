@@ -80,6 +80,14 @@ public final class SpatialShapes {
         return out;
     }
 
+    /** Os blocos de um cubo de lado {@code size}, par ou ímpar: em cada eixo, de {@code c - size / 2} em diante. */
+    public static int[][] block(int cx, int cy, int cz, int size) {
+        int[][] out = new int[size * size * size][];
+        int x0 = cx - size / 2, y0 = cy - size / 2, z0 = cz - size / 2;
+        for (int i = 0; i < out.length; i++) out[i] = new int[] { x0 + i % size, y0 + i / (size * size), z0 + i / size % size };
+        return out;
+    }
+
     /**
      * Os blocos cujo centro fica dentro da caixa orientada que começa em o, vai {@code length} na direção d (intervalo
      * [0, length)) e tem seção {@code width × height} centrada na linha. Lado = d × (0,1,0) (com d vertical, (1,0,0));

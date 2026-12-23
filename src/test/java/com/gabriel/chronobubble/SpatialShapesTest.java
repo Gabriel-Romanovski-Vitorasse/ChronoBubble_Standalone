@@ -110,4 +110,26 @@ class SpatialShapesTest {
             assertTrue(cells.contains((-Integer.parseInt(v[0])) + "," + v[1] + "," + v[2]));
         }
     }
+
+    @Test
+    void blocoAceitaTamanhoParEChegaA512() {
+        for (int size : new int[] { 5, 6, 7, 8 }) {
+            int[][] b = SpatialShapes.block(10, 64, -3, size);
+            java.util.Set<String> unique = new java.util.HashSet<>();
+            for (int[] p : b) {
+                unique.add(p[0] + "," + p[1] + "," + p[2]);
+                org.junit.jupiter.api.Assertions.assertTrue(p[0] >= 10 - size / 2 && p[0] < 10 - size / 2 + size);
+                org.junit.jupiter.api.Assertions.assertTrue(p[1] >= 64 - size / 2 && p[1] < 64 - size / 2 + size);
+            }
+            org.junit.jupiter.api.Assertions.assertEquals(size * size * size, b.length);
+            org.junit.jupiter.api.Assertions.assertEquals(b.length, unique.size());
+        }
+    }
+
+    @Test
+    void poliedroDoCirculoTemOVolumeCerto() {
+        for (int length : new int[] { 16, 24, 32 }) {
+            org.junit.jupiter.api.Assertions.assertEquals(16 * length, SpatialShapes.prism(0, 64, 0, 0, 0, 1, 4, 4, length).length);
+        }
+    }
 }
