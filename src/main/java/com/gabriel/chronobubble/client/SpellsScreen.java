@@ -310,7 +310,6 @@ public final class SpellsScreen extends Screen {
         return list;
     }
 
-    /** Magia Espacial: o Corte está pronto; as outras chegam nas próximas etapas. */
     private static String prismSize(int stage) {
         double[] s = ManaMethodRules.prism(stage, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
         return fmt((float) s[0]) + "×" + fmt((float) s[1]) + "×" + fmt((float) s[2]);
@@ -341,6 +340,7 @@ public final class SpellsScreen extends Screen {
         return out;
     }
 
+    /** As cinco magias espaciais, com os números da config. */
     static List<Entry> spatialEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.SpatialMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
