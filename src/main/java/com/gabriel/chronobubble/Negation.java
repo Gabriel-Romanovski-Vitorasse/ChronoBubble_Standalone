@@ -44,6 +44,7 @@ public final class Negation {
         }
         Sustain.releaseTarget(e);
         if (MatterGolem.negate(e)) n++;
+        if (e instanceof ServerPlayer p && ManaCircles.breakCircle(p)) n++;
         return n;
     }
 

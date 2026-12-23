@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.4 (não lançado)
+
+- **Mana Method** (Magia Espacial): **segure V** para escrever um círculo de runas com a mana natural do lugar; solte, e a
+  próxima magia sai ampliada. São 3 estágios (1 s, 2 s e 3,5 s), mais rápidos em lugares ricos em mana e só até o 2 nos
+  pobres. Levar dano escrevendo quebra o círculo. A natureza paga 1/3 da mana da magia por estágio.
+- Nesta versão ele amplia o **Sacrifício do Cubo**: poliedro e cubo grande até **512 blocos** (4×4×32 e 8×8×8), prisão
+  pegando até 4 inimigos. As outras magias espaciais não gastam o círculo e entram na próxima versão.
+- Seção nova `[mana_method]` na config; os biomas ricos e pobres são as tags `mana_rich` e `mana_poor`.
+- **Correção visual:** anéis e placas da Magia Espacial não ficam mais com pedaços escuros vistos de certos ângulos.
+- Protocolo 31.
+
 ## 2.6.3 (não lançado)
 
 - **Magia Espacial:** os passos da Sequência param na frente do inimigo, em vez de passar dele, para os cortes seguintes

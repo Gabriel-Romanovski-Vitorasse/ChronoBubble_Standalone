@@ -47,5 +47,6 @@ public final class MagicSchools {
 
     public static void sendState(ServerPlayer viewer, Entity target) {
         for (MagicSchool s : SCHOOLS.values()) s.sendState(viewer, target);
+        ManaCircles.sendState(viewer, target);
     }
 }

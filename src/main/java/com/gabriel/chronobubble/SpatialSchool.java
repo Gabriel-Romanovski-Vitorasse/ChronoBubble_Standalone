@@ -13,6 +13,11 @@ final class SpatialSchool implements MagicSchool {
     }
 
     @Override
+    public boolean usesManaMethod() {
+        return true;
+    }
+
+    @Override
     public void onCast(ServerPlayer p, int spell, int mode) {
         SpatialMagic.onCast(p, spell, mode);
     }

@@ -2,6 +2,8 @@ package com.gabriel.chronobubble.client;
 
 import com.gabriel.chronobubble.AntimagicConfig;
 import com.gabriel.chronobubble.TimeConfig;
+import com.gabriel.chronobubble.ManaMethodConfig;
+import com.gabriel.chronobubble.ManaMethodRules;
 import com.gabriel.chronobubble.SpatialConfig;
 import com.gabriel.chronobubble.StarConfig;
 import com.gabriel.chronobubble.LightConfig;
@@ -309,6 +311,15 @@ public final class SpellsScreen extends Screen {
     }
 
     /** Magia Espacial: o Corte está pronto; as outras chegam nas próximas etapas. */
+    private static String prismSize(int stage) {
+        double[] s = ManaMethodRules.prism(stage, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
+        return fmt((float) s[0]) + "×" + fmt((float) s[1]) + "×" + fmt((float) s[2]);
+    }
+
+    private static String cubeSize(int stage) {
+        return String.valueOf(ManaMethodRules.cube(stage, SpatialConfig.BIG_CUBE_SIZE.get() | 1));
+    }
+
     static List<Entry> spatialEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.SpatialMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
@@ -336,6 +347,12 @@ public final class SpellsScreen extends Screen {
                     sec(SpatialConfig.PRISON_COOLDOWN))));
             list.add(new Entry(alt, t(k + "alt_n", n(SpatialConfig.BIG_CUBE_SIZE), n(SpatialConfig.BIG_CUBE_RANGE), n(SpatialConfig.BIG_CUBE_DAMAGE),
                     n(SpatialConfig.BIG_CUBE_FRAGMENTS), n(SpatialConfig.BIG_CUBE_MANA), sec(SpatialConfig.BIG_CUBE_COOLDOWN))));
+            if (ManaMethodConfig.ENABLED.get()) {
+                list.add(new Entry(t("menu.chrono_bubble.mana_method", ChronoBubbleClient.MANA_KEY.getTranslatedKeyMessage()), t("menu.chrono_bubble.mana_method_text",
+                        sec(ManaMethodConfig.STAGE_1), sec(ManaMethodConfig.STAGE_2), sec(ManaMethodConfig.STAGE_3), sec(ManaMethodConfig.READY_TICKS))));
+                list.add(new Entry(null, t("menu.chrono_bubble.mana_method_cube", prismSize(1), prismSize(2), prismSize(3), cubeSize(1), cubeSize(2), cubeSize(3),
+                        fmt(ManaMethodRules.bonus(1)), fmt(ManaMethodRules.bonus(2)), fmt(ManaMethodRules.bonus(3)), String.valueOf(ManaMethodRules.MAX_ERASED))));
+            }
         } else if (spell == com.gabriel.chronobubble.SpatialMagic.DOMINION) {
             list.add(new Entry(key, t(k + "normal_n", n(SpatialConfig.BARRIER_RADIUS), n(SpatialConfig.BARRIER_MANA_PER_SECOND))));
             list.add(new Entry(shift, t(k + "shift_n", n(SpatialConfig.DISSIPATE_SIZE), n(SpatialConfig.DISSIPATE_RANGE), n(SpatialConfig.DISSIPATE_MANA),

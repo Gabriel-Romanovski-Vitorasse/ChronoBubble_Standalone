@@ -223,6 +223,30 @@ giram em volta do mago (até 9, no HUD em quadradinhos); fora de luta eles somem
 | 4 | **Domínio do Espaço:** liga e desliga uma **barreira** (casca de placas de vidro, 3 de mana por segundo) que desfaz o que vem na sua direção: flechas e tridentes batem e caem, bolas e magias projéteis somem. Também segura até 10 de dano de um golpe corpo a corpo, empurra o atacante e se refaz em 5 s (na hora com 1 Fragmento) · Shift: **Dissipar**, um cubo de 8 blocos onde você mira desfaz a magia dos inimigos (invocações, projéteis, zonas) e tira dos aliados só as magias ruins (Chrono Stasis, sapo, encolhido, prisão de vidro); 1 Fragmento se desfez algo de inimigo · Alt: **Levar**, um portal (60 de mana, 3 s abrindo) até o **ponto marcado** escolhido, levando junto o alvo da mira a até 8 blocos |
 | 5 | **Terço do Céu:** invoca onde você mira uma **entidade gigante de vidro e luz** (uns 14 blocos: cabeça em losango, olho no peito, braços de mangueira e punhos de blocos; dá para atravessar) que domina 12 blocos por 30 s, **expulsa a magia inimiga e apaga projéteis**, deixa os inimigos lentos e a cada 2 s soca o chão embaixo de um deles (6 de dano, com aviso de 1 s no chão: saia do círculo); continua de pé mesmo se você morrer · Shift: **Apagar o Mundo**, o orbe da varinha voa até ela e tudo no alcance é apagado: 20 de dano (até 52 com 9 Fragmentos) e uma esfera de blocos que voltam (raio 3 a 7); gasta todos os Fragmentos e a entidade some · Alt: **Chamar**, a entidade vai para onde você mira |
 
+### Mana Method
+
+**Segure V** para escrever um círculo de runas com a **mana natural** do lugar. Solte, e ele espera 6 s pela próxima magia,
+que sai ampliada. Por enquanto só o **Sacrifício do Cubo** o usa; as outras magias espaciais saem normais e não o gastam.
+
+| Estágio | Tempo | Poliedro | Cubo grande | Prisão | Dano | Mana que você paga | Recarga |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 s | 4×4×16 (256) | 6×6×6 (216) | alvo + 1 | +2 | 2/3 | 8 s |
+| 2 | 2 s | 4×4×24 (384) | 7×7×7 (343) | alvo + 2 | +4 | 1/3 | 14 s |
+| 3 | 3,5 s | 4×4×32 (**512**) | 8×8×8 (**512**) | alvo + 3 | +7 | nada | 20 s |
+
+- **Lugar:** florestas, selva, taiga, pântanos, oceanos e cavernas exuberantes são ricos em mana (25% mais rápido); deserto,
+  mesa, Nether, End e Escuridão Profunda são pobres (50% mais lento e só até o estágio 2). As listas são as tags de bioma
+  `chrono_bubble:mana_rich` e `chrono_bubble:mana_poor`.
+- **Risco:** escrevendo você anda 40% mais devagar, e levar dano quebra o círculo (recarga de 5 s). O que a barreira segura
+  por inteiro não conta. Pronto, ele não quebra com dano, mas a Antimagia e o Corte da Magia o desfazem.
+- Se a magia não sair (sem alvo, sem Fragmentos, em recarga), o círculo continua. A prisão só pega a mais monstros,
+  jogadores que você pode ferir e quem está atacando você, até 5 blocos do alvo.
+- Ampliadas, as magias nunca apagam mais de 512 blocos, e o chão embaixo de você fica.
+- As três marcas embaixo da mira mostram o estágio (verde em lugar rico, dourado no comum, cinza no pobre) e a recarga.
+- Config: seção `[mana_method]`. Plano: `docs/superpowers/specs/2026-12-23-mana-method-design.md`.
+
+### Regras da Magia Espacial
+
 - **Blocos apagados:** somem sem soltar item e sem mexer nos vizinhos (tochas e areia ficam no lugar, a água não
   entra), e voltam um por um com um brilho de vidro. Se alguém puser um bloco no buraco, o original não apaga o novo.
   Nunca apaga baús e blocos com conteúdo, bedrock, líquidos, blocos da Torre dos Grimórios e da Masmorra Arcana, nem

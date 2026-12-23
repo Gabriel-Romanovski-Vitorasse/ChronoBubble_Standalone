@@ -145,12 +145,13 @@ final class ClientSpatialBreaks {
             float in = clamp((t - CubeTimeline.SLICED + 2) / 2.0F);
             Vec3[] b = basis(axis);
             int[] colors = { GLASS, CYAN, PURPLE };
+            boolean huge = nx * ny * nz > 200;                             // caixas ampliadas: só a casca, para não pesar
             for (int i = 0; i < nx; i++) {
                 for (int j = 0; j < ny; j++) {
                     for (int l = 0; l < nz; l++) {
                         float luck = r.nextFloat();
                         boolean shell = i == 0 || j == 0 || i == nx - 1 || j == ny - 1 || isCube && (l == 0 || l == nz - 1);
-                        if (!shell && luck > 0.35F) continue;
+                        if (!shell && (huge || luck > 0.35F)) continue;
                         float k = CubeTimeline.pull(t, isCube ? luck : 0.8F * (1.0F - l / (float) nz) + 0.2F * luck);
                         if (k >= 1.0F) continue;
                         Vec3 at = v[0].add(x.scale((i + 0.5D) / nx)).add(y.scale((j + 0.5D) / ny)).add(z.scale((l + 0.5D) / nz)).subtract(hole);

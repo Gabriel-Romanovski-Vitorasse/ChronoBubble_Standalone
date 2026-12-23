@@ -37,6 +37,7 @@ public final class Config {
         AntimagicConfig.define(s);
         TimeConfig.extras(s);
         SpatialConfig.define(s);
+        ManaMethodConfig.define(s);
         com.gabriel.chronobubble.dungeon.DungeonConfig.define(s);
         com.gabriel.chronobubble.dungeon.BossConfig.define(s);
         com.gabriel.chronobubble.dungeon.CollapseConfig.define(s);
