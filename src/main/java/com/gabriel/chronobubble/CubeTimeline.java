@@ -2,11 +2,11 @@ package com.gabriel.chronobubble;
 
 /**
  * A linha do tempo das caixas do Sacrifício do Cubo (o poliedro e o cubo grande), em ticks desde o estalo: clarão,
- * a caixa de vidro com o vazio dentro, o fechamento (o poliedro da ponta para a mão, o cubo para o centro) e os cacos.
+ * as linhas que fatiam a caixa, os cubinhos sugados para o buraco (no poliedro, da ponta para a mão) e o ponto de luz.
  * Antes do estalo, a tensão: as arestas se traçando. Pura (sem Minecraft).
  */
 public final class CubeTimeline {
-    public static final int SNAP = 2, HOLD_END = 10, COLLAPSE_END = 18, TOTAL = 26;
+    public static final int SNAP = 2, TOTAL = 28;
 
     private CubeTimeline() {
     }
@@ -25,13 +25,27 @@ public final class CubeTimeline {
         return 1.0F - clamp(t / (SNAP * 2.0F));
     }
 
-    /** Quanto a caixa já se fechou (0 até HOLD_END, 1 em COLLAPSE_END). */
-    public static float collapse(float t) {
-        return clamp((t - HOLD_END) / (COLLAPSE_END - HOLD_END));
+    /** Quando os cubinhos começam a se soltar e quando o buraco já engoliu todos. */
+    public static final int SLICED = 7, HOLE_END = 20;
+
+    /** Quanto das linhas que fatiam a caixa já se traçou. */
+    public static float slices(float t) {
+        return clamp((t - SNAP) / 3.0F);
     }
 
-    /** Força dos cacos (1 no estalo, some em TOTAL). */
-    public static float shards(float t) {
-        return 1.0F - clamp((t - SNAP) / (TOTAL - SNAP));
+    /** O caminho de um cubinho até o buraco (0 no lugar, 1 engolido); {@code delay} de 0 a 1 é a vez dele. */
+    public static float pull(float t, float delay) {
+        float k = clamp((t - SLICED - delay * 5.0F) / 8.0F);
+        return k * k;
+    }
+
+    /** O tamanho do buraco: abre depois do estalo e fecha no fim. */
+    public static float hole(float t) {
+        return clamp((t - SNAP) / 8.0F) * (1.0F - clamp((t - HOLE_END) / 3.0F));
+    }
+
+    /** O ponto de luz quando o buraco fecha. */
+    public static float spark(float t) {
+        return t <= HOLE_END ? 0.0F : clamp((t - HOLE_END) / 2.0F) * (1.0F - clamp((t - HOLE_END - 2) / (TOTAL - HOLE_END - 2)));
     }
 }

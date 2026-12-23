@@ -72,3 +72,13 @@ poliedro e do Foco; o CHANGELOG avisa.
 - **Servidor com jogador simulado:** prender e esmagar, Foco com e sem rachadura, placa avisando e errando quem sai,
   Terço com o mago morto, barreira com zumbi, com o Cavaleiro e com Fragmento.
 - **No jogo, pelo autor:** sensação do combo, dificuldade e leitura dos avisos.
+
+## Visual (2.6.2)
+
+- **Gigante do Terço do Céu:** `GlassGiant` desenha o corpo (faces sólidas) e `ClientHeavenThird` decide a pose. É só
+  visual: sem colisão e sem vida. O servidor avisa cada soco com `SpatialThird.STRIKE` (lugar e ticks de aviso; 0 =
+  desfeito) e o punho chega ao chão no tick do dano. Ele não soca enquanto segura o orbe do Apagar o Mundo.
+- **Aviso:** 20 ticks. A opção mudou de nome (`third_punch_warn`) para o valor novo valer também em configs antigas.
+- **Rachadura, cubinhos, barreira e esmagar:** `ClientSpatialBreaks`. Os cubinhos somem perto da câmera, para o poliedro
+  não tapar a visão de quem lança.
+- **Tempos:** `ThirdTimeline` e `CubeTimeline`, puros e testados.

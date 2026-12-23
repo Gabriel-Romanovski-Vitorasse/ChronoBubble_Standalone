@@ -170,8 +170,8 @@ final class SpatialDominion {
         if (!TimeAging.isBoss(foe)) foe.knockback(1.0D, -away.x, -away.z, p.damageSources().playerAttack(p), 0.0F);
         Vec3 c = p.position().add(0, p.getBbHeight() * 0.5D, 0);
         Vec3 at = c.add(away.lengthSqr() < 1.0E-4D ? new Vec3(0, 0, 1) : away.normalize());
-        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
-                new Payloads.SpatialFx(Payloads.SpatialFx.CLASH, -1, at, new Vec3(0.8D, 0, 0), 12));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.SpatialFx(Payloads.SpatialFx.BARRIER_HIT, p.getId(), at,
+                at.subtract(c).normalize(), SpatialConfig.BARRIER_HOLD_COOLDOWN.get()));
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.3F);
     }
 

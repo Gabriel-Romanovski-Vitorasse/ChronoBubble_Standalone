@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.6.2 (não lançado)
+
+- **Magia Espacial, revisão do visual** (tudo desenhado por código, sem partículas):
+  - **Terço do Céu:** agora é um **gigante de vidro** de uns 14 blocos, que se monta peça por peça, segue o inimigo com o
+    olho do peito e **soca o lugar marcado**; no Apagar o Mundo ele segura o orbe entre as mãos. O dano é o mesmo;
+  - o aviso no chão passou de 0,5 s para **1 s** (`third_punch_warn`, no lugar de `third_blade_warn`);
+  - **Rachadura:** uma fenda no corpo do alvo, que estoura quando o Foco morde;
+  - **Cubo grande e poliedro:** a caixa é fatiada em cubinhos, sugados para um buraco que fecha num ponto de luz;
+  - **Barreira:** as placas do lado golpeado se partem e voltam acesas quando ela se refaz;
+  - **Esmagar:** as paredes da cela voam em cacos grandes.
+- Protocolo 30.
+
 ## 2.6.1 (não lançado)
 
 - **Correção de dano:** golpes seguidos no mesmo alvo voltam a contar. Os orbes tiravam o dano de um só (2 em vez de 24) e a

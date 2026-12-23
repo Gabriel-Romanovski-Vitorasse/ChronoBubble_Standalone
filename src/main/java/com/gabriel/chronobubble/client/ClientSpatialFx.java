@@ -46,6 +46,8 @@ final class ClientSpatialFx {
     private static final List<BoxFx> BOXES = new ArrayList<>();
     /** Barreiras ligadas: dono → {raio, tick em que ligou}. Desenhadas em volta do dono até o "desligou". */
     private static final Map<Integer, float[]> BARRIERS = new HashMap<>();
+    /** O último golpe que cada barreira segurou (desligar e ligar não a refaz). */
+    private static final Map<Integer, ClientSpatialBreaks.Hit> HITS = new HashMap<>();
 
     private ClientSpatialFx() {
     }
@@ -69,13 +71,14 @@ final class ClientSpatialFx {
     /** Trocou de dimensão: as barreiras desenhadas eram da outra. */
     static void clearBarriers() {
         BARRIERS.clear();
+        HITS.clear();
     }
 
     static void clear() {
         FRAGMENTS.clear();
         EFFECTS.clear();
         BOXES.clear();
-        BARRIERS.clear();
+        clearBarriers();
     }
 
     static void handle(int kind, int owner, Vec3 a, Vec3 b, int ticks, long now) {
@@ -83,6 +86,13 @@ final class ClientSpatialFx {
             BARRIERS.put(owner, new float[] { (float) b.x, now });
             return;
         }
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.BARRIER_HIT) {
+            HITS.put(owner, new ClientSpatialBreaks.Hit(b, now, ticks));
+            return;
+        }
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.CRACK_BURST) EFFECTS.removeIf(f -> f.kind() == com.gabriel.chronobubble.Payloads.SpatialFx.MARK && f.owner() == owner);
+        if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_BREAK || kind == com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_CRUSH)
+            EFFECTS.removeIf(f -> f.kind() == com.gabriel.chronobubble.Payloads.SpatialFx.PRISON && f.owner() == owner && f.a().distanceToSqr(a) < 0.01D);
         if (kind == com.gabriel.chronobubble.Payloads.SpatialFx.BARRIER_OFF) {
             BARRIERS.remove(owner);
             return;
@@ -123,7 +133,8 @@ final class ClientSpatialFx {
         for (Map.Entry<Integer, float[]> e : BARRIERS.entrySet()) {
             Entity owner = level.getEntity(e.getKey());
             if (owner == null) continue;
-            barrierFx(quads, owner.getPosition(partial).add(0, owner.getBbHeight() * 0.5D, 0), e.getValue()[0], t - e.getValue()[1], cam);
+            ClientSpatialBreaks.barrier(quads, owner.getPosition(partial).add(0, owner.getBbHeight() * 0.5D, 0), e.getValue()[0], t - e.getValue()[1],
+                    e.getValue()[1], HITS.get(e.getKey()), t, cam);
         }
         for (java.util.Iterator<Fx> it = EFFECTS.iterator(); it.hasNext(); ) {
             Fx f = it.next();
@@ -141,6 +152,8 @@ final class ClientSpatialFx {
                 case com.gabriel.chronobubble.Payloads.SpatialFx.CLASH -> clashFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON -> prisonFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_BREAK -> prisonBreakFx(quads, f, k, cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.PRISON_CRUSH -> ClientSpatialBreaks.crush(quads, cell(f.a(), f.b()), BOX_FACES, t - f.born(), k, f.seed(), cam);
+                case com.gabriel.chronobubble.Payloads.SpatialFx.CRACK_BURST -> ClientSpatialBreaks.burst(quads, f.a(), f.b().x, k, t - f.born(), f.seed(), cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.STEP -> stepFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.DISSIPATE -> dissipateFx(quads, f, k, cam);
                 case com.gabriel.chronobubble.Payloads.SpatialFx.PORTAL -> portalFx(quads, f, k, t - f.born(), cam);
@@ -160,7 +173,7 @@ final class ClientSpatialFx {
             else boxFx(quads, b, age, cam);
         }
         ClientSpatialOrbs.collect(quads, cam, t);
-        ClientHeavenThird.collect(quads, cam, t, partial);
+        ClientHeavenThird.collect(stack, out, quads, cam, t, partial);
         flush(stack, out, cam, quads);
     }
 
@@ -255,25 +268,11 @@ final class ClientSpatialFx {
         }
     }
 
-    /** A marca em quem levou o corte: uma rachadura atravessando o corpo e um quadrado de vidro, seguindo a criatura. */
+    /** A rachadura em quem levou o corte ({@link ClientSpatialBreaks#crack}), seguindo a criatura; some com ela. */
     private static void markFx(List<Quad> quads, Fx f, float k, float partial, Vec3 cam) {
         var level = Minecraft.getInstance().level;
         Entity e = level == null ? null : level.getEntity(f.owner());
-        Vec3 c = e == null ? f.a() : e.getPosition(partial).add(0, e.getBbHeight() * 0.5D, 0);
-        float fade = 1.0F - k;
-        Vec3 dir = f.b().lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : f.b().normalize();
-        Vec3 side = dir.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < 1.0E-6D ? new Vec3(1, 0, 0) : side.normalize();
-        java.util.Random r = new java.util.Random(f.seed());
-        Vec3 toCam = cam.subtract(c).normalize().scale(0.5D);
-        Vec3 prev = c.add(toCam).add(side.scale(-0.45D));
-        for (int i = 1; i <= 4; i++) {
-            Vec3 next = c.add(toCam).add(side.scale(-0.45D + 0.9D * i / 4.0D)).add(0, (r.nextDouble() - 0.5D) * 0.25D, 0);
-            ribbon(quads, prev, next, 0.05F, argb((int) (110 * fade), CYAN), cam);
-            ribbon(quads, prev, next, 0.018F, argb((int) (240 * fade), WHITE), cam);
-            prev = next;
-        }
-        square(quads, c.add(toCam), cam.subtract(c).normalize(), 0.12D + 0.1D * k, k * 1.5D, 0.02F, argb((int) (200 * fade), CYAN), cam);
+        if (e != null && e.isAlive()) ClientSpatialBreaks.crack(quads, e, k * f.ticks(), (1.0F - k) * f.ticks(), partial, f.seed(), cam);
     }
 
     /** Colisão: um disco de vazio que estoura e um anel de cacos ciano e roxo que se expande (tamanho em b.x). */
@@ -319,31 +318,6 @@ final class ClientSpatialFx {
 
     /** Disco de frente para a câmera; {@code lift} puxa para perto dela (para as camadas não brigarem). */
     // ---------------------------------------------------------------- Domínio do Espaço
-
-    /** A barreira: uma casca de placas quadradas de vidro em volta do mago, girando devagar. Liga em 6 ticks. */
-    private static void barrierFx(List<Quad> quads, Vec3 c, float r, float age, Vec3 cam) {
-        float on = Math.min(1.0F, Math.max(0.0F, age) / 6.0F);
-        double spin = age * 0.008D;
-        for (int la = -3; la <= 3; la++) {
-            double lat = la * Math.PI / 8.0D;
-            int ring = Math.max(1, (int) Math.round(12 * Math.cos(lat)));
-            for (int i = 0; i < ring; i++) {
-                double lon = 2 * Math.PI * i / ring + spin * (la % 2 == 0 ? 1 : -1) + la * 0.3D;
-                Vec3 n = new Vec3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
-                Vec3 at = c.add(n.scale(r * on));
-                double half = 0.32D * on * r / 3.0D, ang = 0.4D + age * 0.01D;
-                Vec3[] b = basis(n);
-                Vec3[] v = new Vec3[4];
-                for (int q = 0; q < 4; q++) {
-                    double a = ang + q * Math.PI / 2;
-                    v[q] = at.add(b[0].scale(Math.cos(a) * half * Math.sqrt(2))).add(b[1].scale(Math.sin(a) * half * Math.sqrt(2)));
-                }
-                float shimmer = 0.7F + 0.3F * (float) Math.sin(age * 0.12D + i * 1.7D + la);
-                add(quads, v[0], v[1], v[2], v[3], argb((int) (26 * on), GLASS), cam);
-                for (int q = 0; q < 4; q++) ribbon(quads, v[q], v[(q + 1) % 4], 0.025F, argb((int) (150 * on * shimmer), CYAN), cam);
-            }
-        }
-    }
 
     /** O Dissipar: as arestas do cubo se desenham e depois o cubo varre de fora para dentro, com cacos. */
     private static void dissipateFx(List<Quad> quads, Fx f, float k, Vec3 cam) {
@@ -430,7 +404,7 @@ final class ClientSpatialFx {
         Vec3 toCam = cam.subtract(c).normalize();
         Vec3[] b = basis(toCam);
         Vec3 center = c.add(toCam.scale(lift));
-        int n = 14;
+        int n = (int) Math.max(14, Math.min(48, radius * 6.0F));
         Vec3 prev = center.add(b[0].scale(radius));
         for (int i = 1; i <= n; i++) {
             double a = i * Math.PI * 2 / n;
@@ -487,70 +461,24 @@ final class ClientSpatialFx {
         }
     }
 
-    /**
-     * O estalo e o resto do golpe: clarão nas arestas; a caixa de vidro com a moldura de dentro; depois o vazio
-     * roxo-negro dentro, com a borda serrilhada; o fechamento ({@link CubeTimeline#collapse}); e os cacos.
-     */
+    /** O clarão do estalo nas arestas, a caixa de vidro sumindo e o que há dentro sendo engolido ({@link ClientSpatialBreaks#swallow}). */
     private static void boxFx(List<Quad> quads, BoxFx b, float t, Vec3 cam) {
-        float c = CubeTimeline.collapse(t);
-        Vec3 o = b.origin();
-        double w = b.width(), h = b.height(), len = b.length();
-        if (isCube(b)) {                                                   // o cubo fecha para o centro
-            Vec3 center = o.add(b.dir().scale(len / 2.0D));
-            double s = 1.0D - c;
-            w *= s;
-            h *= s;
-            len *= s;
-            o = center.subtract(b.dir().scale(len / 2.0D));
-        } else {
-            len *= 1.0D - c;                                               // o poliedro fecha da ponta para a mão
-        }
-        float shards = CubeTimeline.shards(t);
-        if (len > 0.02D && w > 0.02D) {
-            Vec3[] v = corners(o, b.dir(), w, h, len);
-            double inset = Math.min(0.4D, Math.min(w, h) * 0.15D);
-            Vec3[] in = corners(o.add(b.dir().scale(Math.min(0.3D, len * 0.1D))), b.dir(), w - inset * 2, h - inset * 2,
-                    Math.max(0.01D, len - Math.min(0.6D, len * 0.2D)));
-            boolean glass = t < 5.0F;
-            for (int[] f : BOX_FACES) {
-                add(quads, v[f[0]], v[f[1]], v[f[2]], v[f[3]], glass ? argb(70, GLASS) : argb(40, CYAN), cam);
-            }
-            if (!glass) {                                                  // o vazio dentro, com a borda tremendo
-                java.util.Random r = new java.util.Random(b.seed() + (long) (t / 2.0F));
-                for (int[] f : BOX_FACES) {
-                    Vec3 mid = in[f[0]].add(in[f[1]]).add(in[f[2]]).add(in[f[3]]).scale(0.25D);
-                    Vec3[] q = new Vec3[4];
-                    for (int i = 0; i < 4; i++) q[i] = in[f[i]].add(mid.subtract(in[f[i]]).scale(r.nextDouble() * 0.12D));
-                    add(quads, q[0], q[1], q[2], q[3], argb(235, VOID), cam);
-                }
-            }
-            int outer = argb((int) (255 * Math.max(0.35F, shards)), WHITE), inner = glass ? argb(220, CYAN) : argb(255, PURPLE);
+        Vec3[] box = corners(b.origin(), b.dir(), b.width(), b.height(), b.length());
+        float fade = 1.0F - Math.max(0.0F, Math.min(1.0F, (t - 9.0F) / 9.0F));
+        if (fade > 0.0F) {
+            for (int[] f : BOX_FACES) add(quads, box[f[0]], box[f[1]], box[f[2]], box[f[3]], argb((int) (42 * fade), GLASS), cam);
             for (int[] e : BOX_EDGES) {
-                ribbon(quads, v[e[0]], v[e[1]], 0.06F, outer, cam);
-                ribbon(quads, v[e[0]], v[e[1]], 0.22F, argb(60, CYAN), cam);
-                ribbon(quads, in[e[0]], in[e[1]], 0.04F, inner, cam);
+                ribbon(quads, box[e[0]], box[e[1]], 0.07F, argb((int) (250 * fade), WHITE), cam);
+                ribbon(quads, box[e[0]], box[e[1]], 0.22F, argb((int) (60 * fade), CYAN), cam);
             }
         }
+        ClientSpatialBreaks.swallow(quads, box, isCube(b), t, b.seed(), cam);
         float flash = CubeTimeline.flash(t);
         if (flash > 0.0F) {
             Vec3[] v = corners(b.origin().subtract(b.dir().scale(0.2D)), b.dir(), b.width() + 0.4D, b.height() + 0.4D, b.length() + 0.4D);
             for (int[] e : BOX_EDGES) {
                 ribbon(quads, v[e[0]], v[e[1]], 0.3F * flash, argb((int) (255 * flash), WHITE), cam);
                 ribbon(quads, v[e[0]], v[e[1]], 0.8F * flash, argb((int) (90 * flash), CYAN), cam);
-            }
-        }
-        if (t >= CubeTimeline.SNAP && shards > 0.0F) {                    // cacos de vidro voando
-            java.util.Random r = new java.util.Random(b.seed());
-            Vec3[] v = corners(b.origin(), b.dir(), b.width(), b.height(), b.length());
-            Vec3 center = v[0].add(v[7]).scale(0.5D);
-            int n = isCube(b) ? 14 : 18;
-            float age = t - CubeTimeline.SNAP;
-            for (int i = 0; i < n; i++) {
-                Vec3 at = v[0].add(v[7].subtract(v[0]).multiply(r.nextDouble(), r.nextDouble(), r.nextDouble()));
-                Vec3 out = at.subtract(center).normalize().add(r.nextGaussian() * 0.3D, r.nextDouble() * 0.4D, r.nextGaussian() * 0.3D);
-                float spin = age * 0.3F + i;
-                cube(quads, at.add(out.scale(age * 0.09D)).add(0, -0.004D * age * age, 0), 0.06F + 0.05F * r.nextFloat(), spin, spin * 0.6F,
-                        argb((int) (160 * shards), GLASS), argb((int) (230 * shards), WHITE), cam);
             }
         }
     }
@@ -563,8 +491,7 @@ final class ClientSpatialFx {
         Vec3 jitter = new Vec3(shake, 0, -shake);
         lo = lo.add(jitter);
         hi = hi.add(jitter);
-        Vec3[] v = new Vec3[8];
-        for (int i = 0; i < 8; i++) v[i] = new Vec3((i & 1) == 0 ? lo.x : hi.x, (i & 2) == 0 ? lo.y : hi.y, (i & 4) == 0 ? lo.z : hi.z);
+        Vec3[] v = cell(lo, hi);
         float open = Math.min(1.0F, k * f.ticks() / 4.0F);                  // a cela se fecha em 4 ticks
         for (int[] face : BOX_FACES) add(quads, v[face[0]], v[face[1]], v[face[2]], v[face[3]], argb((int) (45 * open), GLASS), cam);
         float pulse = 0.75F + 0.25F * (float) Math.sin(k * f.ticks() * 0.3D);
@@ -586,6 +513,13 @@ final class ClientSpatialFx {
             ribbon(quads, new Vec3(fx, hi.y, lo.z), new Vec3(fx, hi.y, hi.z), 0.02F, grid, cam);
             ribbon(quads, new Vec3(lo.x, hi.y, fz), new Vec3(hi.x, hi.y, fz), 0.02F, grid, cam);
         }
+    }
+
+    /** Os cantos de uma cela alinhada ao mundo. */
+    private static Vec3[] cell(Vec3 lo, Vec3 hi) {
+        Vec3[] v = new Vec3[8];
+        for (int i = 0; i < 8; i++) v[i] = new Vec3((i & 1) == 0 ? lo.x : hi.x, (i & 2) == 0 ? lo.y : hi.y, (i & 4) == 0 ? lo.z : hi.z);
+        return v;
     }
 
     /** A prisão se partindo: placas de vidro que saem das paredes, giram, caem e somem. */
@@ -626,7 +560,7 @@ final class ClientSpatialFx {
     /** Anel no plano perpendicular a {@code normal}. */
     static void ring(List<Quad> quads, Vec3 c, Vec3 normal, double radius, float width, int argb, Vec3 cam) {
         Vec3[] basis = basis(normal);
-        int n = 18;
+        int n = (int) Math.max(18, Math.min(64, radius * 5.0D));
         Vec3 prev = null;
         for (int i = 0; i <= n; i++) {
             double a = i * Math.PI * 2 / n;

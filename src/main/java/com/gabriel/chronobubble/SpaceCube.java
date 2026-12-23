@@ -282,7 +282,7 @@ final class SpaceCube {
             Cell c = it.next();
             if (c.prisoner != e.getId() || c.dim != level.dimension() || !c.owner.equals(owner)) continue;
             it.remove();
-            cellFx(level, Payloads.SpatialFx.PRISON_BREAK, c.prisoner, c.box, 12);
+            cellFx(level, Payloads.SpatialFx.PRISON_CRUSH, c.prisoner, c.box, 18);
             Vec3 m = c.box.getCenter();
             level.playSound(null, m.x, m.y, m.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.8F, 0.5F);
             any = true;

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "29";
+    public static final String VERSION = "30";
 
     private Payloads() {
     }
@@ -278,7 +278,8 @@ public final class Payloads {
      */
     public record SpatialFx(int kind, int owner, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int ticks)
             implements CustomPacketPayload {
-        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5, PRISON = 8, PRISON_BREAK = 9, BARRIER = 10, BARRIER_OFF = 11, DISSIPATE = 12, PORTAL = 13, PORTAL_CLOSE = 14, CLASH = 15;
+        public static final int CUT = 0, STEP = 1, SEAM = 2, TENSION = 3, MARK = 4, BITE = 5, PRISON = 8, PRISON_BREAK = 9, BARRIER = 10, BARRIER_OFF = 11, DISSIPATE = 12, PORTAL = 13, PORTAL_CLOSE = 14, CLASH = 15,
+                CRACK_BURST = 16, BARRIER_HIT = 17, PRISON_CRUSH = 18;
         public static final Type<SpatialFx> TYPE = new Type<>(ChronoBubble.id("spatial_fx"));
         public static final StreamCodec<ByteBuf, SpatialFx> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialFx::kind, ByteBufCodecs.INT, SpatialFx::owner,
@@ -362,11 +363,12 @@ public final class Payloads {
 
     /**
      * O Terço do Céu: {@code id} da entidade, o dono (id de entidade, para o orbe do Apagar o Mundo), centro, raio e
-     * ticks que faltam (no {@code DELETE}, os ticks do orbe voando).
+     * ticks que faltam (no {@code DELETE}, os ticks do orbe voando; no {@code STRIKE}, o centro é o lugar do soco e os
+     * ticks são os do aviso, 0 = desfeito).
      */
     public record SpatialThird(int kind, int id, int owner, net.minecraft.world.phys.Vec3 center, float radius, int ticks)
             implements CustomPacketPayload {
-        public static final int SUMMON = 0, MOVE = 1, STATE = 2, END = 3, DELETE = 4, ERASED = 5;
+        public static final int SUMMON = 0, MOVE = 1, STATE = 2, END = 3, DELETE = 4, ERASED = 5, STRIKE = 6;
         public static final Type<SpatialThird> TYPE = new Type<>(ChronoBubble.id("spatial_third"));
         public static final StreamCodec<ByteBuf, SpatialThird> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SpatialThird::kind, ByteBufCodecs.VAR_INT, SpatialThird::id, ByteBufCodecs.INT, SpatialThird::owner,

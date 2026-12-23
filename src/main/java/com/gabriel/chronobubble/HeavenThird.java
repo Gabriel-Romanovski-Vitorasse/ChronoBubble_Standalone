@@ -248,11 +248,11 @@ final class HeavenThird {
         if (n > 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
     }
 
-    // ---------------------------------------------------------------- as placas que cortam
+    // ---------------------------------------------------------------- os socos
 
-    private static final double BLADE_RADIUS = 1.5D, CORE = 7.0D;
+    private static final double CORE = 7.0D;
 
-    /** Uma placa a caminho: de quem é a entidade, quem ela mira, onde cai e quando. */
+    /** Um soco a caminho: de quem é a entidade, quem ela mira, onde cai e quando. */
     private record Blade(UUID owner, int third, int target, Vec3 at, long when) {
     }
 
@@ -285,16 +285,21 @@ final class HeavenThird {
     /** Escolhe o inimigo à vista mais perto do centro e marca o chão embaixo dele. */
     private static void mark(MinecraftServer server, ServerLevel level, Third t, long now) {
         ServerPlayer p = SpatialConfig.THIRD_BLADE_DAMAGE.get() > 0.0D ? fighter(server, t) : null;
-        if (p == null) return;
+        if (p == null || PENDING.containsKey(t.owner())) return;                 // as mãos estão no orbe do Apagar o Mundo
         var foe = foes(level, p, t).stream().filter(e -> sees(level, t.center().add(0, CORE, 0), e) || sees(level, t.center().add(0, 1.5D, 0), e))
                 .min(java.util.Comparator.comparingDouble(e -> e.position().distanceToSqr(t.center()))).orElse(null);
         if (foe == null) return;
         int warn = SpatialConfig.THIRD_BLADE_WARN.get();
         Vec3 at = foe.position();
         BLADES.add(new Blade(t.owner(), t.id(), foe.getId(), at, now + warn));
-        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64.0D,
-                new Payloads.KnightFx(Payloads.KnightFx.CIRCLE, at, Vec3.ZERO, (float) BLADE_RADIUS, 0.0F, Math.max(1, warn)));
+        strike(level, t, at, Math.max(1, warn));
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 0.6F);
+    }
+
+    /** Avisa os clientes: o gigante vai socar {@code at} daqui a {@code ticks} (0 = desistiu). */
+    private static void strike(ServerLevel level, Third t, Vec3 at, int ticks) {
+        PacketDistributor.sendToPlayersNear(level, null, t.center().x, t.center().y, t.center().z, 128.0D,
+                new Payloads.SpatialThird(Payloads.SpatialThird.STRIKE, t.id(), t.ownerEntity(), at, (float) ThirdRules.FIST_RADIUS, ticks));
     }
 
     private static boolean sees(ServerLevel level, Vec3 from, net.minecraft.world.entity.LivingEntity e) {
@@ -302,7 +307,7 @@ final class HeavenThird {
                 net.minecraft.world.level.ClipContext.Fluid.NONE, e)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
-    /** A placa cai no lugar marcado: quem saiu dele não é atingido. */
+    /** O punho cai no lugar marcado: quem saiu dele não é atingido. */
     private static void tickBlades(MinecraftServer server) {
         for (Iterator<Blade> it = BLADES.iterator(); it.hasNext(); ) {
             Blade b = it.next();
@@ -310,17 +315,18 @@ final class HeavenThird {
             ServerPlayer p = t == null || t.id() != b.third() ? null : fighter(server, t);
             if (p == null) {
                 it.remove();
+                ServerLevel there = t == null ? null : server.getLevel(t.dim());
+                if (there != null && t.id() == b.third()) strike(there, t, b.at(), 0);
                 continue;
             }
             ServerLevel level = p.level();
             if (level.getGameTime() < b.when()) continue;
             it.remove();
-            PacketDistributor.sendToPlayersNear(level, null, b.at().x, b.at().y, b.at().z, 64.0D,
-                    new Payloads.SpatialFx(Payloads.SpatialFx.CUT, -1, t.center().add(0, CORE, 0), b.at(), CutTimeline.TOTAL));
-            level.playSound(null, b.at().x, b.at().y, b.at().z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
+            level.playSound(null, b.at().x, b.at().y, b.at().z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 0.5F);
+            level.playSound(null, b.at().x, b.at().y, b.at().z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
             if (level.getEntity(b.target()) instanceof net.minecraft.world.entity.LivingEntity e && e.isAlive()
                     && com.gabriel.chronobubble.common.Combat.canHurt(p, e)
-                    && ThirdRules.struck(e.position().subtract(b.at()).horizontalDistance(), e.getY() - b.at().y, e.getBbWidth() * 0.5D, BLADE_RADIUS))
+                    && ThirdRules.struck(e.position().subtract(b.at()).horizontalDistance(), e.getY() - b.at().y, e.getBbWidth() * 0.5D, ThirdRules.FIST_RADIUS))
                 SpatialCut.hurt(p, e, SpatialConfig.THIRD_BLADE_DAMAGE.get().floatValue());
         }
     }
