@@ -100,10 +100,6 @@ final class SpatialCut {
      * A tensão antes do corte: o espaço cede ao longo da linha (fio-guia e rachaduras) e o corte estala depois de
      * {@code cut_windup} ticks, na mira de quando foi lançado. Quem estiver na frente tem esse tempo para sair.
      */
-    private static double range(int stage) {
-        return ManaMethodRules.cutRange(stage, SpatialConfig.CUT_RANGE.get());
-    }
-
     private static void prepare(ServerPlayer p, int stage) {
         Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
         int windup = SpatialConfig.CUT_WINDUP.get();
@@ -117,6 +113,11 @@ final class SpatialCut {
         fx(level, Payloads.SpatialFx.TENSION, p, start(eye, dir), eye.add(dir.scale(range)).subtract(0, 0.25D, 0), windup);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 0.7F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.8F);
+    }
+
+    /** O alcance do corte no estágio do Mana Method. */
+    private static double range(int stage) {
+        return ManaMethodRules.cutRange(stage, SpatialConfig.CUT_RANGE.get());
     }
 
     /** Onde o corte começa e termina na tela: um pouco à frente do olho e abaixo dele (na altura da mão). */

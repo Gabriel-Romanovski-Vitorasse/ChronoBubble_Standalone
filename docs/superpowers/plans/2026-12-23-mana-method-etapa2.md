@@ -19,8 +19,8 @@ guarda o estágio com que nasceu.
 5. Portal ampliado sem lugar na chegada devolve só a mana paga.
 
 ## Tarefas
-- [ ] 1. Contas em `ManaMethodRules`, com teste antes.
-- [ ] 2. `payAmplified`, Corte e Orbes.
-- [ ] 3. Domínio (barreira, Dissipar, Levar).
-- [ ] 4. Terço do Céu e o raio do apagão no cliente.
-- [ ] 5. Cenário no servidor, fotos no jogo, menu, README, CHANGELOG, revisão e PR.
+- [x] 1. Contas em `ManaMethodRules`, com teste antes.
+- [x] 2. `payAmplified`, Corte e Orbes.
+- [x] 3. Domínio (barreira, Dissipar, Levar).
+- [x] 4. Terço do Céu e o raio do apagão no cliente.
+- [x] 5. Cenário no servidor, fotos no jogo, menu, README, CHANGELOG, revisão e PR.

@@ -1,6 +1,6 @@
 # Mana Method — design
 
-Data: 2026-12-23 · Status: etapa 1 feita na 2.6.4; design aprovado pelo autor, que pediu a **mana natural** no centro da técnica; esta versão
+Data: 2026-12-23 · Status: feito na 2.6.4 e na 2.6.5; design aprovado pelo autor, que pediu a **mana natural** no centro da técnica; esta versão
 traz essa correção e a prévia do visual.
 
 ## Intenção

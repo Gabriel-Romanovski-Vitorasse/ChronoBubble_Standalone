@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.5 (não lançado)
+
+- **Mana Method em todas as magias espaciais.** O círculo de runas (segurar V) agora amplia também:
+  - **Corte:** alcance até 12 e dano até 16; corte e passo até 20 blocos; até 3 cortes a mais na sequência;
+  - **Orbes:** até 22 nos três modos;
+  - **Domínio:** barreira até raio 5 segurando 20 de dano; Dissipar até um cubo de 16; portal em até 1,5 s;
+  - **Terço do Céu:** área até raio 18, soco a cada 1,4 s; Apagar o Mundo com até 3 blocos de raio a mais.
+- Desligar a barreira e chamar a entidade não gastam o círculo.
+- **Correção:** o orbe do Apagar o Mundo não some mais no meio do voo.
+- Protocolo 32.
+
 ## 2.6.4 (não lançado)
 
 - **Mana Method** (Magia Espacial): **segure V** para escrever um círculo de runas com a mana natural do lugar; solte, e a
