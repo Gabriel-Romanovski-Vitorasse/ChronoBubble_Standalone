@@ -105,13 +105,15 @@ final class SpatialMarks {
             return;
         }
         float mana = (float) (double) SpatialConfig.PORTAL_MANA.get();
-        if (!SpatialMagic.pay(p, KEY_PORTAL, SpatialMagic.DOMINION, mana, SpatialConfig.PORTAL_COOLDOWN.get())) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_PORTAL, SpatialMagic.DOMINION, mana, SpatialConfig.PORTAL_COOLDOWN.get());
+        if (stage < 0) return;
+        mana = (float) ManaMethodRules.manaCost(mana, stage);                    // o que o mago pagou de verdade: é o que volta
         LivingEntity target = SpatialAim.entity(p, TAKE_RANGE);
         if (target != null && (TimeAging.isBoss(target) || target.getType().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES))) {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_boss");
             target = null;
         }
-        int ticks = SpatialConfig.PORTAL_OPEN_TICKS.get();
+        int ticks = ManaMethodRules.portal(stage, SpatialConfig.PORTAL_OPEN_TICKS.get());
         BlockPos dest = BlockPos.of(m.pos());
         OPENING.put(p.getUUID(), new Opening(target == null ? -1 : target.getId(), p.level().dimension(), p.position(), dest,
                 p.level().getGameTime() + ticks, p.isCreative() ? 0.0F : mana, p.getHealth(), p.getAbsorptionAmount()));

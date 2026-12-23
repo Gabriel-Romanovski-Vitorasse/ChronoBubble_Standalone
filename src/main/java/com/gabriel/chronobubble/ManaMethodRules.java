@@ -71,4 +71,68 @@ public final class ManaMethodRules {
     public static int extraPrisoners(int stage) {
         return stage;
     }
+
+    // ---------------------------------------------------------------- as outras magias espaciais (somam ao valor da config)
+
+    private static final double[] CUT_RANGE = { 0, 1.75D, 3.75D, 5.75D }, BARRIER = { 0, 0.5D, 1, 2 };
+    private static final int[] CUT_DAMAGE = { 0, 1, 3, 5 }, STEP = { 0, 3, 6, 10 }, ORBS = { 0, 3, 6, 10 }, HOLD = { 0, 3, 6, 10 }, DISSIPATE = { 0, 2, 4, 8 };
+
+    public static double cutRange(int stage, double base) {
+        return base + CUT_RANGE[stage];
+    }
+
+    public static double cutDamage(int stage, double base) {
+        return base + CUT_DAMAGE[stage];
+    }
+
+    /** Blocos que o corte apaga: acompanha o alcance (0 na config continua desligado). */
+    public static int cutErase(int stage, int base) {
+        return base <= 0 ? base : base + 2 * stage;
+    }
+
+    public static int step(int stage, int base) {
+        return base + STEP[stage];
+    }
+
+    /** Cortes da Sequência, sem contar os dos Fragmentos. */
+    public static int sequence(int stage, int base) {
+        return base + stage;
+    }
+
+    public static int orbs(int stage, int base) {
+        return base + ORBS[stage];
+    }
+
+    public static double barrier(int stage, double radius) {
+        return radius + BARRIER[stage];
+    }
+
+    /** Dano que a barreira segura num golpe (0 na config continua desligado). */
+    public static double hold(int stage, double base) {
+        return base <= 0 ? base : base + HOLD[stage];
+    }
+
+    public static int dissipate(int stage, int size) {
+        return size + DISSIPATE[stage];
+    }
+
+    /** Ticks até o portal abrir: 1/6 a menos por estágio. */
+    public static int portal(int stage, int ticks) {
+        return Math.max(1, Math.round(ticks * (6 - stage) / 6.0F));
+    }
+
+    /** Raio da área do Terço do Céu. */
+    public static double third(int stage, double radius) {
+        return radius + 2 * stage;
+    }
+
+    /** Ticks entre os socos do Terço do Céu: 10% a menos por estágio. */
+    public static int punch(int stage, int ticks) {
+        return Math.max(1, Math.round(ticks * (10 - stage) / 10.0F));
+    }
+
+    /** Raio da esfera do Apagar o Mundo. */
+    public static double blast(int stage, double radius) {
+        return radius + stage;
+    }
 }

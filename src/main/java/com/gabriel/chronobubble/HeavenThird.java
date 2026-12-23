@@ -32,9 +32,14 @@ final class HeavenThird {
     private static final int KEY_THIRD = 4, KEY_DELETE = 14, KEY_CALL = 24;
 
     /** Uma entidade de pé: {@code id} identifica no cliente (o dono pode morrer e mudar de id de entidade). */
-    record Third(int id, UUID owner, int ownerEntity, ResourceKey<Level> dim, Vec3 center, long born, long until) {
+    record Third(int id, UUID owner, int ownerEntity, ResourceKey<Level> dim, Vec3 center, long born, long until, int stage) {
         Third withCenter(Vec3 c) {
-            return new Third(id, owner, ownerEntity, dim, c, born, until);
+            return new Third(id, owner, ownerEntity, dim, c, born, until, stage);
+        }
+
+        /** A área dela, maior se nasceu com o círculo do Mana Method. */
+        double radius() {
+            return ManaMethodRules.third(stage, SpatialConfig.THIRD_RADIUS.get());
         }
     }
 
@@ -54,17 +59,14 @@ final class HeavenThird {
         else summon(p);
     }
 
-    private static double radius() {
-        return SpatialConfig.THIRD_RADIUS.get();
-    }
-
     private static void summon(ServerPlayer p) {
-        if (!SpatialMagic.pay(p, KEY_THIRD, SpatialMagic.THIRD, SpatialConfig.THIRD_MANA.get(), SpatialConfig.THIRD_COOLDOWN.get())) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_THIRD, SpatialMagic.THIRD, SpatialConfig.THIRD_MANA.get(), SpatialConfig.THIRD_COOLDOWN.get());
+        if (stage < 0) return;
         ServerLevel level = p.level();
         if (THIRDS.containsKey(p.getUUID())) remove(level.getServer(), p.getUUID(), Payloads.SpatialThird.END);   // uma por mago
         Vec3 c = SpatialAim.point(p, SpatialConfig.THIRD_RANGE.get());
         long now = level.getGameTime();
-        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialRules.kingThird(SpatialConfig.THIRD_TICKS.get(), TimeMagic.fullSet(p)));
+        Third t = new Third(nextId++, p.getUUID(), p.getId(), level.dimension(), c, now, now + SpatialRules.kingThird(SpatialConfig.THIRD_TICKS.get(), TimeMagic.fullSet(p)), stage);
         THIRDS.put(p.getUUID(), t);
         send(level, t, Payloads.SpatialThird.SUMMON, now);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
@@ -89,7 +91,7 @@ final class HeavenThird {
     // ---------------------------------------------------------------- Apagar o Mundo (Shift)
 
     /** Um Apagar o Mundo a caminho: o orbe voa até a entidade {@code thirdId} e estoura em {@code at}. */
-    private record Pending(int thirdId, long at, int fragments) {
+    private record Pending(int thirdId, long at, int fragments, double radius) {
     }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
@@ -111,14 +113,17 @@ final class HeavenThird {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_third_fading");      // some antes do orbe chegar: nada é gasto
             return;
         }
-        if (!SpatialMagic.pay(p, KEY_DELETE, SpatialMagic.THIRD, SpatialConfig.DELETE_MANA.get(), SpatialConfig.DELETE_COOLDOWN.get())) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_DELETE, SpatialMagic.THIRD, SpatialConfig.DELETE_MANA.get(), SpatialConfig.DELETE_COOLDOWN.get());
+        if (stage < 0) return;
         SpaceFragments.spend(p, frags);
         ServerLevel level = p.level();
         int windup = SpatialConfig.DELETE_WINDUP.get();
-        PENDING.put(p.getUUID(), new Pending(t.id(), level.getGameTime() + windup, frags));
+        double blast = ManaMethodRules.blast(stage, ThirdRules.deleteRadius(SpatialConfig.DELETE_BASE_RADIUS.get(),
+                SpatialConfig.DELETE_RADIUS_PER_FRAGMENT.get(), SpatialConfig.DELETE_MAX_RADIUS.get(), frags));
+        PENDING.put(p.getUUID(), new Pending(t.id(), level.getGameTime() + windup, frags, blast));
         Vec3 c = t.center();
         PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 128.0D,
-                new Payloads.SpatialThird(Payloads.SpatialThird.DELETE, t.id(), p.getId(), c, (float) frags, windup));
+                new Payloads.SpatialThird(Payloads.SpatialThird.DELETE, t.id(), p.getId(), c, (float) blast, windup));
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5F, 0.5F);
     }
 
@@ -139,24 +144,22 @@ final class HeavenThird {
             }
             if (p.level().getGameTime() < d.at()) continue;
             it.remove();
-            erase(p, t, d.fragments());
+            erase(p, t, d.fragments(), d.radius());
         }
     }
 
-    private static void erase(ServerPlayer p, Third t, int frags) {
+    private static void erase(ServerPlayer p, Third t, int frags, double blast) {
         ServerLevel level = p.level();
         Vec3 c = t.center();
-        double r = radius();
+        double r = t.radius();
         float dmg = (float) ThirdRules.deleteDamage(SpatialConfig.DELETE_BASE_DAMAGE.get(), SpatialConfig.DELETE_DAMAGE_PER_FRAGMENT.get(), frags);
         for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(c, c).inflate(r),
                 e -> e != p && e.isAlive() && e.position().distanceToSqr(c) <= r * r && com.gabriel.chronobubble.common.Combat.canHurt(p, e))) {
             SpatialCut.hurt(p, e, dmg);
         }
-        double sr = ThirdRules.deleteRadius(SpatialConfig.DELETE_BASE_RADIUS.get(), SpatialConfig.DELETE_RADIUS_PER_FRAGMENT.get(),
-                SpatialConfig.DELETE_MAX_RADIUS.get(), frags);
         net.minecraft.core.BlockPos mid = net.minecraft.core.BlockPos.containing(c);
         AABB body = p.getBoundingBox();
-        int[][] cells = SpatialShapes.outsideColumn(SpatialShapes.sphere(mid.getX(), mid.getY(), mid.getZ(), sr),
+        int[][] cells = SpatialShapes.outsideColumn(SpatialShapes.sphere(mid.getX(), mid.getY(), mid.getZ(), blast),
                 body.minX, body.minZ, body.maxX, body.maxZ, body.maxY);
         java.util.List<net.minecraft.core.BlockPos> list = new java.util.ArrayList<>(cells.length);
         for (int[] b : cells) list.add(new net.minecraft.core.BlockPos(b[0], b[1], b[2]));
@@ -170,7 +173,7 @@ final class HeavenThird {
     static void send(ServerLevel level, Third t, int kind, long now) {
         Vec3 c = t.center();
         PacketDistributor.sendToPlayersNear(level, null, c.x, c.y, c.z, 128.0D,
-                new Payloads.SpatialThird(kind, t.id(), t.ownerEntity(), c, (float) radius(), (int) Math.max(0L, t.until() - now)));
+                new Payloads.SpatialThird(kind, t.id(), t.ownerEntity(), c, (float) t.radius(), (int) Math.max(0L, t.until() - now)));
     }
 
     /** Quem renasceu ou trocou de dimensão perdeu o desenho: manda de novo as entidades perto dele. */
@@ -179,7 +182,7 @@ final class HeavenThird {
         for (Third t : THIRDS.values()) {
             if (t.dim() != p.level().dimension() || t.center().distanceToSqr(p.position()) > 128.0D * 128.0D) continue;
             PacketDistributor.sendToPlayer(p, new Payloads.SpatialThird(Payloads.SpatialThird.STATE, t.id(), t.ownerEntity(), t.center(),
-                    (float) radius(), (int) Math.max(0L, t.until() - now)));
+                    (float) t.radius(), (int) Math.max(0L, t.until() - now)));
         }
     }
 
@@ -213,8 +216,8 @@ final class HeavenThird {
                 sweep(server, level, t);
                 slow(server, level, t);
             }
-            if (ThirdRules.marks(now - t.born(), SpatialConfig.THIRD_BLADE_INTERVAL.get())) mark(server, level, t, now);
-            if ((now - t.born()) % 40 == 20) send(level, t, Payloads.SpatialThird.STATE, now);   // para quem chegou depois
+            if (ThirdRules.marks(now - t.born(), ManaMethodRules.punch(t.stage(), SpatialConfig.THIRD_BLADE_INTERVAL.get()))) mark(server, level, t, now);
+            if ((now - t.born()) % 40 == 20 && !PENDING.containsKey(t.owner())) send(level, t, Payloads.SpatialThird.STATE, now);   // para quem chegou depois
         }
     }
 
@@ -226,7 +229,7 @@ final class HeavenThird {
         ServerPlayer owner = server.getPlayerList().getPlayer(t.owner());
         Predicate<UUID> spare = owner == null ? u -> true : u -> SpatialDominion.spares(owner, u);
         Vec3 c = t.center();
-        double r = radius();
+        double r = t.radius();
         int n = ChronoZone.negate(level, c, r, spare) + StarGarden.negate(level, c, r, spare)
                 + LightMagic.negate(level, c, r, spare) + LightningArts.negate(level, c, r, spare);
         for (Entity e : level.getEntities((Entity) null, new AABB(c, c).inflate(r),
@@ -266,7 +269,7 @@ final class HeavenThird {
 
     /** Monstros, quem mira o mago e o jogador que o feriu por último, na área. */
     private static java.util.List<net.minecraft.world.entity.LivingEntity> foes(ServerLevel level, ServerPlayer p, Third t) {
-        double r = radius();
+        double r = t.radius();
         return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(t.center(), t.center()).inflate(r), e -> e != p && e.isAlive()
                 && !e.isInvulnerable() && e.position().distanceToSqr(t.center()) <= r * r && com.gabriel.chronobubble.common.Combat.canHurt(p, e)
                 && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p
@@ -345,7 +348,6 @@ final class HeavenThird {
     static void collide(MinecraftServer server) {
         if (THIRDS.size() < 2) return;
         java.util.List<Third> all = new java.util.ArrayList<>(THIRDS.values());
-        double r = radius();
         for (int i = 0; i < all.size(); i++) {
             Third a = all.get(i);
             if (!THIRDS.containsValue(a)) continue;
@@ -353,7 +355,7 @@ final class HeavenThird {
                 Third b = all.get(j);
                 if (a.dim() != b.dim() || !THIRDS.containsValue(b)) continue;
                 double d = a.center().distanceTo(b.center());
-                if (!SpatialClash.hostile(server, a.owner(), b.owner(), d, r)) continue;
+                if (!SpatialClash.hostile(server, a.owner(), b.owner(), d, Math.max(a.radius(), b.radius()))) continue;
                 ServerLevel level = server.getLevel(a.dim());
                 if (level == null) continue;
                 PENDING.remove(a.owner());
@@ -369,8 +371,8 @@ final class HeavenThird {
     /** Antimagia: a entidade cuja área encosta no corte se desfaz (e um Apagar o Mundo a caminho não sai). */
     static int negate(ServerLevel level, Vec3 c, double r) {
         int n = 0;
-        double reach = r + radius();
         for (Third t : new java.util.ArrayList<>(THIRDS.values())) {
+            double reach = r + t.radius();
             if (t.dim() != level.dimension() || t.center().distanceToSqr(c) > reach * reach) continue;
             PENDING.remove(t.owner());
             remove(level.getServer(), t.owner(), Payloads.SpatialThird.END);

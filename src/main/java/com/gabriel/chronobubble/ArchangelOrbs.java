@@ -84,17 +84,19 @@ final class ArchangelOrbs {
     // ---------------------------------------------------------------- os três modos
 
     private static void swarm(ServerPlayer p) {
-        if (!SpatialMagic.pay(p, KEY_SWARM, SpatialMagic.ORBS, SpatialConfig.ORBS_MANA.get(), SpatialConfig.ORBS_COOLDOWN.get())) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_SWARM, SpatialMagic.ORBS, SpatialConfig.ORBS_MANA.get(), SpatialConfig.ORBS_COOLDOWN.get());
+        if (stage < 0) return;
         List<LivingEntity> targets = targetsAhead(p);
-        int[] assign = OrbRules.assign(SpatialConfig.ORBS_COUNT.get(), targets.size());
-        Swarm s = spawn(p);
+        Swarm s = spawn(p, stage);
+        int[] assign = OrbRules.assign(s.orbs.length, targets.size());
         for (int i = 0; i < s.orbs.length; i++) launch(s.orbs[i], assign[i] < 0 ? -1 : targets.get(assign[i]).getId(), fanVelocity(p, i, s.orbs.length));
         sound(p, 1.3F);
     }
 
     private static void guard(ServerPlayer p) {
-        if (!SpatialMagic.pay(p, KEY_GUARD, SpatialMagic.ORBS, SpatialConfig.GUARD_MANA.get(), SpatialConfig.GUARD_COOLDOWN.get())) return;
-        Swarm s = spawn(p);
+        int stage = SpatialMagic.payAmplified(p, KEY_GUARD, SpatialMagic.ORBS, SpatialConfig.GUARD_MANA.get(), SpatialConfig.GUARD_COOLDOWN.get());
+        if (stage < 0) return;
+        Swarm s = spawn(p, stage);
         s.guardUntil = p.level().getGameTime() + SpatialConfig.GUARD_TICKS.get();
         sound(p, 0.9F);
     }
@@ -106,16 +108,17 @@ final class ArchangelOrbs {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_no_target");
             return;
         }
-        if (!SpatialMagic.pay(p, KEY_FOCUS, SpatialMagic.ORBS, SpatialConfig.FOCUS_MANA.get(), SpatialConfig.FOCUS_COOLDOWN.get())) return;
-        Swarm s = spawn(p);
+        int stage = SpatialMagic.payAmplified(p, KEY_FOCUS, SpatialMagic.ORBS, SpatialConfig.FOCUS_MANA.get(), SpatialConfig.FOCUS_COOLDOWN.get());
+        if (stage < 0) return;
+        Swarm s = spawn(p, stage);
         if (SpatialCracks.take(p, target)) s.cracked = target.getId();
         for (int i = 0; i < s.orbs.length; i++) launch(s.orbs[i], target.getId(), fanVelocity(p, i, s.orbs.length));
         sound(p, 1.6F);
     }
 
     /** Os orbes nascem em leque atrás dos ombros do mago. */
-    private static Swarm spawn(ServerPlayer p) {
-        Swarm s = new Swarm(nextId++, p.getUUID(), p.level().dimension(), SpatialConfig.ORBS_COUNT.get());
+    private static Swarm spawn(ServerPlayer p, int stage) {
+        Swarm s = new Swarm(nextId++, p.getUUID(), p.level().dimension(), ManaMethodRules.orbs(stage, SpatialConfig.ORBS_COUNT.get()));
         Vec3 look = p.getViewVector(1.0F), right = right(p), base = p.getEyePosition().subtract(look.scale(0.5D)).add(0, 0.2D, 0);
         for (int i = 0; i < s.orbs.length; i++) {
             double k = s.orbs.length == 1 ? 0.0D : i / (double) (s.orbs.length - 1) - 0.5D;

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "31";
+    public static final String VERSION = "32";
 
     private Payloads() {
     }
@@ -392,7 +392,7 @@ public final class Payloads {
 
     /**
      * O Terço do Céu: {@code id} da entidade, o dono (id de entidade, para o orbe do Apagar o Mundo), centro, raio e
-     * ticks que faltam (no {@code DELETE}, os ticks do orbe voando; no {@code STRIKE}, o centro é o lugar do soco e os
+     * ticks que faltam (no {@code DELETE}, o raio do apagão e os ticks do orbe voando; no {@code STRIKE}, o centro é o lugar do soco e os
      * ticks são os do aviso, 0 = desfeito).
      */
     public record SpatialThird(int kind, int id, int owner, net.minecraft.world.phys.Vec3 center, float radius, int ticks)

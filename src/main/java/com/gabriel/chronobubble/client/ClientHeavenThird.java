@@ -41,7 +41,9 @@ final class ClientHeavenThird {
         final float born;
         float until;
         float deleteAt = -1.0F;
-        int windup, fragments;
+        int windup;
+        /** Raio do apagão, dito pelo servidor. */
+        float blast = SpatialConfig.DELETE_BASE_RADIUS.get().floatValue();
         float endAt = -1.0F;
         boolean erased;
         /** Para onde ele está virado e a pupila, seguindo devagar o que ele mira. */
@@ -105,7 +107,7 @@ final class ClientHeavenThird {
                 t.owner = p.owner();
                 t.deleteAt = now;
                 t.windup = Math.max(1, p.ticks());
-                t.fragments = Math.round(p.radius());
+                t.blast = p.radius();
             }
             case Payloads.SpatialThird.END, Payloads.SpatialThird.ERASED -> {
                 if (t == null || t.endAt >= 0) return;
@@ -317,8 +319,7 @@ final class ClientHeavenThird {
     /** Clarão e a esfera roxa crescendo até o raio do apagão e implodindo. */
     private static void blast(List<ClientSpatialFx.Quad> quads, Third th, float since, Vec3 cam) {
         if (since > BLAST + 4) return;
-        float r = (float) ThirdRules.deleteRadius(SpatialConfig.DELETE_BASE_RADIUS.get(), SpatialConfig.DELETE_RADIUS_PER_FRAGMENT.get(),
-                SpatialConfig.DELETE_MAX_RADIUS.get(), Math.max(1, th.fragments));
+        float r = th.blast;
         float grow = since < 4 ? since / 4.0F : since < BLAST ? 1.0F : 1.0F - (since - BLAST) / 4.0F;
         float a = since < BLAST ? 1.0F : 1.0F - (since - BLAST) / 4.0F;
         Vec3 c = th.center;
