@@ -85,9 +85,8 @@ final class SpaceCube {
     // ---------------------------------------------------------------- poliedro (toque)
 
     private static void prism(ServerPlayer p) {
-        int stage = ManaCircles.stage(p);
-        if (!SpatialMagic.pay(p, KEY_PRISM, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.PRISM_MANA.get(), stage), SpatialConfig.PRISM_COOLDOWN.get())) return;
-        ManaCircles.spend(p);
+        int stage = SpatialMagic.payAmplified(p, KEY_PRISM, SpatialMagic.CUBE, SpatialConfig.PRISM_MANA.get(), SpatialConfig.PRISM_COOLDOWN.get());
+        if (stage < 0) return;
         double[] size = ManaMethodRules.prism(stage, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
         Vec3 dir = p.getViewVector(1.0F).normalize(), origin = p.getEyePosition().add(dir);
         Box box = new Box(origin, dir, size[0], size[1], size[2]);
@@ -112,9 +111,8 @@ final class SpaceCube {
         double range = SpatialConfig.BIG_CUBE_RANGE.get();
         LivingEntity target = SpatialAim.entity(p, range);
         BlockPos c = BlockPos.containing(target != null ? target.getBoundingBox().getCenter() : SpatialAim.point(p, range));
-        int stage = ManaCircles.stage(p);
-        if (!SpatialMagic.pay(p, KEY_BIG, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.BIG_CUBE_MANA.get(), stage), SpatialConfig.BIG_CUBE_COOLDOWN.get())) return;
-        ManaCircles.spend(p);
+        int stage = SpatialMagic.payAmplified(p, KEY_BIG, SpatialMagic.CUBE, SpatialConfig.BIG_CUBE_MANA.get(), SpatialConfig.BIG_CUBE_COOLDOWN.get());
+        if (stage < 0) return;
         SpaceFragments.spend(p, cost);
         int size = ManaMethodRules.cube(stage, SpatialConfig.BIG_CUBE_SIZE.get() | 1);
         Vec3 corner = new Vec3(c.getX() - size / 2, c.getY() - size / 2, c.getZ() - size / 2);
@@ -207,9 +205,8 @@ final class SpaceCube {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_boss");
             return;
         }
-        int stage = ManaCircles.stage(p);
-        if (!SpatialMagic.pay(p, KEY_PRISON, SpatialMagic.CUBE, ManaMethodRules.manaCost(SpatialConfig.PRISON_MANA.get(), stage), SpatialConfig.PRISON_COOLDOWN.get())) return;
-        ManaCircles.spend(p);
+        int stage = SpatialMagic.payAmplified(p, KEY_PRISON, SpatialMagic.CUBE, SpatialConfig.PRISON_MANA.get(), SpatialConfig.PRISON_COOLDOWN.get());
+        if (stage < 0) return;
         ServerLevel level = (ServerLevel) p.level();
         int ticks = SpatialConfig.PRISON_TICKS.get(), extra = target instanceof net.minecraft.world.entity.player.Player ? 0
                 : 20 * SpaceFragments.spend(p, SpatialConfig.PRISON_FRAGMENTS.get());

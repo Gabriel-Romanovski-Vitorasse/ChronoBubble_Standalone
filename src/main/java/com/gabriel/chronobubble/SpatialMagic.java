@@ -44,6 +44,17 @@ public final class SpatialMagic {
         return true;
     }
 
+    /**
+     * Cobra uma magia que o Mana Method amplia: a natureza paga a parte dela, e o círculo se gasta só se a magia saiu.
+     * Devolve o estágio do círculo (0 = sem círculo), ou -1 se não deu para pagar.
+     */
+    static int payAmplified(ServerPlayer p, int key, int slot, double mana, int cooldown) {
+        int stage = ManaCircles.stage(p);
+        if (!pay(p, key, slot, ManaMethodRules.manaCost(mana, stage), cooldown)) return -1;
+        ManaCircles.spend(p);
+        return stage;
+    }
+
     static void tick(MinecraftServer server) {
         SpatialNegate.TICK.busy(() -> tickAll(server));   // a Antimagia no meio do tick espera o fim dele
     }

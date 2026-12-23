@@ -226,13 +226,30 @@ giram em volta do mago (até 9, no HUD em quadradinhos); fora de luta eles somem
 ### Mana Method
 
 **Segure V** para escrever um círculo de runas com a **mana natural** do lugar. Solte, e ele espera 6 s pela próxima magia,
-que sai ampliada. Por enquanto só o **Sacrifício do Cubo** o usa; as outras magias espaciais saem normais e não o gastam.
+que sai ampliada. Vale para as cinco magias espaciais, no toque, no Shift e no Alt.
 
 | Estágio | Tempo | Poliedro | Cubo grande | Prisão | Dano | Mana que você paga | Recarga |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 s | 4×4×16 (256) | 6×6×6 (216) | alvo + 1 | +2 | 2/3 | 8 s |
 | 2 | 2 s | 4×4×24 (384) | 7×7×7 (343) | alvo + 2 | +4 | 1/3 | 14 s |
 | 3 | 3,5 s | 4×4×32 (**512**) | 8×8×8 (**512**) | alvo + 3 | +7 | nada | 20 s |
+
+As outras magias (a mana paga e a recarga são as mesmas da tabela de cima):
+
+| Magia | Normal | Estágio 1 / 2 / 3 |
+|---|---|---|
+| Corte | alcance 6,25, dano 11 | alcance 8 / 10 / 12, dano 12 / 14 / 16 |
+| Corte e passo (Shift 1) | até 10 blocos | até 13 / 16 / 20 |
+| Sequência (Alt 1) | 3 cortes | 1 / 2 / 3 cortes a mais |
+| Orbes (os três modos) | 12 | 15 / 18 / 22 |
+| Barreira | raio 3, segura 10 | raio 3,5 / 4 / 5, segura 13 / 16 / 20, até desligar |
+| Dissipar (Shift 4) | cubo de 8 | cubo de 10 / 12 / 16 |
+| Levar (Alt 4) | abre em 3 s | abre em 2,5 / 2 / 1,5 s |
+| Terço do Céu | raio 12, soco a cada 2 s | raio 14 / 16 / 18, soco a cada 1,8 / 1,6 / 1,4 s |
+| Apagar o Mundo (Shift 5) | raio 3 a 7 | 1 / 2 / 3 de raio a mais, mesmo dano |
+
+Desligar a barreira e **Chamar** (Alt 5) não gastam o círculo. O Apagar o Mundo continua apagando no máximo 1200 blocos
+(`delete_erase_limit`), os mais perto do centro.
 
 - **Lugar:** florestas, selva, taiga, pântanos, oceanos e cavernas exuberantes são ricos em mana (25% mais rápido); deserto,
   mesa, Nether, End e Escuridão Profunda são pobres (50% mais lento e só até o estágio 2). As listas são as tags de bioma
@@ -241,7 +258,7 @@ que sai ampliada. Por enquanto só o **Sacrifício do Cubo** o usa; as outras ma
   por inteiro não conta. Pronto, ele não quebra com dano, mas a Antimagia e o Corte da Magia o desfazem.
 - Se a magia não sair (sem alvo, sem Fragmentos, em recarga), o círculo continua. A prisão só pega a mais monstros,
   jogadores que você pode ferir e quem está atacando você, até 5 blocos do alvo.
-- Ampliadas, as magias nunca apagam mais de 512 blocos, e o chão embaixo de você fica.
+- O poliedro e o cubo ampliados nunca apagam mais de 512 blocos, e o chão embaixo de você fica.
 - As três marcas embaixo da mira mostram o estágio (verde em lugar rico, dourado no comum, cinza no pobre) e a recarga.
 - Config: seção `[mana_method]`. Plano: `docs/superpowers/specs/2026-12-23-mana-method-design.md`.
 

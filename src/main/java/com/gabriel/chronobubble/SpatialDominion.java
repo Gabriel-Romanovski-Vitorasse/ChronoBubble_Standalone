@@ -13,9 +13,9 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -23,8 +23,8 @@ import java.util.UUID;
  * dele (flechas e tridentes batem e caem; bolas e magias projéteis somem) e gasta mana enquanto está ligada.
  */
 final class SpatialDominion {
-    /** Quem está com a barreira ligada. */
-    private static final Set<UUID> BARRIER = new HashSet<>();
+    /** Quem está com a barreira ligada, e o estágio do Mana Method com que ela se abriu (0 = normal). */
+    private static final Map<UUID, Integer> BARRIER = new HashMap<>();
 
     private SpatialDominion() {
     }
@@ -36,11 +36,16 @@ final class SpatialDominion {
     }
 
     static boolean barrierOn(ServerPlayer p) {
-        return BARRIER.contains(p.getUUID());
+        return BARRIER.containsKey(p.getUUID());
+    }
+
+    /** O raio da barreira ligada de {@code p}. */
+    private static double radius(ServerPlayer p) {
+        return ManaMethodRules.barrier(BARRIER.getOrDefault(p.getUUID(), 0), SpatialConfig.BARRIER_RADIUS.get());
     }
 
     private static void toggleBarrier(ServerPlayer p) {
-        if (BARRIER.remove(p.getUUID())) {
+        if (BARRIER.remove(p.getUUID()) != null) {
             barrierFx(p, false);
             Messages.bar(p, ChatFormatting.GRAY, "spatial_barrier_off");
             return;
@@ -50,7 +55,8 @@ final class SpatialDominion {
             Messages.bar(p, ChatFormatting.RED, "no_mana");
             return;
         }
-        BARRIER.add(p.getUUID());
+        BARRIER.put(p.getUUID(), ManaCircles.stage(p));
+        ManaCircles.spend(p);
         barrierFx(p, true);
         Messages.bar(p, ChatFormatting.AQUA, "spatial_barrier_on");
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
@@ -63,7 +69,7 @@ final class SpatialDominion {
 
     /** Avisa os jogadores perto que a barreira de {@code p} ligou (dura até o "desligou") ou desligou. */
     private static void barrierFx(ServerPlayer p, boolean on) {
-        double r = SpatialConfig.BARRIER_RADIUS.get();
+        double r = radius(p);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,                     // quem vê o mago, de qualquer distância
                 new Payloads.SpatialFx(on ? Payloads.SpatialFx.BARRIER : Payloads.SpatialFx.BARRIER_OFF, p.getId(),
                         Vec3.ZERO, new Vec3(r, 0, 0), 0));
@@ -72,13 +78,13 @@ final class SpatialDominion {
     /** Para quem chega perto depois (ou entra no mundo): a barreira de {@code target} já está ligada. */
     static void sendState(ServerPlayer viewer, Entity target) {
         if (target instanceof ServerPlayer p && barrierOn(p)) {
-            double r = SpatialConfig.BARRIER_RADIUS.get();
+            double r = radius(p);
             PacketDistributor.sendToPlayer(viewer, new Payloads.SpatialFx(Payloads.SpatialFx.BARRIER, p.getId(), Vec3.ZERO, new Vec3(r, 0, 0), 0));
         }
     }
 
     static void tick(MinecraftServer server) {
-        for (Iterator<UUID> it = BARRIER.iterator(); it.hasNext(); ) {
+        for (Iterator<UUID> it = BARRIER.keySet().iterator(); it.hasNext(); ) {
             ServerPlayer p = server.getPlayerList().getPlayer(it.next());
             if (p == null) {
                 it.remove();
@@ -106,7 +112,7 @@ final class SpatialDominion {
     /** Desfaz o que vem na direção do mago dentro da casca. */
     private static void deflect(ServerPlayer p) {
         ServerLevel level = p.level();
-        double r = SpatialConfig.BARRIER_RADIUS.get();
+        double r = radius(p);
         Vec3 c = p.position().add(0, p.getBbHeight() * 0.5D, 0);
         // raios teleguiados, esferas e raios do céu (não são entidades) de quem o mago não poupa somem na casca
         if (LightningArts.negate(level, c, r, u -> spares(p, u)) > 0)
@@ -151,7 +157,7 @@ final class SpatialDominion {
         if (foe instanceof com.gabriel.chronobubble.dungeon.VoidKnight || foe instanceof com.gabriel.chronobubble.contract.GrimoireDemon
                 || foe instanceof ServerPlayer other && AntimagicMagic.has(other)) return;
         if (p.isBlocking() || p.damageCooldownTime > 10) return;                      // o escudo ou a invulnerabilidade já cuidam deste
-        float limit = SpatialConfig.BARRIER_HOLD.get().floatValue(), mana = SpatialConfig.BARRIER_HOLD_MANA.get().floatValue();
+        float limit = (float) ManaMethodRules.hold(BARRIER.get(p.getUUID()), SpatialConfig.BARRIER_HOLD.get()), mana = SpatialConfig.BARRIER_HOLD_MANA.get().floatValue();
         long now = p.level().getServer().overworld().getGameTime();
         HeldHit last = HELD_HITS.get(p.getUUID());
         if (last != null && now - last.at() < 10 && event.getAmount() <= last.amount()) {      // como depois de um golpe comum: a multidão não fura no mesmo instante
@@ -200,10 +206,11 @@ final class SpatialDominion {
      * Desfazer algo de inimigo dá 1 fragmento.
      */
     private static void dissipate(ServerPlayer p) {
-        if (!SpatialMagic.pay(p, KEY_DISSIPATE, SpatialMagic.DOMINION, SpatialConfig.DISSIPATE_MANA.get(), SpatialConfig.DISSIPATE_COOLDOWN.get())) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_DISSIPATE, SpatialMagic.DOMINION, SpatialConfig.DISSIPATE_MANA.get(), SpatialConfig.DISSIPATE_COOLDOWN.get());
+        if (stage < 0) return;
         ServerLevel level = p.level();
         Vec3 c = SpatialAim.point(p, SpatialConfig.DISSIPATE_RANGE.get());
-        double half = SpatialConfig.DISSIPATE_SIZE.get() / 2.0D;
+        double half = ManaMethodRules.dissipate(stage, SpatialConfig.DISSIPATE_SIZE.get()) / 2.0D;
         java.util.function.Predicate<UUID> spare = u -> spares(p, u);
         int enemy = ChronoZone.negate(level, c, half, spare) + StarGarden.negate(level, c, half, spare)
                 + LightMagic.negate(level, c, half, spare) + LightningArts.negate(level, c, half, spare);
@@ -249,9 +256,9 @@ final class SpatialDominion {
     /** Antimagia: as barreiras que encostam na área se desfazem. Devolve quantas. */
     static int negate(ServerLevel level, Vec3 c, double r) {
         int n = 0;
-        double reach = r + SpatialConfig.BARRIER_RADIUS.get();
         for (ServerPlayer p : level.players()) {
-            if (!BARRIER.contains(p.getUUID()) || p.position().distanceToSqr(c) > reach * reach) continue;
+            double reach = r + radius(p);
+            if (!barrierOn(p) || p.position().distanceToSqr(c) > reach * reach) continue;
             BARRIER.remove(p.getUUID());
             barrierFx(p, false);
             Messages.bar(p, ChatFormatting.RED, "spatial_barrier_negated");
@@ -262,7 +269,7 @@ final class SpatialDominion {
 
     /** Trocou de dimensão com a barreira ligada: o cliente limpou o desenho, então ela é reenviada. */
     static void changedDimension(ServerPlayer p) {
-        if (BARRIER.contains(p.getUUID())) barrierFx(p, true);
+        if (barrierOn(p)) barrierFx(p, true);
     }
 
     static void forget(UUID player) {

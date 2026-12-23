@@ -79,4 +79,36 @@ class ManaMethodRulesTest {
         assertEquals(0, ManaMethodRules.extraPrisoners(0));
         assertEquals(3, ManaMethodRules.extraPrisoners(3));
     }
+
+    @Test
+    void cutAndStepGrowFromTheConfig() {
+        assertArrayEquals(new double[] { 6.25, 8, 10, 12 }, each(s -> ManaMethodRules.cutRange(s, 6.25)), 1e-9);
+        assertArrayEquals(new double[] { 11, 12, 14, 16 }, each(s -> ManaMethodRules.cutDamage(s, 11)), 1e-9);
+        assertArrayEquals(new double[] { 6, 8, 10, 12 }, each(s -> ManaMethodRules.cutErase(s, 6)), 1e-9);
+        assertEquals(0, ManaMethodRules.cutErase(3, 0));                    // desligado na config continua desligado
+        assertArrayEquals(new double[] { 10, 13, 16, 20 }, each(s -> ManaMethodRules.step(s, 10)), 1e-9);
+        assertArrayEquals(new double[] { 3, 4, 5, 6 }, each(s -> ManaMethodRules.sequence(s, 3)), 1e-9);
+    }
+
+    @Test
+    void orbsAndDominionGrowFromTheConfig() {
+        assertArrayEquals(new double[] { 12, 15, 18, 22 }, each(s -> ManaMethodRules.orbs(s, 12)), 1e-9);
+        assertArrayEquals(new double[] { 3, 3.5, 4, 5 }, each(s -> ManaMethodRules.barrier(s, 3)), 1e-9);
+        assertArrayEquals(new double[] { 10, 13, 16, 20 }, each(s -> ManaMethodRules.hold(s, 10)), 1e-9);
+        assertEquals(0, ManaMethodRules.hold(3, 0), 1e-9);
+        assertArrayEquals(new double[] { 8, 10, 12, 16 }, each(s -> ManaMethodRules.dissipate(s, 8)), 1e-9);
+        assertArrayEquals(new double[] { 60, 50, 40, 30 }, each(s -> ManaMethodRules.portal(s, 60)), 1e-9);
+        assertEquals(1, ManaMethodRules.portal(3, 1));
+    }
+
+    @Test
+    void heavensThirdGrowsFromTheConfig() {
+        assertArrayEquals(new double[] { 12, 14, 16, 18 }, each(s -> ManaMethodRules.third(s, 12)), 1e-9);
+        assertArrayEquals(new double[] { 40, 36, 32, 28 }, each(s -> ManaMethodRules.punch(s, 40)), 1e-9);
+        assertArrayEquals(new double[] { 7, 8, 9, 10 }, each(s -> ManaMethodRules.blast(s, 7)), 1e-9);
+    }
+
+    private static double[] each(java.util.function.IntToDoubleFunction f) {
+        return java.util.stream.IntStream.range(0, 4).mapToDouble(f).toArray();
+    }
 }

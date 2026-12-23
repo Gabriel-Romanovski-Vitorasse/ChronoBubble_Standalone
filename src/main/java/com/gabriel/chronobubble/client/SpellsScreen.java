@@ -310,7 +310,6 @@ public final class SpellsScreen extends Screen {
         return list;
     }
 
-    /** Magia Espacial: o Corte está pronto; as outras chegam nas próximas etapas. */
     private static String prismSize(int stage) {
         double[] s = ManaMethodRules.prism(stage, SpatialConfig.PRISM_WIDTH.get(), SpatialConfig.PRISM_HEIGHT.get(), SpatialConfig.PRISM_LENGTH.get());
         return fmt((float) s[0]) + "×" + fmt((float) s[1]) + "×" + fmt((float) s[2]);
@@ -320,6 +319,28 @@ public final class SpellsScreen extends Screen {
         return String.valueOf(ManaMethodRules.cube(stage, SpatialConfig.BIG_CUBE_SIZE.get() | 1));
     }
 
+    /** O que o Mana Method dá à magia, nos três estágios. */
+    private static Component amplified(int spell) {
+        return switch (spell) {
+            case com.gabriel.chronobubble.SpatialMagic.CUT -> t("menu.chrono_bubble.mana_method_cut", stages(s -> ManaMethodRules.cutRange(s, SpatialConfig.CUT_RANGE.get()),
+                    s -> ManaMethodRules.cutDamage(s, SpatialConfig.CUT_DAMAGE.get()), s -> ManaMethodRules.step(s, SpatialConfig.STEP_RANGE.get())));
+            case com.gabriel.chronobubble.SpatialMagic.ORBS -> t("menu.chrono_bubble.mana_method_orbs", stages(s -> ManaMethodRules.orbs(s, SpatialConfig.ORBS_COUNT.get())));
+            case com.gabriel.chronobubble.SpatialMagic.DOMINION -> t("menu.chrono_bubble.mana_method_dominion", stages(s -> ManaMethodRules.barrier(s, SpatialConfig.BARRIER_RADIUS.get()),
+                    s -> ManaMethodRules.hold(s, SpatialConfig.BARRIER_HOLD.get()), s -> ManaMethodRules.dissipate(s, SpatialConfig.DISSIPATE_SIZE.get()),
+                    s -> ManaMethodRules.portal(s, SpatialConfig.PORTAL_OPEN_TICKS.get()) / 20.0D));
+            default -> t("menu.chrono_bubble.mana_method_third", stages(s -> ManaMethodRules.third(s, SpatialConfig.THIRD_RADIUS.get()),
+                    s -> ManaMethodRules.punch(s, SpatialConfig.THIRD_BLADE_INTERVAL.get()) / 20.0D));
+        };
+    }
+
+    /** Os números de cada conta nos estágios 1, 2 e 3, em ordem. */
+    private static Object[] stages(java.util.function.IntToDoubleFunction... rules) {
+        Object[] out = new Object[rules.length * 3];
+        for (int i = 0; i < out.length; i++) out[i] = fmt((float) rules[i / 3].applyAsDouble(i % 3 + 1));
+        return out;
+    }
+
+    /** As cinco magias espaciais, com os números da config. */
     static List<Entry> spatialEntries(int spell) {
         String k = "spell.chrono_bubble." + com.gabriel.chronobubble.SpatialMagic.NAMES[spell] + ".";
         Component key = t("menu.chrono_bubble.key"), shift = t("menu.chrono_bubble.shift"), alt = t("menu.chrono_bubble.alt");
@@ -367,6 +388,8 @@ public final class SpellsScreen extends Screen {
         } else {
             list.add(new Entry(t("menu.chrono_bubble.soon"), t("menu.chrono_bubble.spatial_soon_text")));
         }
+        if (ManaMethodConfig.ENABLED.get() && spell != com.gabriel.chronobubble.SpatialMagic.CUBE)
+            list.add(new Entry(t("menu.chrono_bubble.mana_method", ChronoBubbleClient.MANA_KEY.getTranslatedKeyMessage()), amplified(spell)));
         return list;
     }
 

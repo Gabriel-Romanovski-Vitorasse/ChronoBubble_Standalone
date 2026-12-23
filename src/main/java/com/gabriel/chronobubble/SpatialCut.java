@@ -60,7 +60,7 @@ final class SpatialCut {
     private static final Map<UUID, Sequence> SEQUENCES = new HashMap<>();
 
     /** Cortes em tensão: a mira fica presa onde o mago lançou, e o corte estala depois de {@code cut_windup} ticks. */
-    private record Pending(Vec3 eye, Vec3 dir, long castAt, int windup,
+    private record Pending(Vec3 eye, Vec3 dir, long castAt, int windup, int stage,
                            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim) {
     }
 
@@ -74,7 +74,7 @@ final class SpatialCut {
         int n = 0;
         for (java.util.Iterator<Pending> it = PENDING.values().iterator(); it.hasNext(); ) {
             Pending pd = it.next();
-            Vec3 end = pd.eye().add(pd.dir().scale(SpatialConfig.CUT_RANGE.get()));
+            Vec3 end = pd.eye().add(pd.dir().scale(range(pd.stage())));
             if (pd.dim() != level.dimension() || CollisionRules.segmentDistance(new double[] { pd.eye().x, pd.eye().y, pd.eye().z },
                     new double[] { end.x, end.y, end.z }, new double[] { c.x, c.y, c.z }) > r) continue;
             it.remove();
@@ -87,9 +87,10 @@ final class SpatialCut {
     static void cast(ServerPlayer p, int mode) {
         if (mode == Payloads.SHIFT) step(p);
         else if (mode == Payloads.ALT) sequence(p);
-        else if (!PENDING.containsKey(p.getUUID())
-                && SpatialMagic.pay(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.CUT_COOLDOWN.get(), TimeMagic.leggings(p)))) {
-            prepare(p);
+        else if (!PENDING.containsKey(p.getUUID())) {
+            int stage = SpatialMagic.payAmplified(p, KEY_CUT, SpatialMagic.CUT, SpatialConfig.CUT_MANA.get(),
+                    SpatialRules.kingCooldown(SpatialConfig.CUT_COOLDOWN.get(), TimeMagic.leggings(p)));
+            if (stage >= 0) prepare(p, stage);
         }
     }
 
@@ -99,19 +100,24 @@ final class SpatialCut {
      * A tensão antes do corte: o espaço cede ao longo da linha (fio-guia e rachaduras) e o corte estala depois de
      * {@code cut_windup} ticks, na mira de quando foi lançado. Quem estiver na frente tem esse tempo para sair.
      */
-    private static void prepare(ServerPlayer p) {
+    private static void prepare(ServerPlayer p, int stage) {
         Vec3 eye = p.getEyePosition(), dir = p.getViewVector(1.0F);
         int windup = SpatialConfig.CUT_WINDUP.get();
         if (windup <= 0) {
-            cut(p, eye, dir);
+            cut(p, eye, dir, stage);
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
-        PENDING.put(p.getUUID(), new Pending(eye, dir, level.getGameTime(), windup, level.dimension()));
-        double range = SpatialConfig.CUT_RANGE.get();
+        PENDING.put(p.getUUID(), new Pending(eye, dir, level.getGameTime(), windup, stage, level.dimension()));
+        double range = range(stage);
         fx(level, Payloads.SpatialFx.TENSION, p, start(eye, dir), eye.add(dir.scale(range)).subtract(0, 0.25D, 0), windup);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 0.7F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.8F);
+    }
+
+    /** O alcance do corte no estágio do Mana Method. */
+    private static double range(int stage) {
+        return ManaMethodRules.cutRange(stage, SpatialConfig.CUT_RANGE.get());
     }
 
     /** Onde o corte começa e termina na tela: um pouco à frente do olho e abaixo dele (na altura da mão). */
@@ -123,17 +129,17 @@ final class SpatialCut {
 
     /** Um corte à frente, na mira de agora (a sequência não tem tensão). */
     static List<LivingEntity> cut(ServerPlayer p) {
-        return cut(p, p.getEyePosition(), p.getViewVector(1.0F));
+        return cut(p, p.getEyePosition(), p.getViewVector(1.0F), 0);
     }
 
     /** O estalo: apaga a fenda nos blocos, fere quem está no cone e dá fragmentos se acertou alguém. Devolve os acertados. */
-    static List<LivingEntity> cut(ServerPlayer p, Vec3 eye, Vec3 dir) {
+    static List<LivingEntity> cut(ServerPlayer p, Vec3 eye, Vec3 dir, int stage) {
         ServerLevel level = (ServerLevel) p.level();
-        double range = SpatialConfig.CUT_RANGE.get();
+        double range = range(stage);
         List<BlockPos> path = new ArrayList<>();
         int[][] line = SpatialShapes.line(eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, range);
         for (int i = 1; i < line.length; i++) path.add(new BlockPos(line[i][0], line[i][1], line[i][2]));
-        SpatialErase.erase(p, level, path, SpatialConfig.CUT_ERASE_LIMIT.get());
+        SpatialErase.erase(p, level, path, ManaMethodRules.cutErase(stage, SpatialConfig.CUT_ERASE_LIMIT.get()));
         ArchangelOrbs.cutThrough(p, eye, eye.add(dir.normalize().scale(range)));     // colisão: orbes de outro mago no caminho
 
         double cos = Math.cos(Math.toRadians(CONE_DEGREES));
@@ -145,7 +151,7 @@ final class SpatialCut {
             if (dist > range + e.getBbWidth() * 0.5D || dist < 1.0E-4D) continue;
             if (to.scale(1.0D / dist).dot(dir) < cos) continue;
             if (!p.hasLineOfSight(e)) continue;
-            hurt(p, e);
+            hurt(p, e, (float) ManaMethodRules.cutDamage(stage, SpatialConfig.CUT_DAMAGE.get()));
             SpatialCracks.crack(p, e, dir);
             hits.add(e);
         }
@@ -183,14 +189,14 @@ final class SpatialCut {
         if (!SpatialMagic.COOLDOWNS.ready(p, KEY_STEP)) return;
         Vec3 dir = flat(p);
         if (dir == null) return;
-        int max = SpatialRules.kingStep(SpatialConfig.STEP_RANGE.get(), TimeMagic.boots(p));      // Botas do Rei Mago: +50%
+        int max = SpatialRules.kingStep(ManaMethodRules.step(ManaCircles.stage(p), SpatialConfig.STEP_RANGE.get()), TimeMagic.boots(p));      // Botas do Rei Mago: +50%
         StepPlan plan = plan(p, dir, max);
         int d = SpatialShapes.stepDistance(plan.passable, max);
         if (d == 0) {
             Messages.bar(p, ChatFormatting.GRAY, "spatial_no_room");
             return;
         }
-        if (!SpatialMagic.pay(p, KEY_STEP, SpatialMagic.CUT, SpatialConfig.STEP_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.STEP_COOLDOWN.get(), TimeMagic.leggings(p)))) return;
+        if (SpatialMagic.payAmplified(p, KEY_STEP, SpatialMagic.CUT, SpatialConfig.STEP_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.STEP_COOLDOWN.get(), TimeMagic.leggings(p))) < 0) return;
         move(p, plan, d, true);
     }
 
@@ -295,9 +301,11 @@ final class SpatialCut {
 
     static void sequence(ServerPlayer p) {
         if (SEQUENCES.containsKey(p.getUUID())) return;
-        if (!SpatialMagic.pay(p, KEY_SEQUENCE, SpatialMagic.CUT, SpatialConfig.SEQUENCE_MANA.get(), SpatialRules.kingCooldown(SpatialConfig.SEQUENCE_COOLDOWN.get(), TimeMagic.leggings(p)))) return;
+        int stage = SpatialMagic.payAmplified(p, KEY_SEQUENCE, SpatialMagic.CUT, SpatialConfig.SEQUENCE_MANA.get(),
+                SpatialRules.kingCooldown(SpatialConfig.SEQUENCE_COOLDOWN.get(), TimeMagic.leggings(p)));
+        if (stage < 0) return;
         int extra = SpaceFragments.spend(p, SpatialConfig.SEQUENCE_MAX_EXTRA.get());
-        int n = SpatialRules.sequenceCuts(extra, SpatialConfig.SEQUENCE_BASE.get(), SpatialConfig.SEQUENCE_MAX_EXTRA.get());
+        int n = SpatialRules.sequenceCuts(extra, ManaMethodRules.sequence(stage, SpatialConfig.SEQUENCE_BASE.get()), SpatialConfig.SEQUENCE_MAX_EXTRA.get());
         SEQUENCES.put(p.getUUID(), new Sequence(n, p.level().getGameTime(), p.level().dimension()));
     }
 
@@ -361,7 +369,7 @@ final class SpatialCut {
             }
             if (!CutTimeline.due(p.level().getGameTime(), c.castAt(), c.windup())) continue;
             it.remove();
-            cut(p, c.eye(), c.dir());
+            cut(p, c.eye(), c.dir(), c.stage());
         }
     }
 
