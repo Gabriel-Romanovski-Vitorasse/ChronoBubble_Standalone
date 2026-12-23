@@ -2,6 +2,9 @@ package com.gabriel.chronobubble;
 
 /** Contas do Terço do Céu (puras, sem Minecraft). */
 public final class ThirdRules {
+    /** Raio do lugar marcado pelo punho (blocos). */
+    public static final double FIST_RADIUS = 1.5D;
+
     private ThirdRules() {
     }
 

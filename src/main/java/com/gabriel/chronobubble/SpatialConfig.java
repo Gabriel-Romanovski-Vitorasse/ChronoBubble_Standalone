@@ -101,9 +101,9 @@ public final class SpatialConfig {
         BARRIER_HOLD = s.comment("Barreira: dano corpo a corpo que ela segura num golpe (0 desliga)").defineInRange("barrier_hold", 10.0, 0.0, 1000.0);
         BARRIER_HOLD_MANA = s.comment("Barreira: mana de cada golpe segurado").defineInRange("barrier_hold_mana", 8.0, 0.0, 1000.0);
         BARRIER_HOLD_COOLDOWN = s.comment("Barreira: ticks para se refazer depois de um golpe (com 1 Fragmento, na hora)").defineInRange("barrier_hold_cooldown", 100, 0, 72000);
-        THIRD_BLADE_DAMAGE = s.comment("Placa do Terço do Céu: dano (0 desliga)").defineInRange("third_blade_damage", 6.0, 0.0, 1000.0);
-        THIRD_BLADE_INTERVAL = s.comment("Placa do Terço do Céu: ticks entre um corte e outro").defineInRange("third_blade_interval", 40, 5, 1200);
-        THIRD_BLADE_WARN = s.comment("Placa do Terço do Céu: ticks de aviso no chão antes do corte").defineInRange("third_blade_warn", 10, 0, 100);
+        THIRD_BLADE_DAMAGE = s.comment("Soco do Terço do Céu: dano (0 desliga)").defineInRange("third_blade_damage", 6.0, 0.0, 1000.0);
+        THIRD_BLADE_INTERVAL = s.comment("Soco do Terço do Céu: ticks entre um e outro").defineInRange("third_blade_interval", 40, 5, 1200);
+        THIRD_BLADE_WARN = s.comment("Soco do Terço do Céu: ticks de aviso no chão antes do punho cair").defineInRange("third_punch_warn", 20, 0, 100);
         THIRD_SLOW = s.comment("Os inimigos na área do Terço do Céu ficam lentos").define("third_slow", true);
         BARRIER_MANA_PER_SECOND = s.comment("Mana por segundo da barreira do Dom\u00ednio do Espa\u00e7o (ligada)").defineInRange("barrier_mana_per_second", 3.0, 0.0, 1000.0);
         BARRIER_RADIUS = s.comment("Raio da barreira (blocos)").defineInRange("barrier_radius", 3.0, 1.0, 16.0);

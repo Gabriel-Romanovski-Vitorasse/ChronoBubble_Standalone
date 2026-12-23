@@ -58,6 +58,7 @@ final class ArchangelOrbs {
         boolean scored;
         /** O Foco num alvo rachado: quem morde mais, ou -1. */
         int cracked = -1;
+        boolean burst;
         int age;
 
         Swarm(int id, UUID owner, ResourceKey<Level> dim, int n) {
@@ -289,6 +290,11 @@ final class ArchangelOrbs {
         SpatialCut.hurt(p, e, SpatialConfig.ORBS_DAMAGE.get().floatValue() * (e.getId() == s.cracked ? SpatialConfig.CRACK_BONUS.get().floatValue() : 1.0F));
         Vec3 at = e.getBoundingBox().clip(o.pos, o.pos.add(o.vel)).orElse(o.pos);
         fx(level, at, o.vel, 8);
+        if (e.getId() == s.cracked && !s.burst) {                                // a primeira mordida estoura a rachadura
+            s.burst = true;
+            PacketDistributor.sendToPlayersNear(level, null, e.getX(), e.getY(), e.getZ(), 64.0D, new Payloads.SpatialFx(Payloads.SpatialFx.CRACK_BURST, e.getId(),
+                    e.getBoundingBox().getCenter(), new Vec3(Math.clamp(e.getBbHeight() / 1.95D, 0.45D, 3.0D), 0, 0), 16));
+        }
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.6F, 1.4F);
         if (!s.scored) {
             s.scored = true;
