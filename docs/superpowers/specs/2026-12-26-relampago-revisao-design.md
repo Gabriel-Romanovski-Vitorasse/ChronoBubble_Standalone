@@ -1,6 +1,6 @@
 # Magia do Relâmpago, revisão — design
 
-Data: 2026-12-26 · Status: aguardando aprovação do autor.
+Data: 2026-12-26 · Status: aprovado pelo autor (Gabriel).
 
 ## Por quê
 
