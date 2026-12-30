@@ -74,8 +74,8 @@ public final class LightningOrbs {
             Messages.bar(p, ChatFormatting.GRAY, "mantle_needed");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.MANTLE, LightningConfig.ORB_MANA.get(), LightningConfig.ORB_CHARGE.get(), LightningConfig.ORB_COOLDOWN.get())) return;
-        throwOrb(p);
+        int stage = LightningMagic.pay(p, LightningSpells.MANTLE, LightningConfig.ORB_MANA.get(), LightningConfig.ORB_CHARGE.get(), LightningConfig.ORB_COOLDOWN.get());
+        if (stage >= 0) throwOrb(p, stage);
     }
 
     /** Alt 3 (Manto ligado): rajada de orbes, um de cada mão, um atrás do outro. */
@@ -84,25 +84,33 @@ public final class LightningOrbs {
             Messages.bar(p, ChatFormatting.GRAY, "mantle_needed");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.MANTLE, LightningConfig.ORB_MANA.get() * 2, LightningConfig.BARRAGE_CHARGE.get(), LightningConfig.BARRAGE_COOLDOWN.get())) return;
-        BARRAGE.put(p.getUUID(), new int[] { LightningConfig.BARRAGE_COUNT.get(), 0 });
+        int stage = LightningMagic.pay(p, LightningSpells.MANTLE, LightningConfig.ORB_MANA.get() * 2, LightningConfig.BARRAGE_CHARGE.get(), LightningConfig.BARRAGE_COOLDOWN.get());
+        if (stage >= 0) BARRAGE.put(p.getUUID(), new int[] { LightningAmp.barrage(stage, LightningConfig.BARRAGE_COUNT.get()), 0 });
     }
 
-    static void throwOrb(ServerPlayer p) {
+    static void throwOrb(ServerPlayer p, int stage) {
         Vec3 look = p.getViewVector(1.0F);
         ORBS.add(new Orb(p.getUUID(), p.level().dimension(), LightningMagic.hand(p), look.scale(1.4D), 40, false,
-                LightningConfig.ORB_DAMAGE.get(), LightningConfig.ORB_PULL_RADIUS.get()));
+                LightningConfig.ORB_DAMAGE.get(), LightningAmp.pull(stage, LightningConfig.ORB_PULL_RADIUS.get())));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.35F, 1.9F);
     }
 
-    /** Salim do Trovão: quem está carregando a bola (desde quando). */
-    static final Map<UUID, Long> CHARGING = new HashMap<>();
+    /** Uma bola na mão: desde quando e com que estágio do Mana Method. */
+    record Held(long start, int stage) {
+        double radius() {
+            return LightningAmp.salimRadius(stage, LightningConfig.SALIM_RADIUS.get());
+        }
+    }
+
+    /** Salim do Trovão: quem está carregando a bola. */
+    static final Map<UUID, Held> CHARGING = new HashMap<>();
 
     /** Alt 4 (segurar): a bola de raios começa a crescer na frente da mão; soltar a tecla lança. */
     static void salimStart(ServerPlayer p) {
         if (CHARGING.containsKey(p.getUUID())) return;
-        if (!LightningMagic.pay(p, LightningSpells.STATIC_FIELD, LightningConfig.SALIM_MANA.get(), LightningConfig.SALIM_CHARGE.get(), LightningConfig.SALIM_COOLDOWN.get())) return;
-        CHARGING.put(p.getUUID(), p.level().getGameTime());
+        int stage = LightningMagic.pay(p, LightningSpells.STATIC_FIELD, LightningConfig.SALIM_MANA.get(), LightningConfig.SALIM_CHARGE.get(), LightningConfig.SALIM_COOLDOWN.get());
+        if (stage < 0) return;
+        CHARGING.put(p.getUUID(), new Held(p.level().getGameTime(), stage));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 1.8F);
     }
 
@@ -117,12 +125,12 @@ public final class LightningOrbs {
     }
 
     static void salimFire(ServerPlayer p) {
-        Long start = CHARGING.get(p.getUUID());
-        if (start == null) return;
+        Held ball = CHARGING.get(p.getUUID());
+        if (ball == null) return;
         salimStop(p);
-        double k = Math.min(1.0D, (p.level().getGameTime() - start) / (double) LightningConfig.SALIM_CHARGE_TICKS.get());
-        double damage = LightningConfig.SALIM_MIN_DAMAGE.get() + (LightningConfig.SALIM_MAX_DAMAGE.get() - LightningConfig.SALIM_MIN_DAMAGE.get()) * k;
-        double radius = 2.5D + (LightningConfig.SALIM_RADIUS.get() - 2.5D) * k;
+        double k = Math.min(1.0D, (p.level().getGameTime() - ball.start()) / (double) LightningConfig.SALIM_CHARGE_TICKS.get());
+        double damage = LightningConfig.SALIM_MIN_DAMAGE.get() + (LightningAmp.salimDamage(ball.stage(), LightningConfig.SALIM_MAX_DAMAGE.get()) - LightningConfig.SALIM_MIN_DAMAGE.get()) * k;
+        double radius = 2.5D + (ball.radius() - 2.5D) * k;
         ORBS.add(new Orb(p.getUUID(), p.level().dimension(), salimPos(p, k), p.getViewVector(1.0F).scale(0.55D), 100, true, damage, radius));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.6F, 1.2F + (float) k * 0.4F);
     }
@@ -141,9 +149,10 @@ public final class LightningOrbs {
                 CHARGING.remove(id);
                 continue;
             }
-            long held = p.level().getGameTime() - CHARGING.get(id);
+            Held ball = CHARGING.get(id);
+            long held = p.level().getGameTime() - ball.start();
             if (held % LightningTimeline.RESEND == 0) LightningMagic.fxOn(p, Payloads.LightningFx.SALIM, Vec3.ZERO,
-                    new Vec3(LightningConfig.SALIM_CHARGE_TICKS.get(), LightningConfig.SALIM_RADIUS.get(), 0), held, LightningTimeline.KEEP);
+                    new Vec3(LightningConfig.SALIM_CHARGE_TICKS.get(), ball.radius(), 0), held, LightningTimeline.KEEP);
             if (held >= LightningConfig.SALIM_CHARGE_TICKS.get() + 60) salimFire(p);
         }
         // rajada: um orbe a cada 4 ticks
@@ -155,7 +164,7 @@ public final class LightningOrbs {
                 continue;
             }
             if (b[1]++ % 4 == 0) {
-                throwOrb(p);
+                throwOrb(p, 0);                                              // na rajada o círculo dá mais orbes, não um raio maior
                 b[0]--;
             }
         }

@@ -40,7 +40,10 @@ public final class LightningSky {
 
     // ---------- Astrauza Celeste: círculo no céu, nuvens e o raio gigante ----------
 
-    record Strike(UUID owner, ResourceKey<Level> dim, Vec3 at, long fireAt, long born) {
+    record Strike(UUID owner, ResourceKey<Level> dim, Vec3 at, long fireAt, int stage) {
+        double radius() {
+            return LightningAmp.skyRadius(stage, LightningConfig.SKY_RADIUS.get());
+        }
     }
 
     static final List<Strike> STRIKES = new ArrayList<>();
@@ -53,11 +56,13 @@ public final class LightningSky {
             Messages.bar(p, ChatFormatting.GRAY, "no_target_block");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.SKY_MANA.get(), LightningConfig.SKY_CHARGE.get(), LightningConfig.SKY_COOLDOWN.get())) return;
+        int stage = LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.SKY_MANA.get(), LightningConfig.SKY_CHARGE.get(), LightningConfig.SKY_COOLDOWN.get());
+        if (stage < 0) return;
         long now = p.level().getGameTime();
-        STRIKES.add(new Strike(p.getUUID(), p.level().dimension(), hit.getLocation(), now + LightningConfig.SKY_WARN_TICKS.get(), now));
+        Strike strike = new Strike(p.getUUID(), p.level().dimension(), hit.getLocation(), now + LightningConfig.SKY_WARN_TICKS.get(), stage);
+        STRIKES.add(strike);
         LightningMagic.fx((ServerLevel) p.level(), hit.getLocation(), Payloads.LightningFx.WARN, 0, hit.getLocation(), Vec3.ZERO,
-                LightningConfig.SKY_RADIUS.get().floatValue(), LightningConfig.SKY_WARN_TICKS.get());
+                (float) strike.radius(), LightningConfig.SKY_WARN_TICKS.get());
         p.level().playSound(null, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.PLAYERS, 0.5F, 1.6F);
     }
@@ -84,14 +89,14 @@ public final class LightningSky {
                 bolt.setCause(p);
                 level.addFreshEntity(bolt);
             }
-            double rr = LightningConfig.SKY_RADIUS.get();
+            double rr = s.radius();
             LightningMagic.fx(level, at, Payloads.LightningFx.STRIKE, 0, s.at().add(0, LightningTimeline.SKY_HEIGHT, 0), at, (float) rr, 22);
             HitResult ground = level.clip(new ClipContext(at.add(0, 0.5D, 0), at.add(0, -2.5D, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, p));
             if (ground.getType() != HitResult.Type.MISS && level.getFluidState(BlockPos.containing(ground.getLocation().add(0, -0.1D, 0))).isEmpty())   // na água e no ar não queima
                 LightningMagic.fx(level, at, Payloads.LightningFx.BURN, 0, ground.getLocation(), Vec3.ZERO, (float) rr, LightningTimeline.BURN_TICKS);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(rr),
                     e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= rr + e.getBbWidth())) {
-                LightningMagic.shock(p, e, LightningConfig.SKY_DAMAGE.get() * (e == rod ? LightningConfig.SKY_STATIC_BONUS.get() : 1.0D));
+                LightningMagic.shock(p, e, LightningAmp.skyDamage(s.stage(), LightningConfig.SKY_DAMAGE.get()) * (e == rod ? LightningConfig.SKY_STATIC_BONUS.get() : 1.0D));
             }
         }
     }

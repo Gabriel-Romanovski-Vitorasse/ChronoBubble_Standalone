@@ -234,7 +234,7 @@ giram em volta do mago (até 9, no HUD em quadradinhos); fora de luta eles somem
 ### Mana Method
 
 **Segure V** para escrever um círculo de runas com a **mana natural** do lugar. Solte, e ele espera 6 s pela próxima magia,
-que sai ampliada. Vale para as cinco magias espaciais, no toque, no Shift e no Alt.
+que sai ampliada. Vale para as cinco magias espaciais e as cinco do Relâmpago, no toque, no Shift e no Alt.
 
 | Estágio | Tempo | Poliedro | Cubo grande | Prisão | Dano | Mana que você paga | Recarga |
 |---|---|---|---|---|---|---|---|
@@ -256,7 +256,26 @@ As outras magias (a mana paga e a recarga são as mesmas da tabela de cima):
 | Terço do Céu | raio 12, soco a cada 2 s | raio 14 / 16 / 18, soco a cada 1,8 / 1,6 / 1,4 s |
 | Apagar o Mundo (Shift 5) | raio 3 a 7 | 1 / 2 / 3 de raio a mais, mesmo dano |
 
-Desligar a barreira e **Chamar** (Alt 5) não gastam o círculo. O Apagar o Mundo continua apagando no máximo 1200 blocos
+**No Relâmpago** a natureza paga também a **Carga** (você paga 2/3, 1/3 e nada), e chuva em você ou trovoada a céu aberto
+conta como lugar rico, em qualquer bioma:
+
+| Golpe | Normal | Estágio 1 / 2 / 3 |
+|---|---|---|
+| Descarga | alcance 24, dano 6, 2 saltos no eletrizado | alcance 28 / 32 / 36, dano 7 / 9 / 11, 1 / 2 / 3 saltos a mais (em qualquer alvo) |
+| Tenjolia (Shift 1) | 1 raio | 2 / 3 / 4, cada um num inimigo perto do alvo (sem outro, no mesmo) |
+| Astrauza (Alt 1) | dano 10, raio 2,5 | dano 12 / 14 / 17, raio 3 / 3,5 / 4,5 |
+| Passo Relâmpago (2) | 1 passo (2 com Shift) | 1 / 2 / 3 a mais, sem custo, no mesmo modo e até 2 s depois do anterior |
+| Keraunos (Alt 2 com o Manto) | uma investida | ricocheteia em 1 / 2 / 3 outros inimigos a até 10 blocos, onde houver chão |
+| Manto (3) | choque de 3 | 4 / 5 / 6, até desligar |
+| Esfera (Shift 3) e rajada (Alt 3) | puxa em raio 5; 5 orbes | raio 6 / 7 / 8; 6 / 7 / 9 orbes |
+| Campo (4) | raio 5 | 6 / 7 / 8, até desligar |
+| Salim carregado (Alt 4) | dano 18, raio 6 | dano 21 / 24 / 28, raio 7 / 8 / 9 |
+| Tempestade (5) | 6 raios, área 8 | 8 / 10 / 12 raios, área 9 / 10 / 12 (sustentada: só a área) |
+| Nadaras (Shift 5) | 5 círculos | 6 / 7 / 8 |
+
+Manto, Campo e Tempestade sustentada continuam cobrando enquanto ligados. Nada disso quebra blocos.
+
+Desligar a barreira, o Manto ou o Campo e **Chamar** (Alt 5) não gastam o círculo. O Apagar o Mundo continua apagando no máximo 1200 blocos
 (`delete_erase_limit`), os mais perto do centro.
 
 - **Lugar:** florestas, selva, taiga, pântanos, oceanos e cavernas exuberantes são ricos em mana (25% mais rápido); deserto,

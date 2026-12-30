@@ -19,6 +19,18 @@ final class LightningSchool implements MagicSchool {
     }
 
     @Override
+    public boolean usesManaMethod() {
+        return true;
+    }
+
+    /** Chuva no mago, ou trovoada com ele a céu aberto (no deserto não chove, mas troveja), é mana de sobra em qualquer bioma. */
+    @Override
+    public ManaMethodRules.Place naturalMana(ServerPlayer p) {
+        boolean storm = LightningMagic.rainingOn(p) || p.level().isThundering() && p.level().canSeeSky(p.blockPosition());
+        return storm ? ManaMethodRules.Place.RICH : NaturalMana.at(p);
+    }
+
+    @Override
     public void onRelease(ServerPlayer p, int spell) {
         LightningOrbs.onRelease(p, spell);
     }

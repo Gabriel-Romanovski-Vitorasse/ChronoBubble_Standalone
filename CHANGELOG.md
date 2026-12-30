@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.8 (não lançado)
+
+- **Mana Method no Relâmpago.** O círculo de runas (segurar V) agora amplia as cinco magias do Relâmpago:
+  - **Descarga:** alcance até 36, dano até 11 e até 3 saltos a mais; Tenjolia com até 4 raios; Astrauza com dano até 17;
+  - **Passo Relâmpago:** até 3 passos a mais sem custo; o Keraunos ricocheteia em até 3 inimigos;
+  - **Manto, Esfera e rajada:** choque até 6, raio que puxa até 8, até 9 orbes;
+  - **Campo e Salim:** campo até raio 8; Salim com dano até 28 e raio até 9;
+  - **Tempestade e Nadaras:** até 12 raios em área 12; até 8 círculos.
+- A natureza paga também a Carga, e chuva em você ou trovoada a céu aberto conta como lugar rico em mana, em qualquer bioma.
+- Protocolo 34.
+
 ## 2.6.7 (não lançado)
 
 - **Magia do Relâmpago, o visual.** Tudo desenhado pelo mod, sem partículas do jogo:

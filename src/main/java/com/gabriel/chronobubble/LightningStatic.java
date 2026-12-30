@@ -50,17 +50,18 @@ final class LightningStatic {
         return e.position().add(0, e.getBbHeight() * 0.55D, 0);
     }
 
-    /** Descarga num eletrizado: o raio salta dele para os inimigos mais perto, com parte do dano. */
-    static void jump(ServerPlayer p, LivingEntity from) {
+    /** Descarga: o raio salta do alvo para os {@code jumps} inimigos mais perto. */
+    static void jump(ServerPlayer p, LivingEntity from, int jumps, double damage) {
+        if (jumps <= 0) return;
         ServerLevel level = (ServerLevel) from.level();
         double r = LightningConfig.JUMP_RANGE.get();
         Vec3 c = middle(from);
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r),
                 e -> e != from && Combat.enemy(p, e) && middle(e).distanceToSqr(c) <= r * r && from.hasLineOfSight(e)
                         && ChronoZone.clipLight(level, c, middle(e), p) == null);
-        near.stream().sorted(Comparator.comparingDouble(e -> middle(e).distanceToSqr(c))).limit(LightningConfig.JUMPS.get()).forEach(e -> {
+        near.stream().sorted(Comparator.comparingDouble(e -> middle(e).distanceToSqr(c))).limit(jumps).forEach(e -> {
             LightningMagic.drawBoltAt(level, c, middle(e), 0.06F);
-            LightningMagic.shock(p, e, LightningConfig.BOLT_DAMAGE.get() * LightningConfig.JUMP_DAMAGE.get());
+            LightningMagic.shock(p, e, damage);
         });
     }
 

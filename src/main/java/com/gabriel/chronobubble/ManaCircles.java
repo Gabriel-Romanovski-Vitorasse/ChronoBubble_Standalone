@@ -67,7 +67,7 @@ public final class ManaCircles {
             return;
         }
         if (c != null || !allowed(p) || MagicCut.blocks(p) || !COOLDOWN.ready(p, 0)) return;
-        ManaMethodRules.Place place = NaturalMana.at(p);
+        ManaMethodRules.Place place = MagicSchools.of(p).naturalMana(p);
         c = new Circle(now(p), p.level().dimension(), place, ManaMethodRules.times(ManaMethodConfig.stages(), place));
         CIRCLES.put(p.getUUID(), c);
         slow(p, true);

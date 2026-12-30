@@ -56,12 +56,14 @@ final class LightningArts {
         if (!STRIKES.isEmpty()) strikeTick(server);
         if (!ORBS.isEmpty() || !CHARGING.isEmpty() || !BARRAGE.isEmpty()) orbTick(server);
         if (!NADARAS.isEmpty()) nadarasTick(server);
+        if (!RICOCHETS.isEmpty()) ricochetTick(server);
         LightningStatic.tick(server);
     }
 
     static void forget(UUID player) {
         CHARGING.remove(player);
         BARRAGE.remove(player);
+        RICOCHETS.remove(player);
         LightningCircles.forget(player);
         LightningStatic.forget(player);
     }
@@ -72,6 +74,7 @@ final class LightningArts {
         ORBS.clear();
         CHARGING.clear();
         BARRAGE.clear();
+        RICOCHETS.clear();
         NADARAS.clear();
         LightningStatic.clear();
     }
