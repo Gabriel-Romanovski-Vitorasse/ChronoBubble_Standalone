@@ -61,11 +61,11 @@ public final class LightningHoming {
 
     static void tenjolia(ServerPlayer p) {
         double range = LightningConfig.TENJOLIA_RANGE.get();
-        LivingEntity target = TimeRot.targetInSight(p, range);
+        LivingEntity target = SpatialAim.entity(p, range);
         if (target == null) {                                                // ninguém na mira: o inimigo mais perto num cone à frente
             Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
             target = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
-                            e -> e != p && e.isAlive() && !e.isSpectator() && e instanceof Mob
+                            e -> com.gabriel.chronobubble.common.Combat.enemy(p, e)
                                     && e.position().add(0, e.getBbHeight() * 0.5D, 0).subtract(eye).normalize().dot(look) > 0.85D)
                     .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
         }
@@ -101,16 +101,17 @@ public final class LightningHoming {
             Vec3 zone = ChronoZone.clipLight(level, h.pos, next, p);
             if (zone != null) {                                              // a Zona do Tempo de outro segura o raio
                 ChronoZone.frozenLight(level, zone, next.subtract(h.pos));
-                LightningMagic.drawBolt(p, h.pos, zone, 0.07F);
+                LightningMagic.drawBoltAt(level, h.pos, zone, 0.07F);
                 it.remove();
                 continue;
             }
             HitResult wall = level.clip(new ClipContext(h.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (wall.getType() != HitResult.Type.MISS) next = wall.getLocation();
-            LightningMagic.drawBolt(p, h.pos, next, 0.07F);
+            LightningMagic.drawBoltAt(level, h.pos, next, 0.07F);
             h.pos = next;
             if (h.pos.distanceToSqr(aim) < 1.2D) {
                 LightningMagic.shock(p, t, LightningConfig.TENJOLIA_DAMAGE.get());
+                LightningStatic.charge(p, t);
                 level.playSound(null, aim.x, aim.y, aim.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, 1.8F);
                 it.remove();
             } else if (wall.getType() != HitResult.Type.MISS) {

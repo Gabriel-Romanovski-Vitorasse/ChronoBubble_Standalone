@@ -64,7 +64,7 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
   relâmpago e atravessa um caminho 1,6x mais longo com 12 de dano); **Esfera Derrubadora** (Shift 3 com o Manto: orbe
   que colapsa e puxa quem estiver a 5 blocos, 5 de dano; Alt 3: rajada de 5); **Salim do Trovão** (Alt 4: segure para
   a bola de raios crescer na mão e solte — voa devagar e explode, 6 a 18 de dano em até 6 blocos); **Nadaras
-  Relâmpago** (Shift 5: 5 círculos mágicos em volta atiram raios três vezes cada nos inimigos mais perto, 5 de dano).
+  Relâmpago** (Shift 5: 5 círculos mágicos em volta atiram raios três vezes cada nos inimigos mais perto, 3 de dano).
 - **Passo Relâmpago:** dash de até 10 blocos na direção da mira (dá para subir), com rastro de raio. Shift: abre 2 s
   para um segundo dash grátis. Alt: atravessa os inimigos com 6 de dano.
 - **Manto de Raios** (liga/desliga): **garras, grevas e chifres de energia** em 3D nos braços, nas pernas e no alto
@@ -75,6 +75,14 @@ ele**, virando sozinhas, com brilho ciano e faíscas.
   Shift: também desvia projéteis. Gasta 2 de Carga por segundo.
 - **Tempestade:** 6 raios caem em volta (8 blocos), mirando os inimigos, 6 de dano cada (recarga 20 s). Alt:
   sustentada enquanto houver Carga (8 por raio); Alt de novo para parar.
+- **Eletrizado:** Tenjolia, Esferas Derrubadoras e Campo Estático deixam o alvo eletrizado por 4 s (um arco passa pelo
+  corpo dele), só para o seu mago. Alvo molhado conta sempre. Num eletrizado:
+  - a **Descarga** salta para até 2 inimigos a 5 blocos, com metade do dano;
+  - a **Astrauza** cai nele, se estiver a até 4 blocos da mira, com 50% a mais de dano (em jogadores, não persegue);
+  - o **Passo com Alt** e o **Keraunos** recarregam 1 s mais rápido por eletrizado atravessado (até 3 s);
+  - o **Salim** faz uma curva leve até ele; a **Tempestade** e a **Nadaras** o escolhem primeiro.
+- O Relâmpago nunca fere seus bichos nem quem o PvP protege. O Campo, a Tempestade e a Nadaras só pegam monstros, quem mira
+  você e o jogador que o feriu por último.
 - Alvos molhados (na água ou na chuva) levam 1,5x o dano, e cada alvo atingido devolve 4 de Carga.
 - Números em `lightning.discharge`, `flash_step`, `mantle`, `static_field` e `storm` na config sincronizada.
 

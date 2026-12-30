@@ -467,6 +467,16 @@ public final class SpellsScreen extends Screen {
             default -> {
             }
         }
+        list.add(new Entry(t("menu.chrono_bubble.static"), t("menu.chrono_bubble.static_text", sec(LightningConfig.STATIC_TICKS))));
+        switch (spell) {
+            case LightningSpells.DISCHARGE -> list.add(new Entry(null, t("menu.chrono_bubble.static_0", n(LightningConfig.JUMPS), n(LightningConfig.JUMP_RANGE),
+                    pct(LightningConfig.JUMP_DAMAGE), n(LightningConfig.SKY_SEEK), n(LightningConfig.SKY_STATIC_BONUS))));
+            case LightningSpells.FLASH_STEP -> list.add(new Entry(null, t("menu.chrono_bubble.static_1", sec(LightningConfig.DASH_REFUND), sec(LightningConfig.DASH_REFUND_MAX))));
+            case LightningSpells.STATIC_FIELD -> list.add(new Entry(null, t("menu.chrono_bubble.static_3", n(LightningConfig.SALIM_SEEK))));
+            case LightningSpells.STORM -> list.add(new Entry(null, t("menu.chrono_bubble.static_4")));
+            default -> {
+            }
+        }
         if (spell != LightningSpells.MANTLE) {
             list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(LightningConfig.WET_MULTIPLIER), n(LightningConfig.CHARGE_PER_HIT))));
         }

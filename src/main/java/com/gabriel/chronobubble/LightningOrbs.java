@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Combat;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -167,6 +168,7 @@ public final class LightningOrbs {
                 it.remove();
                 continue;
             }
+            if (o.big) seek(level, p, o);
             Vec3 next = o.pos.add(o.vel);
             boolean hit = false;
             HitResult wall = level.clip(new ClipContext(o.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -176,7 +178,7 @@ public final class LightningOrbs {
             }
             double size = o.big ? 0.4D + o.radius * 0.12D : 0.3D;
             if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(o.pos, next).inflate(size),
-                    e -> e != p && e.isAlive() && !e.isSpectator() && !(e instanceof Player pl && !p.canHarmPlayer(pl))).isEmpty()) hit = true;
+                    e -> e != p && e.isAlive() && !e.isSpectator() && Combat.canHurt(p, e)).isEmpty()) hit = true;
             Vec3 zone = ChronoZone.clipLight(level, o.pos, next, p);
             if (zone != null) {                                              // a Zona do Tempo de outro desfaz o orbe
                 ChronoZone.frozenLight(level, zone, o.vel);
@@ -188,7 +190,7 @@ public final class LightningOrbs {
             if (o.big && level.getGameTime() % 2 == 0) {
                 Vec3 r = new Vec3(level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D)
                         .normalize().scale(size * 1.6D);
-                LightningMagic.drawBolt(p, o.pos, o.pos.add(r), 0.05F);
+                LightningMagic.drawBoltAt(level, o.pos, o.pos.add(r), 0.05F);
             }
             if (hit) {
                 burst(level, p, o);
@@ -197,20 +199,34 @@ public final class LightningOrbs {
         }
     }
 
+    /** O Salim faz uma curva leve até o eletrizado mais perto, se ele estiver à frente e sem parede no meio. */
+    static void seek(ServerLevel level, ServerPlayer p, Orb o) {
+        LivingEntity t = LightningStatic.nearest(p, level, o.pos, LightningConfig.SALIM_SEEK.get(), e -> {
+            Vec3 c = LightningStatic.middle(e);
+            return c.subtract(o.pos).dot(o.vel) > 0.0D
+                    && level.clip(new ClipContext(o.pos, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+        });
+        if (t == null) return;
+        Vec3 d = LightningStatic.middle(t).subtract(o.pos);
+        double[] v = OrbRules.steer(new double[] { o.vel.x, o.vel.y, o.vel.z }, new double[] { d.x, d.y, d.z }, Math.toRadians(LightningConfig.SALIM_TURN.get()));
+        o.vel = new Vec3(v[0], v[1], v[2]);
+    }
+
     /** O orbe estoura: o pequeno colapsa e puxa; a bola grande explode empurrando para fora. */
     static void burst(ServerLevel level, ServerPlayer p, Orb o) {
         double r = o.radius;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(o.pos, o.pos).inflate(r),
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(o.pos) <= r * r)) {
-            if (e instanceof Player pl && !p.canHarmPlayer(pl)) continue;
+            if (!Combat.canHurt(p, e)) continue;
             LightningMagic.shock(p, e, o.damage);
+            if (!o.big) LightningStatic.charge(p, e);
             Vec3 d = o.pos.subtract(e.position().add(0, e.getBbHeight() * 0.5D, 0));
-            if (d.lengthSqr() > 1.0E-4D) {
+            if (d.lengthSqr() > 1.0E-4D && !TimeAging.isBoss(e)) {
                 Vec3 v = o.big ? d.normalize().scale(-0.8D).add(0, 0.35D, 0) : d.normalize().scale(Math.min(1.0D, d.length() * 0.25D));
                 e.push(v.x, v.y, v.z);
                 e.needsSync = true;
             }
-            LightningMagic.drawBolt(p, o.pos, e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.05F);
+            LightningMagic.drawBoltAt(level, o.pos, e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.05F);
         }
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, o.pos.x, o.pos.y, o.pos.z, o.big ? 80 : 25, r * 0.4D, r * 0.4D, r * 0.4D, 0.5D);
         if (o.big) {

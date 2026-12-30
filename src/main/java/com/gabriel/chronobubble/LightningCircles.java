@@ -24,7 +24,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -46,6 +45,10 @@ public final class LightningCircles {
 
     static final List<Nadaras> NADARAS = new ArrayList<>();
 
+    static void forget(UUID player) {
+        NADARAS.removeIf(n -> n.owner().equals(player));
+    }
+
     /** Shift 5: círculos mágicos aparecem em volta do mago, cada um atira raios no inimigo mais perto. */
     static void nadaras(ServerPlayer p) {
         if (!LightningMagic.pay(p, LightningSpells.STORM, LightningConfig.NADARAS_MANA.get(), LightningConfig.NADARAS_CHARGE.get(), LightningConfig.NADARAS_COOLDOWN.get())) return;
@@ -61,17 +64,16 @@ public final class LightningCircles {
 
     static void nadarasTick(MinecraftServer server) {
         int n = LightningConfig.NADARAS_CIRCLES.get();
-        for (Iterator<Nadaras> it = NADARAS.iterator(); it.hasNext(); ) {
-            Nadaras nd = it.next();
+        for (Nadaras nd : List.copyOf(NADARAS)) {                            // um raio pode matar outro mago e tirar a Nadaras dele
             ServerPlayer p = server.getPlayerList().getPlayer(nd.owner());
-            if (p == null || !p.isAlive()) {
-                it.remove();
+            if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) {
+                NADARAS.remove(nd);
                 continue;
             }
             ServerLevel level = (ServerLevel) p.level();
             long age = level.getGameTime() - nd.born();
             if (age > 60) {
-                it.remove();
+                NADARAS.remove(nd);
                 continue;
             }
             for (int i = 0; i < n; i++) {
@@ -90,7 +92,7 @@ public final class LightningCircles {
                     LivingEntity t = nearestEnemy(p, c, 16.0D);
                     if (t != null) {
                         Vec3 to = t.position().add(0, t.getBbHeight() * 0.55D, 0);
-                        LightningMagic.drawBolt(p, c, to, 0.08F);
+                        LightningMagic.drawBoltAt(level, c, to, 0.08F);
                         LightningMagic.shock(p, t, LightningConfig.NADARAS_DAMAGE.get(), false);
                         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.35F, 1.9F);
                     }
@@ -99,10 +101,10 @@ public final class LightningCircles {
         }
     }
 
+    /** O eletrizado mais perto; sem nenhum, o inimigo mais perto. */
     static LivingEntity nearestEnemy(ServerPlayer p, Vec3 from, double r) {
         return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(r),
-                        e -> e != p && e.isAlive() && !e.isSpectator() && (e instanceof net.minecraft.world.entity.monster.Enemy
-                                || e instanceof Mob m && m.getTarget() == p) && p.hasLineOfSight(e))
-                .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+                        e -> com.gabriel.chronobubble.common.Combat.enemy(p, e) && p.hasLineOfSight(e))
+                .stream().min(Comparator.<LivingEntity, Boolean>comparing(e -> !LightningStatic.charged(p, e)).thenComparingDouble(e -> e.distanceToSqr(from))).orElse(null);
     }
 }

@@ -2,9 +2,10 @@ package com.gabriel.chronobubble;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-/** Quem está rachado, por qual mago e até quando (sem Minecraft). */
+/** Quem está marcado (rachado ou eletrizado), por qual mago e até quando (sem Minecraft). */
 final class CrackBook<K> {
     private record Crack<K>(K owner, K target) {
     }
@@ -38,6 +39,11 @@ final class CrackBook<K> {
     /** Fica só com as rachaduras dos magos que ainda servem. */
     void keepOwners(Predicate<K> fits) {
         cracks.keySet().removeIf(c -> !fits.test(c.owner()));
+    }
+
+    /** Tira as marcas em que {@code gone} (mago, alvo) é verdade. */
+    void removeIf(BiPredicate<K, K> gone) {
+        cracks.keySet().removeIf(c -> gone.test(c.owner(), c.target()));
     }
 
     void expire(long now) {

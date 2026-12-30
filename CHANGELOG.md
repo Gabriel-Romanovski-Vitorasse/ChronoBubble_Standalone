@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.6.6 (não lançado)
+
+- **Magia do Relâmpago, a luta.** Novo efeito **Eletrizado** (4 s): deixado pela Tenjolia, pelas Esferas Derrubadoras e pelo
+  Campo Estático; alvo molhado conta sempre. A Descarga salta para mais 2 inimigos, a Astrauza cai no eletrizado com 50% a
+  mais, o Passo com Alt e o Keraunos recarregam mais rápido, o Salim faz curva, e a Tempestade e a Nadaras o escolhem primeiro.
+- **Correções:**
+  - golpes seguidos (rajada, Tempestade e Nadaras) não perdem mais dano;
+  - o choque do Manto de Raios agora soma ao golpe, em vez de ser descontado dele;
+  - o Relâmpago não fere mais seus bichos, e o Campo, a Tempestade e a Nadaras deixam animais e aldeões em paz;
+  - Passo Relâmpago e Keraunos bloqueados por uma parede não gastam mais nada;
+  - a Nadaras para com a Antimagia e ao trocar de magia; chefes não são mais puxados nem empurrados.
+- Como todos os raios agora contam, cada um da Nadaras tira **3** em vez de 5 (opção nova: `nadaras_bolt_damage`).
+
 ## 2.6.5 (não lançado)
 
 - **Mana Method em todas as magias espaciais.** O círculo de runas (segurar V) agora amplia também:

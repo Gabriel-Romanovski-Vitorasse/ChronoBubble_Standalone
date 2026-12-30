@@ -93,20 +93,23 @@ public final class LightningSky {
             }
             if (now < s.fireAt()) continue;
             it.remove();
+            // um eletrizado perto do lugar mirado serve de para-raios (jogadores não: para eles o aviso no chão vale)
+            LivingEntity rod = LightningStatic.nearest(p, level, s.at(), LightningConfig.SKY_SEEK.get(), e -> !(e instanceof Player));
+            Vec3 at = rod == null ? s.at() : rod.position();
             LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
             if (bolt != null) {
-                bolt.snapTo(s.at().x, s.at().y, s.at().z);
+                bolt.snapTo(at.x, at.y, at.z);
                 bolt.setVisualOnly(!LightningConfig.SKY_FIRE.get());
                 bolt.setCause(p);
                 level.addFreshEntity(bolt);
             }
-            LightningMagic.drawBoltAt(level, s.at().add(0, 16, 0), s.at(), 0.45F);
+            LightningMagic.drawBoltAt(level, s.at().add(0, 16, 0), at, 0.45F);
             double rr = LightningConfig.SKY_RADIUS.get();
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(s.at())).inflate(rr),
-                    e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(s.at()) <= rr + e.getBbWidth())) {
-                LightningMagic.shock(p, e, LightningConfig.SKY_DAMAGE.get());
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(rr),
+                    e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= rr + e.getBbWidth())) {
+                LightningMagic.shock(p, e, LightningConfig.SKY_DAMAGE.get() * (e == rod ? LightningConfig.SKY_STATIC_BONUS.get() : 1.0D));
             }
-            level.sendParticles(ParticleTypes.EXPLOSION, s.at().x, s.at().y + 0.5D, s.at().z, 2, 0.5D, 0.2D, 0.5D, 0);
+            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5D, at.z, 2, 0.5D, 0.2D, 0.5D, 0);
         }
     }
 }
