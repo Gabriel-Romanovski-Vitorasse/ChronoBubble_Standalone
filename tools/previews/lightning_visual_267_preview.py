@@ -423,5 +423,10 @@ def sheet(path_):
 if __name__ == "__main__":
     sheet(sys.argv[1])
     if len(sys.argv) > 2:
-        fr = [astrauza(t).render().quantize(96) for t in [*range(0, 30, 2), *range(30, 48)]]
+        fr = [astrauza(t).render() for t in [*range(0, 30, 2), *range(30, 48)]]
+        pal = Image.new("RGB", (W, H * 4))                           # uma paleta só, para as cores não oscilarem
+        for i, k in enumerate((0, 12, 16, 32)):
+            pal.paste(fr[k], (0, H * i))
+        pal = pal.quantize(255, dither=Image.Dither.NONE)
+        fr = [i.quantize(palette=pal, dither=Image.Dither.NONE) for i in fr]
         fr[0].save(sys.argv[2], save_all=True, append_images=fr[1:], duration=[100] * 15 + [50] * 17 + [900], loop=0)
