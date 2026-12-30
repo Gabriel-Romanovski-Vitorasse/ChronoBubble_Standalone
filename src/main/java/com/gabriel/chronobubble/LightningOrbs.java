@@ -4,7 +4,6 @@ import com.gabriel.chronobubble.common.Combat;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +43,8 @@ public final class LightningOrbs {
 
     /** Orbe voando: de quem, onde, para onde vai, quanto vive, se é a bola grande (Salim) e com que força. */
     static final class Orb {
+        private static int next;
+        final int id = next++;
         final UUID owner;
         final ResourceKey<Level> dim;
         Vec3 pos, vel;
@@ -110,9 +111,15 @@ public final class LightningOrbs {
         if (spell == LightningSpells.STATIC_FIELD) salimFire(p);
     }
 
+    /** Largou a bola (lançou ou foi interrompido): ela some da mão. */
+    static void salimStop(ServerPlayer p) {
+        if (CHARGING.remove(p.getUUID()) != null) LightningMagic.fxOn(p, Payloads.LightningFx.SALIM, Vec3.ZERO, Vec3.ZERO, 0, 0);
+    }
+
     static void salimFire(ServerPlayer p) {
-        Long start = CHARGING.remove(p.getUUID());
+        Long start = CHARGING.get(p.getUUID());
         if (start == null) return;
+        salimStop(p);
         double k = Math.min(1.0D, (p.level().getGameTime() - start) / (double) LightningConfig.SALIM_CHARGE_TICKS.get());
         double damage = LightningConfig.SALIM_MIN_DAMAGE.get() + (LightningConfig.SALIM_MAX_DAMAGE.get() - LightningConfig.SALIM_MIN_DAMAGE.get()) * k;
         double radius = 2.5D + (LightningConfig.SALIM_RADIUS.get() - 2.5D) * k;
@@ -130,20 +137,13 @@ public final class LightningOrbs {
         for (UUID id : new ArrayList<>(CHARGING.keySet())) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) {
+                if (p != null) salimStop(p);
                 CHARGING.remove(id);
                 continue;
             }
             long held = p.level().getGameTime() - CHARGING.get(id);
-            double k = Math.min(1.0D, held / (double) LightningConfig.SALIM_CHARGE_TICKS.get());
-            Vec3 at = salimPos(p, k);
-            ServerLevel level = (ServerLevel) p.level();
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 4 + (int) (k * 10), 0.15D + k * 0.35D, 0.15D + k * 0.35D,
-                    0.15D + k * 0.35D, 0.05D);
-            if (held % 3 == 0) {
-                Vec3 r = new Vec3(level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D)
-                        .normalize().scale(0.3D + k * 0.8D);
-                LightningMagic.drawBolt(p, at, at.add(r), 0.03F);
-            }
+            if (held % LightningTimeline.RESEND == 0) LightningMagic.fxOn(p, Payloads.LightningFx.SALIM, Vec3.ZERO,
+                    new Vec3(LightningConfig.SALIM_CHARGE_TICKS.get(), LightningConfig.SALIM_RADIUS.get(), 0), held, LightningTimeline.KEEP);
             if (held >= LightningConfig.SALIM_CHARGE_TICKS.get() + 60) salimFire(p);
         }
         // rajada: um orbe a cada 4 ticks
@@ -176,22 +176,18 @@ public final class LightningOrbs {
                 next = wall.getLocation();
                 hit = true;
             }
-            double size = o.big ? 0.4D + o.radius * 0.12D : 0.3D;
+            double size = LightningTimeline.orb(o.big, o.radius);
             if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(o.pos, next).inflate(size),
                     e -> e != p && e.isAlive() && !e.isSpectator() && Combat.canHurt(p, e)).isEmpty()) hit = true;
             Vec3 zone = ChronoZone.clipLight(level, o.pos, next, p);
             if (zone != null) {                                              // a Zona do Tempo de outro desfaz o orbe
                 ChronoZone.frozenLight(level, zone, o.vel);
+                LightningMagic.fx(level, o.pos, Payloads.LightningFx.ORB_GONE, o.id, o.pos, Vec3.ZERO, 0, 0);
                 it.remove();
                 continue;
             }
             o.pos = next;
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, o.pos.x, o.pos.y, o.pos.z, o.big ? 12 : 4, size, size, size, 0.05D);
-            if (o.big && level.getGameTime() % 2 == 0) {
-                Vec3 r = new Vec3(level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D, level.getRandom().nextDouble() - 0.5D)
-                        .normalize().scale(size * 1.6D);
-                LightningMagic.drawBoltAt(level, o.pos, o.pos.add(r), 0.05F);
-            }
+            if (!hit) LightningMagic.fx(level, o.pos, Payloads.LightningFx.ORB, o.id, o.pos, o.vel, (float) size, o.big ? 1 : 0);
             if (hit) {
                 burst(level, p, o);
                 it.remove();
@@ -228,12 +224,10 @@ public final class LightningOrbs {
             }
             LightningMagic.drawBoltAt(level, o.pos, e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.05F);
         }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, o.pos.x, o.pos.y, o.pos.z, o.big ? 80 : 25, r * 0.4D, r * 0.4D, r * 0.4D, 0.5D);
+        LightningMagic.fx(level, o.pos, Payloads.LightningFx.ORB_BURST, o.id, o.pos, Vec3.ZERO, (float) r, o.big ? 1 : 0);
         if (o.big) {
-            level.sendParticles(ParticleTypes.EXPLOSION, o.pos.x, o.pos.y, o.pos.z, 3, 0.6D, 0.6D, 0.6D, 0);
             level.playSound(null, o.pos.x, o.pos.y, o.pos.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.2F, 1.1F);
         } else {
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, o.pos.x, o.pos.y, o.pos.z, 30, r * 0.4D, r * 0.4D, r * 0.4D, 0.4D);
             level.playSound(null, o.pos.x, o.pos.y, o.pos.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7F, 1.7F);
         }
     }

@@ -125,6 +125,7 @@ public final class ChronoBubbleClient {
             CombatBar.reset();
             GrimoireRenderer.reset();
             ClientBolts.clear();
+            ClientLightningFx.clear();
             ClientLightFx.clear();
             ClientStarFx.clear();
             ClientSpatialFx.clear();
@@ -144,6 +145,7 @@ public final class ChronoBubbleClient {
             ClientStasis.clear();
             ClientHeavenThird.clear();                 // trocou de dimensão (ou renasceu): o servidor reenvia o que ainda vale
             ClientSpatialFx.clearBarriers();
+            ClientLightningFx.clear();
             ClientManaCircles.clear();
             ClientKnightFx.clear();
             ClientContractFx.clear();

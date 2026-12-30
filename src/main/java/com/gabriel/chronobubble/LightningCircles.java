@@ -3,7 +3,6 @@ package com.gabriel.chronobubble;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -49,6 +48,13 @@ public final class LightningCircles {
         NADARAS.removeIf(n -> n.owner().equals(player));
     }
 
+    /** Interrompida: os círculos somem na hora. */
+    static void stop(ServerPlayer p) {
+        if (NADARAS.stream().noneMatch(n -> n.owner().equals(p.getUUID()))) return;
+        forget(p.getUUID());
+        LightningMagic.fxOn(p, Payloads.LightningFx.NADARAS, Vec3.ZERO, Vec3.ZERO, 0, 0);
+    }
+
     /** Shift 5: círculos mágicos aparecem em volta do mago, cada um atira raios no inimigo mais perto. */
     static void nadaras(ServerPlayer p) {
         if (!LightningMagic.pay(p, LightningSpells.STORM, LightningConfig.NADARAS_MANA.get(), LightningConfig.NADARAS_CHARGE.get(), LightningConfig.NADARAS_COOLDOWN.get())) return;
@@ -58,8 +64,8 @@ public final class LightningCircles {
 
     /** Centro do círculo {@code i} (de {@code n}) em volta do mago, girando devagar. */
     static Vec3 circle(ServerPlayer p, int i, int n, long t) {
-        double a = i * Math.PI * 2 / n + t * 0.03D;
-        return p.position().add(Math.cos(a) * 2.6D, 1.6D + 0.6D * Math.sin(i * 1.7D), Math.sin(a) * 2.6D);
+        double[] c = LightningTimeline.circle(i, n, t);
+        return p.position().add(c[0], c[1], c[2]);
     }
 
     static void nadarasTick(MinecraftServer server) {
@@ -67,32 +73,25 @@ public final class LightningCircles {
         for (Nadaras nd : List.copyOf(NADARAS)) {                            // um raio pode matar outro mago e tirar a Nadaras dele
             ServerPlayer p = server.getPlayerList().getPlayer(nd.owner());
             if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) {
+                if (p != null) stop(p);
                 NADARAS.remove(nd);
                 continue;
             }
             ServerLevel level = (ServerLevel) p.level();
             long age = level.getGameTime() - nd.born();
-            if (age > 60) {
+            if (age > LightningTimeline.NADARAS_TICKS) {
                 NADARAS.remove(nd);
                 continue;
             }
+            if (age % LightningTimeline.RESEND == 0) LightningMagic.fxOn(p, Payloads.LightningFx.NADARAS, Vec3.ZERO, new Vec3(n, 0, 0), age, LightningTimeline.KEEP);
             for (int i = 0; i < n; i++) {
                 Vec3 c = circle(p, i, n, level.getGameTime());
-                Vec3 out = c.subtract(p.position().add(0, c.y - p.getY(), 0)).normalize();
-                Vec3 side = new Vec3(-out.z, 0, out.x);
-                if (age % 2 == 0) {                                          // o círculo mágico em pé, virado para fora
-                    for (int j = 0; j < 12; j++) {
-                        double a = j * Math.PI * 2 / 12 + age * 0.2D;
-                        Vec3 pt = c.add(side.scale(Math.cos(a) * 0.7D)).add(0, Math.sin(a) * 0.7D, 0);
-                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
-                    }
-                }
                 // cada círculo atira três vezes, em momentos diferentes
-                if (age >= 10 && (age + i * 4) % 16 == 0) {
+                if (LightningTimeline.fires(age, i)) {
                     LivingEntity t = nearestEnemy(p, c, 16.0D);
                     if (t != null) {
                         Vec3 to = t.position().add(0, t.getBbHeight() * 0.55D, 0);
-                        LightningMagic.drawBoltAt(level, c, to, 0.08F);
+                        LightningMagic.fxOn(p, Payloads.LightningFx.SHOT, c, to, 0, i);
                         LightningMagic.shock(p, t, LightningConfig.NADARAS_DAMAGE.get(), false);
                         level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.35F, 1.9F);
                     }

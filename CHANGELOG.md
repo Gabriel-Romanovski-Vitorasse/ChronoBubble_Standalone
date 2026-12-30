@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.7 (não lançado)
+
+- **Magia do Relâmpago, o visual.** Tudo desenhado pelo mod, sem partículas do jogo:
+  - **Astrauza Celeste:** nuvens em blocos e círculo de runas no céu, marca no chão, raio grosso com galhos e uma queimadura
+    que some em 10 s (só visual, não estraga blocos);
+  - **Keraunos:** cinco anéis de runas sob os pés, outros cinco atravessados no caminho e um rastro de luz que fica no ar;
+  - **Nadaras:** círculos de runas em pé, que acendem antes de atirar e viram para o alvo; cada um solta um feixe;
+  - **Salim, Esfera Derrubadora e rajada:** esferas com miolo de luz e arcos por fora; o Salim cresce na mão;
+  - **Campo Estático, Manto e Eletrizado:** arcos na casca e no corpo; um raio amarelo sobre a cabeça mostra, só para você,
+    quem você deixou eletrizado;
+  - Descarga, Tenjolia, Passo e Tempestade usam os raios novos.
+- Em primeira pessoa os efeitos perto da câmera ficam menores e transparentes. Dano, custo e recarga não mudaram.
+- Protocolo 33.
+
 ## 2.6.6 (não lançado)
 
 - **Magia do Relâmpago, a luta.** Novo efeito **Eletrizado** (4 s): deixado pela Tenjolia, pelas Esferas Derrubadoras e pelo

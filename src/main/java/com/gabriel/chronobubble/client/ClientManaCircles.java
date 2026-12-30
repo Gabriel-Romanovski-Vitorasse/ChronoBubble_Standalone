@@ -153,7 +153,7 @@ final class ClientManaCircles {
     }
 
     /** Runas soltas em círculo no plano (u, v); {@code band}: de pé, em faixa. {@code part}: quanto já se escreveu. */
-    private static void circle(Pen pen, Vec3 c, Vec3 u, Vec3 v, double r, int count, double size, double spin, float part, boolean band, int seed) {
+    static void circle(Pen pen, Vec3 c, Vec3 u, Vec3 v, double r, int count, double size, double spin, float part, boolean band, int seed) {
         float written = part * count;
         for (int j = 0; j < Math.min(count, Math.ceil(written)); j++) {
             double fresh = part < 1.0F ? Math.max(0.0D, 1.0D - (written - j) / 3.0D) : 0.0D, a = spin + 2.0D * Math.PI * j / count;
@@ -228,7 +228,7 @@ final class ClientManaCircles {
     }
 
     /** Cor e transparência da vez, e onde os quads entram. */
-    private static final class Pen {
+    static final class Pen {
         final List<ClientSpatialFx.Quad> quads;
         final Vec3 cam;
         int inner, outer;

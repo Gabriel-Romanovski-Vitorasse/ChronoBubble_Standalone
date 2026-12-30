@@ -4,10 +4,10 @@ import com.gabriel.chronobubble.common.Combat;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Comparator;
 import java.util.List;
@@ -19,8 +19,6 @@ import java.util.UUID;
  */
 final class LightningStatic {
     private static final CrackBook<UUID> MARKS = new CrackBook<>();
-    /** De quantos em quantos ticks um arco passa pelo corpo de quem está marcado. */
-    private static final int ARC_EVERY = 8;
 
     private LightningStatic() {
     }
@@ -32,7 +30,9 @@ final class LightningStatic {
 
     static void charge(ServerPlayer p, LivingEntity e) {
         int ticks = LightningConfig.STATIC_TICKS.get();
-        if (ticks > 0 && e.isAlive()) MARKS.crack(p.getUUID(), e.getUUID(), now(p.level().getServer()) + ticks);
+        if (ticks <= 0 || !e.isAlive()) return;
+        MARKS.crack(p.getUUID(), e.getUUID(), now(p.level().getServer()) + ticks);
+        show(p, e);
     }
 
     static boolean charged(ServerPlayer p, LivingEntity e) {
@@ -68,25 +68,24 @@ final class LightningStatic {
         if (MARKS.size() == 0) return;
         long now = now(server);
         MARKS.expire(now);
-        if (now % ARC_EVERY != 0) return;
+        if (now % LightningTimeline.RESEND != 0) return;
         MARKS.removeIf((owner, target) -> {                                          // sem o mago, morto ou em outra dimensão
             ServerPlayer p = server.getPlayerList().getPlayer(owner);
             if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) return true;
             if (!(((ServerLevel) p.level()).getEntity(target) instanceof LivingEntity e) || !e.isAlive()) return true;
-            arc(e);
+            show(p, e);
             return false;
         });
     }
 
-    /** Um raio curto entre dois pontos do corpo. */
-    private static void arc(LivingEntity e) {
-        RandomSource r = e.getRandom();
-        LightningMagic.drawBoltAt((ServerLevel) e.level(), onBody(e, r), onBody(e, r), 0.03F);
+    /** Os arcos no corpo, que todos veem; o raio amarelo sobre a cabeça, só o mago que marcou. */
+    private static void show(ServerPlayer p, LivingEntity e) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, mark(e, 0));
+        PacketDistributor.sendToPlayer(p, mark(e, 1));
     }
 
-    private static Vec3 onBody(LivingEntity e, RandomSource r) {
-        double a = r.nextDouble() * Math.PI * 2, w = e.getBbWidth() * 0.6D;
-        return e.position().add(Math.cos(a) * w, r.nextDouble() * e.getBbHeight(), Math.sin(a) * w);
+    private static Payloads.LightningFx mark(LivingEntity e, float mine) {
+        return new Payloads.LightningFx(Payloads.LightningFx.STATIC, e.getId(), Vec3.ZERO, Vec3.ZERO, mine, LightningTimeline.KEEP);
     }
 
     /** Antimagia: quem está na área deixa de estar eletrizado. */

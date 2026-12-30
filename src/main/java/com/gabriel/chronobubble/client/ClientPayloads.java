@@ -86,7 +86,11 @@ final class ClientPayloads {
             e.register(Payloads.Disguise.TYPE, (p, ctx) -> ClientFrogs.setDisguise(p.entityId(), p.mobType()));
             e.register(Payloads.Bolt.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.level != null) ClientBolts.add(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
+                if (mc.level != null) ClientLightningFx.bolt(p.from(), p.to(), p.seed(), p.width(), mc.level.getGameTime());
+            });
+            e.register(Payloads.LightningFx.TYPE, (p, ctx) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) ClientLightningFx.handle(p, mc.level.getGameTime());
             });
             e.register(Payloads.LightFx.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();

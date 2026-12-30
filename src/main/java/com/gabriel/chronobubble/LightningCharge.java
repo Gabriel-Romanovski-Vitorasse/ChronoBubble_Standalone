@@ -3,7 +3,6 @@ package com.gabriel.chronobubble;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -54,13 +53,6 @@ public final class LightningCharge {
         if (!LightningMagic.pay(p, LightningSpells.FLASH_STEP, LightningConfig.PIERCE_MANA.get(), LightningConfig.KERAUNOS_CHARGE.get(), LightningMagic.dashCooldown(p, crossed))) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
-        for (int ring = 0; ring < 5; ring++) {                               // cinco anéis de runa sob os pés
-            double r = 0.6D + ring * 0.35D, y = from.y + 0.05D + ring * 0.25D;
-            for (int i = 0; i < 16; i++) {
-                double a = i * Math.PI * 2 / 16 + ring * 0.3D;
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x + Math.cos(a) * r, y, from.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
-            }
-        }
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
         for (LivingEntity e : crossed) {
             LightningMagic.shock(p, e, LightningConfig.KERAUNOS_DAMAGE.get());
@@ -69,9 +61,7 @@ public final class LightningCharge {
         }
         p.teleportTo(dest.x, dest.y, dest.z);
         p.fallDistance = 0.0F;
-        LightningMagic.drawBolt(p, from.add(mid), dest.add(mid), 0.28F);
-        LightningMagic.drawBolt(p, from.add(mid).add(0, 0.4D, 0), dest.add(mid), 0.12F);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, dest.x, dest.y + 1.0D, dest.z, 40, 0.5D, 0.8D, 0.5D, 0.4D);
+        LightningMagic.fxOn(p, Payloads.LightningFx.KERAUNOS, from, dest, p.getBbHeight() * 0.55F, 18);
         level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7F, 1.6F);
         level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.4F);
     }

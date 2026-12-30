@@ -3,7 +3,6 @@ package com.gabriel.chronobubble;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -115,7 +114,7 @@ public final class LightningHoming {
                 level.playSound(null, aim.x, aim.y, aim.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, 1.8F);
                 it.remove();
             } else if (wall.getType() != HitResult.Type.MISS) {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, next.x, next.y, next.z, 10, 0.15D, 0.15D, 0.15D, 0.2D);
+                LightningMagic.hitFx(level, next, 0.6F);
                 it.remove();
             }
         }

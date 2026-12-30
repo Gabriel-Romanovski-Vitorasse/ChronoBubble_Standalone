@@ -14,30 +14,21 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Raios da magia do relâmpago (Descarga, raio em cadeia, rastro do Passo Relâmpago): uma linha em zigue-zague com
- * miolo branco e brilho ciano, sempre virada para a câmera. Ela "treme" (muda o zigue-zague a cada 2 ticks) e some
- * em {@link #LIFE} ticks.
- */
+/** Os raios negros da Antimagia: miolo negro com brilho vermelho-escuro, trocando de forma a cada 2 ticks. */
 final class ClientBolts {
     private static final RenderType TYPE = RenderTypes.entityTranslucentEmissive(ChronoBubble.id("textures/effect/white.png"));
-    private static final float LIFE = 10.0F, BLACK_LIFE = 5.0F;
+    private static final float LIFE = 5.0F;
     private static final List<Bolt> BOLTS = new ArrayList<>();
 
-    /** Um raio; {@code black}: raio negro da Antimagia (miolo negro com brilho vermelho-escuro) e vida mais curta. */
-    private record Bolt(Vec3 from, Vec3 to, int seed, float width, long born, boolean black) {
+    private record Bolt(Vec3 from, Vec3 to, int seed, float width, long born) {
     }
 
     private ClientBolts() {
     }
 
-    static void add(Vec3 from, Vec3 to, int seed, float width, long now) {
-        BOLTS.add(new Bolt(from, to, seed, width, now, false));
-    }
-
     /** Raio negro (Antimagia): some em poucos ticks, com o zigue-zague trocando de forma. */
     static void addBlack(Vec3 from, Vec3 to, int seed, float width, long now) {
-        BOLTS.add(new Bolt(from, to, seed, width, now, true));
+        BOLTS.add(new Bolt(from, to, seed, width, now));
     }
 
     static void clear() {
@@ -50,32 +41,16 @@ final class ClientBolts {
         for (Iterator<Bolt> it = BOLTS.iterator(); it.hasNext(); ) {
             Bolt b = it.next();
             float age = t - b.born;
-            if (age > (b.black ? BLACK_LIFE : LIFE)) {
+            if (age > LIFE) {
                 it.remove();
                 continue;
             }
-            float fade = 1.0F - age / (b.black ? BLACK_LIFE : LIFE);
+            float fade = 1.0F - age / LIFE;
             List<Vec3> pts = path(b, (int) (age / 2.0F));
             stack.pushPose();
-            if (b.black) {
-                AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
-                    ribbon(pose, buf, pts, cam, b.width * 2.6F, 150, 14, 30, (int) (120 * fade));     // brilho vermelho-escuro
-                    ribbon(pose, buf, pts, cam, b.width, 12, 8, 14, (int) (255 * fade));             // miolo negro
-                });
-                stack.popPose();
-                continue;
-            }
             AfterWater.submit(out, stack, TYPE, (pose, buf) -> {
-                ribbon(pose, buf, pts, cam, b.width * 3.2F, 70, 230, 255, (int) (110 * fade));   // brilho
-                ribbon(pose, buf, pts, cam, b.width, 235, 252, 255, (int) (255 * fade));         // miolo
-                // um galho pequeno saindo do meio
-                if (pts.size() > 4) {
-                    Vec3 a = pts.get(pts.size() / 2);
-                    Random r = new Random(b.seed * 31L + (long) (age / 2.0F));
-                    Vec3 dir = b.to.subtract(b.from).normalize();
-                    Vec3 twig = a.add(dir.scale(0.6D)).add((r.nextDouble() - 0.5D) * 0.9D, (r.nextDouble() - 0.5D) * 0.9D, (r.nextDouble() - 0.5D) * 0.9D);
-                    ribbon(pose, buf, List.of(a, twig), cam, b.width * 0.6F, 200, 245, 255, (int) (200 * fade));
-                }
+                ribbon(pose, buf, pts, cam, b.width * 2.6F, 150, 14, 30, (int) (120 * fade));     // brilho vermelho-escuro
+                ribbon(pose, buf, pts, cam, b.width, 12, 8, 14, (int) (255 * fade));             // miolo negro
             });
             stack.popPose();
         }

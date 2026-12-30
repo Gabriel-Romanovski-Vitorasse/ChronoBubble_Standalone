@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "32";
+    public static final String VERSION = "33";
 
     private Payloads() {
     }
@@ -447,6 +447,29 @@ public final class Payloads {
         }
     }
 
+    /**
+     * Os efeitos do Relâmpago. O que cada campo leva, por {@code kind}:
+     * WARN e STRIKE (o ponto no chão em {@code a} e {@code b}; no raio, {@code a} é o círculo do céu; {@code size} = raio do dano), BURN e HIT
+     * (lugar e tamanho), STORM (de {@code a} a {@code b}), KERAUNOS (pés na saída e na chegada), NADARAS ({@code size} = idade, {@code b.x} = quantos
+     * círculos), SHOT ({@code ticks} = qual círculo, {@code b} = o alvo), SALIM ({@code size} = há quanto tempo carrega, {@code b} = carga máxima em
+     * ticks e raio da explosão), ORB (lugar, velocidade, raio; {@code ticks} 1 = Salim), ORB_BURST ({@code size} = raio da explosão), ORB_GONE,
+     * STATIC ({@code size} 1 = a marca é de quem recebe). Em NADARAS, SALIM e STATIC, {@code ticks} 0 apaga.
+     */
+    public record LightningFx(int kind, int id, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, float size, int ticks) implements CustomPacketPayload {
+        public static final int WARN = 0, STRIKE = 1, BURN = 2, STORM = 3, KERAUNOS = 4, NADARAS = 5, SHOT = 6, SALIM = 7, ORB = 8, ORB_BURST = 9,
+                ORB_GONE = 10, STATIC = 11, HIT = 12;
+        public static final Type<LightningFx> TYPE = new Type<>(ChronoBubble.id("lightning_fx"));
+        public static final StreamCodec<ByteBuf, LightningFx> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, LightningFx::kind, ByteBufCodecs.VAR_INT, LightningFx::id, net.minecraft.world.phys.Vec3.STREAM_CODEC, LightningFx::a,
+                net.minecraft.world.phys.Vec3.STREAM_CODEC, LightningFx::b, ByteBufCodecs.FLOAT, LightningFx::size, ByteBufCodecs.VAR_INT, LightningFx::ticks,
+                LightningFx::new);
+
+        @Override
+        public Type<LightningFx> type() {
+            return TYPE;
+        }
+    }
+
     public record Bolt(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, int seed, float width) implements CustomPacketPayload {
         public static final Type<Bolt> TYPE = new Type<>(ChronoBubble.id("bolt"));
         public static final StreamCodec<ByteBuf, Bolt> CODEC = StreamCodec.composite(
@@ -504,6 +527,7 @@ public final class Payloads {
         r.playToClient(Clock.TYPE, Clock.CODEC);
         r.playToClient(SwordDraw.TYPE, SwordDraw.CODEC);
         r.playToClient(Bolt.TYPE, Bolt.CODEC);
+        r.playToClient(LightningFx.TYPE, LightningFx.CODEC);
         r.playToClient(LightFx.TYPE, LightFx.CODEC);
         r.playToClient(Aura.TYPE, Aura.CODEC);
         r.playToClient(MatterBlock.TYPE, MatterBlock.CODEC);
