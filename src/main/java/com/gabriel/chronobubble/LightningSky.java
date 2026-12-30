@@ -3,7 +3,6 @@ package com.gabriel.chronobubble;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +56,8 @@ public final class LightningSky {
         if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.SKY_MANA.get(), LightningConfig.SKY_CHARGE.get(), LightningConfig.SKY_COOLDOWN.get())) return;
         long now = p.level().getGameTime();
         STRIKES.add(new Strike(p.getUUID(), p.level().dimension(), hit.getLocation(), now + LightningConfig.SKY_WARN_TICKS.get(), now));
+        LightningMagic.fx((ServerLevel) p.level(), hit.getLocation(), Payloads.LightningFx.WARN, 0, hit.getLocation(), Vec3.ZERO,
+                LightningConfig.SKY_RADIUS.get().floatValue(), LightningConfig.SKY_WARN_TICKS.get());
         p.level().playSound(null, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.PLAYERS, 0.5F, 1.6F);
     }
@@ -71,26 +72,6 @@ public final class LightningSky {
                 continue;
             }
             long now = level.getGameTime();
-            double k = Math.min(1.0D, (now - s.born()) / (double) Math.max(1, s.fireAt() - s.born()));
-            double sky = s.at().y + 16.0D;
-            // o círculo mágico no céu (gira e cresce) e as nuvens de tempestade se juntando em volta
-            double r = 1.5D + 3.0D * k;
-            for (int i = 0; i < 20; i++) {
-                double a = now * 0.15D + i * Math.PI * 2 / 20;
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, s.at().x + Math.cos(a) * r, sky, s.at().z + Math.sin(a) * r, 1, 0, 0, 0, 0);
-                if (i % 4 == 0) {
-                    double a2 = -now * 0.2D + i * Math.PI * 2 / 20;
-                    level.sendParticles(ParticleTypes.END_ROD, s.at().x + Math.cos(a2) * r * 0.55D, sky, s.at().z + Math.sin(a2) * r * 0.55D, 1, 0, 0, 0, 0);
-                }
-            }
-            if (now % 2 == 0) {
-                double cr = 9.0D - 4.0D * k;
-                for (int i = 0; i < 8; i++) {
-                    double a = level.getRandom().nextDouble() * Math.PI * 2;
-                    level.sendParticles(ParticleTypes.LARGE_SMOKE, s.at().x + Math.cos(a) * cr, sky + 1.5D, s.at().z + Math.sin(a) * cr,
-                            2, 0.6D, 0.3D, 0.6D, 0.0D);
-                }
-            }
             if (now < s.fireAt()) continue;
             it.remove();
             // um eletrizado perto do lugar mirado serve de para-raios (jogadores não: para eles o aviso no chão vale)
@@ -103,13 +84,15 @@ public final class LightningSky {
                 bolt.setCause(p);
                 level.addFreshEntity(bolt);
             }
-            LightningMagic.drawBoltAt(level, s.at().add(0, 16, 0), at, 0.45F);
             double rr = LightningConfig.SKY_RADIUS.get();
+            LightningMagic.fx(level, at, Payloads.LightningFx.STRIKE, 0, s.at().add(0, LightningTimeline.SKY_HEIGHT, 0), at, (float) rr, 22);
+            HitResult ground = level.clip(new ClipContext(at.add(0, 0.5D, 0), at.add(0, -2.5D, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, p));
+            if (ground.getType() != HitResult.Type.MISS && level.getFluidState(BlockPos.containing(ground.getLocation().add(0, -0.1D, 0))).isEmpty())   // na água e no ar não queima
+                LightningMagic.fx(level, at, Payloads.LightningFx.BURN, 0, ground.getLocation(), Vec3.ZERO, (float) rr, LightningTimeline.BURN_TICKS);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(rr),
                     e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= rr + e.getBbWidth())) {
                 LightningMagic.shock(p, e, LightningConfig.SKY_DAMAGE.get() * (e == rod ? LightningConfig.SKY_STATIC_BONUS.get() : 1.0D));
             }
-            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5D, at.z, 2, 0.5D, 0.2D, 0.5D, 0);
         }
     }
 }

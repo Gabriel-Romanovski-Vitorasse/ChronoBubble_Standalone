@@ -5,7 +5,6 @@ import com.gabriel.chronobubble.common.Cooldowns;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,13 +123,27 @@ public final class LightningMagic {
         float dmg = (float) (damage * (target.isInWaterOrRain() ? LightningConfig.WET_MULTIPLIER.get() : 1.0D));
         target.damageCooldownTime = 0;
         target.hurtServer(level, p.damageSources().indirectMagic(p, p), dmg);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
-                target.getZ(), 14, 0.3D, 0.4D, 0.3D, 0.2D);
+        hitFx(level, LightningStatic.middle(target), 0.55F + target.getBbWidth() * 0.4F);
         int gain = LightningConfig.CHARGE_PER_HIT.get();
         if (refund && gain > 0) {
             TimeData d = TimeMagic.get(p);
             TimeMagic.set(p, d.withCharge(d.charge() + gain));
         }
+    }
+
+    /** Manda um efeito a quem está perto de {@code at}. */
+    static void fx(ServerLevel level, Vec3 at, int kind, int id, Vec3 a, Vec3 b, float size, int ticks) {
+        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 128.0D, new Payloads.LightningFx(kind, id, a, b, size, ticks));
+    }
+
+    /** Manda um efeito preso ao mago, a ele e a quem o vê. */
+    static void fxOn(ServerPlayer p, int kind, Vec3 a, Vec3 b, float size, int ticks) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Payloads.LightningFx(kind, p.getId(), a, b, size, ticks));
+    }
+
+    /** Pontas de raio estourando onde ele bate. */
+    static void hitFx(ServerLevel level, Vec3 at, float size) {
+        fx(level, at, Payloads.LightningFx.HIT, 0, at, Vec3.ZERO, size, 5);
     }
 
     /** Desenha um raio para quem está perto. */
@@ -172,7 +185,7 @@ public final class LightningMagic {
             HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(range)),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             end = hit.getLocation();
-            ((ServerLevel) p.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 10, 0.15D, 0.15D, 0.15D, 0.2D);
+            if (hit.getType() != HitResult.Type.MISS) hitFx((ServerLevel) p.level(), end, 0.6F);
         }
         drawBolt(p, hand(p), end, 0.09F);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, 1.8F);
@@ -207,11 +220,11 @@ public final class LightningMagic {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
         for (LivingEntity e : crossed) shock(p, e, LightningConfig.PIERCE_DAMAGE.get());
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y + 1.0D, from.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
+        hitFx(level, from.add(mid), 0.8F);
         p.teleportTo(dest.x, dest.y, dest.z);
         p.fallDistance = 0.0F;
         drawBolt(p, from.add(mid), dest.add(mid), pierce ? 0.16F : 0.12F);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, dest.x, dest.y + 1.0D, dest.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
+        hitFx(level, dest.add(mid), 0.8F);
         level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 2.0F);
         if (twin && !second) SECOND_DASH.put(p.getUUID(), now + LightningConfig.DOUBLE_DASH_WINDOW.get());
     }
@@ -270,7 +283,7 @@ public final class LightningMagic {
         modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, ATTACK_ID, LightningConfig.MANTLE_ATTACK_SPEED.get());
         aura(p, AURA_MANTLE, true);
         ServerLevel level = (ServerLevel) p.level();
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1.0D, p.getZ(), 40, 0.5D, 0.8D, 0.5D, 0.4D);
+        hitFx(level, LightningStatic.middle(p), 1.5F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7F, 1.2F);
         Messages.bar(p, ChatFormatting.AQUA, "mantle_on");
     }
@@ -388,6 +401,7 @@ public final class LightningMagic {
             bolt.setCause(p);
             level.addFreshEntity(bolt);
         }
+        fx(level, at, Payloads.LightningFx.STORM, 0, at.add(p.getRandom().nextDouble() * 6 - 3, 22, p.getRandom().nextDouble() * 6 - 3), at, 1.0F, 10);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(2.0D),
                 e -> Combat.enemy(p, e) && e.position().distanceTo(at) <= 2.0D + e.getBbWidth())) {
             shock(p, e, LightningConfig.STORM_DAMAGE.get(), false);
@@ -475,7 +489,7 @@ public final class LightningMagic {
             proj.setDeltaMovement(v.scale(-0.6D));
             proj.needsSync = true;
             DEFLECTED.add(proj.getId());
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, proj.getX(), proj.getY(), proj.getZ(), 10, 0.1D, 0.1D, 0.1D, 0.3D);
+            hitFx(level, proj.position(), 0.4F);
             drawBolt(p, p.position().add(0, 1.0D, 0), proj.position(), 0.04F);
         }
         if (now % 100 == 0) DEFLECTED.clear();
@@ -495,8 +509,8 @@ public final class LightningMagic {
         stopStorm(p, true);
         STORM.remove(p.getUUID());
         LightningOrbs.BARRAGE.remove(p.getUUID());
-        LightningOrbs.CHARGING.remove(p.getUUID());
-        LightningCircles.forget(p.getUUID());
+        LightningOrbs.salimStop(p);
+        LightningCircles.stop(p);
         LightningStatic.forget(p.getUUID());
     }
 

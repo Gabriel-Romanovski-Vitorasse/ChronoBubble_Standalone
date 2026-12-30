@@ -88,6 +88,7 @@ final class WorldEffects {
         ClientSwordDraw.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientUnion.submit(stack, event.getSubmitNodeCollector(), cam, partial);
         GrimoireRenderer.submit(mc, stack, event.getSubmitNodeCollector(), cam, partial);
+        ClientLightningFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientBolts.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientLightFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);
         ClientStarFx.submit(stack, event.getSubmitNodeCollector(), cam, mc.level.getGameTime(), partial);

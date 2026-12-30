@@ -38,6 +38,13 @@ final class ClientRenderers {
     static void register(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 {
+                    // o raio do jogo que a magia chama (som, clarão, para-raios) não aparece: o nosso é desenhado no lugar
+                    e.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, c -> new net.minecraft.client.renderer.entity.LightningBoltRenderer(c) {
+                        @Override
+                        public boolean shouldRender(net.minecraft.world.entity.LightningBolt b, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z, float partial) {
+                            return !ClientLightningFx.drew(b.position()) && super.shouldRender(b, f, x, y, z, partial);
+                        }
+                    });
                     e.registerEntityRenderer(ChronoBubble.STASIS_ORB.get(), StasisOrbRenderer::new);
                     e.registerEntityRenderer(ChronoBubble.LIGHT_SWORD_ENTITY.get(), LightSwordRenderer::new);
                     DungeonRenderers.register(e);
