@@ -37,6 +37,11 @@ public final class ManaMethodRules {
         return base * (3 - stage) / 3.0D;
     }
 
+    /** O mesmo para os recursos inteiros (a Carga do Relâmpago). */
+    public static int chargeCost(int base, int stage) {
+        return (int) Math.round(manaCost(base, stage));
+    }
+
     /** A recarga do Mana Method depois de usar o círculo no estágio; sem estágio (quebrou ou venceu), {@code broken}. */
     public static int recharge(int stage, int[] perStage, int broken) {
         return stage <= 0 ? broken : perStage[stage - 1];

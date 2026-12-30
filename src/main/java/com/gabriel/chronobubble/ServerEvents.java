@@ -94,7 +94,7 @@ public final class ServerEvents {
     private static int chargeGain(ServerPlayer p) {
         int every = LightningConfig.CHARGE_REGEN_TICKS.get();
         if (every <= 0) return 0;
-        boolean rain = p.level().isRainingAt(p.blockPosition()) || p.level().isRainingAt(p.blockPosition().above());
+        boolean rain = LightningMagic.rainingOn(p);
         float perHalfSecond = 10.0F / every * (rain ? LightningConfig.CHARGE_RAIN_MULTIPLIER.get() : 1)
                 * (TimeMagic.star(p) ? 2.0F : 1.0F);                              // Estrela do Rei Mago: Carga 2x
         int whole = (int) perHalfSecond;

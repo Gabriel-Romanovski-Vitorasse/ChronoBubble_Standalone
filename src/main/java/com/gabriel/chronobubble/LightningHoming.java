@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Combat;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -56,6 +57,8 @@ public final class LightningHoming {
         }
     }
 
+    /** Até onde do alvo os raios a mais do Mana Method buscam outros inimigos (blocos). */
+    private static final double EXTRA_RANGE = 8.0D;
     static final List<Homing> HOMING = new ArrayList<>();
 
     static void tenjolia(ServerPlayer p) {
@@ -64,7 +67,7 @@ public final class LightningHoming {
         if (target == null) {                                                // ninguém na mira: o inimigo mais perto num cone à frente
             Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
             target = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
-                            e -> com.gabriel.chronobubble.common.Combat.enemy(p, e)
+                            e -> Combat.enemy(p, e)
                                     && e.position().add(0, e.getBbHeight() * 0.5D, 0).subtract(eye).normalize().dot(look) > 0.85D)
                     .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null);
         }
@@ -72,8 +75,16 @@ public final class LightningHoming {
             Messages.bar(p, ChatFormatting.GRAY, "no_target");
             return;
         }
-        if (!LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.TENJOLIA_MANA.get(), LightningConfig.TENJOLIA_CHARGE.get(), LightningConfig.TENJOLIA_COOLDOWN.get())) return;
-        HOMING.add(new Homing(p.getUUID(), p.level().dimension(), target.getId(), LightningMagic.hand(p), 60));
+        int stage = LightningMagic.pay(p, LightningSpells.DISCHARGE, LightningConfig.TENJOLIA_MANA.get(), LightningConfig.TENJOLIA_CHARGE.get(), LightningConfig.TENJOLIA_COOLDOWN.get());
+        if (stage < 0) return;
+        // com o círculo, cada raio a mais busca outro inimigo perto do alvo; sem outro, vai no mesmo
+        LivingEntity first = target;
+        List<LivingEntity> targets = new ArrayList<>(List.of(first));
+        p.level().getEntitiesOfClass(LivingEntity.class, first.getBoundingBox().inflate(EXTRA_RANGE),
+                        e -> e != first && Combat.enemy(p, e) && e.distanceTo(first) <= EXTRA_RANGE && first.hasLineOfSight(e))
+                .stream().sorted(Comparator.comparingDouble(first::distanceToSqr)).forEach(targets::add);
+        for (int i = 0; i < LightningAmp.homing(stage); i++)
+            HOMING.add(new Homing(p.getUUID(), p.level().dimension(), targets.get(i < targets.size() ? i : 0).getId(), LightningMagic.hand(p), 60));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.4F, 2.0F);
     }
 

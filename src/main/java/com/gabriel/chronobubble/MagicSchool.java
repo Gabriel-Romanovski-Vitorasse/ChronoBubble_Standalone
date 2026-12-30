@@ -23,6 +23,11 @@ public interface MagicSchool {
         return false;
     }
 
+    /** A mana natural do lugar para esta magia: a do bioma, a não ser que ela tenha outra fonte (a chuva, no Relâmpago). */
+    default ManaMethodRules.Place naturalMana(ServerPlayer p) {
+        return NaturalMana.at(p);
+    }
+
     /** O jogador soltou a tecla (magias de segurar). */
     default void onRelease(ServerPlayer p, int spell) {
     }

@@ -41,7 +41,7 @@ final class ClientPayloads {
             e.register(Payloads.Cooldown.TYPE, (p, ctx) -> CombatBar.cooldown(p.spell(), p.ticks()));
             e.register(Payloads.Sustaining.TYPE, (p, ctx) -> CombatBar.sustaining(p.spell(), p.on()));
             e.register(Payloads.Zone.TYPE, (p, ctx) -> ClientStasis.setZone(p.entityId(), p.on()));
-            e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on()));
+            e.register(Payloads.Aura.TYPE, (p, ctx) -> ClientAuras.set(p.entityId(), p.kind(), p.on(), p.stage()));
             e.register(Payloads.StarFx.TYPE, (p, ctx) -> {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) ClientStarFx.handle(p.kind(), p.id(), p.owner(), p.a(), p.b(), p.color(), p.ticks(), mc.level.getGameTime());

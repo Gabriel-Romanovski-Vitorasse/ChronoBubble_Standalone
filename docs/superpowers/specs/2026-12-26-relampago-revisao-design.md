@@ -1,6 +1,6 @@
 # Magia do Relâmpago, revisão — design
 
-Data: 2026-12-26 · Status: aprovado pelo autor (Gabriel); a luta está na 2.6.6.
+Data: 2026-12-26 · Status: aprovado pelo autor (Gabriel); feito na 2.6.6 (luta), 2.6.7 (visual) e 2.6.8 (Mana Method).
 
 ## Por quê
 
@@ -70,7 +70,7 @@ Antes de programar, mando uma prévia em imagem para aprovação.
 O mesmo V, os mesmos três estágios e o mesmo risco. O que muda no Relâmpago:
 
 - A natureza paga também a **Carga**: você paga 2/3, 1/3 e nada.
-- **Chuva ou trovoada caindo em você conta como lugar rico**, em qualquer bioma.
+- **Chuva em você, ou trovoada a céu aberto, conta como lugar rico**, em qualquer bioma (no deserto não chove, mas troveja).
 
 | Golpe | Estágio 1 | Estágio 2 | Estágio 3 |
 |---|---|---|---|

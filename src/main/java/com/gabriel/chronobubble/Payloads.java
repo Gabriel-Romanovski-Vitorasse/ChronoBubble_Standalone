@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Versão do protocolo: suba sempre que um pacote mudar de formato.
  */
 public final class Payloads {
-    public static final String VERSION = "33";
+    public static final String VERSION = "34";
 
     private Payloads() {
     }
@@ -189,10 +189,15 @@ public final class Payloads {
         }
     }
 
-    public record Aura(int entityId, int kind, boolean on) implements CustomPacketPayload {
+    /** {@code stage}: o estágio do Mana Method com que ligou (o Campo Estático é desenhado do tamanho dele). */
+    public record Aura(int entityId, int kind, boolean on, int stage) implements CustomPacketPayload {
+        public Aura(int entityId, int kind, boolean on) {
+            this(entityId, kind, on, 0);
+        }
+
         public static final Type<Aura> TYPE = new Type<>(ChronoBubble.id("aura"));
         public static final StreamCodec<ByteBuf, Aura> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Aura::entityId, ByteBufCodecs.VAR_INT, Aura::kind, ByteBufCodecs.BOOL, Aura::on, Aura::new);
+                ByteBufCodecs.VAR_INT, Aura::entityId, ByteBufCodecs.VAR_INT, Aura::kind, ByteBufCodecs.BOOL, Aura::on, ByteBufCodecs.VAR_INT, Aura::stage, Aura::new);
 
         @Override
         public Type<Aura> type() {

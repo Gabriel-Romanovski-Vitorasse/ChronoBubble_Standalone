@@ -8,6 +8,7 @@ import com.gabriel.chronobubble.SpatialConfig;
 import com.gabriel.chronobubble.StarConfig;
 import com.gabriel.chronobubble.LightConfig;
 import com.gabriel.chronobubble.TransmutationConfig;
+import com.gabriel.chronobubble.LightningAmp;
 import com.gabriel.chronobubble.LightningConfig;
 import com.gabriel.chronobubble.CoreConfig;
 import com.gabriel.chronobubble.ChronoBubble;
@@ -333,6 +334,21 @@ public final class SpellsScreen extends Screen {
         };
     }
 
+    /** O mesmo, para as cinco magias do Relâmpago. */
+    private static Component amplifiedLightning(int spell) {
+        return t("menu.chrono_bubble.mana_method_lightning_" + spell, switch (spell) {
+            case LightningSpells.DISCHARGE -> stages(s -> LightningAmp.boltRange(s, LightningConfig.BOLT_RANGE.get()), s -> LightningAmp.boltDamage(s, LightningConfig.BOLT_DAMAGE.get()),
+                    LightningAmp::homing, s -> LightningAmp.skyDamage(s, LightningConfig.SKY_DAMAGE.get()), s -> LightningAmp.skyRadius(s, LightningConfig.SKY_RADIUS.get()));
+            case LightningSpells.MANTLE -> stages(s -> LightningAmp.punch(s, LightningConfig.MANTLE_PUNCH_DAMAGE.get()), s -> LightningAmp.pull(s, LightningConfig.ORB_PULL_RADIUS.get()),
+                    s -> LightningAmp.barrage(s, LightningConfig.BARRAGE_COUNT.get()));
+            case LightningSpells.STATIC_FIELD -> stages(s -> LightningAmp.field(s, LightningConfig.FIELD_RADIUS.get()), s -> LightningAmp.salimDamage(s, LightningConfig.SALIM_MAX_DAMAGE.get()),
+                    s -> LightningAmp.salimRadius(s, LightningConfig.SALIM_RADIUS.get()));
+            case LightningSpells.STORM -> stages(s -> LightningAmp.stormBolts(s, LightningConfig.STORM_BOLTS.get()), s -> LightningAmp.stormRadius(s, LightningConfig.STORM_RADIUS.get()),
+                    s -> LightningAmp.circles(s, LightningConfig.NADARAS_CIRCLES.get()));
+            default -> new Object[0];                                        // o Passo não tem números da config
+        });
+    }
+
     /** Os números de cada conta nos estágios 1, 2 e 3, em ordem. */
     private static Object[] stages(java.util.function.IntToDoubleFunction... rules) {
         Object[] out = new Object[rules.length * 3];
@@ -479,6 +495,15 @@ public final class SpellsScreen extends Screen {
         }
         if (spell != LightningSpells.MANTLE) {
             list.add(new Entry(t("menu.chrono_bubble.wet"), t("menu.chrono_bubble.wet_text", n(LightningConfig.WET_MULTIPLIER), n(LightningConfig.CHARGE_PER_HIT))));
+        }
+        if (ManaMethodConfig.ENABLED.get()) {
+            Component title = t("menu.chrono_bubble.mana_method", ChronoBubbleClient.MANA_KEY.getTranslatedKeyMessage());
+            if (spell == LightningSpells.DISCHARGE) {
+                list.add(new Entry(title, t("menu.chrono_bubble.mana_method_text", sec(ManaMethodConfig.STAGE_1), sec(ManaMethodConfig.STAGE_2),
+                        sec(ManaMethodConfig.STAGE_3), sec(ManaMethodConfig.READY_TICKS))));
+                list.add(new Entry(null, t("menu.chrono_bubble.mana_method_lightning")));
+            }
+            list.add(new Entry(spell == LightningSpells.DISCHARGE ? null : title, amplifiedLightning(spell)));
         }
         list.add(new Entry(t("menu.chrono_bubble.resources"), t("menu.chrono_bubble.resources_lightning",
                 fmt(TimeMagic.maxMana(minecraftPlayer())), fmt(TimeMagic.manaRegen(minecraftPlayer())), n(LightningConfig.MAX_CHARGE),

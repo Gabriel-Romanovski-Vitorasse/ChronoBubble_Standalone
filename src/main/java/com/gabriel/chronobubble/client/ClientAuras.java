@@ -7,30 +7,29 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Quem está com o Manto de Raios (0), o Campo Estático (1) ou a Forma de Luz (2) ligados. O Manto e o Campo são desenhados pelo {@link ClientLightningFx}. */
 final class ClientAuras {
-    private static final Map<Integer, Set<Integer>> AURAS = new HashMap<>();
+    /** Jogador -> auras ligadas -> o estágio do Mana Method de cada uma. */
+    private static final Map<Integer, Map<Integer, Integer>> AURAS = new HashMap<>();
     /** Quando (tempo do jogo) cada jogador come\u00e7ou a guardar a Katana de Luz (aura 4). */
     private static final Map<Integer, Long> SHEATH_START = new HashMap<>();
 
     private ClientAuras() {
     }
 
-    static void set(int entityId, int kind, boolean on) {
+    static void set(int entityId, int kind, boolean on, int stage) {
         if (kind == 4) {
             var mc = Minecraft.getInstance();
             if (on && mc.level != null) SHEATH_START.put(entityId, mc.level.getGameTime());
             else SHEATH_START.remove(entityId);
         }
         if (on && kind == com.gabriel.chronobubble.AntimagicMagic.AURA_UNION) ClientContractFx.union(entityId);
-        if (on) AURAS.computeIfAbsent(entityId, k -> new HashSet<>()).add(kind);
+        if (on) AURAS.computeIfAbsent(entityId, k -> new HashMap<>()).put(kind, stage);
         else {
-            Set<Integer> s = AURAS.get(entityId);
+            Map<Integer, Integer> s = AURAS.get(entityId);
             if (s != null) {
                 s.remove(kind);
                 if (s.isEmpty()) AURAS.remove(entityId);
@@ -39,14 +38,19 @@ final class ClientAuras {
     }
 
     static boolean has(int entityId, int kind) {
-        Set<Integer> s = AURAS.get(entityId);
-        return s != null && s.contains(kind);
+        return stage(entityId, kind) >= 0;
+    }
+
+    /** O estágio com que a aura foi ligada, ou -1 se está desligada. */
+    static int stage(int entityId, int kind) {
+        Map<Integer, Integer> s = AURAS.get(entityId);
+        return s == null ? -1 : s.getOrDefault(kind, -1);
     }
 
     /** Quem está com a aura {@code kind} ligada. */
     static List<Integer> with(int kind) {
         if (AURAS.isEmpty()) return List.of();
-        return AURAS.entrySet().stream().filter(e -> e.getValue().contains(kind)).map(Map.Entry::getKey).toList();
+        return AURAS.entrySet().stream().filter(e -> e.getValue().containsKey(kind)).map(Map.Entry::getKey).toList();
     }
 
     /** Ticks desde que o jogador come\u00e7ou a guardar a katana, ou -1. */
@@ -98,10 +102,10 @@ final class ClientAuras {
     static void tick(Minecraft mc) {
         if (mc.level == null || AURAS.isEmpty()) return;
         RandomSource r = mc.level.getRandom();
-        for (Map.Entry<Integer, Set<Integer>> en : AURAS.entrySet()) {
+        for (Map.Entry<Integer, Map<Integer, Integer>> en : AURAS.entrySet()) {
             Entity e = mc.level.getEntity(en.getKey());
             if (e == null) continue;
-            if (en.getValue().contains(2) && r.nextInt(4) == 0) {           // Forma de Luz: brilho caindo das asas
+            if (en.getValue().containsKey(2) && r.nextInt(4) == 0) {           // Forma de Luz: brilho caindo das asas
                 double a = e.getYRot() * Math.PI / 180.0D;
                 double back = 0.35D, side = (r.nextDouble() - 0.5D) * 1.6D;
                 mc.level.addParticle(ParticleTypes.END_ROD, e.getX() + Math.sin(a) * back + Math.cos(a) * side,

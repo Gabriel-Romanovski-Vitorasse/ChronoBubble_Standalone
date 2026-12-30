@@ -192,7 +192,7 @@ final class ClientLightningFx {
         }
         for (int id : fields) {
             Entity x = level.getEntity(id);
-            if (x != null) scenes.field(x, partial, LightningConfig.FIELD_RADIUS.get(), x == self);
+            if (x != null) scenes.field(x, partial, com.gabriel.chronobubble.LightningAmp.field(Math.max(0, ClientAuras.stage(id, 1)), LightningConfig.FIELD_RADIUS.get()), x == self);
         }
         ClientSpatialFx.flush(stack, out, cam, brush.quads);
     }

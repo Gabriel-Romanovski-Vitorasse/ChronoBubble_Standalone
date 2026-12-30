@@ -39,7 +39,7 @@ public final class LightningCircles {
 
     // ---------- Nadaras Relâmpago: círculos mágicos em volta ----------
 
-    record Nadaras(UUID owner, long born) {
+    record Nadaras(UUID owner, long born, int circles) {
     }
 
     static final List<Nadaras> NADARAS = new ArrayList<>();
@@ -57,8 +57,9 @@ public final class LightningCircles {
 
     /** Shift 5: círculos mágicos aparecem em volta do mago, cada um atira raios no inimigo mais perto. */
     static void nadaras(ServerPlayer p) {
-        if (!LightningMagic.pay(p, LightningSpells.STORM, LightningConfig.NADARAS_MANA.get(), LightningConfig.NADARAS_CHARGE.get(), LightningConfig.NADARAS_COOLDOWN.get())) return;
-        NADARAS.add(new Nadaras(p.getUUID(), p.level().getGameTime()));
+        int stage = LightningMagic.pay(p, LightningSpells.STORM, LightningConfig.NADARAS_MANA.get(), LightningConfig.NADARAS_CHARGE.get(), LightningConfig.NADARAS_COOLDOWN.get());
+        if (stage < 0) return;
+        NADARAS.add(new Nadaras(p.getUUID(), p.level().getGameTime(), LightningAmp.circles(stage, LightningConfig.NADARAS_CIRCLES.get())));
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.8F);
     }
 
@@ -69,8 +70,8 @@ public final class LightningCircles {
     }
 
     static void nadarasTick(MinecraftServer server) {
-        int n = LightningConfig.NADARAS_CIRCLES.get();
         for (Nadaras nd : List.copyOf(NADARAS)) {                            // um raio pode matar outro mago e tirar a Nadaras dele
+            int n = nd.circles();
             ServerPlayer p = server.getPlayerList().getPlayer(nd.owner());
             if (p == null || !p.isAlive() || !TimeMagic.lightning(p)) {
                 if (p != null) stop(p);
