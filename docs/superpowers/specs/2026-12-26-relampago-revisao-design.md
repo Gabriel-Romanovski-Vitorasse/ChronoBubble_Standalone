@@ -1,6 +1,6 @@
 # Magia do Relâmpago, revisão — design
 
-Data: 2026-12-26 · Status: aprovado pelo autor (Gabriel).
+Data: 2026-12-26 · Status: aprovado pelo autor (Gabriel); a luta está na 2.6.6.
 
 ## Por quê
 

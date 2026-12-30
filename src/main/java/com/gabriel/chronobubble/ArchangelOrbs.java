@@ -11,9 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -216,9 +213,8 @@ final class ArchangelOrbs {
     /** Guarda: um orbe do anel sai em quem chegou perto (monstro, quem mira o mago ou quem o feriu por último). */
     private static void guardLaunch(ServerPlayer p, Swarm s) {
         double r = SpatialConfig.GUARD_RADIUS.get();
-        List<LivingEntity> near = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> e != p && e.isAlive()
-                && Combat.canHurt(p, e) && e.distanceToSqr(p) <= r * r && p.hasLineOfSight(e)
-                && (e instanceof Enemy || (e instanceof Mob m && m.getTarget() == p) || (e instanceof Player && p.getLastHurtByMob() == e)));
+        List<LivingEntity> near = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> Combat.enemy(p, e)
+                && e.distanceToSqr(p) <= r * r && p.hasLineOfSight(e));
         if (near.isEmpty()) return;
         near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(p)));
         LivingEntity target = near.get(0);

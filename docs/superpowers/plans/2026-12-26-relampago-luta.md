@@ -22,18 +22,18 @@ As contas ficam em `LightningRules` (pura, novo). `Combat.enemy` passa a ser o c
 
 ## Tarefas
 
-- [ ] **1. Contas e marca.** Criar `LightningRules` e `LightningRulesTest`; em `CrackBook`, `boolean has(K owner, K target, long now)`.
+- [x] **1. Contas e marca.** Criar `LightningRules` e `LightningRulesTest`; em `CrackBook`, `boolean has(K owner, K target, long now)`.
   - `dashCooldown(int base, int charged, int perTarget, int max)`: (60, 0, 20, 60) = 60; (60, 2, 20, 60) = 20; (100, 9, 20, 60) = 40; (30, 3, 20, 60) = 0.
   - `punchCounts(int damageCooldown)`: 0 e 10 sim; 11 e 20 não.
   - `has` não gasta a marca, é falso para outro mago e falso no tick em que ela acaba.
-- [ ] **2. Cenário de antes.** `TempCheckM` (só no scratchpad) mede na versão atual: rajada, Tempestade, Nadaras, soco do
+- [x] **2. Cenário de antes.** `TempCheckM` (só no scratchpad) mede na versão atual: rajada, Tempestade, Nadaras, soco do
   Manto com espada, bicho próprio, aldeão no Campo, Passo contra a parede e Nadaras com Antimagia e troca de magia. Os
   números ficam guardados para comparar.
-- [ ] **3. Consertos.** `shock` (espera zerada, `Combat.canHurt`, mundo do alvo), soco do Manto, `Combat.enemy(ServerPlayer, LivingEntity)`
+- [x] **3. Consertos.** `shock` (espera zerada, `Combat.canHurt`, mundo do alvo), soco do Manto, `Combat.enemy(ServerPlayer, LivingEntity)`
   no Campo, na Tempestade e na Nadaras, caminho conferido antes de `pay` no Passo e no Keraunos, Nadaras em `negate`,
   `interrupt` e `forget`, chefes sem empurrão nem puxão. Rodar o cenário de novo.
-- [ ] **4. Eletrizado.** `LightningStatic.charge/charged/tick/negate/forget/clear`; quem deixa (Tenjolia, orbes pequenos, Campo) e quem
+- [x] **4. Eletrizado.** `LightningStatic.charge/charged/tick/negate/forget/clear`; quem deixa (Tenjolia, orbes pequenos, Campo) e quem
   aproveita (Descarga, Astrauza, Passo com Alt, Keraunos, Salim, Tempestade, Nadaras). Um raio curto no corpo do alvo mostra
   a marca. O Salim vira no máximo 6 graus por tick, para um eletrizado a até 12 blocos e à frente dele.
-- [ ] **5. Cenário de depois.** Cada linha da tabela do Eletrizado, seco e na chuva, e os cinco pontos do Review Focus.
-- [ ] **6. Fechamento.** Menu (M), config, README, CHANGELOG, versão, `clean build`, revisão do diff inteiro e PR.
+- [x] **5. Cenário de depois.** Cada linha da tabela do Eletrizado, seco e na chuva, e os cinco pontos do Review Focus.
+- [x] **6. Fechamento.** Menu (M), config, README, CHANGELOG, versão, `clean build`, revisão do diff inteiro e PR.

@@ -270,10 +270,8 @@ final class HeavenThird {
     /** Monstros, quem mira o mago e o jogador que o feriu por último, na área. */
     private static java.util.List<net.minecraft.world.entity.LivingEntity> foes(ServerLevel level, ServerPlayer p, Third t) {
         double r = t.radius();
-        return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(t.center(), t.center()).inflate(r), e -> e != p && e.isAlive()
-                && !e.isInvulnerable() && e.position().distanceToSqr(t.center()) <= r * r && com.gabriel.chronobubble.common.Combat.canHurt(p, e)
-                && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p
-                || e instanceof Player && p.getLastHurtByMob() == e));
+        return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(t.center(), t.center()).inflate(r), e -> !e.isInvulnerable()
+                && e.position().distanceToSqr(t.center()) <= r * r && com.gabriel.chronobubble.common.Combat.enemy(p, e));
     }
 
     private static void slow(MinecraftServer server, ServerLevel level, Third t) {

@@ -1,5 +1,6 @@
 package com.gabriel.chronobubble;
 
+import com.gabriel.chronobubble.common.Combat;
 import com.gabriel.chronobubble.common.Cooldowns;
 import com.gabriel.chronobubble.common.Messages;
 import net.minecraft.ChatFormatting;
@@ -30,17 +31,18 @@ import java.util.UUID;
 /**
  * Magia do relâmpago (recurso: Carga). Slots ({@link LightningSpells}):
  * <ul>
- *   <li>Descarga: raio em linha reta; Shift: raio em cadeia; Alt: raio do céu na mira;</li>
+ *   <li>Descarga: raio em linha reta; Shift: raio que persegue; Alt: raio do céu na mira;</li>
  *   <li>Passo Relâmpago: dash; Shift: dash duplo; Alt: atravessa e fere quem estiver no caminho;</li>
  *   <li>Manto de Raios (liga/desliga): garras e grevas de energia; velocidade, ataque rápido e choque a cada golpe;</li>
  *   <li>Campo Estático (liga/desliga): quem entra fica lento e leva choques; com Shift, também desvia projéteis;</li>
  *   <li>Tempestade: vários raios em volta; Alt: sustentada enquanto houver Carga.</li>
  * </ul>
- * Alvos molhados (na água ou na chuva) levam mais dano, e cada alvo atingido devolve um pouco de Carga.
+ * Alvos molhados (na água ou na chuva) levam mais dano, e cada alvo atingido devolve um pouco de Carga. O Eletrizado
+ * ({@link LightningStatic}) liga um golpe ao outro.
  */
 public final class LightningMagic {
     /** Jogador -> magia -> tick em que a recarga acaba. */
-    private static final Cooldowns COOLDOWNS = new Cooldowns();
+    static final Cooldowns COOLDOWNS = new Cooldowns();
     /** Jogador -> até quando ainda dá para fazer o segundo dash (Shift) sem recarga. */
     private static final Map<UUID, Long> SECOND_DASH = new HashMap<>();
     /** Quem está com o Manto de Raios ligado. */
@@ -107,16 +109,22 @@ public final class LightningMagic {
         Payloads.cooldown(p, spell, cooldown);
     }
 
-    /** Dano elétrico: mais forte em alvos molhados; cada acerto devolve um pouco de Carga. */
+    /**
+     * Dano elétrico: mais forte em alvos molhados; cada acerto devolve um pouco de Carga. Só em quem o mago pode ferir, e
+     * cada um conta, mesmo logo depois de outro (a rajada e a Tempestade chegam juntas).
+     */
     static void shock(ServerPlayer p, LivingEntity target, double damage) {
         shock(p, target, damage, true);
     }
 
     /** {@code refund}: devolve Carga (os choques que se repetem sozinhos, como o do Campo, n\u00e3o devolvem). */
     static void shock(ServerPlayer p, LivingEntity target, double damage, boolean refund) {
+        if (!Combat.canHurt(p, target)) return;
+        ServerLevel level = (ServerLevel) target.level();                          // o do golpe: o mago pode ter trocado de dimensão
         float dmg = (float) (damage * (target.isInWaterOrRain() ? LightningConfig.WET_MULTIPLIER.get() : 1.0D));
-        target.hurtServer((ServerLevel) p.level(), p.damageSources().indirectMagic(p, p), dmg);
-        ((ServerLevel) p.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
+        target.damageCooldownTime = 0;
+        target.hurtServer(level, p.damageSources().indirectMagic(p, p), dmg);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6D,
                 target.getZ(), 14, 0.3D, 0.4D, 0.3D, 0.2D);
         int gain = LightningConfig.CHARGE_PER_HIT.get();
         if (refund && gain > 0) {
@@ -148,7 +156,7 @@ public final class LightningMagic {
     private static void bolt(ServerPlayer p) {
         if (!pay(p, LightningSpells.DISCHARGE, LightningConfig.BOLT_MANA.get(), LightningConfig.BOLT_CHARGE.get(), LightningConfig.BOLT_COOLDOWN.get())) return;
         double range = LightningConfig.BOLT_RANGE.get();
-        LivingEntity target = TimeRot.targetInSight(p, range);
+        LivingEntity target = SpatialAim.entity(p, range);
         Vec3 end;
         Vec3 zone = target == null ? null : ChronoZone.clipLight(p.level(), hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), p);
         if (zone != null) {                                                  // a Zona do Tempo segura o raio na borda
@@ -156,7 +164,9 @@ public final class LightningMagic {
             ChronoZone.frozenLight((ServerLevel) p.level(), zone, zone.subtract(hand(p)));
         } else if (target != null) {
             end = target.position().add(0, target.getBbHeight() * 0.55D, 0);
+            boolean jumps = LightningStatic.charged(p, target);
             shock(p, target, LightningConfig.BOLT_DAMAGE.get());
+            if (jumps) LightningStatic.jump(p, target);
         } else {
             Vec3 eye = p.getEyePosition();
             HitResult hit = p.level().clip(new ClipContext(eye, eye.add(p.getViewVector(1.0F).scale(range)),
@@ -176,28 +186,27 @@ public final class LightningMagic {
      */
     private static void dash(ServerPlayer p, boolean pierce, boolean twin) {
         long now = p.level().getGameTime();
-        Long window = SECOND_DASH.remove(p.getUUID());
+        Long window = SECOND_DASH.get(p.getUUID());
         boolean second = twin && window != null && now <= window;
-        if (!second) {
-            double mana = pierce ? LightningConfig.PIERCE_MANA.get() : LightningConfig.DASH_MANA.get();
-            int charge = pierce ? LightningConfig.PIERCE_CHARGE.get() : LightningConfig.DASH_CHARGE.get();
-            int cooldown = pierce ? LightningConfig.PIERCE_COOLDOWN.get() : LightningConfig.DASH_COOLDOWN.get();
-            if (!pay(p, LightningSpells.FLASH_STEP, mana, charge, cooldown)) return;
-        }
-        Vec3 dest = destination(p, LightningConfig.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));   // Botas: dash mais longo
+        if (!second && !COOLDOWNS.ready(p, LightningSpells.FLASH_STEP)) return;
+        // Botas: dash mais longo. O caminho vem antes do custo: bloqueado, não gasta nada
+        Vec3 dest = destination(p, LightningConfig.DASH_DISTANCE.get() * (TimeMagic.boots(p) ? 1.5D : 1.0D));
         if (dest == null) {
             Messages.bar(p, ChatFormatting.GRAY, "dash_blocked");
             return;
         }
-        ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.position();
-        Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
-        if (pierce) {
-            AABB path = p.getBoundingBox().expandTowards(dest.subtract(from)).inflate(0.6D);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, e -> e != p && e.isAlive() && !e.isSpectator())) {
-                shock(p, e, LightningConfig.PIERCE_DAMAGE.get());
-            }
+        List<LivingEntity> crossed = pierce ? crossed(p, from, dest, 0.6D) : List.of();
+        if (!second) {
+            double mana = pierce ? LightningConfig.PIERCE_MANA.get() : LightningConfig.DASH_MANA.get();
+            int charge = pierce ? LightningConfig.PIERCE_CHARGE.get() : LightningConfig.DASH_CHARGE.get();
+            int cooldown = pierce ? dashCooldown(p, crossed) : LightningConfig.DASH_COOLDOWN.get();
+            if (!pay(p, LightningSpells.FLASH_STEP, mana, charge, cooldown)) return;
         }
+        SECOND_DASH.remove(p.getUUID());
+        ServerLevel level = (ServerLevel) p.level();
+        Vec3 mid = new Vec3(0, p.getBbHeight() * 0.55D, 0);
+        for (LivingEntity e : crossed) shock(p, e, LightningConfig.PIERCE_DAMAGE.get());
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y + 1.0D, from.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
         p.teleportTo(dest.x, dest.y, dest.z);
         p.fallDistance = 0.0F;
@@ -205,6 +214,18 @@ public final class LightningMagic {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, dest.x, dest.y + 1.0D, dest.z, 20, 0.3D, 0.6D, 0.3D, 0.3D);
         level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 2.0F);
         if (twin && !second) SECOND_DASH.put(p.getUUID(), now + LightningConfig.DOUBLE_DASH_WINDOW.get());
+    }
+
+    /** Quem o mago atravessa (e pode ferir) indo de {@code from} a {@code dest}. */
+    static List<LivingEntity> crossed(ServerPlayer p, Vec3 from, Vec3 dest, double wide) {
+        return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().expandTowards(dest.subtract(from)).inflate(wide),
+                e -> e != p && e.isAlive() && !e.isSpectator() && Combat.canHurt(p, e));
+    }
+
+    /** Recarga do Passo com Alt e do Keraunos, menor por eletrizado atravessado. */
+    static int dashCooldown(ServerPlayer p, List<LivingEntity> crossed) {
+        int charged = (int) crossed.stream().filter(e -> LightningStatic.charged(p, e)).count();
+        return LightningRules.dashCooldown(LightningConfig.PIERCE_COOLDOWN.get(), charged, LightningConfig.DASH_REFUND.get(), LightningConfig.DASH_REFUND_MAX.get());
     }
 
     /** Onde o dash termina: na direção da mira (inclusive para cima, no ar), antes de bater numa parede, onde caiba. */
@@ -279,8 +300,10 @@ public final class LightningMagic {
 
     /** Golpe com o Manto ligado: um choque a mais e um raio curto da mão até o alvo. */
     static void onAttack(ServerPlayer p, LivingEntity target) {
-        if (!mantleOn(p)) return;
+        if (!mantleOn(p) || !Combat.canHurt(p, target) || !LightningRules.punchCounts(target.damageCooldownTime)) return;
+        int wait = target.damageCooldownTime;
         shock(p, target, LightningConfig.MANTLE_PUNCH_DAMAGE.get(), false);
+        target.damageCooldownTime = wait;                                    // o choque não desconta do golpe que vem agora
         drawBolt(p, hand(p), target.position().add(0, target.getBbHeight() * 0.55D, 0), 0.05F);
     }
 
@@ -346,7 +369,9 @@ public final class LightningMagic {
         ServerLevel level = (ServerLevel) p.level();
         double r = LightningConfig.STORM_RADIUS.get();
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
-                e -> e != p && e.isAlive() && !e.isSpectator() && e instanceof net.minecraft.world.entity.Mob && e.distanceTo(p) <= r);
+                e -> Combat.enemy(p, e) && e.distanceTo(p) <= r);
+        List<LivingEntity> charged = near.stream().filter(e -> LightningStatic.charged(p, e)).toList();
+        if (!charged.isEmpty()) near = charged;                              // eletrizados primeiro
         Vec3 at;
         if (!near.isEmpty() && p.getRandom().nextInt(4) != 0) {
             LivingEntity t = near.get(p.getRandom().nextInt(near.size()));
@@ -364,7 +389,7 @@ public final class LightningMagic {
             level.addFreshEntity(bolt);
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(2.0D),
-                e -> e != p && e.isAlive() && !e.isSpectator() && e.position().distanceTo(at) <= 2.0D + e.getBbWidth())) {
+                e -> Combat.enemy(p, e) && e.position().distanceTo(at) <= 2.0D + e.getBbWidth())) {
             shock(p, e, LightningConfig.STORM_DAMAGE.get(), false);
         }
     }
@@ -433,10 +458,11 @@ public final class LightningMagic {
         AABB area = p.getBoundingBox().inflate(r);
         if (now % 10 == 0) {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceTo(p) <= r)) {
+                    e -> Combat.enemy(p, e) && e.distanceTo(p) <= r)) {
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 30, 1), p);
                 if (now % 20 == 0) {
                     shock(p, e, LightningConfig.FIELD_DAMAGE.get(), false);
+                    LightningStatic.charge(p, e);
                     drawBolt(p, p.position().add(0, 1.0D, 0), e.position().add(0, e.getBbHeight() * 0.55D, 0), 0.04F);
                 }
             }
@@ -462,7 +488,7 @@ public final class LightningMagic {
         if (FIELD.containsKey(t.getUUID())) PacketDistributor.sendToPlayer(viewer, new Payloads.Aura(t.getId(), AURA_FIELD, true));
     }
 
-    /** Desliga Manto, Campo e Tempestade, e solta no nada a rajada e o Salim que estavam saindo. */
+    /** Desliga Manto, Campo, Tempestade e Nadaras, apaga o Eletrizado e solta no nada a rajada e o Salim que estavam saindo. */
     static void interrupt(ServerPlayer p) {
         mantleOff(p, null);
         fieldOff(p, null);
@@ -470,6 +496,8 @@ public final class LightningMagic {
         STORM.remove(p.getUUID());
         LightningOrbs.BARRAGE.remove(p.getUUID());
         LightningOrbs.CHARGING.remove(p.getUUID());
+        LightningCircles.forget(p.getUUID());
+        LightningStatic.forget(p.getUUID());
     }
 
     static void forget(UUID player) {

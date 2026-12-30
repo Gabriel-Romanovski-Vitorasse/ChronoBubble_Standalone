@@ -57,11 +57,14 @@ final class LightningArts {
         if (!STRIKES.isEmpty()) strikeTick(server);
         if (!ORBS.isEmpty() || !CHARGING.isEmpty() || !BARRAGE.isEmpty()) orbTick(server);
         if (!NADARAS.isEmpty()) nadarasTick(server);
+        LightningStatic.tick(server);
     }
 
     static void forget(UUID player) {
         CHARGING.remove(player);
         BARRAGE.remove(player);
+        LightningCircles.forget(player);
+        LightningStatic.forget(player);
     }
 
     static void clear() {
@@ -71,9 +74,10 @@ final class LightningArts {
         CHARGING.clear();
         BARRAGE.clear();
         NADARAS.clear();
+        LightningStatic.clear();
     }
 
-    /** Antimagia: some com raios teleguiados, esferas e raios do céu a caminho na área anulada. Devolve quantos. */
+    /** Antimagia: some com raios teleguiados, esferas, raios do céu a caminho, Nadaras e Eletrizado na área anulada. Devolve quantos. */
     static int negate(ServerLevel level, Vec3 center, double r) {
         return negate(level, center, r, u -> false);
     }
@@ -103,6 +107,15 @@ final class LightningArts {
                 n++;
             }
         }
+        for (Iterator<Nadaras> it = NADARAS.iterator(); it.hasNext(); ) {
+            Nadaras nd = it.next();
+            var p = level.getPlayerByUUID(nd.owner());
+            if (p != null && !spare.test(nd.owner()) && p.position().distanceToSqr(center) <= r2) {
+                it.remove();
+                n++;
+            }
+        }
+        LightningStatic.negate(level, center, r, spare);
         return n;
     }
 }
